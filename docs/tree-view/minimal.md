@@ -50,6 +50,11 @@ void main() => runApp(
 - `initiallyExpanded`: The items that are open at first.
 - `onSelected`: Called with the item that is selected.
 - `onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `onMove`: Called when an item is put in another place; null for items that stay.
+- `canMove`: Whether an item can go to a place, such as into a folder but not into a file; null for everywhere.
+- `onAccept`: Called when something from elsewhere in the `RawDragArea` round the tree is put on an item, such as tasks on a folder.
+- `onWillAccept`: Whether an item takes what is dragged there; null for everything.
+- `feedbackBuilder`: Builds what goes along as an item is dragged, at most as large as its row.
 - `semanticLabel`: The name for a screen reader.
 
 API: [MinimalTreeView](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTreeView-class.html)

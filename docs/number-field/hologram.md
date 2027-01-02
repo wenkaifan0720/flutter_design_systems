@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/hologram.md) when a rough value will do.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/hologram.md) for a value people look for on a scale, such as a weight.
-- [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hologram.md) for digits that are not an amount, such as a phone number.
+- [Money field](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/hologram.md) for an amount in a currency.
 
 Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`. Setup, styles and palettes: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md).
 

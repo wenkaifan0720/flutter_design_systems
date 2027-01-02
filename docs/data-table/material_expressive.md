@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [Data grid](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-grid/material_expressive.md) for thousands of rows, or for cells to copy into a spreadsheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/material_expressive.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material_expressive.md) for items people open one by one.
 

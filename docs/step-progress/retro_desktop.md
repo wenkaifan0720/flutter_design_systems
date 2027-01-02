@@ -7,7 +7,7 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/retro_desktop.md) for work the app does by itself.
-- [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/retro_desktop.md) for pages without names.
+- [Wizard](https://wenkaifan0720.github.io/flutter_design_systems/docs/wizard/retro_desktop.md) for a form in steps.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/retro_desktop.md) for what has already happened.
 
 Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`. Setup, styles and palettes: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md).

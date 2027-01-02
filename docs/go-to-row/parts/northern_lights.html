@@ -1,0 +1,265 @@
+<section class="example" id="open-chat" data-example="open-chat">
+  <div class="section-title"><h2>Open a chat at the first unread message</h2><a class="permalink" href="#open-chat" aria-label="Link to Open a chat at the first unread message">#</a></div>
+  <p>The chat opens at the first of 40 unread messages in its first frame. Press the button to go to the newest.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Open a chat at the first unread message example">
+      <button type="button" role="tab" id="open-chat-preview-tab" aria-selected="true" aria-controls="open-chat-preview">Preview</button>
+      <button type="button" role="tab" id="open-chat-code-tab" aria-selected="false" aria-controls="open-chat-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="open-chat-preview" aria-labelledby="open-chat-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="460" data-phone-height="480"><div class="frame"><iframe loading="lazy" title="Northern Lights Go to a row interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="open-chat-code" aria-labelledby="open-chat-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;go-to-row&#47;northern_lights&#47;</span>open_chat.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:northern_lights_ui/northern_lights_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OpenChat</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> OpenChat({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;OpenChat&gt; createState() =&gt; _OpenChatState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_OpenChatState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">OpenChat</span>&gt; </span>{
+  <span class="hljs-comment">// 600 messages, of which the last 40 are unread.</span>
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> count = <span class="hljs-number">600</span>, firstUnread = <span class="hljs-number">560</span>;
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _texts = [
+    <span class="hljs-string">'Are we still on for tonight?'</span>,
+    <span class="hljs-string">'I booked the table for six.'</span>,
+    <span class="hljs-string">'Yes, see you there.'</span>,
+    <span class="hljs-string">'The 9:40 train is full. Shall we take the next one, or drive and be there '</span>
+        <span class="hljs-string">'by noon?'</span>,
+    <span class="hljs-string">'Let us drive.'</span>,
+  ];
+
+  <span class="hljs-keyword">final</span> rows = RawListController(initialIndex: firstUnread);
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    rows.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  Widget message(BuildContext context, <span class="hljs-built_in">int</span> index) {
+    <span class="hljs-keyword">final</span> bubble = Padding(
+      padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">4</span>),
+      child: AuroraChatBubble(
+        text: <span class="hljs-string">'<span class="hljs-subst">${index + <span class="hljs-number">1</span>}</span>. <span class="hljs-subst">${_texts[index % _texts.length]}</span>'</span>,
+        side: index % <span class="hljs-number">5</span> == <span class="hljs-number">2</span>
+            ? AuroraChatSide.outgoing
+            : AuroraChatSide.incoming,
+      ),
+    );
+    <span class="hljs-keyword">if</span> (index != firstUnread) <span class="hljs-keyword">return</span> bubble;
+    <span class="hljs-keyword">return</span> Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'40 unread messages'</span>, textAlign: TextAlign.center),
+        bubble,
+      ],
+    );
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: Column(
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              RawSliverList.builder(
+                controller: rows,
+                itemCount: count,
+                itemBuilder: message,
+              ),
+            ],
+          ),
+        ),
+        ListenableBuilder(
+          listenable: rows,
+          builder: (context, _) {
+            <span class="hljs-keyword">final</span> below = count - <span class="hljs-number">1</span> - (rows.lastVisible ?? firstUnread);
+            <span class="hljs-keyword">return</span> AuroraButton(
+              onPressed: below == <span class="hljs-number">0</span>
+                  ? <span class="hljs-keyword">null</span>
+                  : () =&gt; rows.<span class="hljs-keyword">show</span>(
+                      count - <span class="hljs-number">1</span>,
+                      duration: <span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">400</span>),
+                    ),
+              child: Text(
+                below == <span class="hljs-number">0</span> ? <span class="hljs-string">'No more messages'</span> : <span class="hljs-string">'<span class="hljs-subst">$below</span> more below'</span>,
+              ),
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> AuroraApp(
+    home: Center(child: OpenChat()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="find-station" data-example="find-station">
+  <div class="section-title"><h2>Jump to what a search finds</h2><a class="permalink" href="#find-station" aria-label="Link to Jump to what a search finds">#</a></div>
+  <p>Search for a letter or two, then go from hit to hit. A hit that is already in sight isn't moved.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Jump to what a search finds example">
+      <button type="button" role="tab" id="find-station-preview-tab" aria-selected="true" aria-controls="find-station-preview">Preview</button>
+      <button type="button" role="tab" id="find-station-code-tab" aria-selected="false" aria-controls="find-station-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="find-station-preview" aria-labelledby="find-station-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="460" data-phone-height="480"><div class="frame"><iframe loading="lazy" title="Northern Lights Go to a row interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="find-station-code" aria-labelledby="find-station-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;go-to-row&#47;northern_lights&#47;</span>find_station.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:northern_lights_ui/northern_lights_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FindStation</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> FindStation({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;FindStation&gt; createState() =&gt; _FindStationState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_FindStationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">FindStation</span>&gt; </span>{
+  <span class="hljs-comment">// 2,000 stations, in no order that helps to find one.</span>
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _places = [<span class="hljs-string">'Oak'</span>, <span class="hljs-string">'River'</span>, <span class="hljs-string">'Mill'</span>, <span class="hljs-string">'Castle'</span>, <span class="hljs-string">'Harbour'</span>, <span class="hljs-string">'Ash'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _ends = [<span class="hljs-string">'Street'</span>, <span class="hljs-string">'Bridge'</span>, <span class="hljs-string">'Green'</span>, <span class="hljs-string">'Park'</span>, <span class="hljs-string">'Hill'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> stations = [
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2000</span>; i++)
+      <span class="hljs-string">'<span class="hljs-subst">${_places[i * <span class="hljs-number">7</span> % <span class="hljs-number">6</span>]}</span> <span class="hljs-subst">${_ends[i * i % <span class="hljs-number">5</span>]}</span> <span class="hljs-subst">${i + <span class="hljs-number">1</span>}</span>'</span>,
+  ];
+
+  <span class="hljs-keyword">final</span> rows = RawListController();
+  <span class="hljs-built_in">String</span> query = <span class="hljs-string">''</span>;
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">int</span>&gt; hits = <span class="hljs-keyword">const</span> [];
+  <span class="hljs-built_in">int</span> at = <span class="hljs-number">0</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    rows.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-keyword">void</span> search(<span class="hljs-built_in">String</span> text) =&gt; setState(() {
+    query = text.trim().toLowerCase();
+    hits = [
+      <span class="hljs-keyword">if</span> (query.isNotEmpty)
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, station) <span class="hljs-keyword">in</span> stations.indexed)
+          <span class="hljs-keyword">if</span> (station.toLowerCase().contains(query)) i,
+    ];
+    at = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (hits.isNotEmpty) rows.<span class="hljs-keyword">show</span>(hits.first);
+  });
+
+  <span class="hljs-keyword">void</span> step(<span class="hljs-built_in">int</span> by) =&gt; setState(() {
+    at = (at + by) % hits.length;
+    rows.<span class="hljs-keyword">show</span>(hits[at], duration: <span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">300</span>));
+  });
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: Column(
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        AuroraSearchField(
+          semanticLabel: <span class="hljs-string">'Find a station'</span>,
+          hintText: <span class="hljs-string">'Search 2,000 stations'</span>,
+          onChanged: search,
+        ),
+        Row(
+          spacing: <span class="hljs-number">8</span>,
+          children: [
+            Expanded(
+              <span class="hljs-comment">// A screen reader hears how many there are.</span>
+              child: Semantics(
+                liveRegion: <span class="hljs-keyword">true</span>,
+                child: Text(<span class="hljs-keyword">switch</span> (hits.length) {
+                  <span class="hljs-number">0</span> when query.isEmpty =&gt; <span class="hljs-string">'2,000 stations'</span>,
+                  <span class="hljs-number">0</span> =&gt; <span class="hljs-string">'No hits'</span>,
+                  <span class="hljs-keyword">final</span> count =&gt; <span class="hljs-string">'Hit <span class="hljs-subst">${at + <span class="hljs-number">1</span>}</span> of <span class="hljs-subst">$count</span>'</span>,
+                }),
+              ),
+            ),
+            AuroraButton(
+              onPressed: hits.isEmpty ? <span class="hljs-keyword">null</span> : () =&gt; step(<span class="hljs-number">-1</span>),
+              child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Previous'</span>),
+            ),
+            AuroraButton(
+              onPressed: hits.isEmpty ? <span class="hljs-keyword">null</span> : () =&gt; step(<span class="hljs-number">1</span>),
+              child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Next'</span>),
+            ),
+          ],
+        ),
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              RawSliverList.builder(
+                controller: rows,
+                itemCount: stations.length,
+                itemBuilder: (context, index) =&gt; Padding(
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">8</span>),
+                  child: Text(
+                    stations[index],
+                    style: TextStyle(
+                      fontWeight: hits.isNotEmpty &amp;&amp; hits[at] == index
+                          ? FontWeight.w700
+                          : <span class="hljs-keyword">null</span>,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> AuroraApp(
+    home: Center(child: FindStation()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;northern_lights_ui&#47;latest&#47;northern_lights_ui&#47;RawSliverList-class.html">RawSliverList API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>Goes to a row, and knows which rows are in sight.</dd></div><div><dt><code>item<wbr>Count</code></dt><dd>How many rows there are.</dd></div><div><dt><code>item<wbr>Builder</code></dt><dd>Builds the row at an index, as it comes into sight.</dd></div><div><dt><code>find<wbr>Child<wbr>Index<wbr>Callback</code></dt><dd>Where the row with a key is now. With it, what is read stays at its place as rows come or go above it.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of RawListController</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;northern_lights_ui&#47;latest&#47;northern_lights_ui&#47;RawListController-class.html">RawListController API ↗</a></div>
+  <dl><div><dt><code>initial<wbr>Index</code></dt><dd>The row that the list opens with.</dd></div><div><dt><code>initial<wbr>Alignment</code></dt><dd>Where that row stands then, as in <code>show</code>.</dd></div></dl>
+</section>

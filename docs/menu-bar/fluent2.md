@@ -14,7 +14,60 @@ Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), adde
 
 ## Run an editing command
 
-Not in Fluent: Fluent 2's web, iOS and Android kits have no menu bar: a window's commands are its toolbar and menu buttons (Fluent2Toolbar, Fluent2MenuButton)
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Fluent2MenuBar(
+          menus: [
+            RawMenuEntry(
+              label: 'Edit',
+              children: [
+                RawMenuEntry(
+                  label: 'Mark reviewed',
+                  onPressed: () => setState(() => reviewed = true),
+                ),
+                RawMenuEntry(
+                  label: 'Clear review',
+                  onPressed: () => setState(() => reviewed = false),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(reviewed ? 'Reviewed' : 'Draft'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const Fluent2App(
+    home: Center(child: EditNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `menus`: The menus, each with its entries as `RawMenuEntry.children`; `RawMenuEntry.divider` is a line between them.
+
+API: [Fluent2MenuBar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2MenuBar-class.html)
 
 ## Shared behaviour
 

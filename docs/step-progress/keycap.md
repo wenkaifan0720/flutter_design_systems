@@ -7,7 +7,7 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/keycap.md) for work the app does by itself.
-- [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/keycap.md) for pages without names.
+- [Wizard](https://wenkaifan0720.github.io/flutter_design_systems/docs/wizard/keycap.md) for a form in steps.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/keycap.md) for what has already happened.
 
 Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`. Setup, styles and palettes: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md).

@@ -60,6 +60,6 @@ API: [LedgerPasswordField](https://pub.dev/documentation/ledger_ui/latest/ledger
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The button that shows the password is a Tab stop after the field. The caret keeps its place as the words are shown and hidden.
+- **Keyboard and focus.** The button that shows the password is a Tab stop after the field. The caret keeps its place as the words are shown and hidden. In Fluent on Windows they show only while the button or Alt and F8 are held, so the button is no Tab stop there, and it goes when the focus leaves the field.
 - **Screen readers.** It is read as a password field, and its letters aren’t while they are hidden. The button is read by what it does.
 - **Direction and type.** The button is at the reading end of the field.

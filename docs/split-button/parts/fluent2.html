@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="save-options-preview" aria-labelledby="save-options-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -63,7 +63,78 @@
     </div>
   </div>
 </section>
+<section class="example" id="turn-list-on" data-example="turn-list-on">
+  <div class="section-title"><h2>Turn a list on and off</h2><a class="permalink" href="#turn-list-on" aria-label="Link to Turn a list on and off">#</a></div>
+  <p>Press the button to turn the list on or off. Open the menu beside it and choose Tasks: the list is on, and the button keeps the kind you chose.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Turn a list on and off example">
+      <button type="button" role="tab" id="turn-list-on-preview-tab" aria-selected="true" aria-controls="turn-list-on-preview">Preview</button>
+      <button type="button" role="tab" id="turn-list-on-code-tab" aria-selected="false" aria-controls="turn-list-on-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="turn-list-on-preview" aria-labelledby="turn-list-on-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="340"><div class="frame"><iframe loading="lazy" title="Fluent Split button interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="turn-list-on-code" aria-labelledby="turn-list-on-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;split-button&#47;fluent2&#47;</span>turn_list_on.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TurnListOn</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> TurnListOn({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;TurnListOn&gt; createState() =&gt; _TurnListOnState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_TurnListOnState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">TurnListOn</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> kinds = {
+    <span class="hljs-string">'Bullets'</span>: Fluent2Icons.textBulletListLtr,
+    <span class="hljs-string">'Tasks'</span>: Fluent2Icons.taskListLtr,
+  };
+
+  <span class="hljs-built_in">String</span> kind = <span class="hljs-string">'Bullets'</span>;
+  <span class="hljs-built_in">bool</span> isOn = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Fluent2SplitButton(
+    icon: Fluent2Icon(kinds[kind]!),
+    selected: isOn,
+    onPressed: () =&gt; setState(() =&gt; isOn = !isOn),
+    menuLabel: <span class="hljs-string">'Kind of list'</span>,
+    actions: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: name, value: icon) <span class="hljs-keyword">in</span> kinds.entries)
+        Fluent2SplitAction(
+          name,
+          icon: Fluent2Icon(icon),
+          onPressed: () =&gt; setState(() {
+            kind = name;
+            isOn = <span class="hljs-keyword">true</span>;
+          }),
+        ),
+    ],
+    child: Text(kind),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: TurnListOn()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2SplitButton-class.html">Fluent2SplitButton API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The label of the main action.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when the main action is pressed; null disables that half.</dd></div><div><dt><code>actions</code></dt><dd>The entries of the menu; when empty, the second half is disabled.</dd></div><div><dt><code>menu<wbr>Label</code></dt><dd>The name of the second half for a screen reader; when null, <code>Fluent2Localizations<wbr>.moreOptionsFor</code> with the label.</dd></div></dl>
+  <dl><div><dt><code>child</code></dt><dd>The label of the main action.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when the main action is pressed; null disables that half.</dd></div><div><dt><code>actions</code></dt><dd>The entries of the menu; when empty, the second half is disabled.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is on, for a button that turns something on and off.</dd></div><div><dt><code>menu<wbr>Label</code></dt><dd>The name of the second half for a screen reader; when null, <code>Fluent2Localizations<wbr>.moreOptionsFor</code> with the label.</dd></div></dl>
 </section>

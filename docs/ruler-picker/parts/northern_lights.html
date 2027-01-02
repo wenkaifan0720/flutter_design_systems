@@ -42,7 +42,7 @@
       min: <span class="hljs-number">30</span>,
       max: <span class="hljs-number">150</span>,
       semanticLabel: <span class="hljs-string">'Weight'</span>,
-      format: (kg, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatDecimal(kg)}</span> kg'</span>,
+      format: (kg, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatFigure(kg)}</span> kg'</span>,
       onChanged: (next) =&gt; setState(() =&gt; kilograms = next),
     ),
   );

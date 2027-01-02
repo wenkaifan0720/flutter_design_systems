@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/material.md) when a rough value will do.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/material.md) for a value people look for on a scale, such as a weight.
-- [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material.md) for digits that are not an amount, such as a phone number.
+- [Money field](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/material.md) for an amount in a currency.
 
 Package: [`material_ui`](https://pub.dev/packages/material_ui), added with `flutter pub add material_ui`. Setup, styles and palettes: [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material.md).
 

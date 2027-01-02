@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/keycap.md) when a rough value will do.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/keycap.md) for a value people look for on a scale, such as a weight.
-- [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/keycap.md) for digits that are not an amount, such as a phone number.
+- [Money field](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/keycap.md) for an amount in a currency.
 
 Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`. Setup, styles and palettes: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md).
 

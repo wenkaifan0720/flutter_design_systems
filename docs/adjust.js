@@ -27,6 +27,28 @@ function readAdjust(text) {
 }
 const writeAdjust = values => [...values].map(([id, value]) => id + '-' + value).join('_');
 
+// Which design for a computer is shown of a look that has several, as Fluent for the web and for Windows: the one that
+// [text], what was changed, names, else the [style]'s own. They stand among the devices of a page, not under Adjust.
+function computerOf({computers}, style, text) {
+  if (!computers) return;
+  const chosen = readAdjust(text).get('device');
+  return computers.names[chosen] ? chosen : computers.own[style] ?? Object.keys(computers.names)[0];
+}
+
+// [text] with [computer] chosen.
+function withComputer(appearance, style, text, computer) {
+  const values = readAdjust(text);
+  values.delete('device');
+  if (computer !== computerOf(appearance, style)) values.set('device', computer);
+  return writeAdjust(values);
+}
+
+// What another style, which brings its own settings, leaves of [text].
+function computerAlone(text) {
+  const computer = readAdjust(text).get('device');
+  return computer ? 'device-' + computer : '';
+}
+
 // What somebody made of each look, kept for when they come back to it: the style, the palette and what was changed.
 const adjustKey = 'flutter-design-systems.adjust';
 function keptAdjust(look) {
@@ -63,9 +85,9 @@ class AdjustSection {
     this.reset.addEventListener('click', () => {
       // The button goes with what it undoes: the focus stays in the section.
       const next = this.root.querySelector('summary, input, .toggle, [role="radio"][tabindex="0"]');
-      this.values.clear();
+      this.values = readAdjust(computerAlone(writeAdjust(this.values)));
       this.stay.clear();
-      told('', false);
+      told(writeAdjust(this.values), false);
       this.draw();
       next?.focus();
     });
@@ -108,6 +130,7 @@ class AdjustSection {
   dropUnknown() {
     const before = this.values.size;
     for (const [id, value] of this.values) {
+      if (id === 'device' && this.data?.computers?.names[value]) continue;
       const setting = this.data?.settings.find(setting => setting.id === id);
       if (!setting?.values.includes(value)) this.values.delete(id);
     }
@@ -310,7 +333,7 @@ class AdjustSection {
       this.root.hidden = !shown.length;
       if (this.root.hidden) this.root.open = false;
     }
-    this.reset.hidden = changed === 0 && !this.values.size;
+    this.reset.hidden = changed === 0 && ![...this.values.keys()].some(id => id !== 'device');
     if (this.count) {
       this.count.textContent = changed ? changed + ' changed' : shown.map(setting => setting.name).join(', ');
       this.count.classList.toggle('changed', changed > 0);

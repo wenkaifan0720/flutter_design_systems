@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="find-title-preview" aria-labelledby="find-title-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -69,7 +69,92 @@
     </div>
   </div>
 </section>
+<section class="example" id="suggest-settings" data-example="suggest-settings">
+  <div class="section-title"><h2>Suggest while people type</h2><a class="permalink" href="#suggest-settings" aria-label="Link to Suggest while people type">#</a></div>
+  <p>Type “b” and choose one of the settings, or press Enter to search for the text.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Suggest while people type example">
+      <button type="button" role="tab" id="suggest-settings-preview-tab" aria-selected="true" aria-controls="suggest-settings-preview">Preview</button>
+      <button type="button" role="tab" id="suggest-settings-code-tab" aria-selected="false" aria-controls="suggest-settings-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="suggest-settings-preview" aria-labelledby="suggest-settings-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="640"><div class="frame"><iframe loading="lazy" title="Fluent Search field interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="suggest-settings-code" aria-labelledby="suggest-settings-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;search-field&#47;fluent2&#47;</span>suggest_settings.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SuggestSettings</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SuggestSettings({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SuggestSettings&gt; createState() =&gt; _SuggestSettingsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SuggestSettingsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SuggestSettings</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> settings = {
+    <span class="hljs-string">'Background'</span>: <span class="hljs-string">'Personalization'</span>,
+    <span class="hljs-string">'Battery'</span>: <span class="hljs-string">'System'</span>,
+    <span class="hljs-string">'Bluetooth'</span>: <span class="hljs-string">'Devices'</span>,
+    <span class="hljs-string">'Display'</span>: <span class="hljs-string">'System'</span>,
+    <span class="hljs-string">'Night light'</span>: <span class="hljs-string">'System'</span>,
+  };
+  <span class="hljs-built_in">String</span> query = <span class="hljs-string">''</span>;
+  <span class="hljs-built_in">String</span>? result;
+
+  <span class="hljs-built_in">Iterable</span>&lt;Fluent2SearchSuggestion&gt; suggest(<span class="hljs-built_in">String</span> text) =&gt; [
+    <span class="hljs-keyword">if</span> (text.isNotEmpty)
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: name, value: page) <span class="hljs-keyword">in</span> settings.entries)
+        <span class="hljs-keyword">if</span> (name.toLowerCase().contains(text.toLowerCase()))
+          Fluent2SearchSuggestion(
+            name,
+            icon: <span class="hljs-keyword">const</span> Fluent2Icon(Fluent2Icons.settings),
+            secondary: page,
+            onSelected: () =&gt; setState(() =&gt; result = <span class="hljs-string">'Opened <span class="hljs-subst">$name</span>'</span>),
+          ),
+  ];
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Fluent2SearchBox(
+          hintText: <span class="hljs-string">'Search settings'</span>,
+          value: query,
+          onChanged: (text) =&gt; setState(() =&gt; query = text),
+          onSubmitted: (text) =&gt;
+              setState(() =&gt; result = <span class="hljs-string">'Searched for “<span class="hljs-subst">$text</span>”'</span>),
+          suggestions: suggest,
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(result ?? <span class="hljs-string">'Nothing opened yet'</span>),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: SuggestSettings()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2SearchBox-class.html">Fluent2SearchBox API ↗</a></div>
-  <dl><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while it is empty; &quot;Search&quot; in the app&#39;s language when null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value; null disables it.</dd></div></dl>
+  <dl><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while it is empty; &quot;Search&quot; in the app&#39;s language when null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value; null disables it.</dd></div><div><dt><code>on<wbr>Submitted</code></dt><dd>Called with the text when the user submits it with the keyboard.</dd></div><div><dt><code>suggestions</code></dt><dd>Finds the suggestions for the text: at once, or on a server.</dd></div></dl>
 </section>

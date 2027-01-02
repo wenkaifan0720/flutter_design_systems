@@ -42,7 +42,7 @@
     step: <span class="hljs-number">0.5</span>,
     size: <span class="hljs-number">240</span>,
     semanticLabel: <span class="hljs-string">'Thermostat'</span>,
-    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatDecimal(degrees)}</span> °C'</span>,
+    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatFigure(degrees)}</span> °C'</span>,
     onChanged: (next) =&gt; setState(() =&gt; celsius = next),
   );
 }

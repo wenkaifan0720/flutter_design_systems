@@ -601,6 +601,9 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .s-row .segc { --in: 0px; --round: 6px; display: flex; min-width: 198px; max-width: 100%; font-size: var(--words); }
 .s-row .segc::before { background: var(--rail); }
 .s-row .segc .opt { flex: 1 0 0; min-width: max-content; min-height: var(--inner); padding: 0; font-size: inherit; }
+/* Four choices stand under their name, where each has room for the longest word. */
+.s-row:has(.segc > :nth-child(4)) > * { flex: 1 0 100%; }
+.s-row .segc:has(> :nth-child(4)) { font-size: 12.5px; }
 /* A choice is pressed in all of its row's height. */
 .s-row .segc .opt::after { content: ""; position: absolute; inset: -5px 0; }
 .s-row .look-select { min-width: 198px; }

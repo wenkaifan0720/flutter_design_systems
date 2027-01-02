@@ -7,7 +7,7 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/appliance.md) for work the app does by itself.
-- [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/appliance.md) for pages without names.
+- [Wizard](https://wenkaifan0720.github.io/flutter_design_systems/docs/wizard/appliance.md) for a form in steps.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/appliance.md) for what has already happened.
 
 Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. Setup, styles and palettes: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md).

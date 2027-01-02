@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/sketch.md) when a rough value will do.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/sketch.md) for a value people look for on a scale, such as a weight.
-- [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/sketch.md) for digits that are not an amount, such as a phone number.
+- [Money field](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/sketch.md) for an amount in a currency.
 
 Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
 

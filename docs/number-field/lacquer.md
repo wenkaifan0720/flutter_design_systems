@@ -8,7 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/lacquer.md) when a rough value will do.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/lacquer.md) for a value people look for on a scale, such as a weight.
-- [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for digits that are not an amount, such as a phone number.
+- [Money field](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/lacquer.md) for an amount in a currency.
 
 Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 

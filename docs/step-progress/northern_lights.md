@@ -7,7 +7,7 @@ Step progress shows the steps of a task and which one people are at.
 **Use instead:**
 
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/northern_lights.md) for work the app does by itself.
-- [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/northern_lights.md) for pages without names.
+- [Wizard](https://wenkaifan0720.github.io/flutter_design_systems/docs/wizard/northern_lights.md) for a form in steps.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/northern_lights.md) for what has already happened.
 
 Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), added with `flutter pub add northern_lights_ui`. Setup, styles and palettes: [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md).

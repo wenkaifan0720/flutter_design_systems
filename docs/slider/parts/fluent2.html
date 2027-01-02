@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="set-volume-preview" aria-labelledby="set-volume-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -44,6 +44,7 @@
           max: <span class="hljs-number">100</span>,
           step: <span class="hljs-number">5</span>,
           semanticLabel: <span class="hljs-string">'Volume'</span>,
+          valueLabel: (v) =&gt; <span class="hljs-string">'<span class="hljs-subst">${v.round()}</span>%'</span>,
           onChanged: (next) =&gt; setState(() =&gt; volume = next),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -61,7 +62,87 @@
     </div>
   </div>
 </section>
+<section class="example" id="set-tone" data-example="set-tone">
+  <div class="section-title"><h2>Stand a slider upright</h2><a class="permalink" href="#set-tone" aria-label="Link to Stand a slider upright">#</a></div>
+  <p>Move a handle up to make its band louder and down to make it quieter. The colour begins at 0 in the middle.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Stand a slider upright example">
+      <button type="button" role="tab" id="set-tone-preview-tab" aria-selected="true" aria-controls="set-tone-preview">Preview</button>
+      <button type="button" role="tab" id="set-tone-code-tab" aria-selected="false" aria-controls="set-tone-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="set-tone-preview" aria-labelledby="set-tone-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="264"><div class="frame"><iframe loading="lazy" title="Fluent Slider interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="set-tone-code" aria-labelledby="set-tone-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;slider&#47;fluent2&#47;</span>set_tone.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetTone</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SetTone({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SetTone&gt; createState() =&gt; _SetToneState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SetToneState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SetTone</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> levels = {<span class="hljs-string">'Bass'</span>: <span class="hljs-number">4.0</span>, <span class="hljs-string">'Middle'</span>: <span class="hljs-number">0.0</span>, <span class="hljs-string">'Treble'</span>: <span class="hljs-number">-2.0</span>};
+
+  <span class="hljs-built_in">String</span> decibels(<span class="hljs-built_in">double</span> value) =&gt; <span class="hljs-string">'<span class="hljs-subst">${value &gt; <span class="hljs-number">0</span> ? <span class="hljs-string">'+'</span> : <span class="hljs-string">''</span>}</span><span class="hljs-subst">${value.round()}</span> dB'</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: <span class="hljs-number">24</span>,
+    children: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: band, value: level) <span class="hljs-keyword">in</span> levels.entries)
+        SizedBox(
+          width: <span class="hljs-number">64</span>,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: <span class="hljs-number">8</span>,
+            children: [
+              SizedBox(
+                height: <span class="hljs-number">160</span>,
+                child: Fluent2Slider(
+                  axis: Axis.vertical,
+                  value: level,
+                  min: <span class="hljs-number">-12</span>,
+                  max: <span class="hljs-number">12</span>,
+                  step: <span class="hljs-number">1</span>,
+                  semanticLabel: band,
+                  valueLabel: decibels,
+                  onChanged: (next) =&gt; setState(() =&gt; levels[band] = next),
+                ),
+              ),
+              Text(band),
+              Text(decibels(level)),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: SetTone()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Slider-class.html">Fluent2Slider API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>The current value.</dd></div><div><dt><code>max</code></dt><dd>The value at the end.</dd></div><div><dt><code>step</code></dt><dd>The distance between two values it can take; null allows every value.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>value<wbr>Label</code></dt><dd>Writes the value as text for a screen reader; the plain number when null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value while the thumb moves; null disables it.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>The current value.</dd></div><div><dt><code>max</code></dt><dd>The value at the end; of a vertical slider at the top.</dd></div><div><dt><code>step</code></dt><dd>The distance between two values it can take; null allows every value.</dd></div><div><dt><code>axis</code></dt><dd>The direction of the line.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>value<wbr>Label</code></dt><dd>Writes the value as text for a screen reader; the plain number when null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value while the thumb moves; null disables it.</dd></div></dl>
 </section>

@@ -1,0 +1,24 @@
+# Time range picker
+
+A time range picker takes a start and an end within a day.
+
+**Use it** for opening hours, a shift or the hours when notifications are silent.
+
+**Use instead:**
+
+- [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker.md) for a single time.
+- [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker.md) for a start and an end on certain days: two of them.
+- [Schedule](https://wenkaifan0720.github.io/flutter_design_systems/docs/schedule.md) to put events beside each other.
+
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/lacquer.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/cupertino.md).
+
+## Set opening hours
+
+Not in Ant Design: only Minimal has it so far; two time pickers take the start and the end.
+
+## Shared behaviour
+
+- **Keyboard and focus.** The hours and the minutes of both times are four Tab stops. Up and Down step them.
+- **Screen readers.** The field is read with both times, the length and whether the end is on the next day.
+- **The same time twice** is no range. The picker says so, and your app doesn’t get it.
+- **Clock changes.** The length is that of an ordinary day, as the picker knows no date.

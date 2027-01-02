@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/nothing.md) for a single day.
+- [Month picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/nothing.md) for a single month, quarter, year or week.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/nothing.md) for a lowest and a highest number.
 
 Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`. Setup, styles and palettes: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md).

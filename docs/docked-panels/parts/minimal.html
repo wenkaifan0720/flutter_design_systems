@@ -1,0 +1,107 @@
+<section class="example" id="arrange-panels" data-example="arrange-panels">
+  <div class="section-title"><h2>Arrange the panels</h2><a class="permalink" href="#arrange-panels" aria-label="Link to Arrange the panels">#</a></div>
+  <p>Drag a tab to the lower half of the other page, and the two stand one above the other. Drag it back to the tabs, and they are one group again. Words that are half typed stay through all of it. Press a page in the list to open it. Press the tab of the list to close that side, and again to open it.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Arrange the panels example">
+      <button type="button" role="tab" id="arrange-panels-preview-tab" aria-selected="true" aria-controls="arrange-panels-preview">Preview</button>
+      <button type="button" role="tab" id="arrange-panels-code-tab" aria-selected="false" aria-controls="arrange-panels-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="arrange-panels-preview" aria-labelledby="arrange-panels-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="440" data-phone-height="440"><div class="frame"><iframe loading="lazy" title="Minimal Docked panels interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="arrange-panels-code" aria-labelledby="arrange-panels-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;docked-panels&#47;minimal&#47;</span>arrange_panels.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArrangePanels</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ArrangePanels({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ArrangePanels&gt; createState() =&gt; _ArrangePanelsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ArrangePanelsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ArrangePanels</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> pages = [<span class="hljs-string">'Route'</span>, <span class="hljs-string">'Map'</span>, <span class="hljs-string">'Captions'</span>];
+  <span class="hljs-keyword">var</span> layout = <span class="hljs-keyword">const</span> RawDockLayout(
+    RawDockSplit(
+      children: [
+        RawDockGroup([<span class="hljs-string">'Pages'</span>], extent: <span class="hljs-number">160</span>),
+        RawDockGroup([<span class="hljs-string">'Route'</span>, <span class="hljs-string">'Map'</span>], id: <span class="hljs-string">'open'</span>),
+      ],
+    ),
+  );
+
+  <span class="hljs-keyword">void</span> open(<span class="hljs-built_in">String</span> page) =&gt;
+      setState(() =&gt; layout = layout.put(page, near: <span class="hljs-string">'open'</span>));
+
+  <span class="hljs-keyword">void</span> add() {
+    pages.add(<span class="hljs-string">'Page <span class="hljs-subst">${pages.length + <span class="hljs-number">1</span>}</span>'</span>);
+    open(pages.last);
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; SizedBox(
+    height: <span class="hljs-number">400</span>,
+    child: MinimalCard(
+      padding: EdgeInsets.zero,
+      child: MinimalDockView(
+        layout: layout,
+        onChanged: (next) =&gt; setState(() =&gt; layout = next),
+        panelOf: (id) =&gt; id == <span class="hljs-string">'Pages'</span>
+            ? RawDockPanel(
+                label: id,
+                builder: (context) =&gt; ListView(
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> page <span class="hljs-keyword">in</span> pages)
+                      MinimalListTile(
+                        title: Text(page),
+                        onTap: () =&gt; open(page),
+                      ),
+                  ],
+                ),
+              )
+            : RawDockPanel(
+                label: id,
+                closable: <span class="hljs-keyword">true</span>,
+                builder: (context) =&gt; ListView(
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
+                  children: [MinimalTextArea(labelText: <span class="hljs-string">'Notes on <span class="hljs-subst">$id</span>'</span>)],
+                ),
+              ),
+        trailingBuilder: (context, group) =&gt; group.id != <span class="hljs-string">'open'</span>
+            ? <span class="hljs-keyword">null</span>
+            : MinimalIconButton(
+                <span class="hljs-keyword">const</span> MinimalGlyph(RawGlyph.add),
+                semanticLabel: <span class="hljs-string">'New page'</span>,
+                size: MinimalButtonSize.small,
+                onPressed: add,
+              ),
+        emptyBuilder: (context, group) =&gt;
+            <span class="hljs-keyword">const</span> Center(child: Text(<span class="hljs-string">'No page is open'</span>)),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: ArrangePanels()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalDockView-class.html">MinimalDockView API ↗</a></div>
+  <dl><div><dt><code>layout</code></dt><dd>Where the panels are.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the next layout when people select, close, move or resize something.</dd></div><div><dt><code>panel<wbr>Of</code></dt><dd>Gives the panel for an id in <code>layout</code>; null for one that is gone.</dd></div><div><dt><code>trailing<wbr>Builder</code></dt><dd>Builds what stands right after the last tab of a group, such as a button for a new one; null for none.</dd></div><div><dt><code>actions<wbr>Builder</code></dt><dd>Builds the buttons at the end of a group&#39;s bar; null for none.</dd></div><div><dt><code>empty<wbr>Builder</code></dt><dd>Fills a group that has an id and no panel; null leaves it empty.</dd></div></dl>
+</section>

@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/ant.md) for a single day.
+- [Month picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/ant.md) for a single month, quarter, year or week.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/ant.md) for a lowest and a highest number.
 
 Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. Setup, styles and palettes: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md).

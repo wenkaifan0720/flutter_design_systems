@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/gloss.md) for a single day.
+- [Month picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/gloss.md) for a single month, quarter, year or week.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/gloss.md) for a lowest and a highest number.
 
 Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`. Setup, styles and palettes: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md).

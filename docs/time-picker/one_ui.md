@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [Time range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-range-picker/one_ui.md) for a start and an end.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/one_ui.md) for a time on a certain day.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/one_ui.md) for a length of time, such as 45 minutes.
 

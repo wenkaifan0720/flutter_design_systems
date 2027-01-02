@@ -117,6 +117,7 @@ API: [Fluent2AppBar](https://pub.dev/documentation/fluent2_design_ui/latest/flue
 - `onToggle`: Called when the menu button is pressed, to open and close a `Fluent2NavigationDrawer`; null for no such button.
 - `leading`: Shown before `icon`.
 - `content`: Shown in the middle of the window, such as a `Fluent2SearchBox`.
+- `tabs`: The documents that are open in the window, in place of `title` and `content`: a `Fluent2TabView` without a page.
 - `actions`: Shown before the window's buttons, such as the `Fluent2Avatar` of the account.
 - `onMove`: Called when a drag begins where the bar is empty or on the title, to move the window.
 - `onMinimize`: Called when the minimize button is pressed; null for no such button.

@@ -1,9 +1,9 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 
 /// What the documentation lets a reader change in Fluent 2.
-final siteSettings = LookSettings<Fluent2ThemeData>([
+final siteSettings = LookSettings<Fluent2ThemeData>(computers: _computers, [
   LookSlider(
     id: 'corner',
     name: 'Corner radius',
@@ -17,6 +17,17 @@ final siteSettings = LookSettings<Fluent2ThemeData>([
     ),
   ),
 ]);
+
+/// On a phone its design for phones stays.
+final _computers = LookChoice<Fluent2ThemeData>(
+  id: 'device',
+  name: 'Device',
+  options: const {'web': 'Web', 'windows': 'Windows'},
+  read: (theme) => theme.device == Fluent2Device.windows ? 'windows' : 'web',
+  set: (theme, value) => theme.device == Fluent2Device.mobile
+      ? theme
+      : theme.copyWith(device: Fluent2Device.values.byName(value)),
+);
 
 RawCornerScale _corners(Fluent2ThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

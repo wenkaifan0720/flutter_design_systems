@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/ledger.md) for a single day.
+- [Month picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/ledger.md) for a single month, quarter, year or week.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/ledger.md) for a lowest and a highest number.
 
 Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).

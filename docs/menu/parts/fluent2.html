@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="sort-files-preview" aria-labelledby="sort-files-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -62,6 +62,91 @@
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
   <span class="hljs-keyword">const</span> Fluent2App(
     home: Center(child: SortFiles()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="sort-in-menu" data-example="sort-in-menu">
+  <div class="section-title"><h2>Open a menu in a menu</h2><a class="permalink" href="#sort-in-menu" aria-label="Link to Open a menu in a menu">#</a></div>
+  <p>Open View and go to Sort by: its menu opens beside it. Choose Date, and both menus close. Open them again: Date has the mark of the one chosen. Details goes on and off by itself.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Open a menu in a menu example">
+      <button type="button" role="tab" id="sort-in-menu-preview-tab" aria-selected="true" aria-controls="sort-in-menu-preview">Preview</button>
+      <button type="button" role="tab" id="sort-in-menu-code-tab" aria-selected="false" aria-controls="sort-in-menu-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="sort-in-menu-preview" aria-labelledby="sort-in-menu-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="288"><div class="frame"><iframe loading="lazy" title="Fluent Menu interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="sort-in-menu-code" aria-labelledby="sort-in-menu-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;menu&#47;fluent2&#47;</span>sort_in_menu.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortInMenu</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SortInMenu({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;SortInMenu&gt; createState() =&gt; _SortInMenuState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SortInMenuState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SortInMenu</span>&gt; </span>{
+  <span class="hljs-built_in">String</span> order = <span class="hljs-string">'Name'</span>;
+  <span class="hljs-built_in">bool</span> details = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Builder(
+        builder: (anchor) =&gt; Fluent2MenuButton(
+          onPressed: () <span class="hljs-keyword">async</span> {
+            <span class="hljs-keyword">final</span> choice = <span class="hljs-keyword">await</span> Fluent2Menu.<span class="hljs-keyword">show</span>&lt;<span class="hljs-built_in">String</span>&gt;(
+              anchor,
+              semanticLabel: <span class="hljs-string">'View'</span>,
+              items: [
+                Fluent2MenuItem(<span class="hljs-string">'Details'</span>, <span class="hljs-string">'Details'</span>, checked: details),
+                Fluent2MenuItem(
+                  <span class="hljs-string">'Sort by'</span>,
+                  <span class="hljs-string">'Sort by'</span>,
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>, <span class="hljs-string">'Size'</span>])
+                      Fluent2MenuItem(
+                        sort,
+                        sort,
+                        checked: order == sort,
+                        isRadio: <span class="hljs-keyword">true</span>,
+                      ),
+                  ],
+                ),
+              ],
+            );
+            <span class="hljs-keyword">if</span> (!mounted || choice == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span>;
+            setState(
+              () =&gt; choice == <span class="hljs-string">'Details'</span> ? details = !details : order = choice,
+            );
+          },
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'View'</span>),
+        ),
+      ),
+      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+      Text(<span class="hljs-string">'Sorted by <span class="hljs-subst">$order</span>, <span class="hljs-subst">${details ? <span class="hljs-string">'with'</span> : <span class="hljs-string">'without'</span>}</span> details'</span>),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: SortInMenu()),
   ),
 );</code></pre>
     </div>

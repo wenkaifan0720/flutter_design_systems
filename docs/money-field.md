@@ -1,0 +1,24 @@
+# Money field
+
+A money field takes an amount in a currency, such as €1,250.00.
+
+**Use it** for a price, a rate or a budget.
+
+**Use instead:**
+
+- [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field.md) for a quantity people step up and down.
+- [Input group](https://wenkaifan0720.github.io/flutter_design_systems/docs/input-group.md) for an amount of something else, such as a weight.
+- [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider.md) when a rough amount will do.
+
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/lacquer.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/money-field/cupertino.md).
+
+## Set an hourly rate
+
+Not in Ant Design: only Minimal has it so far; a text field with the number keyboard takes the amount.
+
+## Shared behaviour
+
+- **Keyboard and focus.** The button for the currency is a Tab stop before or after the amount. A full stop or a comma works as the decimal sign. An amount can be pasted with its sign, in the writing of another country too.
+- **Screen readers.** The currency is read by its name, such as "Euro", not by its sign.
+- **Direction and type.** The sign, the separators and the digits are those of the reader’s language. With one currency the sign is text, not a button.
+- **Mistakes.** An amount below or above what you allow gets its message once the focus has left the field, and so does one that can be read in two ways, such as 1.234 in English.

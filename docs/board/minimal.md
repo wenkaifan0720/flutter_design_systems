@@ -75,6 +75,7 @@ void main() => runApp(
 - `labelOf`: The name of a card for a screen reader.
 - `onMove`: Called with the move that was made; null for cards that can't be moved.
 - `canMove`: Whether a card can go to a place; null for everywhere.
+- `feedbackBuilder`: Builds what goes along as a card is dragged, at most as large as the card.
 - `keyOf`: What tells the cards of the board apart, such as an id; null uses the item itself.
 - `onActivate`: Called when a card is pressed; null for cards that can't be pressed.
 - `columnWidth`: The width of a column when they don't all fit.

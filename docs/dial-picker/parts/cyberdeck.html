@@ -41,7 +41,7 @@
     max: <span class="hljs-number">30</span>,
     step: <span class="hljs-number">0.5</span>,
     label: <span class="hljs-string">'Living room'</span>,
-    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatDecimal(degrees)}</span> °C'</span>,
+    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatFigure(degrees)}</span> °C'</span>,
     onChanged: (degrees) =&gt; setState(() =&gt; _degrees = degrees),
   );
 }

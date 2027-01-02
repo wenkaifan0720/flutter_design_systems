@@ -65,6 +65,8 @@ void main() => runApp(
 - `labelOf`: The name of an item for a screen reader.
 - `itemBuilder`: Builds a row, after its grip.
 - `keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `dragWithMouse`: Whether a mouse drags a row from anywhere on it, and not only by its grip.
+- `feedbackBuilder`: Builds what goes along as a row is dragged, at most as large as the row.
 - `shrinkWrap`: Whether it is as tall as its rows, for a page that scrolls.
 - `controller`: The scroll controller, when it scrolls itself.
 

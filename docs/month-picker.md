@@ -1,0 +1,24 @@
+# Month picker
+
+A month picker takes a whole month, without a day. It also takes a quarter, a year or a week.
+
+**Use it** for the month of an invoice, the quarter of a report or the week of a timesheet.
+
+**Use instead:**
+
+- [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker.md) for a single day.
+- [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker.md) for a first and a last month, or for days that are no whole month.
+- [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control.md) to switch a list between day, week and month.
+
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/lacquer.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/cupertino.md).
+
+## Choose a month
+
+Not in Ant Design: only Minimal has it so far; a select takes a month from a list.
+
+## Shared behaviour
+
+- **Keyboard and focus.** The months are one Tab stop. The arrow keys go from month to month, Page Up and Page Down by a year, and Enter chooses.
+- **Screen readers.** A month is read with its year, and a week by its number and its days, each with whether it is chosen.
+- **The value.** Your app gets the first day of the month or the week.
+- **Direction and type.** A week begins on the first day of the reader’s language, unless you set another. In right-to-left text the months run from the right.

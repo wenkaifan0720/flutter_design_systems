@@ -1,0 +1,114 @@
+<section class="example" id="plan-week" data-example="plan-week">
+  <div class="section-title"><h2>Plan a week</h2><a class="permalink" href="#plan-week" aria-label="Link to Plan a week">#</a></div>
+  <p>Drag over free hours to book them, or hold a finger on one. Drag a booking to another time, or its edge to make it longer. Press a booking to cancel it. The same bookings are in the day, the month and the agenda. At phone width three days stand in place of the week.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Plan a week example">
+      <button type="button" role="tab" id="plan-week-preview-tab" aria-selected="true" aria-controls="plan-week-preview">Preview</button>
+      <button type="button" role="tab" id="plan-week-code-tab" aria-selected="false" aria-controls="plan-week-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="plan-week-preview" aria-labelledby="plan-week-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="640" data-phone-height="640"><div class="frame"><iframe loading="lazy" title="Minimal Schedule interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="plan-week-code" aria-labelledby="plan-week-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;schedule&#47;minimal&#47;</span>plan_week.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Booking = ({<span class="hljs-built_in">String</span> title, RawScheduleSlot slot, MinimalTone tone});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PlanWeek</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> PlanWeek({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;PlanWeek&gt; createState() =&gt; _PlanWeekState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_PlanWeekState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">PlanWeek</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> schedule = RawScheduleController(date: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2027</span>, <span class="hljs-number">1</span>, <span class="hljs-number">5</span>));
+  <span class="hljs-keyword">final</span> bookings = &lt;Booking&gt;[
+    booking(<span class="hljs-string">'Site visit'</span>, <span class="hljs-number">4</span>, <span class="hljs-number">10</span>, hours: <span class="hljs-number">2.5</span>),
+    booking(<span class="hljs-string">'Interview'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">9</span>, hours: <span class="hljs-number">1</span>, tone: MinimalTone.neutral),
+    booking(<span class="hljs-string">'Call with Lisbon'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">9.5</span>, hours: <span class="hljs-number">1</span>, tone: MinimalTone.success),
+    booking(<span class="hljs-string">'Design review'</span>, <span class="hljs-number">6</span>, <span class="hljs-number">13</span>, hours: <span class="hljs-number">2</span>, tone: MinimalTone.warning),
+    booking(<span class="hljs-string">'Lunch with Ana'</span>, <span class="hljs-number">7</span>, <span class="hljs-number">12</span>, hours: <span class="hljs-number">1</span>),
+    (
+      title: <span class="hljs-string">'Trade fair'</span>,
+      slot: RawScheduleSlot.allDay(<span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2027</span>, <span class="hljs-number">1</span>, <span class="hljs-number">6</span>), <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2027</span>, <span class="hljs-number">1</span>, <span class="hljs-number">8</span>)),
+      tone: MinimalTone.success,
+    ),
+  ];
+
+  <span class="hljs-keyword">static</span> Booking booking(
+    <span class="hljs-built_in">String</span> title,
+    <span class="hljs-built_in">int</span> day,
+    <span class="hljs-built_in">double</span> hour, {
+    required <span class="hljs-built_in">double</span> hours,
+    MinimalTone tone = MinimalTone.primary,
+  }) {
+    <span class="hljs-keyword">final</span> start = <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2027</span>, <span class="hljs-number">1</span>, day, <span class="hljs-number">0</span>, (hour * <span class="hljs-number">60</span>).round());
+    <span class="hljs-keyword">final</span> end = start.add(<span class="hljs-built_in">Duration</span>(minutes: (hours * <span class="hljs-number">60</span>).round()));
+    <span class="hljs-keyword">return</span> (title: title, slot: RawScheduleSlot(start, end), tone: tone);
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    schedule.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; SizedBox(
+    height: MediaQuery.textScalerOf(context).scale(<span class="hljs-number">600</span>),
+    child: MinimalSchedule&lt;Booking&gt;(
+      controller: schedule,
+      events: bookings,
+      slotOf: (booking) =&gt; booking.slot,
+      labelOf: (booking) =&gt; booking.title,
+      eventBuilder: (context, event) =&gt;
+          MinimalScheduleEvent(event, tone: event.data.tone),
+      onEventPressed: (booking) =&gt; setState(() =&gt; bookings.remove(booking)),
+      onCreate: (slot) =&gt; setState(
+        () =&gt; bookings.add((
+          title: <span class="hljs-string">'New booking'</span>,
+          slot: slot,
+          tone: MinimalTone.primary,
+        )),
+      ),
+      onMove: (booking, slot) =&gt; setState(
+        () =&gt; bookings[bookings.indexOf(booking)] = (
+          title: booking.title,
+          slot: slot,
+          tone: booking.tone,
+        ),
+      ),
+      workingHours: (day, person) =&gt; day.weekday &gt; <span class="hljs-built_in">DateTime</span>.friday
+          ? <span class="hljs-keyword">null</span>
+          : <span class="hljs-keyword">const</span> RawScheduleHours(
+              RawTimeOfDay(hour: <span class="hljs-number">9</span>, minute: <span class="hljs-number">0</span>),
+              RawTimeOfDay(hour: <span class="hljs-number">17</span>, minute: <span class="hljs-number">30</span>),
+            ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: PlanWeek()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalSchedule-class.html">MinimalSchedule API ↗</a></div>
+  <dl><div><dt><code>events</code></dt><dd>All events, in any order.</dd></div><div><dt><code>slot<wbr>Of</code></dt><dd>When an event is, and whose.</dd></div><div><dt><code>label<wbr>Of</code></dt><dd>What an event is called.</dd></div><div><dt><code>event<wbr>Builder</code></dt><dd>Draws an event; null for a <code>MinimalScheduleEvent</code>.</dd></div><div><dt><code>on<wbr>Event<wbr>Pressed</code></dt><dd>Called when an event is pressed; null for events that can&#39;t be pressed.</dd></div><div><dt><code>on<wbr>Create</code></dt><dd>Called with the time of a new event, drawn over free time with a mouse or with a finger that rests there; a click is an hour.</dd></div><div><dt><code>on<wbr>Move</code></dt><dd>Called when an event was moved or made longer, with its new time.</dd></div><div><dt><code>can<wbr>Move</code></dt><dd>Whether an event can go to a time; null allows each one.</dd></div><div><dt><code>on<wbr>Days<wbr>Changed</code></dt><dd>Called with the days in sight, first when it is built, to load their events.</dd></div><div><dt><code>controller</code></dt><dd>Turns it, and says which days it shows; dispose it yourself.</dd></div><div><dt><code>views</code></dt><dd>The views to choose from.</dd></div><div><dt><code>view</code></dt><dd>The view that is shown; null leaves the choice to the schedule.</dd></div><div><dt><code>working<wbr>Hours</code></dt><dd>The hours in which one works on a day, or a person does; null for a day off.</dd></div><div><dt><code>zone</code></dt><dd>The time zone of the hours; null for the device&#39;s.</dd></div><div><dt><code>zones<wbr>Beside</code></dt><dd>Other time zones, each with its hours beside the first ones.</dd></div><div><dt><code>Minimal<wbr>Schedule<wbr>Event.tone</code></dt><dd>What it means, which gives it its colour.</dd></div><div><dt><code>Minimal<wbr>Schedule<wbr>Event.color</code></dt><dd>A colour of your own, such as that of a project, for its bar and as a tint behind its text; null for the colours of <code>tone</code>.</dd></div></dl>
+</section>

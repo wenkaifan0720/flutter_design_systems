@@ -14,7 +14,7 @@ Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), adde
 
 ## Format a note
 
-Tools that don’t fit go into a menu behind the More button at the end.
+Tools that don’t fit go into a menu behind the More button at the end, before what you give it as `moreEntries`. Resting the mouse on a tool without its label shows the label, and the shortcut after it.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -86,10 +86,81 @@ void main() => runApp(
 );
 ```
 
+## The commands of an app
+
+Tools that don’t fit go into a menu behind the More button at the end, before what you give it as `moreEntries`. Resting the mouse on a tool without its label shows the label, and the shortcut after it.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class AppCommands extends StatefulWidget {
+  const AppCommands({super.key});
+
+  @override
+  State<AppCommands> createState() => _AppCommandsState();
+}
+
+class _AppCommandsState extends State<AppCommands> {
+  List<String> files = ['Tent', 'Maps', 'Food'];
+  bool byName = false;
+
+  void add(String name) =>
+      setState(() => files = [...files, '$name ${files.length + 1}']);
+
+  void removeLast() => setState(() => files = [...files]..removeLast());
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Fluent2Toolbar(
+        semanticLabel: 'Files',
+        items: [
+          Fluent2ToolbarItem.menu(
+            icon: const Fluent2Icon(Fluent2Icons.add),
+            label: 'New',
+            showLabel: true,
+            entries: [
+              RawMenuEntry(label: 'Folder', onPressed: () => add('Folder')),
+              RawMenuEntry(label: 'Note', onPressed: () => add('Note')),
+            ],
+          ),
+          const Fluent2ToolbarItem.divider(),
+          Fluent2ToolbarItem.button(
+            icon: const Fluent2Icon(Fluent2Icons.delete),
+            label: 'Remove the last',
+            onPressed: files.isEmpty ? null : removeLast,
+          ),
+        ],
+        moreEntries: [
+          for (final name in [true, false])
+            RawMenuEntry(
+              label: name ? 'Sort by name' : 'Newest last',
+              checked: byName == name,
+              isRadio: true,
+              onPressed: () => setState(() => byName = name),
+            ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      for (final file in byName ? ([...files]..sort()) : files) Text(file),
+    ],
+  );
+}
+
+void main() => runApp(
+  const Fluent2App(
+    home: Center(child: AppCommands()),
+  ),
+);
+```
+
 ## Parameters
 
 - `semanticLabel`: The name for a screen reader; "Toolbar" in the app's language when null.
 - `items`: The buttons, toggles and dividers, in order.
+- `moreEntries`: What is always in the menu of the More button at the end, for commands that are used less.
 - `size`: The space around the buttons.
 - `vertical`: Whether they are one below the other.
 

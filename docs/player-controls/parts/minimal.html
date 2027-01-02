@@ -1,0 +1,238 @@
+<section class="example" id="watch-recording" data-example="watch-recording">
+  <div class="section-title"><h2>Watch a recording</h2><a class="permalink" href="#watch-recording" aria-label="Link to Watch a recording">#</a></div>
+  <p>Play it and wait three seconds: the controls go away. Move the mouse, or tap, and they are back. Point at the line to see the time and the chapter there. Then press F: the picture fills the window of your app, here the preview. Escape leads back. This example runs a clock and plays nothing.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Watch a recording example">
+      <button type="button" role="tab" id="watch-recording-preview-tab" aria-selected="true" aria-controls="watch-recording-preview">Preview</button>
+      <button type="button" role="tab" id="watch-recording-code-tab" aria-selected="false" aria-controls="watch-recording-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="watch-recording-preview" aria-labelledby="watch-recording-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="390"><div class="frame"><iframe loading="lazy" title="Minimal Player controls interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="watch-recording-code" aria-labelledby="watch-recording-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;player-controls&#47;minimal&#47;</span>watch_recording.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'dart:async'</span>;
+
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WatchRecording</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> WatchRecording({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;WatchRecording&gt; createState() =&gt; _WatchRecordingState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_WatchRecordingState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">WatchRecording</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> length = <span class="hljs-built_in">Duration</span>(minutes: <span class="hljs-number">3</span>);
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> chapters = [
+    RawPlayerChapter(<span class="hljs-built_in">Duration</span>.zero, label: <span class="hljs-string">'Hello'</span>),
+    RawPlayerChapter(<span class="hljs-built_in">Duration</span>(seconds: <span class="hljs-number">50</span>), label: <span class="hljs-string">'The new harbour'</span>),
+    RawPlayerChapter(<span class="hljs-built_in">Duration</span>(minutes: <span class="hljs-number">2</span>), label: <span class="hljs-string">'Questions'</span>),
+  ];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> lines = {
+    <span class="hljs-string">'en'</span>: [<span class="hljs-string">'Good morning.'</span>, <span class="hljs-string">'We open in May.'</span>, <span class="hljs-string">'What does it cost?'</span>],
+    <span class="hljs-string">'de'</span>: [<span class="hljs-string">'Guten Morgen.'</span>, <span class="hljs-string">'Wir öffnen im Mai.'</span>, <span class="hljs-string">'Was kostet es?'</span>],
+  };
+
+  <span class="hljs-comment">// In your app this is a player, such as a VideoPlayerController.</span>
+  Timer? clock;
+  <span class="hljs-built_in">Duration</span> position = <span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(seconds: <span class="hljs-number">42</span>);
+  <span class="hljs-built_in">double</span> speed = <span class="hljs-number">1</span>, volume = <span class="hljs-number">1</span>;
+  <span class="hljs-built_in">String</span>? language = <span class="hljs-string">'en'</span>;
+
+  <span class="hljs-keyword">void</span> play() =&gt; setState(() {
+    clock ??= Timer.periodic(<span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">200</span>), (_) {
+      setState(() =&gt; position += <span class="hljs-built_in">Duration</span>(milliseconds: (<span class="hljs-number">200</span> * speed).round()));
+      <span class="hljs-keyword">if</span> (position &lt; length) <span class="hljs-keyword">return</span>;
+      position = length;
+      pause();
+    });
+  });
+
+  <span class="hljs-keyword">void</span> pause() =&gt; setState(() {
+    clock?.cancel();
+    clock = <span class="hljs-keyword">null</span>;
+  });
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    clock?.cancel();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> chapter = chapters.lastIndexWhere((c) =&gt; c.start &lt;= position);
+    <span class="hljs-keyword">return</span> ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">600</span>),
+      child: MinimalVideoControls(
+        semanticLabel: <span class="hljs-string">'The harbour, a talk'</span>,
+        playback: RawPlayback(
+          position: position,
+          duration: length,
+          loaded: <span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(seconds: <span class="hljs-number">110</span>),
+          isPlaying: clock != <span class="hljs-keyword">null</span>,
+          speed: speed,
+          volume: volume,
+        ),
+        onPlay: play,
+        onPause: pause,
+        onSeek: (to) =&gt; setState(() =&gt; position = to),
+        onSpeedChanged: (to) =&gt; setState(() =&gt; speed = to),
+        onVolumeChanged: (to) =&gt; setState(() =&gt; volume = to),
+        onFullScreenChanged: (fills) {},
+        chapters: chapters,
+        subtitles: <span class="hljs-keyword">const</span> [
+          RawPlayerTrack(<span class="hljs-string">'en'</span>, label: <span class="hljs-string">'English'</span>),
+          RawPlayerTrack(<span class="hljs-string">'de'</span>, label: <span class="hljs-string">'Deutsch'</span>),
+        ],
+        subtitle: language,
+        onSubtitleChanged: (to) =&gt; setState(() =&gt; language = to),
+        caption: lines[language]?[chapter],
+        <span class="hljs-comment">// The picture of your player, such as VideoPlayer(controller).</span>
+        child: <span class="hljs-keyword">const</span> AspectRatio(
+          aspectRatio: <span class="hljs-number">16</span> / <span class="hljs-number">9</span>,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(<span class="hljs-number">0xFFE8B98A</span>),
+                  Color(<span class="hljs-number">0xFF8A7B8F</span>),
+                  Color(<span class="hljs-number">0xFF2F4858</span>),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: WatchRecording()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="hear-episode" data-example="hear-episode">
+  <div class="section-title"><h2>Hear an episode</h2><a class="permalink" href="#hear-episode" aria-label="Link to Hear an episode">#</a></div>
+  <p>Go 30 seconds on, then make it faster. Press the length to see the time that is left. In a narrow place the line stands above the buttons.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Hear an episode example">
+      <button type="button" role="tab" id="hear-episode-preview-tab" aria-selected="true" aria-controls="hear-episode-preview">Preview</button>
+      <button type="button" role="tab" id="hear-episode-code-tab" aria-selected="false" aria-controls="hear-episode-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="hear-episode-preview" aria-labelledby="hear-episode-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="230"><div class="frame"><iframe loading="lazy" title="Minimal Player controls interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="hear-episode-code" aria-labelledby="hear-episode-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;player-controls&#47;minimal&#47;</span>hear_episode.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'dart:async'</span>;
+
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">HearEpisode</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> HearEpisode({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;HearEpisode&gt; createState() =&gt; _HearEpisodeState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_HearEpisodeState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">HearEpisode</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> length = <span class="hljs-built_in">Duration</span>(minutes: <span class="hljs-number">44</span>, seconds: <span class="hljs-number">10</span>);
+
+  <span class="hljs-comment">// In your app this is a player, such as an AudioPlayer.</span>
+  Timer? clock;
+  <span class="hljs-built_in">Duration</span> position = <span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(minutes: <span class="hljs-number">18</span>, seconds: <span class="hljs-number">40</span>);
+  <span class="hljs-built_in">double</span> speed = <span class="hljs-number">1</span>;
+
+  <span class="hljs-keyword">void</span> play() =&gt; setState(() {
+    clock ??= Timer.periodic(<span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">200</span>), (_) {
+      setState(() =&gt; position += <span class="hljs-built_in">Duration</span>(milliseconds: (<span class="hljs-number">200</span> * speed).round()));
+      <span class="hljs-keyword">if</span> (position &lt; length) <span class="hljs-keyword">return</span>;
+      position = length;
+      pause();
+    });
+  });
+
+  <span class="hljs-keyword">void</span> pause() =&gt; setState(() {
+    clock?.cancel();
+    clock = <span class="hljs-keyword">null</span>;
+  });
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    clock?.cancel();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> t = context.minimalTheme;
+    <span class="hljs-keyword">return</span> ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+      child: MinimalCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(<span class="hljs-string">'Salt in the air'</span>, style: t.label),
+            Text(<span class="hljs-string">'Harbour voices, episode 12'</span>, style: t.caption),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
+            MinimalAudioControls(
+              semanticLabel: <span class="hljs-string">'Salt in the air'</span>,
+              playback: RawPlayback(
+                position: position,
+                duration: length,
+                isPlaying: clock != <span class="hljs-keyword">null</span>,
+                speed: speed,
+              ),
+              onPlay: play,
+              onPause: pause,
+              onSeek: (to) =&gt; setState(() =&gt; position = to),
+              onSpeedChanged: (to) =&gt; setState(() =&gt; speed = to),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: HearEpisode()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalVideoControls-class.html">MinimalVideoControls API ↗</a></div>
+  <dl><div><dt><code>playback</code></dt><dd>Where your player is.</dd></div><div><dt><code>on<wbr>Play</code></dt><dd>Called to play.</dd></div><div><dt><code>on<wbr>Pause</code></dt><dd>Called to pause.</dd></div><div><dt><code>on<wbr>Seek</code></dt><dd>Called to go to a position, once when people let go of the line.</dd></div><div><dt><code>on<wbr>Speed<wbr>Changed</code></dt><dd>Called to play at another speed.</dd></div><div><dt><code>on<wbr>Volume<wbr>Changed</code></dt><dd>Called to play louder or quieter, from 0 to 1.</dd></div><div><dt><code>on<wbr>Full<wbr>Screen<wbr>Changed</code></dt><dd>Called after the picture has filled the window, and after it is back.</dd></div><div><dt><code>on<wbr>Subtitle<wbr>Changed</code></dt><dd>Called with the id of the <code>subtitles</code> to show, or null for none.</dd></div><div><dt><code>subtitle</code></dt><dd>The id of the subtitles that are shown; null for none.</dd></div><div><dt><code>subtitles</code></dt><dd>The subtitles to choose from.</dd></div><div><dt><code>caption</code></dt><dd>What the subtitles say now.</dd></div><div><dt><code>chapters</code></dt><dd>The chapters, in order.</dd></div><div><dt><code>preview<wbr>Builder</code></dt><dd>Builds a small picture of a moment, over the line where people point.</dd></div><div><dt><code>actions</code></dt><dd>Buttons of your app, such as one to cast, in the upper corner.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>What went wrong, in place of the controls in the middle.</dd></div><div><dt><code>on<wbr>Retry</code></dt><dd>Called by the button &quot;Try again&quot; under <code>errorText</code>; null for no button.</dd></div><div><dt><code>back</code></dt><dd>How far one step back goes.</dd></div><div><dt><code>forward</code></dt><dd>How far one step on goes.</dd></div><div><dt><code>hides<wbr>After</code></dt><dd>How long the controls stay after people last did something; null keeps them.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader, such as the title; null says &quot;Video&quot;.</dd></div><div><dt><code>Minimal<wbr>Audio<wbr>Controls.on<wbr>Previous</code></dt><dd>Called for the song or the episode before this one.</dd></div><div><dt><code>Minimal<wbr>Audio<wbr>Controls.on<wbr>Next</code></dt><dd>Called for the next song or episode.</dd></div><div><dt><code>Minimal<wbr>Audio<wbr>Controls.back</code></dt><dd>How far one step back goes.</dd></div><div><dt><code>Minimal<wbr>Audio<wbr>Controls.forward</code></dt><dd>How far one step on goes.</dd></div></dl>
+</section>

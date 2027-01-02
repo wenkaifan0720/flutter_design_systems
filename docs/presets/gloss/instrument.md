@@ -21,6 +21,7 @@ It is a small app that runs as it is. To use it in your own, copy everything but
 ```dart
 // Instrument, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
+// It sets everything in IBM Plex Sans: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/assets/fonts/IBMPlexSans.ttf
 import 'package:gloss_ui/gloss_ui.dart';
 
 GlossThemeData themeFor(Brightness brightness) => instrumentEdition(brightness);

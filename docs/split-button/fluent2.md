@@ -54,11 +54,61 @@ void main() => runApp(
 );
 ```
 
+## Turn a list on and off
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class TurnListOn extends StatefulWidget {
+  const TurnListOn({super.key});
+
+  @override
+  State<TurnListOn> createState() => _TurnListOnState();
+}
+
+class _TurnListOnState extends State<TurnListOn> {
+  static const kinds = {
+    'Bullets': Fluent2Icons.textBulletListLtr,
+    'Tasks': Fluent2Icons.taskListLtr,
+  };
+
+  String kind = 'Bullets';
+  bool isOn = true;
+
+  @override
+  Widget build(BuildContext context) => Fluent2SplitButton(
+    icon: Fluent2Icon(kinds[kind]!),
+    selected: isOn,
+    onPressed: () => setState(() => isOn = !isOn),
+    menuLabel: 'Kind of list',
+    actions: [
+      for (final MapEntry(key: name, value: icon) in kinds.entries)
+        Fluent2SplitAction(
+          name,
+          icon: Fluent2Icon(icon),
+          onPressed: () => setState(() {
+            kind = name;
+            isOn = true;
+          }),
+        ),
+    ],
+    child: Text(kind),
+  );
+}
+
+void main() => runApp(
+  const Fluent2App(
+    home: Center(child: TurnListOn()),
+  ),
+);
+```
+
 ## Parameters
 
 - `child`: The label of the main action.
 - `onPressed`: Called when the main action is pressed; null disables that half.
 - `actions`: The entries of the menu; when empty, the second half is disabled.
+- `selected`: Whether it is on, for a button that turns something on and off.
 - `menuLabel`: The name of the second half for a screen reader; when null, `Fluent2Localizations.moreOptionsFor` with the label.
 
 API: [Fluent2SplitButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SplitButton-class.html)

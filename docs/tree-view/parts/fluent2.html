@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="browse-folders-preview" aria-labelledby="browse-folders-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -55,7 +55,170 @@
     </div>
   </div>
 </section>
+<section class="example" id="choose-files" data-example="choose-files">
+  <div class="section-title"><h2>Check several items</h2><a class="permalink" href="#choose-files" aria-label="Link to Check several items">#</a></div>
+  <p>Check Photos, and both pictures in it are checked. Uncheck one of them, and the box of the folder shows that only some are.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Check several items example">
+      <button type="button" role="tab" id="choose-files-preview-tab" aria-selected="true" aria-controls="choose-files-preview">Preview</button>
+      <button type="button" role="tab" id="choose-files-code-tab" aria-selected="false" aria-controls="choose-files-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="choose-files-preview" aria-labelledby="choose-files-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Fluent Tree view interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="choose-files-code" aria-labelledby="choose-files-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;tree-view&#47;fluent2&#47;</span>choose_files.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseFiles</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ChooseFiles({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ChooseFiles&gt; createState() =&gt; _ChooseFilesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseFilesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseFiles</span>&gt; </span>{
+  <span class="hljs-built_in">Set</span>&lt;<span class="hljs-built_in">String</span>&gt; chosen = {<span class="hljs-string">'hut'</span>};
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Fluent2Tree&lt;<span class="hljs-built_in">String</span>&gt;(
+        semanticLabel: <span class="hljs-string">'Files to copy'</span>,
+        initiallyExpanded: <span class="hljs-keyword">const</span> {<span class="hljs-string">'photos'</span>},
+        selected: chosen,
+        onSelectionChanged: (values) =&gt; setState(() =&gt; chosen = values),
+        items: <span class="hljs-keyword">const</span> [
+          Fluent2TreeItem(
+            <span class="hljs-string">'photos'</span>,
+            <span class="hljs-string">'Photos'</span>,
+            icon: Icon(Fluent2Icons.folder),
+            children: [
+              Fluent2TreeItem(
+                <span class="hljs-string">'hut'</span>,
+                <span class="hljs-string">'The hut.jpg'</span>,
+                icon: Icon(Fluent2Icons.image),
+              ),
+              Fluent2TreeItem(
+                <span class="hljs-string">'pass'</span>,
+                <span class="hljs-string">'Over the pass.jpg'</span>,
+                icon: Icon(Fluent2Icons.image),
+              ),
+            ],
+          ),
+          Fluent2TreeItem(
+            <span class="hljs-string">'route'</span>,
+            <span class="hljs-string">'Route.pdf'</span>,
+            icon: Icon(Fluent2Icons.<span class="hljs-built_in">document</span>),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ChooseFiles()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="load-folders" data-example="load-folders">
+  <div class="section-title"><h2>Load a folder as it opens</h2><a class="permalink" href="#load-folders" aria-label="Link to Load a folder as it opens">#</a></div>
+  <p>For folders on a server. Open one: a spinner takes the place of its arrow until its files are there. Closed and opened again, it still has them.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Load a folder as it opens example">
+      <button type="button" role="tab" id="load-folders-preview-tab" aria-selected="true" aria-controls="load-folders-preview">Preview</button>
+      <button type="button" role="tab" id="load-folders-code-tab" aria-selected="false" aria-controls="load-folders-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="load-folders-preview" aria-labelledby="load-folders-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Fluent Tree view interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="load-folders-code" aria-labelledby="load-folders-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;tree-view&#47;fluent2&#47;</span>load_folders.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LoadFolders</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> LoadFolders({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;LoadFolders&gt; createState() =&gt; _LoadFoldersState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_LoadFoldersState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">LoadFolders</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> files = &lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">String</span>&gt;&gt;{};
+  <span class="hljs-built_in">String</span>? shown;
+
+  <span class="hljs-comment">// Here your app asks its server.</span>
+  Future&lt;<span class="hljs-keyword">void</span>&gt; load(<span class="hljs-built_in">String</span> folder) <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">await</span> Future&lt;<span class="hljs-keyword">void</span>&gt;.delayed(<span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(seconds: <span class="hljs-number">1</span>));
+    <span class="hljs-keyword">if</span> (!mounted) <span class="hljs-keyword">return</span>;
+    setState(() =&gt; files[folder] = [<span class="hljs-string">'<span class="hljs-subst">$folder</span> 1.pdf'</span>, <span class="hljs-string">'<span class="hljs-subst">$folder</span> 2.pdf'</span>]);
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Fluent2Tree&lt;<span class="hljs-built_in">String</span>&gt;(
+        semanticLabel: <span class="hljs-string">'Folders on the server'</span>,
+        value: shown,
+        onChanged: (file) =&gt; setState(() =&gt; shown = file),
+        onLoad: load,
+        items: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> folder <span class="hljs-keyword">in</span> [<span class="hljs-string">'Invoices'</span>, <span class="hljs-string">'Letters'</span>])
+            Fluent2TreeItem(
+              folder,
+              folder,
+              icon: <span class="hljs-keyword">const</span> Icon(Fluent2Icons.folder),
+              loadsChildren: <span class="hljs-keyword">true</span>,
+              children: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> files[folder] ?? <span class="hljs-keyword">const</span> &lt;<span class="hljs-built_in">String</span>&gt;[])
+                  Fluent2TreeItem(
+                    name,
+                    name,
+                    icon: <span class="hljs-keyword">const</span> Icon(Fluent2Icons.<span class="hljs-built_in">document</span>),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: LoadFolders()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2Tree-class.html">Fluent2Tree API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The items at the top, in order.</dd></div><div><dt><code>value</code></dt><dd>The value of the selected item.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the value of a pressed item without children; null disables those.</dd></div><div><dt><code>initially<wbr>Expanded</code></dt><dd>The values of the items that are open at first.</dd></div><div><dt><code>size</code></dt><dd>The height of the rows.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>The items at the top, in order.</dd></div><div><dt><code>value</code></dt><dd>The value of the selected item, such as the document that is shown.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the value of a pressed item without children.</dd></div><div><dt><code>selects<wbr>Branches</code></dt><dd>Whether an item with children can be selected too: a press calls <code>onChanged</code> with it, and only its arrow opens it.</dd></div><div><dt><code>selected</code></dt><dd>The values of the checked items.</dd></div><div><dt><code>on<wbr>Selection<wbr>Changed</code></dt><dd>Called with the values of all checked items when the user checks or unchecks one; null disables the boxes.</dd></div><div><dt><code>expanded</code></dt><dd>The values of the open items, to open them from code: update it in <code>onExpansionChanged</code>.</dd></div><div><dt><code>initially<wbr>Expanded</code></dt><dd>The values of the items that are open at first, without <code>expanded</code>.</dd></div><div><dt><code>on<wbr>Expansion<wbr>Changed</code></dt><dd>Called when an item is opened or closed.</dd></div><div><dt><code>on<wbr>Load</code></dt><dd>Gets the children of an item with <code>Fluent2TreeItem<wbr>.loadsChildren</code> as it is opened: put them into <code>items</code>.</dd></div><div><dt><code>size</code></dt><dd>The height of the rows, where they aren&#39;t those of a phone or of Windows (<code>Fluent2Device</code>).</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>Fluent2ComponentThemes<wbr>.tree</code>, around the whole component; see <code>Fluent2Styled</code>.</dd></div></dl>
 </section>

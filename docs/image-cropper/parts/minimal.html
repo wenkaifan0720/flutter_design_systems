@@ -1,0 +1,167 @@
+<section class="example" id="choose-profile-photo" data-example="choose-profile-photo">
+  <div class="section-title"><h2>Choose a profile photo</h2><a class="permalink" href="#choose-profile-photo" aria-label="Link to Choose a profile photo">#</a></div>
+  <p>Press Add photo, move the face into the circle and press Done: the avatar shows the part. Press Change photo and it is where you left it.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Choose a profile photo example">
+      <button type="button" role="tab" id="choose-profile-photo-preview-tab" aria-selected="true" aria-controls="choose-profile-photo-preview">Preview</button>
+      <button type="button" role="tab" id="choose-profile-photo-code-tab" aria-selected="false" aria-controls="choose-profile-photo-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="choose-profile-photo-preview" aria-labelledby="choose-profile-photo-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="640" data-phone-height="680" data-align="center"><div class="frame"><iframe loading="lazy" title="Minimal Image cropper interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="choose-profile-photo-code" aria-labelledby="choose-profile-photo-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;image-cropper&#47;minimal&#47;</span>choose_profile_photo.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseProfilePhoto</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ChooseProfilePhoto({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ChooseProfilePhoto&gt; createState() =&gt; _ChooseProfilePhotoState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseProfilePhotoState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseProfilePhoto</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> photo = AssetImage(<span class="hljs-string">'assets/photographs/fox.webp'</span>);
+
+  RawImageCrop? crop;
+
+  Future&lt;<span class="hljs-keyword">void</span>&gt; choose() <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">final</span> chosen = <span class="hljs-keyword">await</span> showMinimalImageCropper(
+      context,
+      image: photo,
+      value: crop,
+      shapes: <span class="hljs-keyword">const</span> [RawImageCropShape.circle()],
+    );
+    <span class="hljs-keyword">if</span> (chosen != <span class="hljs-keyword">null</span> &amp;&amp; mounted) setState(() =&gt; crop = chosen);
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: <span class="hljs-number">16</span>,
+    children: [
+      MinimalAvatar(
+        <span class="hljs-string">'Robin Fox'</span>,
+        size: <span class="hljs-number">80</span>,
+        photo: <span class="hljs-keyword">switch</span> (crop) {
+          <span class="hljs-keyword">final</span> crop? =&gt; RawCroppedImage(photo, crop, width: <span class="hljs-number">240</span>),
+          <span class="hljs-keyword">null</span> =&gt; <span class="hljs-keyword">null</span>,
+        },
+      ),
+      MinimalButton(
+        variant: MinimalButtonVariant.secondary,
+        onPressed: choose,
+        child: Text(crop == <span class="hljs-keyword">null</span> ? <span class="hljs-string">'Add photo'</span> : <span class="hljs-string">'Change photo'</span>),
+      ),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: ChooseProfilePhoto()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="crop-cover" data-example="crop-cover">
+  <div class="section-title"><h2>Crop a cover</h2><a class="permalink" href="#crop-cover" aria-label="Link to Crop a cover">#</a></div>
+  <p>Choose the wide shape or the square, and move, zoom or straighten the image. Save cuts it, and the line below says how large it is now.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Crop a cover example">
+      <button type="button" role="tab" id="crop-cover-preview-tab" aria-selected="true" aria-controls="crop-cover-preview">Preview</button>
+      <button type="button" role="tab" id="crop-cover-code-tab" aria-selected="false" aria-controls="crop-cover-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="crop-cover-preview" aria-labelledby="crop-cover-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="640" data-phone-height="680" data-align="center"><div class="frame"><iframe loading="lazy" title="Minimal Image cropper interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="crop-cover-code" aria-labelledby="crop-cover-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;image-cropper&#47;minimal&#47;</span>crop_cover.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'dart:ui'</span> <span class="hljs-keyword">show</span> ImageByteFormat;
+
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CropCover</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CropCover({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;CropCover&gt; createState() =&gt; _CropCoverState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CropCoverState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CropCover</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> photo = AssetImage(<span class="hljs-string">'assets/photographs/meadow.webp'</span>);
+
+  RawImageCrop? crop;
+  <span class="hljs-built_in">String</span> saved = <span class="hljs-string">'Not saved yet'</span>;
+
+  Future&lt;<span class="hljs-keyword">void</span>&gt; save() <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">final</span> cover = <span class="hljs-keyword">await</span> crop!.toImage(photo, width: <span class="hljs-number">1200</span>);
+    <span class="hljs-keyword">final</span> size = <span class="hljs-string">'<span class="hljs-subst">${cover.width}</span> × <span class="hljs-subst">${cover.height}</span> pixels'</span>;
+    <span class="hljs-keyword">final</span> png = <span class="hljs-keyword">await</span> cover.toByteData(format: ImageByteFormat.png);
+    cover.dispose();
+    <span class="hljs-comment">// Your app uploads the bytes here.</span>
+    <span class="hljs-keyword">final</span> kilobytes = png!.lengthInBytes ~/ <span class="hljs-number">1000</span>;
+    <span class="hljs-keyword">if</span> (mounted) setState(() =&gt; saved = <span class="hljs-string">'Saved: <span class="hljs-subst">$size</span>, <span class="hljs-subst">$kilobytes</span> kB'</span>);
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MinimalImageCropper(
+            image: photo,
+            value: crop,
+            onChanged: (next) =&gt; setState(() =&gt; crop = next),
+            shapes: <span class="hljs-keyword">const</span> [
+              RawImageCropShape.ratio(<span class="hljs-number">16</span>, <span class="hljs-number">9</span>),
+              RawImageCropShape.square(),
+            ],
+          ),
+          MinimalButton(
+            onPressed: crop == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : save,
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Save'</span>),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(saved),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: CropCover()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalImageCropper-class.html">MinimalImageCropper API ↗</a></div>
+  <dl><div><dt><code>image</code></dt><dd>The image.</dd></div><div><dt><code>value</code></dt><dd>The area that is chosen.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new part, also while the image moves, and once as it has loaded when <code>value</code> is null.</dd></div><div><dt><code>shapes</code></dt><dd>The shapes that the area can have: one, or up to four to choose from.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader; &quot;Crop image&quot; when null, in the app&#39;s language.</dd></div></dl>
+</section>

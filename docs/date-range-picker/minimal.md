@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/minimal.md) for a single day.
+- [Month picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/month-picker/minimal.md) for a single month, quarter, year or week.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/minimal.md) for a lowest and a highest number.
 
 Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`. Setup, styles and palettes: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md).
@@ -123,6 +124,62 @@ class _NamedRangesState extends State<NamedRanges> {
 void main() => runApp(
   const MinimalApp(
     home: Center(child: NamedRanges()),
+  ),
+);
+```
+
+## Choose whole months
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+class MonthRange extends StatefulWidget {
+  const MonthRange({super.key});
+  @override
+  State<MonthRange> createState() => _MonthRangeState();
+}
+
+class _MonthRangeState extends State<MonthRange> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  RawDateRange? months;
+
+  String shown(BuildContext context) {
+    final start = months?.start;
+    final end = months?.end;
+    if (start == null || end == null) return 'Choose the first month';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MinimalDateRangePicker(
+            labelText: 'Months',
+            unit: RawCalendarUnit.month,
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: today,
+            value: months,
+            onChanged: (next) => setState(() => months = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const MinimalApp(
+    home: Center(child: MonthRange()),
   ),
 );
 ```

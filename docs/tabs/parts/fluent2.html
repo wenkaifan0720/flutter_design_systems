@@ -10,7 +10,7 @@
     </div>
     <div role="tabpanel" id="draft-sections-preview" aria-labelledby="draft-sections-preview-tab">
     <div class="tools" aria-label="Preview settings">
-      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
       <div class="environment">
         <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
         <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
@@ -56,7 +56,88 @@
     </div>
   </div>
 </section>
+<section class="example" id="document-tabs" data-example="document-tabs">
+  <div class="section-title"><h2>Open, close and move documents</h2><a class="permalink" href="#document-tabs" aria-label="Link to Open, close and move documents">#</a></div>
+  <p>For an app that has several documents open. Press the plus for a new note, close one with its cross, and drag a tab to another place. The widths stay as they are while you close several in a row with the mouse.</p>
+<p>In an app on a computer, Ctrl+Tab goes to the next tab, Ctrl+W closes the open one and Ctrl+T opens a new one. In a browser these keys belong to the browser.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Open, close and move documents example">
+      <button type="button" role="tab" id="document-tabs-preview-tab" aria-selected="true" aria-controls="document-tabs-preview">Preview</button>
+      <button type="button" role="tab" id="document-tabs-code-tab" aria-selected="false" aria-controls="document-tabs-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="document-tabs-preview" aria-labelledby="document-tabs-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Fluent Tabs interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="document-tabs-code" aria-labelledby="document-tabs-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;tabs&#47;fluent2&#47;</span>document_tabs.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DocumentTabs</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> DocumentTabs({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;DocumentTabs&gt; createState() =&gt; _DocumentTabsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_DocumentTabsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">DocumentTabs</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> open = [<span class="hljs-string">'Packing list'</span>, <span class="hljs-string">'Route'</span>, <span class="hljs-string">'Costs'</span>];
+  <span class="hljs-built_in">String</span>? shown = <span class="hljs-string">'Packing list'</span>;
+  <span class="hljs-built_in">int</span> made = <span class="hljs-number">0</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; SizedBox(
+    height: <span class="hljs-number">200</span>,
+    child: Fluent2TabView&lt;<span class="hljs-built_in">String</span>&gt;(
+      semanticLabel: <span class="hljs-string">'Open notes'</span>,
+      tabs: [
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> open)
+          Fluent2TabViewItem(
+            name,
+            name,
+            icon: <span class="hljs-keyword">const</span> Icon(Fluent2Icons.<span class="hljs-built_in">document</span>),
+          ),
+      ],
+      selected: shown,
+      onChanged: (name) =&gt; setState(() =&gt; shown = name),
+      onClose: (name, next) =&gt; setState(() {
+        open.remove(name);
+        shown = next;
+      }),
+      onReorder: (from, to) =&gt;
+          setState(() =&gt; open.insert(to, open.removeAt(from))),
+      onAdd: () =&gt; setState(() {
+        shown = <span class="hljs-string">'Note <span class="hljs-subst">${++made}</span>'</span>;
+        open.add(shown!);
+      }),
+      child: Center(
+        child: Text(shown == <span class="hljs-keyword">null</span> ? <span class="hljs-string">'No note is open.'</span> : <span class="hljs-string">'The note "<span class="hljs-subst">$shown</span>"'</span>),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: DocumentTabs()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2TabList-class.html">Fluent2TabList API ↗</a></div>
   <dl><div><dt><code>tabs</code></dt><dd>The labels.</dd></div><div><dt><code>selected<wbr>Index</code></dt><dd>The index of the selected tab.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the index of the pressed tab; null disables all of them.</dd></div><div><dt><code>vertical</code></dt><dd>Whether the tabs are one below the other.</dd></div><div><dt><code>appearance</code></dt><dd>How the tabs are drawn.</dd></div><div><dt><code>size</code></dt><dd>The size of the tabs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>Fluent2ThemeData<wbr>.tabListTheme</code>.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of Fluent2TabView</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2TabView-class.html">Fluent2TabView API ↗</a></div>
+  <dl><div><dt><code>tabs</code></dt><dd>The tabs in order.</dd></div><div><dt><code>selected</code></dt><dd>The value of the selected tab; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the value of the tab the user selects; null disables the tabs.</dd></div><div><dt><code>on<wbr>Close</code></dt><dd>Called when the user closes the tab of <code>value</code>; null if none can be closed.</dd></div><div><dt><code>on<wbr>Reorder</code></dt><dd>Called when the user has moved a tab: remove it at <code>from</code>, then insert it at <code>to</code>.</dd></div><div><dt><code>on<wbr>Accept</code></dt><dd>Called when the tab of <code>value</code> is put here from another <code>Fluent2TabView</code> in the same <code>RawDragArea</code>: take it out there and insert it at <code>index</code> here.</dd></div><div><dt><code>on<wbr>Add</code></dt><dd>Called when the button after the tabs is pressed, or Ctrl+T, to open a new tab; null for no such button.</dd></div><div><dt><code>equal<wbr>Widths</code></dt><dd>Whether the tabs share the width.</dd></div><div><dt><code>leading</code></dt><dd>Shown before the tabs.</dd></div><div><dt><code>trailing</code></dt><dd>Shown at the end of the row.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name of the tabs for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>Fluent2ComponentThemes<wbr>.tabView</code>, around the whole component; see <code>Fluent2Styled</code>.</dd></div><div><dt><code>child</code></dt><dd>The page of the selected tab, which fills the room under the tabs.</dd></div></dl>
 </section>

@@ -41,7 +41,7 @@
     max: <span class="hljs-number">30</span>,
     step: <span class="hljs-number">.5</span>,
     semanticLabel: <span class="hljs-string">'Thermostat'</span>,
-    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatDecimal(degrees)}</span> °C'</span>,
+    format: (degrees, words) =&gt; <span class="hljs-string">'<span class="hljs-subst">${words.formatFigure(degrees)}</span> °C'</span>,
     onChanged: (next) =&gt; setState(() =&gt; celsius = next),
   );
 }

@@ -312,6 +312,7 @@ function appearanceOptions(option, all = {}) {
     stylePalettes: part('stylePalettes') || {},
     styleColours: part('styleColours') || {},
     adjust: Boolean(part('adjust')),
+    computers: part('computers'),
     pairs: part('stylePairs') || {},
     dark: part('stylesDark') || [],
     darkFoot: part('stylesDarkFoot') || [],

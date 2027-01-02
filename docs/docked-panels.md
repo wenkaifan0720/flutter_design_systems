@@ -1,0 +1,27 @@
+# Docked panels
+
+Docked panels stand side by side, in groups with tabs, and people arrange them as in an editor.
+
+**Use them** for an app that people work in for hours on a wide window, with many things open at once.
+
+**Use instead:**
+
+- [Resizable panels](https://wenkaifan0720.github.io/flutter_design_systems/docs/resizable-panels.md) for two views that stay where they are.
+- [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs.md) for a few views that are always the same.
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet.md) for details that come and go.
+
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/lacquer.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/docked-panels/cupertino.md).
+
+## Arrange the panels
+
+Not in Ant Design: only Minimal has them so far. Resizable panels put two views beside each other.
+
+## Shared behaviour
+
+- **Keyboard and focus.** F6 goes from group to group. The arrow keys go along the tabs, and Enter selects one. Alt+Enter, or Option+Return on a Mac, picks a tab up. The arrow keys take it from place to place, Enter puts it down and Escape puts it back. Delete closes it.
+- **Touch.** Hold a tab for a moment to pick it up. A swipe scrolls the tabs.
+- **Screen readers.** Each tab says which panel it shows, and offers its places as actions, such as "Left of Map".
+- **Narrow windows.** All panels are tabs of one group. With room again they are where they were.
+- **Save and bring back.** `toJson` of the `RawDockLayout` writes down where everything is. A panel that isn't shown keeps its state, and `TickerMode.valuesOf(context).enabled` is false in it, so that it can let go of something large such as a video.
+- **Ask before closing.** `panels` of the old and the next `RawDockLayout` say what is about to close. Keep the old one until people have answered.
+- **Direction and type.** In right-to-left text the first panel is at the right. Tabs grow with larger text.
