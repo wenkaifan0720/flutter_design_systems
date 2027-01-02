@@ -251,16 +251,41 @@ class Pick(unittest.TestCase):
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((len(self.docs), len(self.stint)), jobs, file)
 
-    def test_a_test_of_ui_core_is_read_by_no_other_package(self):
-        read = ci_pick.git('ls-files', '--', *ci_pick.SHARED).splitlines()
-        self.assertIn('packages/ui_core/lib/ui_core.dart', read)
-        self.assertEqual([file for file in read if ci_pick.CORE_ALONE.match(file)], [])
+    def test_a_version_has_one_run_of_everything(self):
+        """Where all but one was green, what follows is that one and what has changed in its own folder, by name."""
+        asked = ['gloss_ui', 'clay_ui', 'civic_ui', 'ui_core', 'ui_core_test']
+        published = {'API docs': True, 'Archives': True}
+        whole = (OLD, dict.fromkeys(asked, True) | {'civic_ui': False} | published)
 
+        def left(runs, files):
+            def same_code(commit, paths):
+                return commit == NEW or not any(file.startswith(path) for file in files for path in paths)
+            with mock.patch.multiple(ci_pick, runs_of_version=lambda: runs, same_code=same_code):
+                return ci_pick.untested(self.repository, asked)
+
+        self.assertEqual(left([whole], []), {'civic_ui'})
+        self.assertEqual(left([whole], ['packages/clay_ui/lib/a.dart']), {'civic_ui', 'clay_ui'})
+        mend = ['packages/ui_core/lib/a.dart']
+        self.assertEqual(left([whole], mend), {'civic_ui', 'ui_core', 'ui_core_test'})
+        again = (NEW, dict.fromkeys(['civic_ui', 'ui_core', 'ui_core_test'], True) | published)
+        self.assertEqual(left([again, whole], mend), set())
+
+    def test_a_run_of_another_version_counts_for_nothing(self):
+        versions = {'HEAD': '3.2.0', NEW: '3.2.0', OLD: '3.1.0'}
+        with mock.patch.multiple(ci_pick, runs=lambda: [(NEW, 1), (OLD, 2)], version_of_core=versions.get,
+                                 jobs_of=lambda run: [{'name': 'gloss_ui', 'conclusion': 'success'}]):
+            self.assertEqual([commit for commit, _ in ci_pick.runs_of_version()], [NEW])
+
+    def test_words_and_pictures_ask_for_no_run(self):
+        read = set(ci_pick.git('ls-files', '--', *ci_pick.reads('packages/gloss_ui')).splitlines())
+        self.assertIn('packages/gloss_ui/lib/gloss_ui.dart', read)
+        self.assertIn('packages/gloss_ui/pubspec.yaml', read)
+        self.assertFalse([file for file in read if file.endswith('.md') or '/screenshots/' in file])
     def test_what_did_not_run_whole_counts_for_no_release(self):
         jobs = {'gloss_ui': True, 'liquid_glass_design_ui (7/10), again': True, 'some tests of clay_ui': True,
                 'civic_ui, short': True, 'API docs': True, 'Archives': True}
         asked = ['gloss_ui', 'liquid_glass_design_ui', 'clay_ui', 'civic_ui']
-        with mock.patch.multiple(ci_pick, runs_with=lambda paths: [(NEW, jobs)], same_code=lambda commit, paths: True):
+        with mock.patch.multiple(ci_pick, runs_of_version=lambda: [(NEW, jobs)], same_code=lambda commit, paths: True):
             self.assertEqual(ci_pick.untested(self.repository, asked), set(asked) - {'gloss_ui'})
 
     def test_a_push_to_main_picks_nothing(self):
@@ -316,13 +341,13 @@ class Pick(unittest.TestCase):
         names = [job['name'] for job in self.ahead('newest')]
         asked = ['gloss_ui', 'ui_core', 'ui_core_test']
         for green in (True, False):
-            weekly = dict.fromkeys(names, green)
+            newest = dict.fromkeys(names, green)
             # A red one brings nothing back, and a green one stands for nothing that has not run.
-            self.assertEqual(self.pick([(NEW, weekly), (OLD, self.all)], {}), [])
+            self.assertEqual(self.pick([(NEW, newest), (OLD, self.all)], {}), [])
             self.assertEqual(self.jobs['ahead'], [])
-            self.assertIn('gloss_ui', self.pick([(NEW, weekly)], {}))
-            for jobs, left in (({**self.all, 'ui_core': True, **weekly}, set()), (weekly, set(asked))):
-                with mock.patch.multiple(ci_pick, runs_with=lambda paths, jobs=jobs: [(NEW, jobs)],
+            self.assertIn('gloss_ui', self.pick([(NEW, newest)], {}))
+            for jobs, left in (({**self.all, 'ui_core': True, **newest}, set()), (newest, set(asked))):
+                with mock.patch.multiple(ci_pick, runs_of_version=lambda jobs=jobs: [(NEW, jobs)],
                                          same_code=lambda commit, paths: True):
                     self.assertEqual(ci_pick.untested(self.repository, asked), left)
 

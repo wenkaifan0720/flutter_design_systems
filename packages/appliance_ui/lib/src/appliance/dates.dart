@@ -199,7 +199,7 @@ class _NameKey extends StatelessWidget {
   }
 }
 
-/// The face of a key that is flat on the panel until it is pressed, with [ink] on
+/// The surface of a key that is flat on the panel until it is pressed, with [ink] on
 /// it.
 ApplianceSurfaceDecoration _keyFace(
   BuildContext context,

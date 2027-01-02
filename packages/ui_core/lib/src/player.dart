@@ -17,6 +17,7 @@ import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
 import 'internal/key_owner.dart';
 import 'internal/open_surfaces.dart';
+import 'internal/overlay_order.dart';
 import 'internal/page_in_use.dart';
 import 'internal/slider_track.dart';
 import 'localizations.dart';
@@ -935,7 +936,6 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
 
   // The picture with its controls, here or filling the window.
   final _area = GlobalKey();
-  final _hole = GlobalKey();
   final _fullScreen = OverlayPortalController(debugLabel: 'RawPlayerControls');
   late final _back = RawBackHold(() => _fill(false));
   VoidCallback? _stopHearing;
@@ -1640,6 +1640,7 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
       _place =
           (_area.currentContext?.findRenderObject() as RenderBox?)?.size ??
           Size.zero;
+      _standInForPage();
       _fullScreen.show();
       _back.hold(ModalRoute.of(context));
       _stopHearing = BrowserFullScreen.hear(() => _fill(false));
@@ -1653,16 +1654,17 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
     _wake();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_isFull) _standInForPage();
       if (!_node.hasFocus) _node.requestFocus();
     });
     widget.onFullScreenChanged?.call(full);
   }
 
   // A screen reader reads what fills the window as a part of its place on the
-  // page. The page is hidden from it now, so this holds the place.
+  // page. The page is hidden from it now, so this holds the place, from the same
+  // frame on: with a later one the picture would move to it in what the reader
+  // hears ([losesWhatMoves]).
   void _standInForPage() {
-    final place = _hole.currentContext;
+    final place = _area.currentContext;
     if (place == null || _standIn != null) return;
     Object? identifier;
     place.visitAncestorElements((element) {
@@ -1683,7 +1685,6 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
       ),
     );
     Overlay.of(context, rootOverlay: true).insert(_standIn!);
-    setState(() {});
   }
 
   void _removeStandIn() {
@@ -1708,15 +1709,17 @@ class _RawPlayerControlsState extends State<RawPlayerControls> {
         overlayLocation: OverlayChildLocation.rootOverlay,
         overlayChildBuilder: (context) => BlockSemantics(
           blocking: _standIn != null,
-          child: FocusScope(
-            debugLabel: 'RawPlayerControls full screen',
-            child: ColoredBox(
-              color: const Color(0xFF000000),
-              child: Overlay.wrap(child: area),
+          child: HeardWhenMoved(
+            child: FocusScope(
+              debugLabel: 'RawPlayerControls full screen',
+              child: ColoredBox(
+                color: const Color(0xFF000000),
+                child: Overlay.wrap(child: area),
+              ),
             ),
           ),
         ),
-        child: _isFull ? SizedBox.fromSize(key: _hole, size: _place) : area,
+        child: _isFull ? SizedBox.fromSize(size: _place) : area,
       ),
     );
   }

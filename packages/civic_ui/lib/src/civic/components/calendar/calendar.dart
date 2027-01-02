@@ -455,7 +455,7 @@ class _NameButton extends StatelessWidget {
   }
 }
 
-/// The ground of a day, a week, a month, a quarter or a year.
+/// The background of a day, a week, a month, a quarter or a year.
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.day,
@@ -472,7 +472,7 @@ class _Cell extends StatelessWidget {
   /// What stands on it, in the given colour; `focus` is from 0 to 1.
   final Widget Function(BuildContext context, Color ink, double focus) builder;
 
-  /// Whether it is a day on the ground of its week.
+  /// Whether it is a day on the background of its week.
   final bool isInBlock;
 
   @override

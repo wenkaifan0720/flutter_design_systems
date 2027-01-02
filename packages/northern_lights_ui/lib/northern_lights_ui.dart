@@ -59,7 +59,11 @@ export 'src/parts/contents.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart'
-    show AuroraDateField, AuroraTimeField, AuroraTimeOfDay, AuroraTimeRangePicker;
+    show
+        AuroraDateField,
+        AuroraTimeField,
+        AuroraTimeOfDay,
+        AuroraTimeRangePicker;
 export 'src/parts/date_picker.dart';
 export 'src/parts/description_list.dart';
 export 'src/parts/dialog.dart';

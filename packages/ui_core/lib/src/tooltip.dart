@@ -17,6 +17,7 @@ import 'internal/anchor_open.dart';
 import 'internal/cell_reason.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/focus_visible.dart';
+import 'internal/overlay_order.dart';
 import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
 import 'internal/screen_part.dart';
@@ -465,7 +466,7 @@ class _RawTooltipContentState extends State<RawTooltipContent> {
   }
 
   @override
-  Widget build(BuildContext context) => _shown;
+  Widget build(BuildContext context) => HeardWhenMoved(child: _shown);
 }
 
 /// Places the tooltip that [builder] builds and tells it which side it opened

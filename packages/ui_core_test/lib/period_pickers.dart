@@ -60,9 +60,8 @@ typedef TimeRangePickerCase = ({
   ValueChanged<RawTimeRange?> onChanged,
 });
 
-/// Tests the weeks, months, quarters and years of a [picker] and, if given, of a [rangePicker]: what a press gives, the way
-/// from the days over the months to the years, the keyboard, and the room on a phone with large text, also from right to
-/// left.
+/// Tests the weeks, months, quarters and years of a [picker] and, if given, of a [rangePicker]: what a press gives, the
+/// way over the months to the years, the keyboard, and a phone with large text, also from right to left.
 ///
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
