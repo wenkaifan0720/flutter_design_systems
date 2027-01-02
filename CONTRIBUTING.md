@@ -35,10 +35,11 @@ gh workflow run ci.yaml --ref my-branch -f packages=untested
 ```
 
 `untested` runs what has not passed yet with the code it has now, and what was red the last time. The summary of the run
-names what it leaves out. `all` runs everything, and a release waits for it. Names such as `gloss_ui,clay_ui` run those
-packages alone. `newest` runs every design system's shared checks on Flutter's latest stable, and those of three on its
-beta, as every week: it tells what a new Flutter breaks, and counts for nothing else. `tool/ci_pick.py` says at its head
-how each of them picks.
+names what it leaves out. Names such as `gloss_ui,clay_ui` run those packages alone. `all` runs everything: once for a
+version of `ui_core`, on the commit that closes it. What is red there is mended and runs again by its name; the release
+takes the other packages as tested as long as their own folders stay the same. `newest` runs every design system's shared
+checks on Flutter's latest stable, and those of three on its beta: it tells what a new Flutter breaks, and counts for
+nothing else. Nothing runs by the clock. `tool/ci_pick.py` says at its head how each of them picks.
 
 No test tells these with a new Flutter, so look at them by hand:
 
@@ -67,7 +68,7 @@ CI also runs:
   early: Direct3D's compiler on Windows takes seconds over those, or ends the app;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;
-- `tool/raw_canary` on Flutter's beta and master, every week and whenever `ui_core` changes. After adding a Raw
+- `tool/raw_canary` on Flutter's beta and master, whenever `ui_core` runs. After adding a Raw
   type to `ui_core`, run `bash tool/raw_canary/generate.sh` and commit its list.
 
 ## The tools

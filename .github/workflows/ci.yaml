@@ -2,31 +2,27 @@ name: ci
 
 # CI tests what a change can break; tool/ci_pick.py picks it, and says how. The release of one package waits for the run with
 # its name, which tests that one, its edition of Stint and its pages; that of ui_core for packages=all, which tests
-# everything. On the way there packages=untested tests what has not passed yet, and so does every night (nightly.yaml).
+# everything: once, on the commit that closes the version. What is red there runs again by its name. Nothing runs by the clock.
 # A push to main has passed in one of these or as a pull request, so only the jobs for which nothing is picked run there.
 # Each package runs as a job of its own, in parallel; so does each tool under tool/ and the skill's samples
-# (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core changes, the Raw-name canary runs
-# on Flutter's beta and master. Every week, too, every design system's shared checks run on Flutter's latest stable, and
-# those of three on its beta.
+# (tool/skill_evals/samples, job ui_core_design_system). With ui_core the Raw-name canary runs on Flutter's beta and master.
 run-name: "${{ github.event_name == 'workflow_dispatch' && format('ci: {0}', inputs.packages) || '' }}"
 on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, as before a release; untested, what has not passed yet with its code or was red; or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint, newest the shared checks on Flutter's latest stable and beta"
-        default: all
+        description: "untested, what has not passed yet with its code or was red; all, once for a version, on the commit that closes it; or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint, newest the shared checks on Flutter's latest stable and beta"
+        default: untested
 
 permissions:
   contents: read
   actions: read
 
 # A pull request's runs share a group, a newer push cancelling the older. Every other run (a push to main, a dispatch,
-# the weekly canary) has a group of its own, so it never cancels another: a release waits on its own run.
+# one by hand) has a group of its own, so it never cancels another: a release waits on its own run.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -194,7 +190,6 @@ jobs:
   format:
     # The packages and the tools as dart format writes them. site/ joins once it is formatted.
     name: Format
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,7 +207,6 @@ jobs:
     # The examples in the packages' doc comments, READMEs and guides compile as a reader would paste them, and the members
     # their sentences name exist (tool/doc_examples.dart). All packages in one go, as one analysis reads them.
     name: Examples in the docs, public API
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -267,11 +261,11 @@ jobs:
   previews:
     # The browser checks of the site (site/tool); each says at its head what it looks for. tool/ci_pick.py deals them out: the
     # examples of all design systems in shares, the pages in shares, and the rest; or, for a change to a few design systems,
-    # their examples and pages together. Once a week a frame of Stint is counted in every preset.
+    # their examples and pages together.
     name: Docs ${{ matrix.name }}
     needs: [changes, site]
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'schedule' && 100 || 30 }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -302,7 +296,7 @@ jobs:
         run: node site/tool/menu_roles_test.mjs ${{ matrix.examples }}
       - name: Stint takes a phone's browser little to draw
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
-        run: node site/tool/drawing_cost_test.mjs ${{ matrix.examples }} ${{ github.event_name == 'schedule' && '--presets' || '' }}
+        run: node site/tool/drawing_cost_test.mjs ${{ matrix.examples }}
       - name: Every page keeps its rows at every width
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.pages }}
         run: node site/tool/page_layout_test.mjs ${{ matrix.pages }}
@@ -327,7 +321,7 @@ jobs:
   webkit:
     # What Liquid Glass sets between Flutter and WebGL in Safari and Chrome while it has its shaders made
     # (programs_ahead.js): WebGL answers and draws as without it, and so does the package's example. On Flutter's latest
-    # stable too once a week and before a release (tool/ci_pick.py), as it stands on how the engine draws: the test says
+    # stable too before a release (tool/ci_pick.py), as it stands on how the engine draws: the test says
     # when a new Flutter doesn't fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader
     # beside the page.
     name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
@@ -373,8 +367,7 @@ jobs:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
     # site examples' tests (site/tool/stint_gate.sh). Like the previews it runs on the packages in this commit while any
     # of them has a version pub.dev doesn't, and otherwise on the released ones, and when they do: when site/ or this
-    # workflow changes, by hand, and weekly, which also catches a release that breaks an edition. Its parts run side by
-    # side; a share's last number is how many shares there are.
+    # workflow changes, and by hand. Its parts run side by side; a share's last number is how many shares there are.
     name: Stint, ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.stint != '[]'
@@ -398,7 +391,6 @@ jobs:
     # Names from the repository's private working history stay out of what the core packages publish and the root
     # docs (tool/internal_words.sh lists them), and the README's numbers are those of packages/ (tool/readme_counts.sh).
     name: Internal names
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -420,7 +412,6 @@ jobs:
     # look and ui_core, and a look's example carries what it used of them as code to copy. Carries W2's look-deps guard
     # (dependencies, lib/), widened to every pubspec section, the tests, the examples and the tools.
     name: No discontinued packages
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -482,7 +473,7 @@ jobs:
     # or cupertino_ui makes an app that imports both ambiguous (tool/raw_canary).
     name: Raw names (Flutter ${{ matrix.channel }})
     needs: changes
-    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, '"package":"ui_core"')
+    if: contains(needs.changes.outputs.packages, '"package":"ui_core"')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -506,7 +497,7 @@ jobs:
 
   latest:
     # The core packages on Flutter's latest stable as well: a new stable once broke ui_core (0.2.1 on 3.50), so a break
-    # shows here before an app meets it. The design systems follow once a week, below.
+    # shows here before an app meets it. The design systems follow by hand, below.
     name: ${{ matrix.package }} (latest stable)
     needs: changes
     if: contains(needs.changes.outputs.packages, '"package":"ui_core"') || contains(needs.changes.outputs.packages, '"package":"ui_core_test"')
@@ -531,7 +522,7 @@ jobs:
   ahead:
     # What a newer Flutter breaks in the design systems, before their apps meet it: the tests of each that call a check of
     # ui_core_test, and those of ui_core and ui_core_test, on the latest stable; on the beta these two and three design systems
-    # that stand for all. Every week, and by hand with packages=newest. Several packages to a job, each a run of its own, and
+    # that stand for all. By hand with packages=newest. Several packages to a job, each a run of its own, and
     # each that is red named with its Flutter. No release looks at these jobs (tool/ci_pick.py).
     name: ${{ matrix.name }}
     needs: changes
