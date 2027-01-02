@@ -293,7 +293,10 @@ class Pick(unittest.TestCase):
                 packages = [run.split(' ')[0] for run in job['runs'].split('\n')]
                 self.assertEqual(job['name'], f"Flutter {flutter}: {', '.join(packages)}")
                 runs |= {run.split(' ')[0]: run.split(' ')[1:] for run in job['runs'].split('\n')}
-            self.assertEqual(set(runs), systems | {'ui_core', 'ui_core_test'})
+            everything = systems | {'ui_core', 'ui_core_test'}
+            self.assertLessEqual(everything, set(runs))
+            # The rest are packages that the documentation doesn't have yet.
+            self.assertLessEqual(set(runs) - everything, set(self.repository.folders) - set(self.repository.systems.values()))
             self.assertEqual((runs['ui_core'], runs['ui_core_test']), ([], []))
             for system in systems:
                 option, files = runs[system]
