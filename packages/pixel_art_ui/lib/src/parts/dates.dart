@@ -517,15 +517,20 @@ class _MonthName extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final name = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: grid.art(2),
-        vertical: grid.art(1),
-      ),
-      child: pixelLabel(
-        Text(label),
-        style: theme.textTheme.body,
-        color: c.text,
-        maxLines: maxLines,
+      padding: EdgeInsets.symmetric(horizontal: grid.art(2)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: grid.art(16)),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: pixelLabel(
+            Text(label),
+            style: theme.textTheme.body,
+            color: c.text,
+            maxLines: maxLines,
+          ),
+        ),
       ),
     );
     if (onPressed == null) return name;
