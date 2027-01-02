@@ -416,7 +416,7 @@ def runs():
 
 @functools.cache
 def version_of_core(commit):
-    return re.search(r'^version: *(\S+)', git('show', f'{commit}:packages/ui_core/pubspec.yaml'), flags=re.M)[1]
+    return re.search(r'^version: *(\d+\.\d+)', git('show', f'{commit}:packages/ui_core/pubspec.yaml'), flags=re.M)[1]
 
 
 def runs_of_version():
