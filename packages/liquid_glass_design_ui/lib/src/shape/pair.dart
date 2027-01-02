@@ -4,6 +4,8 @@ library;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'figure.dart';
 import 'trace.dart';
 
@@ -140,12 +142,20 @@ Way _leastWay(Float64List from, Ring to) {
   ];
 }
 
+/// How many ways had to be found afresh.
+@visibleForTesting
+int matches = 0;
+
 /// The way on which as much as can be stays where it is, and the line stays calm,
 /// of those on which it crosses itself the least.
 ///
 /// A stretch that only one of the two has goes into a point or comes out of one,
 /// as the lower side of a bar does whose stem moves from one end to the other.
 Way calmWay(Float64List from, Ring to) {
+  assert(() {
+    matches++;
+    return true;
+  }());
   const n = 96;
   final p = _unitOf(spread(from, n)), q = _unitOf(spread(to.places, n));
   final u = _steps(p), v = _steps(q);

@@ -742,7 +742,7 @@ mixin GlassShapeBox on RenderBox {
       Offset((size.width - content.size.width) * motion.anchor, 0);
 
   List<_Drawing> _drawings(ShapeContent content) {
-    final dpr = glass.dpr, flow = motion.flow, veils = motion.veils;
+    final dpr = glass.dpr, flow = motion.moving, veils = motion.veils;
     if (flow == null && veils.isEmpty) {
       _room = null;
       return [
@@ -888,7 +888,7 @@ mixin GlassShapeBox on RenderBox {
       bounds,
       Paint()..colorFilter = ColorFilter.mode(fill, BlendMode.srcIn),
     );
-    if (motion.flow case final flow?) {
+    if (motion.moving case final flow?) {
       at(content, () => drawn(content, flow));
     } else if (motion.veils.isEmpty) {
       at(content, () => content.paint(canvas));

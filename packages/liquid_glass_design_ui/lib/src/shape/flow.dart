@@ -489,8 +489,8 @@ class _Body {
     return body;
   }
 
-  void send(Piece piece, Offset place, double size) {
-    outer.send(piece.outer, place, size);
+  Iterable<void Function()> send(Piece piece, Offset place, double size) sync* {
+    yield () => outer.send(piece.outer, place, size);
     // The holes nearest to each other belong together.
     final free = [...holes.where((hole) => hole.isOpen)];
     final left = [...piece.holes];
@@ -514,9 +514,8 @@ class _Body {
       // One that grows waits until there is room for it around it.
       final grows =
           becomes.area.abs() * size * size > near.line.area.abs() * 1.1;
-      near
-        ..full = near.share == 1 ? 0 : becomes.area.abs() * size * size
-        ..line.send(becomes, place, size, wait: grows ? .08 : 0);
+      near.full = near.share == 1 ? 0 : becomes.area.abs() * size * size;
+      yield () => near.line.send(becomes, place, size, wait: grows ? .08 : 0);
     }
     for (final ring in left) {
       holes.add(_Hole(unit)..open(ring, place, size, wait: .05));
@@ -593,19 +592,42 @@ class ShapeFlow {
   /// How high the shapes are, as a font size is.
   final double unit;
 
-  /// Whether each part is simple enough to pair in one frame.
-  static bool canPair(List<Placed>? from, List<Placed> to, ShapeFlow? moving) {
+  /// Whether the outlines can flow into one another.
+  static bool canPair(
+    List<Placed>? from,
+    List<Placed> to,
+    ShapeFlow? moving, {
+    List<int?>? becomes,
+  }) {
     bool tooMuch(Placed shape) => shape.figure == Figure.untraced;
     if (to.any(tooMuch) || from != null && from.any(tooMuch)) return false;
     // A change can catch pieces still on their way into each other.
     if (moving == null) return true;
+    // Lines on their way have to turn round within one frame. Twelve are a price whose digits all change.
+    var left = 12;
     for (final room in moving._rooms) {
       if (room.owner < 0) continue;
-      var lines = 0;
+      var lines = 0, bodies = 0;
       for (final body in room.bodies) {
         lines += 1 + body.holes.length;
         if (lines > Figure.mostLines) return false;
+        if (body.outer.ring != null) bodies++;
       }
+      final i = becomes?[room.owner];
+      if (i == null || identical(room.shape, to[i].figure)) continue;
+      final pieces = to[i].figure.pieces;
+      if (bodies == 0 || pieces.isEmpty) continue;
+      // Count the side with more pieces. Each of them may need a way.
+      if (bodies > pieces.length) {
+        left -= lines;
+      } else {
+        final ends = pieces.fold<int>(
+          0,
+          (n, piece) => n + 1 + piece.holes.length,
+        );
+        left -= bodies == pieces.length ? math.min(lines, ends) : ends;
+      }
+      if (left < 0) return false;
     }
     return true;
   }
@@ -755,25 +777,35 @@ class ShapeFlow {
   /// null for one that goes. What goes closes where it is, what comes opens where
   /// it belongs, and the others make room.
   void aim(List<Placed> shapes, List<int?> becomes) {
-    _interrupted = !_isSettled;
-    _isSettled = false;
-    _waited = -.03;
-    final stays = <int, _Room>{}, goes = <_Room>[];
-    for (final room in _rooms.where((room) => room.to[3] == 1)) {
-      final to = room.owner < becomes.length ? becomes[room.owner] : null;
-      to == null ? goes.add(room) : stays[to] = room;
+    for (final match in turns(shapes, becomes)) {
+      match();
     }
+  }
+
+  /// As [aim], one line after another. Each has to be done before the next is asked for, and the flow isn't to be shown before the last.
+  Iterable<void Function()> turns(
+    List<Placed> shapes,
+    List<int?> becomes,
+  ) sync* {
+    _interrupted = !_isSettled;
+    _waited = -.03;
     final order = [..._rooms.where((room) => room.to[3] == 1)];
+    int? next(_Room room) =>
+        room.owner < becomes.length ? becomes[room.owner] : null;
+    final stays = {
+      for (final room in order)
+        if (next(room) case final i?) i: room,
+    };
     // Before any of them is sent on its way: a new one opens at the end of the
     // one before it.
     final comes = <_Room>[];
+    (int, _Room)? before;
     for (final (i, shape) in shapes.indexed) {
-      if (stays.containsKey(i)) continue;
+      if (stays[i] case final near?) {
+        before = (i, near);
+        continue;
+      }
       final room = _full(i, shape);
-      final before = [
-        for (var k = i - 1; k >= 0; k--)
-          if (stays[k] case final near?) (k, near),
-      ].firstOrNull;
       final after = before == null ? order.firstOrNull : null;
       if (before case (final k, final near) when _isBeside(shapes[k], shape)) {
         final isRight = shape.at.dx >= shapes[k].at.dx;
@@ -798,14 +830,12 @@ class ShapeFlow {
       comes.add(room);
     }
     // One that goes closes at the start of the one after it.
-    for (final room in goes) {
-      final at = order.indexOf(room);
-      final after = [
-        for (final near in order.skip(at + 1))
-          if (stays.entries.where((e) => e.value == near).firstOrNull
-              case final to?)
-            (near, shapes[to.key]),
-      ].firstOrNull;
+    (_Room, Placed)? after;
+    for (final room in order.reversed) {
+      if (next(room) case final i?) {
+        after = (room, shapes[i]);
+        continue;
+      }
       if (after case (final near, final shape)
           when (near.now[1] - room.now[1]).abs() < unit / 2) {
         final isLeft = room.now[0] <= near.now[0];
@@ -818,11 +848,9 @@ class ShapeFlow {
         room.aim(room.at + Offset(room.wide / 2, 0), 0, 0);
       }
       room.owner = -1;
-    }
-    for (final room in goes) {
       room.still = null;
     }
-    stays.forEach((i, room) {
+    for (final MapEntry(key: i, value: room) in stays.entries) {
       final shape = shapes[i];
       // What is the same after it as before takes no part in it, and only moves.
       if (identical(room.still ?? _arrived(room), shape.figure)) {
@@ -830,7 +858,7 @@ class ShapeFlow {
           ..owner = i
           ..still = shape.figure
           ..aim(shape.at, shape.wide, 1);
-        return;
+        continue;
       }
       room.still = null;
       // One that was on its way into another goes along again. Left alone, it would
@@ -858,7 +886,7 @@ class ShapeFlow {
             ..speed[3] = 0;
         }
       } else {
-        _share(room.bodies, own, (
+        yield* _share(room.bodies, own, (
           figure: shape.figure,
           at: Offset.zero,
           size: shape.size,
@@ -870,9 +898,10 @@ class ShapeFlow {
         ..shape = shape.figure
         ..middle = _middleOf(shape)
         ..aim(shape.at, shape.wide, 1);
-    });
+    }
     _rooms.addAll(comes);
     _far = _left = _measure();
+    _isSettled = false;
   }
 
   // The shape in [room] if that has come to rest before the others, and lies down
@@ -911,7 +940,7 @@ class ShapeFlow {
   static bool _isDrop(double area, double of) => area.abs() < of.abs() * .4;
 
   // [body] becomes the same as [piece], and is that then.
-  void _join(_Body body, Piece piece, Placed shape) {
+  Iterable<void Function()> _join(_Body body, Piece piece, Placed shape) sync* {
     final size = shape.size;
     if (_isDrop(body.outer.area, piece.outer.area * size * size)) {
       final line = piece.outer.places;
@@ -922,9 +951,8 @@ class ShapeFlow {
         ]),
       );
     } else {
-      body
-        ..isLeaving = true
-        ..send(piece, shape.at, size);
+      body.isLeaving = true;
+      yield* body.send(piece, shape.at, size);
     }
   }
 
@@ -937,7 +965,11 @@ class ShapeFlow {
 
   // The pieces of one shape become those of another: each the one that is nearest
   // and most like it, as both shapes lie on each other.
-  void _share(List<_Body> all, List<_Body> own, Placed shape) {
+  Iterable<void Function()> _share(
+    List<_Body> all,
+    List<_Body> own,
+    Placed shape,
+  ) sync* {
     final pieces = [...shape.figure.pieces];
     Rect? from, to;
     Rect box(Float64List line) {
@@ -1024,11 +1056,13 @@ class ShapeFlow {
       sent.add(copy);
       was[piece] = copy;
     }
-    was.forEach((piece, body) => body.send(piece, shape.at, shape.size));
+    for (final MapEntry(key: piece, value: body) in was.entries) {
+      yield* body.send(piece, shape.at, shape.size);
+    }
     // One too many goes into the nearest.
     for (final (_, body, piece) in ways) {
       if (!sent.add(body)) continue;
-      _join(body, piece, shape);
+      yield* _join(body, piece, shape);
     }
   }
 

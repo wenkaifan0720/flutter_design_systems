@@ -88,10 +88,13 @@ class ShapeMotion extends ChangeNotifier {
   @visibleForTesting
   int get kept => _all.length;
 
-  /// The flow, if there is one. Its places go from [anchor].
+  /// The flow, at rest while it finds its ways, then on its way from [anchor].
   ShapeFlow? get flow => _flow;
   ShapeFlow? _flow;
-  List<String> _parts = const [];
+  bool _matching = false;
+
+  /// Only a flow that has set out can be drawn in place of the old picture.
+  ShapeFlow? get moving => _matching ? null : _flow;
 
   /// What fades, or stays while something fades.
   List<ShapeVeil> get veils => _veils;
@@ -133,6 +136,10 @@ class ShapeMotion extends ChangeNotifier {
   }) {
     final pending = _next;
     if (pending != null) PictureReader.cancel(pending);
+    if (_matching) {
+      _matching = false;
+      _flow = null;
+    }
     if (next == null) return _jump(null, anchor);
     _all.add(next);
     final now = _now;
@@ -172,6 +179,7 @@ class ShapeMotion extends ChangeNotifier {
 
   void _jump(ShapeContent? next, double anchor) {
     _ticker.stop();
+    _matching = false;
     _now = next;
     _next = _flow = _later = _late = null;
     _veils = const [];
@@ -208,25 +216,40 @@ class ShapeMotion extends ChangeNotifier {
         if (_flow == null) now.figures(anchor, next),
         next.figures(anchor, next),
       ], eagerError: true);
+      if (!isWanted()) return;
+      // The pictures have come. Even a long text can take its turns.
+      _late = null;
       final to = both.last, places = both.length == 2 ? both.first : null;
       // One that changes all the time isn't paired anew for each frame.
       while (isWanted() && _flow != null && _since < _interval) {
         await SchedulerBinding.instance.endOfFrame;
       }
-      await Turns.room();
+      await Turns.room(isWanted);
       if (!isWanted()) return;
-      if (!ShapeFlow.canPair(places, to, _flow)) {
+      final moving = _flow;
+      final pairs = Turns.run(() => pairParts(now.parts, next.parts));
+      if (!ShapeFlow.canPair(
+        places,
+        to,
+        moving,
+        becomes: Turns.hasFrames ? pairs : null,
+      )) {
         return _fade(next, time ?? _fades, curve, anchor);
       }
-      if (_flow == null && places == null) {
+      if (moving == null && places == null) {
         // The last tick drew the shape before this one.
         _jump(next, anchor);
         return notifyListeners();
       }
       final flow = _flow ??= ShapeFlow(now.em)..put(places!);
-      if (places != null) _parts = now.parts;
-      Turns.run(() => flow.aim(to, pairParts(_parts, next.parts)));
-      _parts = next.parts;
+      if (moving == null && Turns.hasFrames) {
+        _matching = true;
+        await Turns.each(flow.turns(to, pairs), isWanted);
+        if (!isWanted()) return;
+        _matching = false;
+      } else {
+        Turns.run(() => flow.aim(to, pairs));
+      }
       _begin(next, time, curve, anchor);
     } on PictureSkipped {
       if (isWanted()) _fade(next, time ?? _fades, curve, anchor);
@@ -347,6 +370,8 @@ class ShapeMotion extends ChangeNotifier {
     }
     _waited += dt;
     if (_late case final late? when _waited >= 1) late();
+    // The old picture stands until all the lines can set out together.
+    if (_next != null && moving == null && _veils.isEmpty) return;
     final time = _time, content = _now!;
     // Along a curve, a flow goes as far as its springs take it in that share of
     // their time.

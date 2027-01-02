@@ -69,9 +69,17 @@ abstract final class Turns {
   static final _spent = Stopwatch();
   static Duration? _frame;
 
+  /// How much of a frame such work may take before the rest waits for the next one. The page around it has the other three quarters.
+  @visibleForTesting
+  static var most = const Duration(milliseconds: 4);
+
   /// Whether it goes on at once: for a test that shows no frames.
   @visibleForTesting
   static var isAlone = false;
+
+  /// Whether there are frames to share the work among.
+  static bool get hasFrames =>
+      !isAlone && SchedulerBinding.instance.framesEnabled;
 
   /// Does [work], which takes some milliseconds, when the frame has room for it.
   static Future<T> take<T>(T Function() work) async {
@@ -79,27 +87,43 @@ abstract final class Turns {
     return run(work);
   }
 
-  /// Ends when the frame has room.
-  static Future<void> room() async {
+  static bool get _full {
     final binding = SchedulerBinding.instance;
-    while (true) {
-      if (_frame != binding.currentSystemFrameTimeStamp) {
-        _frame = binding.currentSystemFrameTimeStamp;
-        _spent.reset();
-      }
-      if (_spent.elapsedMilliseconds < 3) return;
-      // Where nothing draws there is no next frame.
-      if (isAlone || !binding.framesEnabled) return _spent.reset();
-      await binding.endOfFrame;
+    if (_frame != binding.currentSystemFrameTimeStamp) {
+      _frame = binding.currentSystemFrameTimeStamp;
+      _spent.reset();
+    }
+    return hasFrames && _spent.elapsed > most;
+  }
+
+  /// Ends when the frame has room.
+  static Future<void> room([bool Function()? wanted]) async {
+    while (_full && (wanted == null || wanted())) {
+      await SchedulerBinding.instance.endOfFrame;
+    }
+  }
+
+  /// Does one after another of [works] when a frame has room for it, as long as it is [wanted].
+  static Future<void> each(
+    Iterable<void Function()> works,
+    bool Function() wanted,
+  ) async {
+    final left = works.iterator;
+    while (run(left.moveNext)) {
+      await room(wanted);
+      if (!wanted()) return;
+      run(left.current);
     }
   }
 
   /// Does [work] now.
   static T run<T>(T Function() work) {
     _spent.start();
-    final done = work();
-    _spent.stop();
-    return done;
+    try {
+      return work();
+    } finally {
+      _spent.stop();
+    }
   }
 }
 
