@@ -283,8 +283,9 @@ class _Mac implements MacElements {
     filled.add(text);
     final node = _all.keys.where((node) => _all[node] == element).first;
     final hasKeyboard = node.flagsCollection.isFocused == ui.Tristate.isTrue;
-    if (element == _all[client] && (hasKeyboard || _isTyping))
+    if (element == _all[client] && (hasKeyboard || _isTyping)) {
       filledTyped = true;
+    }
     (element as _Element).text = text;
   }
 
@@ -1081,9 +1082,10 @@ void main() {
     // As many parts as before, and others.
     await tester.pumpWidget(page(['Keep', 'Move']));
     await tab(tester);
+    await _rest(tester, 1000);
     expect(mac.take(), isEmpty);
     mac.catchUp();
-    await _rest(tester);
+    await _rest(tester, 9000);
     expect(mac.take(), isEmpty, reason: 'it is too late for that');
   });
 
@@ -1632,6 +1634,79 @@ void main() {
       again.dispose();
       await tester.pump();
     }, hasReader: false);
+
+    test('however long the system takes', (tester) async {
+      await tester.pumpWidget(
+        page([_field('Title'), _button('Save'), _field('City')]),
+      );
+      await _rest(tester);
+      await tab(tester);
+      expect(mac.answered, 'Title');
+      // A Mac that is busy has the new elements a second later.
+      mac.keepsUp = false;
+      await tester.pumpWidget(
+        page([
+          _field('Title'),
+          _button('Save'),
+          _field('City'),
+          _button('Send'),
+        ]),
+      );
+      await tab(tester);
+      await _rest(tester, 1000);
+      expect(mac.said, isNull);
+      mac.catchUp();
+      await _rest(tester, 2500);
+      expect(mac.answered, 'Save');
+      expect(mac.names, containsAll(['Title', 'City']));
+    });
+
+    test('and with the name of each field, if it takes long', (tester) async {
+      await tester.pumpWidget(
+        page([_field('Title', controller: text('fig')), _field('City')]),
+      );
+      await _rest(tester);
+      await tab(tester);
+      mac.came();
+      await tab(tester);
+      mac.came();
+      mac.keepsUp = false;
+      await tester.pumpWidget(
+        page([
+          _field('Title', controller: text('plum')),
+          _field('City'),
+          _button('Send'),
+        ]),
+      );
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await _rest(tester, 1000);
+      mac.catchUp();
+      await _rest(tester, 2500);
+      expect(mac.answered, 'Title');
+      expect(mac.elementOf('Title').text, 'plum');
+      expect(mac.names, ['Title', 'City']);
+    });
+
+    // As a text field of the system's gives the keyboard to another view.
+    test('though nothing of Flutter\'s has it for a moment', (tester) async {
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      // At any moment of the first third of a second.
+      for (var at = 0; at < 320; at += 3) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        for (var i = 0; i < at; i++) {
+          await tester.pump(const Duration(milliseconds: 1));
+        }
+        mac.view = null;
+        await tester.pump(const Duration(milliseconds: 3));
+        mac.view = 'The first';
+        await _rest(tester, 600);
+        expect(mac.answered, at.isEven ? 'Save' : 'Send', reason: '$at ms');
+      }
+    });
 
     // The system has no answer of its own then.
     test('in a window that opens once another one has said it', (tester) async {
