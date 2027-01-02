@@ -4,7 +4,6 @@ import 'package:ant_design_ui/src/parts/date_picker.dart' show AntTimeColumns;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawDateRange;
 import 'package:ui_core_test/period_pickers.dart';
 
 void main() {

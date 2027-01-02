@@ -1,6 +1,5 @@
 // Ranges with a name in the date range picker: "Last 7 days".
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 
 void main() => testNamedDateRanges(

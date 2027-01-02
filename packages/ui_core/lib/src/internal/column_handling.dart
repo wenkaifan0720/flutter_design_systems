@@ -409,8 +409,9 @@ mixin ColumnHandling<W extends StatefulWidget>
     onLayoutChanged?.call(model.told);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && !_held)
+        if (mounted && !_held) {
           model.set(columns, layout, zones: zones, gives: gives);
+        }
       })
       ..ensureVisualUpdate();
   }

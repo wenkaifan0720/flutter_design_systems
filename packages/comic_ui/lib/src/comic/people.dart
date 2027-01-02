@@ -162,7 +162,7 @@ class ComicPerson extends StatelessWidget {
             initials == null
                 ? '?'
                 : [
-                    for (final letter in initials!.characters)
+                    for (final letter in initials!.characters.toList())
                       upperCaseFor(
                         letter,
                         Localizations.maybeLocaleOf(context),

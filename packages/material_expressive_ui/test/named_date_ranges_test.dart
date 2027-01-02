@@ -1,7 +1,6 @@
 // Ranges with a name in the date range picker: "Last 7 days".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 
 Widget _app(Widget child, TextDirection direction) => ExpressiveApp(

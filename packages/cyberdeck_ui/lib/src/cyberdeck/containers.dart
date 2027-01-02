@@ -2010,7 +2010,7 @@ class CyberdeckAvatar extends StatelessWidget {
                             // Each letter on its own: initials are not a word.
                             ? [
                                 for (final letter
-                                    in (initials ?? '').characters)
+                                    in (initials ?? '').characters.toList())
                                   upperCaseFor(
                                     letter,
                                     Localizations.maybeLocaleOf(context),

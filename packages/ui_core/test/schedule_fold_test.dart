@@ -45,7 +45,7 @@ Future<RawScheduleController> _pump(
         labelOf: (event) => event.title,
         onEventPressed: (_) {},
         now: () => _at(12, 10),
-        sizes: RawScheduleSizes(event: 24, monthHead: monthHead),
+        sizes: RawScheduleSizes(monthHead: monthHead),
         dayHeadBuilder: (context, day) =>
             SizedBox(height: 20, child: Text(day.label)),
         monthDayBuilder: (context, day) => ColoredBox(

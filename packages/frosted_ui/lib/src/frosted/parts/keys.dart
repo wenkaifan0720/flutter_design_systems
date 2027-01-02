@@ -24,7 +24,7 @@ String _control(RawWidgetsLocalizations words) => words.keyboardKeyControl;
 String frostedKeysSpoken(String keys, RawWidgetsLocalizations words) {
   final said = <String>[];
   final run = StringBuffer();
-  for (final char in keys.characters) {
+  for (final char in keys.characters.toList()) {
     final modifier = _modifiers[char];
     if (modifier == null) {
       run.write(char);
@@ -68,7 +68,7 @@ class FrostedKeys extends StatelessWidget {
       run.clear();
     }
 
-    for (final char in keys.characters) {
+    for (final char in keys.characters.toList()) {
       final modifier = _modifiers[char];
       if (modifier == null) {
         run.write(char);

@@ -1,7 +1,6 @@
 // Weeks, months, quarters and years in the calendars, and a range of times.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawDateRange;
 import 'package:ui_core_test/period_pickers.dart';
 
 void main() {
