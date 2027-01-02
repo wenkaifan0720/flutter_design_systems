@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/src/shape/content.dart';
 import 'package:liquid_glass_design_ui/src/shape/figure.dart';
 import 'package:liquid_glass_design_ui/src/shape/flow.dart';
 import 'package:liquid_glass_design_ui/src/shape/picture.dart';
@@ -115,6 +116,67 @@ void main() {
             final share = apart(real, shapes) / ink;
             expect(share, lessThan(.04), reason: '$text at $size');
           }
+        }
+      });
+    });
+  }
+
+  for (final (font, name, text) in const [
+    (plex, 'Plex', 'Ex\nHg'),
+    (inter, 'Inter', 'Ex\nHg'),
+    (arabic, 'Arabic', 'سلام\nنور'),
+  ]) {
+    testWidgets('letters in $name are on their way where they are at rest', (
+      t,
+    ) async {
+      await t.runAsync(() async {
+        await loadFonts();
+        for (var size = 13.0; size < 110; size += 5) {
+          final content = TextContent(
+            text,
+            style: TextStyle(fontFamily: font, fontSize: size),
+            direction: font == arabic ? TextDirection.rtl : TextDirection.ltr,
+          );
+          final width = content.size.width.ceil() + 40;
+          final height = content.size.height.ceil();
+          // The middles of both lines in what is drawn.
+          Future<List<Offset>> middles(
+            void Function(Canvas canvas) draw,
+          ) async {
+            final cover = await coverOf(
+              (canvas) => draw(canvas..translate(20, 0)),
+              width,
+              height,
+            );
+            return [
+              for (final line in [0, 1])
+                () {
+                  var x = 0, y = 0, all = 0;
+                  for (
+                    var i = line * (height ~/ 2) * width;
+                    i < (line + 1) * (height ~/ 2) * width;
+                    i++
+                  ) {
+                    x += cover[i] * (i % width);
+                    y += cover[i] * (i ~/ width);
+                    all += cover[i];
+                  }
+                  return Offset(x / all, y / all);
+                }(),
+            ];
+          }
+
+          final flow = ShapeFlow(content.em)
+            ..put(await content.figures(0, content));
+          final rest = await middles(content.paint);
+          final moves = await middles((canvas) => flow.draw(canvas, 0));
+          for (final line in [0, 1]) {
+            final off = moves[line] - rest[line];
+            final where = 'line ${line + 1} at a size of $size';
+            expect(off.dy, closeTo(0, .5), reason: where);
+            expect(off.dx, closeTo(0, 1), reason: where);
+          }
+          content.dispose();
         }
       });
     });
