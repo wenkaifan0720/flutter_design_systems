@@ -305,11 +305,7 @@ class _RenderWords extends RenderBox
 
   @override
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>
-      switch (_shown) {
-        final shown? =>
-          shown.baselineOf(baseline) + (size.height - shown.size.height) / 2,
-        null => null,
-      };
+      _shown?.baselineOf(baseline);
 
   double get _anchor => switch ((_words.align, _words.direction)) {
     (TextAlign.center, _) => .5,

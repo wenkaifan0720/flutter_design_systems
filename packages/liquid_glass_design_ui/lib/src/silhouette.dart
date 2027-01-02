@@ -724,10 +724,9 @@ mixin GlassShapeBox on RenderBox {
     thinnest: content.stroke,
   );
 
-  Offset _originOf(ShapeContent content) => Offset(
-    (size.width - content.size.width) * motion.anchor,
-    (size.height - content.size.height) / 2,
-  );
+  // From the top, as text lies in its box: a second line comes below the first, which stays.
+  Offset _originOf(ShapeContent content) =>
+      Offset((size.width - content.size.width) * motion.anchor, 0);
 
   List<_Drawing> _drawings(ShapeContent content) {
     final dpr = glass.dpr, flow = motion.flow, veils = motion.veils;
@@ -924,8 +923,9 @@ class _ShapeLayer extends PaneLayer implements Pane {
   double _near = 1, _far = 1, _looser = 0;
   Offset _offset = Offset.zero;
 
-  // What it covers, and what tells whether it goes to white or to black to be read, in points from [_offset].
-  Rect _box = Rect.zero, _ground = Rect.zero;
+  // What it covers, the part of that where its shape can be, and what tells whether it goes to white or to black to be read, in points from
+  // [_offset].
+  Rect _box = Rect.zero, _room = Rect.zero, _ground = Rect.zero;
 
   ui.Picture? _picture;
   PageShot? _shot;
@@ -960,6 +960,8 @@ class _ShapeLayer extends PaneLayer implements Pane {
       Offset.zero & content.size,
       (all, one) => all.expandToInclude(_rectOf(one)),
     );
+    // A point less: pictures go out to whole pixels, and letters can touch.
+    _room = _box.deflate(content.pad + 1);
     _drop();
   }
 
@@ -989,8 +991,9 @@ class _ShapeLayer extends PaneLayer implements Pane {
   Rect _around(double margin, List<double> to) =>
       boxOn(_box.inflate(margin), to);
 
+  // Without the room for its shadow: letters that stand close to each other don't lie on each other.
   @override
-  Rect box(PageLayer page) => _around(0, _placed(page));
+  Rect box(PageLayer page) => boxOn(_room, _placed(page));
 
   // How far from itself it takes what it shows: as far as the blurs of the page reach.
   double get _seen =>

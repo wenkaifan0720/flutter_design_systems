@@ -325,7 +325,8 @@ class ShapeMotion extends ChangeNotifier {
           ? dt
           : (_curve.transform(_run) - _curve.transform(before)) * _flows;
       if (go > 0) flow.step(go);
-      if (flow.isSettled && _run == 1) _flow = null;
+      // In a time of its own it is there when that is over; what its springs had left isn't to be seen.
+      if (_run == 1 && (time != null || flow.isSettled)) _flow = null;
     }
     for (final veil in _veils) {
       veil._at = math.min(veil._at + dt / veil.time, 1);
