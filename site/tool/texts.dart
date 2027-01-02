@@ -113,13 +113,29 @@ void componentText(
   ]);
 }
 
-/// [lookWords] with whole addresses in place of the links from page to page.
-String? lookWordsText(String id) => lookWords(id)?.replaceAllMapped(
-  RegExp(r'\[([^\]]+)\]\(\.\./([a-z0-9_]+)/\)'),
-  (match) => looks.containsKey(match[2])
-      ? textLink(match[1]!, textPath('looks', match[2]))
-      : throw StateError('look_pages/$id.md links to ${match[2]}, no look'),
-);
+/// [words] of the page at [page], such as `looks/fluent2/`, with whole addresses in place of the links from page to
+/// page. A link to a page that is there as text leads to its text.
+String wholeLinks(String words, String page) =>
+    words.replaceAllMapped(RegExp(r'\]\(((?:\.\./|[a-z])[^):]*)\)'), (match) {
+      final docs = Uri.parse(docsUrl);
+      final to = docs.resolve(page).resolve(match[1]!);
+      final path = to.path.replaceFirst(docs.path, '');
+      final text = switch (path.split('/')) {
+        ['stint', ''] => null,
+        ['looks', final look, ''] when looks.containsKey(look) => textPath(
+          'looks',
+          look,
+        ),
+        ['looks', final look, final guide, '']
+            when guidesOf(look).any((other) => other.slug == guide) =>
+          'looks/$look/$guide.md',
+        [final slug, final look, '']
+            when components.containsKey(slug) && looks.containsKey(look) =>
+          textPath(slug, look),
+        _ => throw StateError('$page links to ${match[1]}, no page'),
+      };
+      return '](${text == null ? to : docs.resolve(text)})';
+    });
 
 /// How a coding agent gets the skill of the look [id], where its package has one.
 List<String> skillText(String id) => [
@@ -183,7 +199,7 @@ void lookText(String id) {
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows the first app.'
         : codeBlock(lookSetups[id]!),
-    lookWordsText(id),
+    if (lookWords(id) case final words?) wholeLinks(words, 'looks/$id/'),
     if (preset != null) ...[
       '## Style presets',
       '${styles.values.first} is how the package looks without a preset.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
