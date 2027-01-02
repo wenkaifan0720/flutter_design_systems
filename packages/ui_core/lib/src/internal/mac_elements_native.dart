@@ -51,11 +51,28 @@ class _Elements implements MacElements {
   );
 
   @override
-  List<Object> get pages => _pagesIn(_windows);
+  List<Object> pagesOf(int number) => [
+    for (final view in _viewsOf(number)) ..._pagesOf(view),
+  ];
+
+  // Dart is told its engine's number, which is the engine's address.
+  @override
+  int? numberOf(Object view) {
+    final controller = ask(view as _Id, 'nextResponder');
+    final engine = ask(controller, 'engine');
+    return engine.address == PlatformDispatcher.instance.engineId
+        ? askNumber(controller, 'viewIdentifier')
+        : null;
+  }
+
+  List<_Id> _viewsOf(int number) => [
+    for (final view in _views())
+      if (numberOf(view) == number) view,
+  ];
 
   @override
   Object? get view {
-    if (!_isMainThread || _isInMenu) return null;
+    if (!_isMainThread || isInMenu) return null;
     var on = ask(ask(_nsApp, 'keyWindow'), 'firstResponder');
     while (on != nullptr && !isKind(on, _foreign)) {
       final next = ask(on, 'nextResponder');
@@ -66,7 +83,8 @@ class _Elements implements MacElements {
   }
 
   // A menu has a mode of its own for the loop that this is called from.
-  static bool get _isInMenu {
+  @override
+  bool get isInMenu {
     final mode = ask(ask(_loop, 'currentRunLoop'), 'currentMode');
     return saysOf(mode, 'isEqualToString:', _inMenus);
   }
@@ -74,23 +92,18 @@ class _Elements implements MacElements {
   static bool get _isMainThread => says(_thread, 'isMainThread');
 
   // The one with the keyboard. Behind other apps none has it, and the system
-  // answers for the foremost.
+  // answers for the foremost: null once that is closed.
   static _Id get _window {
     for (final which in const ['keyWindow', 'mainWindow']) {
       final window = ask(_nsApp, which);
       if (window != nullptr) return window;
     }
-    return all(ask(_nsApp, 'orderedWindows')).firstOrNull ?? nullptr;
+    return all(ask(_nsApp, 'orderedWindows'))
+        .firstWhere((one) => says(one, 'isVisible'), orElse: () => nullptr);
   }
 
   @override
   List<Object> pagesIn(Object view) => _pagesOf(view as _Id);
-
-  static List<_Id> _windows() => all(ask(_nsApp, 'windows'));
-
-  static List<_Id> _pagesIn(List<_Id> Function() windows) => [
-    for (final view in _viewsIn(windows)) ..._pagesOf(view),
-  ];
 
   // Flutter's elements are no views, and lie in its view.
   static List<_Id> _pagesOf(_Id view, [int depth = 0]) => [
@@ -101,9 +114,9 @@ class _Elements implements MacElements {
         ..._pagesOf(child, depth + 1),
   ];
 
-  // Flutter's views. AppKit is the main thread's alone: Dart runs on it, unless
-  // an app turns that off.
-  static List<_Id> _viewsIn(List<_Id> Function() windows) {
+  // Flutter's views in every window, also those of other engines. AppKit is the
+  // main thread's alone: Dart runs on it, unless an app turns that off.
+  static List<_Id> _views() {
     if (!_isMainThread) return const [];
     final views = <_Id>[];
     // Its view has the controller for the next responder. No other is asked:
@@ -117,7 +130,7 @@ class _Elements implements MacElements {
       }
     }
 
-    for (final window in windows()) {
+    for (final window in all(ask(_nsApp, 'windows'))) {
       final content = ask(window, 'contentView');
       if (content != nullptr) find(content, 0);
     }
@@ -165,31 +178,40 @@ class _Elements implements MacElements {
   @override
   void answer(Object? element) {
     if (!_isMainThread) return;
-    final it = switch (element) {
-      final _Id element => element,
-      _ when _isInMenu => ask(
-        ask(_nsApp, 'mainMenu'),
-        'accessibilityFocusedUIElement',
-      ),
-      _ => ask(_window, 'accessibilityFocusedUIElement'),
-    };
+    if (element case final _Id element) {
+      _say(element);
+      return put(_notes, _mark, (view as _Id?) ?? _mark);
+    }
+    if (_isAnotherOnes) return;
+    final it = ask(_window, 'accessibilityFocusedUIElement');
     // The app holds what it was given last, so nothing else is at that address.
-    if (_given == it) return;
-    _given = it;
-    give(_nsApp, 'setAccessibilityApplicationFocusedUIElement:', it);
+    if (ask(_nsApp, 'accessibilityApplicationFocusedUIElement') == it) return;
+    _say(it);
     put(_notes, _mark, _mark);
   }
 
-  static _Id? _given;
+  static void _say(_Id element) {
+    _hasAnswered = true;
+    give(_nsApp, 'setAccessibilityApplicationFocusedUIElement:', element);
+  }
+
+  static bool _hasAnswered = false;
 
   @override
-  bool get hasAnswered =>
-      _given != null || askOf(_notes, 'objectForKey:', _mark) != nullptr;
+  bool get hasAnswered => _hasAnswered || _told != nullptr;
 
-  // What belongs to a thread for as long as the app runs. Dart begins anew with a
-  // hot restart, and knows nothing of what it told the app.
+  // Whether another engine has said what has the keyboard in its own view.
+  bool get _isAnotherOnes {
+    final on = view as _Id?;
+    return on != null && _told == on && numberOf(on) == null;
+  }
+
+  // What belongs to a thread for as long as the app runs. Every engine reads it,
+  // and Dart begins anew with a hot restart and knows nothing of what it told the
+  // app: the view that the last answer was for, or only that there was one.
   static _Id get _notes => ask(ask(_thread, 'mainThread'), 'threadDictionary');
-  static _Id get _mark => write('ui_core.hasAnswered');
+  static _Id get _mark => write('ui_core.answers');
+  static _Id get _told => askOf(_notes, 'objectForKey:', _mark);
 
   // All of an app's text fields have one view for what is typed, and each field's
   // cell knows it.
@@ -209,8 +231,8 @@ class _Elements implements MacElements {
   ];
 
   @override
-  Object? get typedIn {
-    for (final view in _viewsIn(_windows)) {
+  Object? typedIn(int number) {
+    for (final view in _viewsOf(number)) {
       for (final editor in _editorsIn(view).take(1)) {
         final field = ask(editor, 'delegate');
         if (field == nullptr || !_isField(field)) continue;
@@ -222,8 +244,8 @@ class _Elements implements MacElements {
   }
 
   @override
-  bool takeKeyboard() {
-    for (final view in _viewsIn(_windows)) {
+  bool takeKeyboard(int number) {
+    for (final view in _viewsOf(number)) {
       final window = ask(view, 'window');
       if (window == nullptr) continue;
       final has = ask(window, 'firstResponder');
@@ -240,14 +262,18 @@ class _Elements implements MacElements {
     bool holdsField(_Id element) =>
         _isField(element) || childrenOf(element).any(holdsField);
 
-    for (final view in _viewsIn(_windows)) {
+    // An engine has one for all of its views. While none is known to be ours, all
+    // are hidden, and it is asked again.
+    final all = _views();
+    final ours = all.where((view) => numberOf(view) != null);
+    for (final view in ours.isEmpty ? all : ours) {
       var editors = _editorsIn(view);
       if (editors.isEmpty && _pagesOf(view).any(holdsField)) {
         editors = _editorsIn(view);
       }
       if (editors.isEmpty) continue;
       giveBool(editors.first, 'setAccessibilityElement:', value: false);
-      return true;
+      if (ours.isNotEmpty) return true;
     }
     return false;
   }

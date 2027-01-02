@@ -113,7 +113,7 @@ class _Heard {
 
   // On a Mac: what has the keyboard, the page it is in, and the names of the
   // pages that are opening.
-  late final MacReader _reader = MacReader(owner);
+  late final MacReader _reader = MacReader(owner, view.flutterView.viewId);
   MacReader? get _mac =>
       defaultTargetPlatform == TargetPlatform.macOS ? _reader : null;
   SemanticsNode? _focus;

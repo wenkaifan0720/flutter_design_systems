@@ -44,7 +44,8 @@ class MainFlutterWindow: NSWindow {
       let says: @convention(block) (AnyObject) -> Bool = { [weak self] _ in self?.voice ?? false }
       method_setImplementation(class_getInstanceMethod(NSWorkspace.self, asked)!, imp_implementationWithBlock(says))
     case "elements":
-      return contentView.map { elements(in: $0, depth: 0) } ?? []
+      let window = with as? String == "second" ? others.last : self
+      return window?.contentView.map { elements(in: $0, depth: 0) } ?? []
     case "focused":
       return focused()
     case "state":

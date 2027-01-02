@@ -36,8 +36,9 @@ import 'mac_elements_none.dart'
 
 /// Tells it for one window's semantics.
 class MacReader {
-  /// Tells it for the semantics of [_owner].
-  MacReader(this._owner) {
+  /// Tells it for the semantics of [_owner], which are those of the view with this
+  /// number.
+  MacReader(this._owner, this._number) {
     _keepUp();
   }
 
@@ -55,6 +56,7 @@ class MacReader {
   static MacElements? _elements;
 
   final SemanticsOwner _owner;
+  final int _number;
 
   // The text fields on the screen, each as it is now, and those the system has
   // yet to be told of.
@@ -182,7 +184,7 @@ class MacReader {
   // the field that was typed in before. Until [node] has been told, that one has
   // its name.
   void _lend(SemanticsNode node) {
-    final mac = system, last = mac?.typedIn;
+    final mac = system, last = mac?.typedIn(_number);
     if (mac == null || last == null) return;
     final before = mac.nameOf(last);
     if (before.isEmpty ||
@@ -226,7 +228,9 @@ class MacReader {
           _isVisiting = false;
           _isSought = _place != null;
         }
-        if (_hasTaken && !_isTyping && (system?.takeKeyboard() ?? false)) {
+        if (_hasTaken &&
+            !_isTyping &&
+            (system?.takeKeyboard(_number) ?? false)) {
           _isSought = _place != null;
           _hasBeen = false;
         }
@@ -265,7 +269,7 @@ class MacReader {
   // VoiceOver asks the app what has the keyboard, as it hears of it or some
   // seconds later, and other programs ask at any time. There is one answer for
   // the whole app: what the system would say by itself while anything but Flutter
-  // has the keyboard.
+  // has the keyboard. A menu only borrows it.
   //
   // Nothing tells Flutter of an open panel or of a menu, so this looks. The
   // system's own notices would need a function of Dart's that it calls, and that
@@ -342,7 +346,8 @@ class MacReader {
       _isSaid = false;
       if (view != null) _last?._return();
     }
-    if (!_isSaid) mac.answer(null);
+    // Under a menu the answer stays, as the system's own does.
+    if (!_isSaid && !mac.isInMenu) mac.answer(null);
     _keepUp();
   }
 
@@ -366,9 +371,8 @@ class MacReader {
     _untold.removeWhere((field) => !_fields.containsKey(field));
     final ways = {for (final node in _untold) node: _wayTo(node, root)};
     if (_untold.isNotEmpty) {
-      final typedIn = mac.typedIn;
-      for (final page in mac.pages) {
-        // Another view's page isn't like this one's.
+      final typedIn = mac.typedIn(_number);
+      for (final page in mac.pagesOf(_number)) {
         _untold.removeWhere((field) {
           final element = _follow(mac, ways[field], page);
           if (element == null) return false;
@@ -404,7 +408,7 @@ class MacReader {
     required bool isHeard,
   }) {
     final view = mac.view;
-    if (view == null) return false;
+    if (view == null || mac.numberOf(view) != _number) return false;
     for (final page in mac.pagesIn(view)) {
       final element = _follow(mac, way, page);
       if (element == null) continue;
