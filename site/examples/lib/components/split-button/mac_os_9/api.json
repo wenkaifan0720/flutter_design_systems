@@ -1,0 +1,10 @@
+{
+  "widget": "MacOs9SplitButton",
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "icon",
+    "menuLabel"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "MacOs9SplitView",
+  "parameters": [
+    "first",
+    "second",
+    "axis",
+    "fraction",
+    "initialFraction",
+    "onChanged",
+    "minFirst",
+    "minSecond",
+    "semanticLabel"
+  ]
+}

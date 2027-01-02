@@ -1,0 +1,15 @@
+{
+  "widget": "MacOs9RulerPicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "step",
+    "majorEvery",
+    "format",
+    "semanticLabel",
+    "onChangeStart",
+    "onChangeEnd"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9Media",
+  "parameters": [
+    "aspectRatio",
+    "caption",
+    "semanticLabel",
+    "child"
+  ]
+}

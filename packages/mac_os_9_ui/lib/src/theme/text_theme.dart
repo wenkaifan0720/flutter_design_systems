@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart' show rawKeySignsFamily;
 import '../grid/grid.dart';
 import 'fonts.dart';
 
-/// This package's text styles, in two typefaces: a strong one for titles, menus,
+/// The text styles, in two typefaces: a strong one for titles, menus,
 /// buttons and labels, and a small, light one for lists and notes.
 ///
 /// With a mouse each of them has one size. With a finger they are larger, in
@@ -31,7 +31,7 @@ class MacOs9TextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// This package's own text styles.
+  /// The standard text styles.
   factory MacOs9TextTheme.standard() => const MacOs9TextTheme(
     body: _strong,
     heading: _strong,

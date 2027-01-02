@@ -17,6 +17,7 @@ import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
 import 'package:northern_lights_ui/northern_lights_ui.dart'
     show AuroraThemeData;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9ThemeData;
 import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
 import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeThemeData;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart'
@@ -64,6 +65,8 @@ import 'package:stint_neumorphism/design/settings.dart' as neumorphism;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/settings.dart' as northern_lights;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
+import 'package:stint_mac_os_9/design/settings.dart' as mac_os_9;
+import 'package:stint_mac_os_9/design/theme.dart' as mac_os_9;
 import 'package:stint_pixel_art/design/settings.dart' as pixel_art;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/settings.dart' as polariscope;
@@ -180,6 +183,11 @@ final lookSettings = <String, SiteLook>{
     northern_lights.siteSettings,
     northern_lights.siteStyles.keys,
     (style, brightness) => northern_lights.siteTheme(style, null, brightness),
+  ),
+  'mac_os_9': SiteLook<MacOs9ThemeData>(
+    mac_os_9.siteSettings,
+    mac_os_9.siteStyles.keys,
+    (style, brightness) => mac_os_9.siteTheme(style, null, brightness),
   ),
   'pixel_art': SiteLook<PixelThemeData>(
     pixel_art.siteSettings,

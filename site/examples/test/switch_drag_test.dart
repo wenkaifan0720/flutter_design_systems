@@ -44,6 +44,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -74,6 +75,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
 import 'package:sketch_ui/sketch_ui.dart'
     show SketchSwitch, SketchSwitchListTile;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumSwitch;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Switch;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineSwitch;
 import 'package:studio_ui/studio_ui.dart' show StudioListTile, StudioSwitch;
 import 'package:terminal_ui/terminal_ui.dart' show TermSwitch;
@@ -293,6 +295,14 @@ final Map<String, (_Wrap, _Switch)> _looks = {
   'spectrum': (
     spectrum.wrapLook,
     (value, onChanged) => SpectrumSwitch(
+      value: value,
+      onChanged: onChanged,
+      semanticLabel: 'Reminders',
+    ),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (value, onChanged) => MacOs9Switch(
       value: value,
       onChanged: onChanged,
       semanticLabel: 'Reminders',

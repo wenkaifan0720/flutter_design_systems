@@ -31,6 +31,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -65,6 +66,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopPageRoute;
 import 'package:sketch_ui/sketch_ui.dart' show SketchPageRoute;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumPageRoute;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9PageRoute;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlinePageRoute;
 import 'package:studio_ui/studio_ui.dart' show StudioPageRoute;
 import 'package:terminal_ui/terminal_ui.dart' show TermPageRoute;
@@ -189,6 +191,10 @@ final looks = <String, Look>{
   'spectrum': (
     app: spectrum.wrapLook,
     route: (page) => SpectrumPageRoute(builder: page),
+  ),
+  'mac_os_9': (
+    app: mac_os_9.wrapLook,
+    route: (page) => MacOs9PageRoute(builder: page),
   ),
   'streamline': (
     app: streamline.wrapLook,

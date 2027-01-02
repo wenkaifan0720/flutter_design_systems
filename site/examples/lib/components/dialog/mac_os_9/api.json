@@ -1,0 +1,32 @@
+{
+  "widget": "showMacOs9Dialog",
+  "parameters": [
+    "builder",
+    "isAlert",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Dialog",
+      "parameters": [
+        "title",
+        "actions",
+        "leadingActions",
+        "width",
+        "height",
+        "child"
+      ]
+    },
+    {
+      "widget": "MacOs9Alert",
+      "parameters": [
+        "title",
+        "icon",
+        "message",
+        "detail",
+        "actions"
+      ]
+    }
+  ],
+  "keyboardNote": "`MacOs9Alert` asks one question and has a sign at its side."
+}

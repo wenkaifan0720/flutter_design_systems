@@ -45,6 +45,10 @@ void checkPages({
   /// The same under a task; as [fieldInset] when null.
   Map<int, (double by, String why)>? taskFieldInset,
 
+  /// The widths at which the talk ends at a scroll bar, over which its field
+  /// runs, and how wide that is ([checkFieldEdges]).
+  Map<int, double> talkBar = const {},
+
   /// Whether the look's keys are shaded without an edge, as clay is: they are
   /// measured by their place, not in the picture.
   bool soft = false,
@@ -95,6 +99,7 @@ void checkPages({
     inset: fieldInset,
     taskInset: taskFieldInset,
     glow: fieldGlow,
+    bar: talkBar,
   );
   checkSizes(plain, soft: soft, film: film, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);

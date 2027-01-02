@@ -63,6 +63,8 @@ import 'package:design_system_examples/components/action-sheet/sketch/file_actio
     as sketch_actions;
 import 'package:design_system_examples/components/action-sheet/spectrum/file_actions.dart'
     as spectrum_actions;
+import 'package:design_system_examples/components/action-sheet/mac_os_9/file_actions.dart'
+    as mac_os_9_actions;
 import 'package:design_system_examples/components/action-sheet/streamline/file_actions.dart'
     as streamline_actions;
 import 'package:design_system_examples/components/action-sheet/studio/file_actions.dart'
@@ -125,6 +127,8 @@ import 'package:design_system_examples/components/bottom-sheet/sketch/read_deliv
     as sketch_sheet;
 import 'package:design_system_examples/components/bottom-sheet/spectrum/read_delivery_note.dart'
     as spectrum_sheet;
+import 'package:design_system_examples/components/bottom-sheet/mac_os_9/read_delivery_note.dart'
+    as mac_os_9_sheet;
 import 'package:design_system_examples/components/bottom-sheet/streamline/read_delivery_note.dart'
     as streamline_sheet;
 import 'package:design_system_examples/components/bottom-sheet/studio/read_delivery_note.dart'
@@ -157,6 +161,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -308,6 +313,11 @@ final Map<String, (_Wrap, Widget?, Widget?)> _looks = {
     spectrum.wrapLook,
     const spectrum_sheet.ReadDeliveryNote(),
     const spectrum_actions.FileActions(),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    const mac_os_9_sheet.ReadDeliveryNote(),
+    const mac_os_9_actions.FileActions(),
   ),
   'streamline': (
     streamline.wrapLook,

@@ -316,7 +316,8 @@ class _MacOs9FrameState extends State<MacOs9Frame> {
                       style: TextStyle(
                         color: isActive ? c.text : c.disabledText,
                       ),
-                      child: widget.child,
+                      // A window shows nothing beyond its frame.
+                      child: ClipRect(child: widget.child),
                     ),
                   ),
                   start: place.start,

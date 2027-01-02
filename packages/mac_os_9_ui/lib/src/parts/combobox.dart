@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -10,6 +12,7 @@ import 'arrow_button.dart';
 import 'blink.dart';
 import 'field.dart';
 import 'menu_surface.dart';
+import 'option_views.dart';
 import 'text_field.dart';
 
 /// A text field with a menu of options below it, which opens while typing and
@@ -28,10 +31,15 @@ class MacOs9Combobox<T extends Object> extends StatefulWidget {
   /// A combobox with [options].
   const MacOs9Combobox({
     super.key,
-    required this.options,
+    this.options = const [],
     this.onSelected,
     this.value,
     this.displayStringForOption = _words,
+    this.search,
+    this.debounceDuration,
+    this.hintText,
+    this.helperText,
+    this.errorText,
     this.labelText,
     this.labelWidth,
     this.semanticLabel,
@@ -55,6 +63,21 @@ class MacOs9Combobox<T extends Object> extends StatefulWidget {
 
   /// The text of an option.
   final String Function(T option) displayStringForOption;
+
+  /// Finds the options for a text, perhaps on a server, instead of [options].
+  final FutureOr<Iterable<T>> Function(String query)? search;
+
+  /// How long the typing must rest before [search] is called.
+  final Duration? debounceDuration;
+
+  /// What the empty field shows.
+  final String? hintText;
+
+  /// What helps to choose, in small letters under the field.
+  final String? helperText;
+
+  /// What is wrong with the choice, in red under the field.
+  final String? errorText;
 
   /// The label.
   final String? labelText;
@@ -116,11 +139,18 @@ class _MacOs9ComboboxState<T extends Object> extends State<MacOs9Combobox<T>> {
     return MacOs9Field(
       labelText: widget.labelText,
       labelWidth: widget.labelWidth,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: _focus,
       child: MacOs9Blinking(
         builder: (context, blink) => RawCombobox<T>(
           options: widget.options,
+          search: widget.search,
+          debounceDuration: widget.debounceDuration,
+          loadingBuilder: macOs9OptionsLoading,
+          errorBuilder: (context, error) =>
+              macOs9OptionsFailed(context, error, style: widget.menuStyle),
           value: widget.value,
           onSelected: (option) => blink.choose(
             context,
@@ -142,6 +172,7 @@ class _MacOs9ComboboxState<T extends Object> extends State<MacOs9Combobox<T>> {
                 child: MacOs9TextField(
                   controller: field.controller,
                   focusNode: field.focusNode,
+                  hintText: widget.hintText,
                   enabled: widget.enabled,
                   onEditingComplete: field.submit,
                   style: widget.style,

@@ -55,6 +55,7 @@ class MacOs9GroupBox extends StatelessWidget {
     final look = MacOs9StyleOf([style, theme.groupBoxStyle], const {});
     final words = look.text(theme.textTheme.body);
     final label = this.label;
+    final child = MacOs9WindowScope.inner(context, child: this.child);
     final inner =
         context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
     return _InGroup(

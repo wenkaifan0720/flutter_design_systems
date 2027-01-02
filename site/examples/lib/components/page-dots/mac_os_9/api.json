@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9PageDots",
+  "parameters": [
+    "pageCount",
+    "page",
+    "onPageChanged",
+    "pageLabel"
+  ]
+}

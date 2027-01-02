@@ -65,6 +65,8 @@ import 'package:design_system_examples/components/date-picker/sketch/set_due_dat
     as sketch_date_picker;
 import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
     as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/mac_os_9/set_due_date.dart'
+    as mac_os_9_date_picker;
 import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
     as streamline_date_picker;
 import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
@@ -123,6 +125,8 @@ import 'package:design_system_examples/components/menu-bar/sketch/edit_note.dart
     as sketch_menu_bar;
 import 'package:design_system_examples/components/menu-bar/spectrum/edit_note.dart'
     as spectrum_menu_bar;
+import 'package:design_system_examples/components/menu-bar/mac_os_9/edit_note.dart'
+    as mac_os_9_menu_bar;
 import 'package:design_system_examples/components/menu-bar/streamline/edit_note.dart'
     as streamline_menu_bar;
 import 'package:design_system_examples/components/menu-bar/studio/edit_note.dart'
@@ -187,6 +191,8 @@ import 'package:design_system_examples/components/menu/sketch/sort_files.dart'
     as sketch_menu;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
 import 'package:design_system_examples/components/menu/studio/sort_files.dart'
@@ -251,6 +257,8 @@ import 'package:design_system_examples/components/popover/sketch/read_sharing_de
     as sketch_popover;
 import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
     as spectrum_popover;
+import 'package:design_system_examples/components/popover/mac_os_9/read_sharing_details.dart'
+    as mac_os_9_popover;
 import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart'
     as streamline_popover;
 import 'package:design_system_examples/components/popover/studio/read_sharing_details.dart'
@@ -315,6 +323,8 @@ import 'package:design_system_examples/components/select/sketch/choose_paper.dar
     as sketch_select;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/select/streamline/choose_paper.dart'
     as streamline_select;
 import 'package:design_system_examples/components/select/studio/choose_paper.dart'
@@ -379,6 +389,8 @@ import 'package:design_system_examples/components/split-button/sketch/save_optio
     as sketch_split_button;
 import 'package:design_system_examples/components/split-button/spectrum/save_options.dart'
     as spectrum_split_button;
+import 'package:design_system_examples/components/split-button/mac_os_9/save_options.dart'
+    as mac_os_9_split_button;
 import 'package:design_system_examples/components/split-button/streamline/save_options.dart'
     as streamline_split_button;
 import 'package:design_system_examples/components/split-button/studio/save_options.dart'
@@ -411,6 +423,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -727,6 +740,17 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a select': spectrum_select.ChoosePaper.new,
       'a popover': spectrum_popover.ReadSharingDetails.new,
       'a date picker': spectrum_date_picker.SetDueDate.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': mac_os_9_menu.SortFiles.new,
+      'a menu bar': mac_os_9_menu_bar.EditNote.new,
+      'a split button': mac_os_9_split_button.SaveOptions.new,
+      'a select': mac_os_9_select.ChoosePaper.new,
+      'a popover': mac_os_9_popover.ReadSharingDetails.new,
+      'a date picker': mac_os_9_date_picker.SetDueDate.new,
     },
   ),
   'streamline': (

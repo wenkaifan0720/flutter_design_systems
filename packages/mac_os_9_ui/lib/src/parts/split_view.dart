@@ -108,6 +108,7 @@ class MacOs9SplitView extends StatelessWidget {
             rect(_bar - 1, 0, 1, length, c.focus);
           }
         },
+        child: const SizedBox.expand(),
       ),
     );
   }

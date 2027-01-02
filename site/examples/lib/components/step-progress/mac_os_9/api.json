@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9StepProgress",
+  "parameters": [
+    "steps",
+    "currentStep"
+  ]
+}

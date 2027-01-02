@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9ScrollArea",
+  "parameters": [
+    "controller",
+    "horizontalController",
+    "alwaysShown",
+    "step",
+    "semanticLabel",
+    "child"
+  ]
+}

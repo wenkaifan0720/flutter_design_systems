@@ -35,6 +35,7 @@ import 'package:design_system_examples/pixel_art/theme.dart' as pixel_art;
 import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -67,6 +68,7 @@ import 'package:pixel_art_ui/pixel_art_ui.dart' as kit_pixel_art;
 import 'package:polariscope_ui/polariscope_ui.dart' as kit_polariscope;
 import 'package:sketch_ui/sketch_ui.dart' as kit_sketch;
 import 'package:spectrum_ui/spectrum_ui.dart' as kit_spectrum;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' as kit_mac_os_9;
 import 'package:streamline_ui/streamline_ui.dart' as kit_streamline;
 import 'package:studio_ui/studio_ui.dart' as kit_studio;
 import 'package:terminal_ui/terminal_ui.dart' as kit_terminal;
@@ -328,6 +330,15 @@ final Map<String, (_Wrap, _Field)> _looks = {
   'spectrum': (
     spectrum.wrapLook,
     (tags, onChanged) => kit_spectrum.SpectrumTagInput<String>(
+      labelText: 'Labels',
+      options: _options,
+      values: tags,
+      onChanged: onChanged,
+    ),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (tags, onChanged) => kit_mac_os_9.MacOs9TagInput<String>(
       labelText: 'Labels',
       options: _options,
       values: tags,

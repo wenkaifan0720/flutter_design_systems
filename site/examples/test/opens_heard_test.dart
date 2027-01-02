@@ -291,16 +291,27 @@ import 'package:design_system_examples/components/popover/sketch/read_sharing_de
 import 'package:design_system_examples/components/action-sheet/sketch/file_actions.dart'
     as sketch_action_sheet;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/components/dialog/spectrum/draft_details.dart'
     as spectrum_dialog;
+import 'package:design_system_examples/components/dialog/mac_os_9/draft_details.dart'
+    as mac_os_9_dialog;
 import 'package:design_system_examples/components/bottom-sheet/spectrum/read_delivery_note.dart'
     as spectrum_bottom_sheet;
+import 'package:design_system_examples/components/bottom-sheet/mac_os_9/read_delivery_note.dart'
+    as mac_os_9_bottom_sheet;
 import 'package:design_system_examples/components/side-sheet/spectrum/inspect_file.dart'
     as spectrum_side_sheet;
+import 'package:design_system_examples/components/side-sheet/mac_os_9/inspect_file.dart'
+    as mac_os_9_side_sheet;
 import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
     as spectrum_popover;
+import 'package:design_system_examples/components/popover/mac_os_9/read_sharing_details.dart'
+    as mac_os_9_popover;
 import 'package:design_system_examples/components/action-sheet/spectrum/file_actions.dart'
     as spectrum_action_sheet;
+import 'package:design_system_examples/components/action-sheet/mac_os_9/file_actions.dart'
+    as mac_os_9_action_sheet;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/components/dialog/streamline/draft_details.dart'
     as streamline_dialog;
@@ -614,6 +625,16 @@ final _looks = {
       'a side sheet': spectrum_side_sheet.InspectFile.new,
       'a popover': spectrum_popover.ReadSharingDetails.new,
       'an action sheet': spectrum_action_sheet.FileActions.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a dialog': mac_os_9_dialog.DraftDetails.new,
+      'a bottom sheet': mac_os_9_bottom_sheet.ReadDeliveryNote.new,
+      'a side sheet': mac_os_9_side_sheet.InspectFile.new,
+      'a popover': mac_os_9_popover.ReadSharingDetails.new,
+      'an action sheet': mac_os_9_action_sheet.FileActions.new,
     },
   ),
   'streamline': (

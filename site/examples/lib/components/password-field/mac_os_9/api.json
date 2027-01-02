@@ -1,0 +1,17 @@
+{
+  "widget": "MacOs9PasswordField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "onChanged",
+    "onSubmitted",
+    "textInputAction",
+    "autofillHints",
+    "enabled",
+    "hideOnBlur"
+  ]
+}

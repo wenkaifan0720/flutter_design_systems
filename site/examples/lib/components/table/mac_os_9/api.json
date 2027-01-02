@@ -1,0 +1,31 @@
+{
+  "widget": "MacOs9Table",
+  "parameters": [
+    "columns",
+    "rows",
+    "selected",
+    "onSelected",
+    "multiple",
+    "onActivate",
+    "sortColumnIndex",
+    "sortAscending",
+    "onSort",
+    "iconOf",
+    "isChecked",
+    "onChecked",
+    "hasFrame",
+    "semanticLabel",
+    "controller"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9TableColumn",
+      "parameters": [
+        "label",
+        "textOf",
+        "width",
+        "numeric"
+      ]
+    }
+  ]
+}

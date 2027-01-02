@@ -10,7 +10,8 @@ import '../theme/theme.dart';
 import 'avatar.dart';
 import 'common.dart';
 
-final MacOs9Picture _tick = MacOs9Picture(const [
+/// The tick of what is chosen now.
+final MacOs9Picture macOs9Tick = MacOs9Picture(const [
   '........I',
   '.......II',
   '......II.',
@@ -174,9 +175,9 @@ class MacOs9MenuRow extends StatelessWidget {
         }
         if (isChecked) {
           canvas.picture(
-            _tick,
+            macOs9Tick,
             3 * times,
-            (h - _tick.height * times) ~/ 2,
+            (h - macOs9Tick.height * times) ~/ 2,
             c,
             color: ink,
             times: times,

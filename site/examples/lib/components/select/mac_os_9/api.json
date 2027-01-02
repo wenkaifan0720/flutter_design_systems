@@ -1,0 +1,24 @@
+{
+  "widget": "MacOs9Select",
+  "parameters": [
+    "items",
+    "value",
+    "onChanged",
+    "labelText",
+    "labelWidth",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9SelectItem",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "enabled"
+      ]
+    }
+  ]
+}

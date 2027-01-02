@@ -1,0 +1,24 @@
+{
+  "widget": "MacOs9ToggleGroup",
+  "parameters": [
+    "options",
+    "selected",
+    "onSelectionChanged",
+    "multiSelectionEnabled",
+    "emptySelectionAllowed",
+    "expand",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Segment",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "showsLabel",
+        "enabled"
+      ]
+    }
+  ]
+}

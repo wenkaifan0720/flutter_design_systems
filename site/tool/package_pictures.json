@@ -323,6 +323,24 @@
       "says": "Liquid Glass on a 402 × 874 phone in dark mode: tasks that show through the glass of the running timer and the bar of main pages."
     }
   },
+  "mac_os_9": {
+    "desktop_light": {
+      "page": "project&id=guide",
+      "says": "Stint on a 1024 × 768 desktop in light mode: a project's talk in a grey window with tabs, beside a window of places, on a violet desktop."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Stint on a 402 × 874 phone in light mode: the running timer in a grey box, and questions from agents in a list with a lit row."
+    },
+    "desktop_dark": {
+      "page": "today",
+      "says": "Stint on a 1024 × 768 desktop in dark mode: the Today window with the timer, a list with columns and a menu bar."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Stint on a 402 × 874 phone in dark mode: projects as coloured folders with bars for the hours used."
+    }
+  },
   "material_expressive": {
     "desktop_light": {
       "page": "today",

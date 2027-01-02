@@ -1,0 +1,24 @@
+{
+  "widget": "MacOs9Button",
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "isDefault",
+    "isCancel",
+    "onLongPress",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9BevelButton",
+      "parameters": [
+        "onPressed",
+        "child",
+        "isSelected",
+        "semanticLabel"
+      ]
+    }
+  ],
+  "keyboardNote": "The default button has a ring and answers Return; the cancel button answers Escape. A bevel button stays pressed with `isSelected`."
+}

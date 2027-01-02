@@ -228,106 +228,104 @@ class MacOs9Button extends StatelessWidget {
       isDefault: isDefault,
       isCancel: isCancel,
       onPressed: onPressed,
-      builder: (context, ringed, flashes, onStatesChanged) =>
-          RawTapTargetPadding(
-            child: RawButton(
-              onPressed: onPressed,
-              onLongPress: onLongPress,
-              semanticLabel: semanticLabel,
-              excludeSemantics: semanticLabel != null,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              statesController: statesController,
-              onStatesChanged: onStatesChanged,
-              mouseCursor: macOs9Cursor(layers),
-              builder: (context, own, _) {
-                final states = {
-                  ...macOs9Shown(context, own),
-                  if (flashes) WidgetState.pressed,
-                };
-                final look = MacOs9StyleOf(layers, states);
-                // An odd pixel is after the text.
-                final room =
-                    look.pixelPadding(grid, Directionality.of(context)) ??
-                    (left: 11, top: 2, right: 12, bottom: 2);
-                final text = look.text(theme.textTheme.body);
-                final (
-                  above,
-                  below,
-                ) = look.padding(Directionality.of(context)) != null
-                    ? (room.top, room.bottom)
-                    : macOs9RoomAbout(
-                        context,
-                        macOs9LineOf(context, text),
-                        room.top,
-                        room.bottom,
-                      );
-                final disabled = states.contains(WidgetState.disabled);
-                final words = macOs9Label(
-                  child,
-                  style: text,
-                  color:
-                      look.foregroundColor ??
-                      (disabled
-                          ? c.disabledText
-                          : states.contains(WidgetState.pressed)
-                          ? c.onPressed
-                          : c.text),
-                  // Large text has no room in one line on a phone.
-                  maxLines: touched ? 2 : 1,
-                  textAlign: TextAlign.center,
-                  alignment: Alignment.topCenter,
-                );
-                return MacOs9Paint(
-                  minSize:
-                      look.pixelMinimumSize(grid) ??
-                      (_least.$1, touched ? macOs9TouchHeight : _least.$2),
-                  painter: (canvas) => macOs9ButtonFace(
-                    canvas,
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height,
-                    theme,
-                    states,
-                    color: look.backgroundColor,
-                    ringed: ringed && MacOs9WindowScope.isActiveOf(context),
+      builder: (context, ringed, flashes) => RawTapTargetPadding(
+        child: RawButton(
+          onPressed: onPressed,
+          onLongPress: onLongPress,
+          semanticLabel: semanticLabel,
+          excludeSemantics: semanticLabel != null,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          statesController: statesController,
+          mouseCursor: macOs9Cursor(layers),
+          builder: (context, own, _) {
+            final states = {
+              ...macOs9Shown(context, own),
+              if (flashes) WidgetState.pressed,
+            };
+            final look = MacOs9StyleOf(layers, states);
+            // An odd pixel is after the text.
+            final room =
+                look.pixelPadding(grid, Directionality.of(context)) ??
+                (left: 11, top: 2, right: 12, bottom: 2);
+            final text = look.text(theme.textTheme.body);
+            final (
+              above,
+              below,
+            ) = look.padding(Directionality.of(context)) != null
+                ? (room.top, room.bottom)
+                : macOs9RoomAbout(
+                    context,
+                    macOs9LineOf(context, text),
+                    room.top,
+                    room.bottom,
+                  );
+            final disabled = states.contains(WidgetState.disabled);
+            final words = macOs9Label(
+              child,
+              style: text,
+              color:
+                  look.foregroundColor ??
+                  (disabled
+                      ? c.disabledText
+                      : states.contains(WidgetState.pressed)
+                      ? c.onPressed
+                      : c.text),
+              // Large text has no room in one line on a phone.
+              maxLines: touched ? 2 : 1,
+              textAlign: TextAlign.center,
+              alignment: Alignment.topCenter,
+            );
+            return MacOs9Paint(
+              minSize:
+                  look.pixelMinimumSize(grid) ??
+                  (_least.$1, touched ? macOs9TouchHeight : _least.$2),
+              painter: (canvas) => macOs9ButtonFace(
+                canvas,
+                0,
+                0,
+                canvas.width,
+                canvas.height,
+                theme,
+                states,
+                color: look.backgroundColor,
+                ringed: ringed && MacOs9WindowScope.isActiveOf(context),
+              ),
+              child: MacOs9Align(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    grid.size(room.left),
+                    grid.size(above),
+                    grid.size(room.right),
+                    grid.size(below),
                   ),
-                  child: MacOs9Align(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        grid.size(room.left),
-                        grid.size(above),
-                        grid.size(room.right),
-                        grid.size(below),
-                      ),
-                      child: switch (icon) {
-                        null => words,
-                        final icon => MacOs9Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // As high as a line of the text.
-                            MacOs9Align(
-                              height: macOs9LineOf(context, text),
-                              child: macOs9Icon(
-                                context,
-                                icon,
-                                times: macOs9TimesOf(context, text),
-                                disabled: disabled,
-                              ),
-                            ),
-                            SizedBox(width: grid.size(6)),
-                            Flexible(child: words),
-                          ],
+                  child: switch (icon) {
+                    null => words,
+                    final icon => MacOs9Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // As high as a line of the text.
+                        MacOs9Align(
+                          height: macOs9LineOf(context, text),
+                          child: macOs9Icon(
+                            context,
+                            icon,
+                            times: macOs9TimesOf(context, text),
+                            disabled: disabled,
+                          ),
                         ),
-                      },
+                        SizedBox(width: grid.size(6)),
+                        Flexible(child: words),
+                      ],
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 

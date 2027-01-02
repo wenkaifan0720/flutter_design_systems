@@ -128,7 +128,7 @@ int macOs9WidthOf(BuildContext context, String words, TextStyle style) {
   return (width - 1e-6).ceil();
 }
 
-/// This package's strong letters in the size of the notes, for a word on something
+/// The strong letters in the size of the notes, for a word on something
 /// small.
 TextStyle macOs9SmallTitle(BuildContext context) {
   final theme = MacOs9Theme.of(context).textTheme;
@@ -171,7 +171,7 @@ Widget macOs9Shift(BuildContext context, int x, int y, Widget child) {
   return Transform.translate(offset: Offset(x * unit, y * unit), child: child);
 }
 
-/// The style of this package's letters of [family] that are drawn for [size] pixels,
+/// The style of the package's letters of [family] that are drawn for [size] pixels,
 /// [times] as large, whatever the user's text size is.
 TextStyle macOs9LettersAt(
   BuildContext context,
@@ -301,4 +301,45 @@ class MacOs9MenuFocus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => child;
+}
+
+/// A circle of [size] pixels, [line] pixels thick.
+void macOs9Ring(
+  MacOs9Canvas canvas,
+  int x,
+  int y,
+  int size,
+  Color color,
+  int line,
+) {
+  for (var row = 0; row < size; row++) {
+    final wide = macOs9DiscRow(size, row);
+    final inside = row < line || row >= size - line
+        ? 0
+        : macOs9DiscRow(size - 2 * line, row - line);
+    final from = x + (size - wide) ~/ 2, side = (wide - inside) ~/ 2;
+    if (inside == 0) {
+      canvas.rect(from, y + row, wide, 1, color);
+    } else {
+      canvas
+        ..rect(from, y + row, side, 1, color)
+        ..rect(from + wide - side, y + row, side, 1, color);
+    }
+  }
+}
+
+// How wide [row] of a disc of [size] pixels is.
+/// The width of [row] in a disc of [size] pixels.
+int macOs9DiscRow(int size, int row) {
+  final up = (2 * row + 1 - size) / size;
+  final wide = size * math.sqrt(1 - up * up);
+  return size - 2 * ((size - wide) / 2).round();
+}
+
+/// A full circle of [size] pixels.
+void macOs9Disc(MacOs9Canvas canvas, int x, int y, int size, Color color) {
+  for (var row = 0; row < size; row++) {
+    final wide = macOs9DiscRow(size, row);
+    canvas.rect(x + (size - wide) ~/ 2, y + row, wide, 1, color);
+  }
 }

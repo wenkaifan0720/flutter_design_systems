@@ -214,7 +214,7 @@ class MacOs9ChatBubble extends StatelessWidget {
                       macOs9Label(
                         Text(time),
                         style: caption,
-                        color: c.secondaryText,
+                        color: own && c.isDark ? c.text : c.secondaryText,
                       ),
                   ],
                 ),

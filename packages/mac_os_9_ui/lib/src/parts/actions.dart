@@ -3,7 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../grid/grid.dart';
 
-/// The buttons at the foot of a dialog or a sheet: [actions] at the end, and
+/// The buttons at the bottom of a dialog or a sheet: [actions] at the end, and
 /// [leading] at the start.
 class MacOs9Actions extends StatelessWidget {
   /// Puts [actions] in a row, with [gap] pixels between two of them.

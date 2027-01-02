@@ -9,7 +9,8 @@ import 'common.dart';
 
 /// The title of a part of a page, in strong letters.
 ///
-/// A screen reader reads the title as a heading. For a few controls with a frame
+/// A screen reader reads the title as a heading, and a [MacOs9Contents] round the
+/// page lists it. For a few controls with a frame
 /// round them, use a [MacOs9GroupBox].
 ///
 /// ```dart
@@ -50,7 +51,12 @@ class MacOs9SectionHeader extends StatelessWidget {
         look.pixelPadding(grid, Directionality.of(context)) ??
         (left: 0, top: 4, right: 0, bottom: 4);
     final end = trailing;
-    return Padding(
+    final name = switch (title) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => null,
+    };
+    final header = Padding(
       padding: EdgeInsets.fromLTRB(
         grid.size(room.left),
         grid.size(room.top),
@@ -79,6 +85,14 @@ class MacOs9SectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

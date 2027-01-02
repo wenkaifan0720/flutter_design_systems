@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/grid.dart';
 import '../theme/colors.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 
 /// The state of some work, shown by a [MacOs9WorkMark].
 ///
@@ -91,12 +93,13 @@ class MacOs9WorkMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = MacOs9Theme.of(context).colors;
+    final theme = MacOs9Theme.of(context);
+    final c = theme.colors;
     final own = color;
     final accent = own ?? (c.isDark ? c.accent.light : c.accent.deep);
     final l = RawWidgetsLocalizations.of(context);
     final label = semanticLabel ?? l.workStateLabel(state);
-    return Semantics(
+    final mark = Semantics(
       label: label.isEmpty ? null : label,
       child: MacOs9Paint(
         size: const (16, 16),
@@ -123,6 +126,12 @@ class MacOs9WorkMark extends StatelessWidget {
         },
       ),
     );
+    final grid = MacOs9Grid.of(context);
+    final times = macOs9TimesOf(context, theme.textTheme.body);
+    // Beside large letters it is larger, unless it is in something that is.
+    return times == 1 || grid.pixelSize > theme.pixelSize * 1.2
+        ? mark
+        : MacOs9GridScope(grid: grid.enlarged(times), child: mark);
   }
 
   @override

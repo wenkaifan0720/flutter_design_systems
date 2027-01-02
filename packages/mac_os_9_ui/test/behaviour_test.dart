@@ -165,6 +165,34 @@ void main() {
     expect(log, ['Cancel']);
   }, variant: desktop);
 
+  testWidgets('Return presses a link that has the keyboard', (tester) async {
+    final log = <String>[];
+    await tester.pumpWidget(
+      app(
+        MacOs9Dialog(
+          title: const Text('Save'),
+          actions: [
+            MacOs9Button(
+              isDefault: true,
+              onPressed: () => log.add('OK'),
+              child: const Text('OK'),
+            ),
+          ],
+          child: MacOs9Link(
+            onPressed: () => log.add('More'),
+            child: const Text('More'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(log, ['More']);
+  }, variant: desktop);
+
   testWidgets('the word of a checkbox ticks it, and so does Space', (
     tester,
   ) async {

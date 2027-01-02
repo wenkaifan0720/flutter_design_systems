@@ -66,6 +66,8 @@ import 'package:design_system_examples/components/menu/sketch/sort_files.dart'
     as sketch_menu;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
 import 'package:design_system_examples/components/menu/studio/sort_files.dart'
@@ -128,6 +130,8 @@ import 'package:design_system_examples/components/select/sketch/choose_paper.dar
     as sketch_select;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/select/streamline/choose_paper.dart'
     as streamline_select;
 import 'package:design_system_examples/components/select/studio/choose_paper.dart'
@@ -159,6 +163,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -358,6 +363,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
     {
       'a menu': spectrum_menu.SortFiles.new,
       'a select': spectrum_select.ChoosePaper.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': mac_os_9_menu.SortFiles.new,
+      'a select': mac_os_9_select.ChoosePaper.new,
     },
   ),
   'streamline': (

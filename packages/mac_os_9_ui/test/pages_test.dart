@@ -1,4 +1,5 @@
 import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -652,4 +653,75 @@ void main() {
       findsOneWidget,
     );
   }, variant: both);
+
+  testWidgets('a text size that the app sets reaches every part', (
+    tester,
+  ) async {
+    final scale = ValueNotifier(1.0);
+    addTearDown(scale.dispose);
+    await tester.pumpWidget(
+      MacOs9App(
+        builder: (context, child) => ValueListenableBuilder(
+          valueListenable: scale,
+          builder: (context, scale, _) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+        ),
+        home: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MacOs9Button(onPressed: () {}, child: const Text('Save')),
+              const Text('Draft'),
+              const SizedBox(width: 200, child: MacOs9TextField()),
+            ],
+          ),
+        ),
+      ),
+    );
+    final field = find.byType(EditableText);
+    await tester.enterText(field, 'Notes');
+    final button = tester.getSize(find.text('Save'));
+    final words = tester.getSize(find.text('Draft'));
+    scale.value = 2;
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.text('Save')).height, 2 * button.height);
+    expect(tester.getSize(find.text('Draft')).height, 2 * words.height);
+    // What was written is still there.
+    expect(tester.widget<EditableText>(field).controller.text, 'Notes');
+  });
+
+  testWidgets('the rail is wide enough for its longest word', (tester) async {
+    await tester.pumpWidget(
+      app(
+        textScale: 2,
+        MacOs9NavigationRail(
+          destinations: const [
+            MacOs9Destination(
+              icon: MacOs9Icon(MacOs9Icons.home),
+              label: 'Today',
+            ),
+            MacOs9Destination(
+              icon: MacOs9Icon(MacOs9Icons.folder),
+              label: 'Notifications',
+            ),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    final word = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text('Notifications'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(
+      word.computeMaxIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(word.size.width),
+    );
+  });
 }

@@ -1,7 +1,7 @@
 // Two toasts after one another stand apart in every look, and the first makes room for the second without a jump.
 //
 // Not here: the looks that show one toast at a time, which are Civic, Frosted, Ledger, Liquid Glass, Material Expressive,
-// Minimal, Retro Desktop and WeUI.
+// Minimal, Retro Desktop and WeUI; and Mac OS 9, whose toasts are windows that are there at once.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';

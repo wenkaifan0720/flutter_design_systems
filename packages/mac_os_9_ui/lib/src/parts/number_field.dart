@@ -40,6 +40,8 @@ class MacOs9NumberField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.labelText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.semanticFormatterCallback,
     this.style,
@@ -79,6 +81,12 @@ class MacOs9NumberField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
+  /// A note under it that helps.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
@@ -99,6 +107,8 @@ class MacOs9NumberField extends StatelessWidget {
     FocusNode? node;
     return MacOs9Field(
       labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
       child: RawNumberField(

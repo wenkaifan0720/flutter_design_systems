@@ -1,0 +1,24 @@
+{
+  "widget": "MacOs9Tour",
+  "parameters": [
+    "steps",
+    "step",
+    "onStepChanged",
+    "onFinish",
+    "onSkip",
+    "width",
+    "child"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9TourStep",
+      "parameters": [
+        "target",
+        "title",
+        "body",
+        "semanticLabel",
+        "targetInteractive"
+      ]
+    }
+  ]
+}

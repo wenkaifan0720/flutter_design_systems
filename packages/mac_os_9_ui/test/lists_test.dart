@@ -338,6 +338,7 @@ void main() {
     Future<MacOs9TreeController<String>> pump(
       WidgetTester tester, {
       List<String>? log,
+      ValueChanged<String>? onSelected,
       TextDirection direction = TextDirection.ltr,
     }) async {
       final controller = MacOs9TreeController<String>(
@@ -358,6 +359,7 @@ void main() {
               child: MacOs9Tree<String>(
                 controller: controller,
                 labelOf: (item) => item,
+                onSelected: onSelected,
                 onActivate: log?.add,
               ),
             ),
@@ -366,6 +368,16 @@ void main() {
       );
       return controller;
     }
+
+    testWidgets('tells of an item that is pressed once more', (tester) async {
+      final chosen = <String>[];
+      await pump(tester, onSelected: chosen.add);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Workshop'), kind: PointerDeviceKind.mouse);
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(chosen, ['Workshop', 'Workshop']);
+    }, variant: desktop);
 
     testWidgets('opens and closes with its triangle', (tester) async {
       final tree = await pump(tester);

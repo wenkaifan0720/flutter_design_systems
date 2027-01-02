@@ -154,6 +154,45 @@ void main() {
       );
     }, variant: phone);
 
+    testWidgets('has labels that fit with large pixels', (tester) async {
+      addTearDown(tester.view.reset);
+      for (final ratio in const [1.0, 3.0]) {
+        tester.view
+          ..devicePixelRatio = ratio
+          ..physicalSize = const Size(402, 874) * ratio;
+        await tester.pumpWidget(
+          MacOs9App(
+            theme: MacOs9ThemeData(pixelSize: 2),
+            home: Align(
+              alignment: Alignment.bottomCenter,
+              child: MacOs9NavigationBar(
+                destinations: const [
+                  MacOs9Destination(icon: _icon, label: 'Today'),
+                  MacOs9Destination(icon: _icon, label: 'Tasks'),
+                  MacOs9Destination(icon: _icon, label: 'Projects'),
+                  MacOs9Destination(icon: _icon, label: 'Chats'),
+                  MacOs9Destination(icon: _icon, label: 'Time'),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+              ),
+            ),
+          ),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('Projects'),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '$ratio');
+        expect(
+          paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(paragraph.size.width),
+        );
+      }
+    }, variant: phone);
+
     testWidgets('has labels of one size that fit, with any text size', (
       tester,
     ) async {
@@ -316,6 +355,20 @@ void main() {
       await tester.pump();
       expect(tester.binding.transientCallbackCount, 0);
       expect(valueOf<bool>(tester), isTrue);
+    }, variant: phone);
+
+    testWidgets('has signs that need no translation without words', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(kept()));
+      expect(
+        find.descendant(
+          of: find.byType(MacOs9Switch),
+          matching: find.byType(RichText),
+        ),
+        findsNothing,
+      );
+      expect(tester.getSize(find.byType(MacOs9Switch)), const Size(66, 40));
     }, variant: phone);
 
     testWidgets('is as wide as its words need', (tester) async {

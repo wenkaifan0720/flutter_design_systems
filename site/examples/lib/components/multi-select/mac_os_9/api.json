@@ -1,0 +1,20 @@
+{
+  "widget": "MacOs9TagInput",
+  "parameters": [
+    "values",
+    "onChanged",
+    "options",
+    "search",
+    "debounceDuration",
+    "displayStringForOption",
+    "onCreate",
+    "maxTags",
+    "separators",
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "enabled"
+  ]
+}

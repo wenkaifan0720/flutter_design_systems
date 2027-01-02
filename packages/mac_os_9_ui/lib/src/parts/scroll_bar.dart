@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../grid/canvas.dart';
 import '../grid/grid.dart';
@@ -426,7 +427,7 @@ Widget macOs9WithoutBars(BuildContext context, Widget child) =>
         scrollbars: false,
         overscroll: false,
         // At its end a page stands still, except on iOS, where it gives.
-        physics: switch (defaultTargetPlatform) {
+        physics: switch (RawPlatformScope.of(context)) {
           TargetPlatform.iOS => null,
           _ => const ClampingScrollPhysics(),
         },
@@ -454,6 +455,7 @@ class MacOs9ScrollArea extends StatefulWidget {
     this.horizontalController,
     this.alwaysShown = true,
     this.step,
+    this.semanticLabel,
     this.style,
     required this.child,
   });
@@ -470,6 +472,9 @@ class MacOs9ScrollArea extends StatefulWidget {
 
   /// How far a press on an arrow scrolls up or down ([MacOs9Scrollbar.step]).
   final double? step;
+
+  /// What screen readers call it; null for no name.
+  final String? semanticLabel;
 
   /// The style of its bars, over [MacOs9ThemeData.scrollbarStyle].
   ///
@@ -494,6 +499,7 @@ class MacOs9ScrollArea extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<MacOs9Style>('style', style, defaultValue: null),
       );
@@ -518,7 +524,7 @@ class _MacOs9ScrollAreaState extends State<MacOs9ScrollArea> {
     final vertical =
         widget.controller ??
         (_own ??= ScrollController(debugLabel: 'MacOs9ScrollArea'));
-    return MacOs9ScrollFrame(
+    final frame = MacOs9ScrollFrame(
       controller: vertical,
       horizontalController: widget.horizontalController,
       alwaysShown: widget.alwaysShown,
@@ -536,6 +542,10 @@ class _MacOs9ScrollAreaState extends State<MacOs9ScrollArea> {
               ),
       ),
     );
+    final name = widget.semanticLabel;
+    return name == null
+        ? frame
+        : Semantics(container: true, label: name, child: frame);
   }
 }
 
@@ -550,6 +560,8 @@ class MacOs9ScrollFrame extends StatefulWidget {
     this.fills = false,
     this.step,
     this.style,
+    this.above = 0,
+    this.aboveBar,
     required this.child,
   });
 
@@ -570,6 +582,13 @@ class MacOs9ScrollFrame extends StatefulWidget {
 
   /// As [MacOs9Scrollbar.style].
   final MacOs9Style? style;
+
+  /// How far below the top the bar at the side begins, such as under the head of
+  /// a table.
+  final double above;
+
+  /// What is over that bar.
+  final Widget? aboveBar;
 
   /// The scroll views.
   final Widget child;
@@ -600,6 +619,7 @@ class _MacOs9ScrollFrameState extends State<MacOs9ScrollFrame> {
     horizontal: widget.horizontalController,
     alwaysShown: widget.alwaysShown && !MacOs9Theme.isTouched(context),
     fills: widget.fills,
+    above: widget.above,
     thickness: MacOs9Grid.of(context).size(macOs9BarWidth),
     corner: MacOs9Theme.of(context).colors.face,
     growBox: MacOs9WindowScope.hasGrowBoxOf(context)
@@ -615,6 +635,7 @@ class _MacOs9ScrollFrameState extends State<MacOs9ScrollFrame> {
       child: widget.child,
     ),
     verticalBar: _bar(widget.controller, Axis.vertical),
+    aboveBar: widget.aboveBar,
     horizontalBar: switch (widget.horizontalController) {
       final controller? => _bar(controller, Axis.horizontal),
       null => null,
@@ -622,7 +643,7 @@ class _MacOs9ScrollFrameState extends State<MacOs9ScrollFrame> {
   );
 }
 
-enum _Slot { content, verticalBar, horizontalBar }
+enum _Slot { content, aboveBar, verticalBar, horizontalBar }
 
 // Lays out the content, looks whether it scrolls, and lays it out again with
 // room for the bars that it needs, all in one frame.
@@ -640,6 +661,8 @@ class _ScrollFrame
     required this.changes,
     required this.content,
     required this.verticalBar,
+    required this.aboveBar,
+    required this.above,
     required this.horizontalBar,
   });
 
@@ -653,8 +676,9 @@ class _ScrollFrame
   final double growBox;
   final TextDirection textDirection;
   final Listenable changes;
+  final double above;
   final Widget content, verticalBar;
-  final Widget? horizontalBar;
+  final Widget? aboveBar, horizontalBar;
 
   @override
   Iterable<_Slot> get slots => _Slot.values;
@@ -663,6 +687,7 @@ class _ScrollFrame
   Widget? childForSlot(_Slot slot) => switch (slot) {
     _Slot.content => content,
     _Slot.verticalBar => verticalBar,
+    _Slot.aboveBar => aboveBar,
     _Slot.horizontalBar => horizontalBar,
   };
 
@@ -800,13 +825,19 @@ class _RenderScrollFrame extends RenderBox
     }
 
     place(_Slot.content, Offset(rtl && _down ? thickness : 0, 0), null);
+    final above = _frame.above;
+    place(
+      _Slot.aboveBar,
+      Offset(rtl ? 0 : width, 0),
+      _down ? Size(thickness, above) : Size.zero,
+    );
     place(
       _Slot.verticalBar,
-      Offset(rtl ? 0 : width, 0),
+      Offset(rtl ? 0 : width, above),
       _down
           ? Size(
               thickness,
-              math.max(0, _across ? height : height - _frame.growBox),
+              math.max(0, height - above - (_across ? 0 : _frame.growBox)),
             )
           : Size.zero,
     );
@@ -823,7 +854,10 @@ class _RenderScrollFrame extends RenderBox
 
   Iterable<RenderBox> get _shown => [
     childForSlot(_Slot.content)!,
-    if (_down) childForSlot(_Slot.verticalBar)!,
+    if (_down) ...[
+      ?childForSlot(_Slot.aboveBar),
+      childForSlot(_Slot.verticalBar)!,
+    ],
     if (_across) childForSlot(_Slot.horizontalBar)!,
   ];
 

@@ -2268,6 +2268,114 @@
     },
     "recipeSources": {}
   },
+  "mac_os_9": {
+    "name": "Mac OS 9",
+    "group": "themed",
+    "note": "Mac OS is a trademark of Apple.",
+    "package": "mac_os_9_ui",
+    "swatch": "#9999ff",
+    "fontLoader": "macOs9LoadFonts",
+    "theme": "MacOs9ThemeData",
+    "sheetOnBar": true,
+    "styles": {
+      "default": "Default"
+    },
+    "styleLines": {},
+    "paletteOptions": [
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#9999ff",
+          "#333399",
+          "#dddddd"
+        ],
+        "night": [
+          "#9999ff",
+          "#333399",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#66cccc",
+          "#006666",
+          "#dddddd"
+        ],
+        "night": [
+          "#66cccc",
+          "#006666",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "sage",
+        "name": "Sage",
+        "day": [
+          "#99cc99",
+          "#336633",
+          "#dddddd"
+        ],
+        "night": [
+          "#99cc99",
+          "#336633",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "apricot",
+        "name": "Apricot",
+        "day": [
+          "#ffcc66",
+          "#996600",
+          "#dddddd"
+        ],
+        "night": [
+          "#ffcc66",
+          "#996600",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#ff99cc",
+          "#993366",
+          "#dddddd"
+        ],
+        "night": [
+          "#ff99cc",
+          "#993366",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#99aacc",
+          "#334466",
+          "#dddddd"
+        ],
+        "night": [
+          "#99aacc",
+          "#334466",
+          "#48484b"
+        ]
+      }
+    ],
+    "parts": {
+      "MacOs9Window": "mac_os_9_ui/MacOs9Window-class.html",
+      "MacOs9GroupBox": "mac_os_9_ui/MacOs9GroupBox-class.html",
+      "MacOs9BevelButton": "mac_os_9_ui/MacOs9BevelButton-class.html",
+      "MacOs9HelpButton": "mac_os_9_ui/MacOs9HelpButton-class.html",
+      "MacOs9Defaults": "mac_os_9_ui/MacOs9Defaults-class.html"
+    },
+    "recipeSources": {}
+  },
   "material_expressive": {
     "name": "Material 3 Expressive",
     "group": "general",

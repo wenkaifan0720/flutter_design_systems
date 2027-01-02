@@ -138,7 +138,13 @@ class MacOs9Avatar extends StatelessWidget {
           children: [
             MacOs9Align(
               child: macOs9Label(
-                Text(initials),
+                Text(
+                  initials,
+                  // A plus stands before its number everywhere.
+                  textDirection: initials.startsWith('+')
+                      ? TextDirection.ltr
+                      : null,
+                ),
                 style: macOs9Fitting(context, initials, [
                   words,
                   macOs9LettersAt(context, macOs9SmallFontFamily, 10),
@@ -171,27 +177,41 @@ class MacOs9Avatar extends StatelessWidget {
   ) {
     final c = MacOs9Theme.of(context).colors;
     final letter = initials.isEmpty ? '' : initials.characters.first;
-    final large = side >= 24;
-    final times = math.max(1, large ? (side + 4) ~/ 32 : side ~/ 16);
+    final (parts, wide, up) = side >= 28
+        ? (_large, 32, 6)
+        : side >= 24
+        ? (_middle, 24, 3)
+        : (_small, 16, 0);
+    final times = math.max(1, (side + 4) ~/ wide);
     return MacOs9Paint(
       size: (side, side),
       painter: (canvas) => _drawAgent(
         canvas,
         c,
-        large ? _large : _small,
+        parts,
+        wide,
         times,
         look.backgroundColor ?? c.accent.deep,
       ),
-      child: !large
+      child: up == 0
           ? null
           : MacOs9Align(
               child: macOs9Shift(
                 context,
                 0,
-                -6 * times,
+                -up * times,
                 macOs9Label(
                   Text(letter),
-                  style: words,
+                  style: up == 6
+                      ? words
+                      : look.text(
+                          macOs9LettersAt(
+                            context,
+                            macOs9SmallFontFamily,
+                            10,
+                            1,
+                          ).copyWith(fontWeight: FontWeight.w700),
+                        ),
                   color: look.foregroundColor ?? const Color(0xFFFFFFFF),
                   alignment: Alignment.center,
                 ),
@@ -205,10 +225,10 @@ class MacOs9Avatar extends StatelessWidget {
     MacOs9Canvas canvas,
     MacOs9Colors c,
     List<(int, int, int, int, int)> parts,
+    int wide,
     int times,
     Color screen,
   ) {
-    final wide = identical(parts, _large) ? 32 : 16;
     final x = (canvas.width - wide * times) ~/ 2;
     final y = (canvas.height - wide * times) ~/ 2;
     for (final (left, top, w, h, color) in parts) {
@@ -243,6 +263,22 @@ class MacOs9Avatar extends StatelessWidget {
     (8, 21, 3, 2, -3),
     (6, 28, 20, 3, 0x000000),
     (7, 28, 18, 2, 0xBBBBBB),
+  ];
+  static const List<(int, int, int, int, int)> _middle = [
+    (4, 0, 16, 1, 0x000000),
+    (3, 1, 18, 20, 0x000000),
+    (4, 1, 16, 19, 0xDDDDDD),
+    (4, 1, 15, 1, 0xFFFFFF),
+    (4, 1, 1, 18, 0xFFFFFF),
+    (19, 2, 1, 18, 0x999999),
+    (6, 3, 12, 11, 0x000000),
+    (7, 4, 10, 9, -1),
+    (7, 4, 10, 1, -2),
+    (12, 16, 6, 1, 0x000000),
+    (12, 17, 6, 1, 0xFFFFFF),
+    (6, 16, 3, 1, -3),
+    (5, 21, 14, 3, 0x000000),
+    (6, 21, 12, 2, 0xBBBBBB),
   ];
   static const List<(int, int, int, int, int)> _small = [
     (2, 1, 12, 13, 0x000000),

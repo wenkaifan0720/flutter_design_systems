@@ -63,6 +63,8 @@ import 'package:design_system_examples/components/tooltip/sketch/bookmark_hint.d
     as sketch_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/spectrum/bookmark_hint.dart'
     as spectrum_bookmark_hint;
+import 'package:design_system_examples/components/tooltip/mac_os_9/bookmark_hint.dart'
+    as mac_os_9_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/streamline/bookmark_hint.dart'
     as streamline_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/studio/bookmark_hint.dart'
@@ -92,6 +94,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -154,6 +157,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_bookmark_hint.BookmarkHint()),
   'spectrum': (spectrum.wrapLook, const spectrum_bookmark_hint.BookmarkHint()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_bookmark_hint.BookmarkHint()),
   'streamline': (
     streamline.wrapLook,
     const streamline_bookmark_hint.BookmarkHint(),

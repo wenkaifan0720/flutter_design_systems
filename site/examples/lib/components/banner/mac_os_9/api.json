@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9Banner",
+  "parameters": [
+    "tone",
+    "title",
+    "message",
+    "icon",
+    "actions",
+    "onDismiss"
+  ]
+}

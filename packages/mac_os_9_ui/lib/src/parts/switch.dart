@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../grid/align.dart';
 import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../grid/row.dart';
@@ -31,8 +32,8 @@ class MacOs9Switch extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
-    this.onText = 'On',
-    this.offText = 'Off',
+    this.onText = '',
+    this.offText = '',
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -49,10 +50,11 @@ class MacOs9Switch extends StatelessWidget {
   /// The label.
   final Widget? label;
 
-  /// The word on it while it is on. Translate it with [offText].
+  /// A word on it while it is on, such as On. Empty draws the line of a power
+  /// switch, which needs no translation. Give it together with [offText].
   final String onText;
 
-  /// The word on it while it is off.
+  /// A word on it while it is off. Empty draws the ring of a power switch.
   final String offText;
 
   /// The name for a screen reader; the label when null.
@@ -183,6 +185,20 @@ class _Track extends StatelessWidget {
   final String onText, offText;
   final MacOs9StyleOf look;
 
+  // The signs of a power switch, in the height of a capital letter.
+  static final MacOs9Picture _line = MacOs9Picture(List.filled(9, 'II'));
+  static final MacOs9Picture _ring = MacOs9Picture(const [
+    '..IIIII..',
+    '.II...II.',
+    'II.....II',
+    'I.......I',
+    'I.......I',
+    'I.......I',
+    'II.....II',
+    '.II...II.',
+    '..IIIII..',
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final c = MacOs9Theme.of(context).colors;
@@ -192,10 +208,10 @@ class _Track extends StatelessWidget {
     final style = macOs9SmallTitle(context);
     final disabled = look.states.contains(WidgetState.disabled);
     final thumb = touched ? 30 : 18;
-    final words = math.max(
-      macOs9WidthOf(context, onText, style),
-      macOs9WidthOf(context, offText, style),
-    );
+    final times = macOs9TimesOf(context, style);
+    int widthOf(String text, MacOs9Picture sign) =>
+        text.isEmpty ? sign.width * times : macOs9WidthOf(context, text, style);
+    final words = math.max(widthOf(onText, _line), widthOf(offText, _ring));
     // The words' side is as wide as the thumb or wider.
     final open = math.max(touched ? 33 : 22, words + 8);
     // Round both is a line, and round that the edge of something sunk.
@@ -203,14 +219,25 @@ class _Track extends StatelessWidget {
     final height =
         math.max(touched ? 30 : 18, macOs9LineOf(context, style) + 2) + 2;
     final ribs = touched ? 11 : 6;
-    Widget side(String text, Color color) => SizedBox(
+    Widget side(String text, MacOs9Picture sign, Color color) => SizedBox(
       width: grid.size(open),
-      child: macOs9Label(
-        Text(text),
-        style: style,
-        color: color,
-        alignment: Alignment.center,
-      ),
+      child: text.isEmpty
+          ? MacOs9Align(
+              child: MacOs9GridScope(
+                grid: times == 1 ? grid : grid.enlarged(times),
+                child: MacOs9Paint(
+                  size: (sign.width, sign.height),
+                  painter: (canvas) =>
+                      canvas.picture(sign, 0, 0, c, color: color),
+                ),
+              ),
+            )
+          : macOs9Label(
+              Text(text),
+              style: style,
+              color: color,
+              alignment: Alignment.center,
+            ),
     );
     return RawSwitchDrag(
       value: value,
@@ -298,12 +325,17 @@ class _Track extends StatelessWidget {
                         at - open,
                         side(
                           onText,
+                          _line,
                           disabled ? c.disabledText : const Color(0xFFFFFFFF),
                         ),
                       ),
                       (
                         at + thumb - 1,
-                        side(offText, disabled ? c.disabledText : c.text),
+                        side(
+                          offText,
+                          _ring,
+                          disabled ? c.disabledText : c.text,
+                        ),
                       ),
                     ])
                       PositionedDirectional(

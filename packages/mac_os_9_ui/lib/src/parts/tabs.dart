@@ -227,7 +227,13 @@ class MacOs9Tabs extends StatelessWidget {
               ..rect(w - 2, 0, 1, h - 1, s[9])
               ..rect(2, h - 2, w - 3, 1, s[9]);
           },
-          child: macOs9Padding(context, child, start: 3, end: 3, bottom: 3),
+          child: macOs9Padding(
+            context,
+            MacOs9WindowScope.inner(context, child: child),
+            start: 3,
+            end: 3,
+            bottom: 3,
+          ),
         ),
       ),
     );

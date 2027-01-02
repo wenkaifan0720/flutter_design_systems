@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The grid that this package draws on. One square of it is a pixel of the old screens:
+/// The grid that everything is drawn on. One square of it is a pixel of the old screens:
 /// 1 logical pixel wide by default, rounded to whole device pixels.
 ///
 /// So a line is a line on every screen: one device pixel wide at a device pixel

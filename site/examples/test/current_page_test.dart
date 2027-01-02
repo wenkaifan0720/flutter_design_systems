@@ -33,6 +33,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -70,6 +71,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopPagination;
 import 'package:sketch_ui/sketch_ui.dart' show SketchPagination;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumPagination;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Pagination;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlinePagination;
 import 'package:studio_ui/studio_ui.dart' show StudioPagination;
 import 'package:terminal_ui/terminal_ui.dart' show TermPagination;
@@ -274,6 +276,14 @@ final Map<String, (_Wrap, _Pages)> _looks = {
   'spectrum': (
     spectrum.wrapLook,
     (page, go) => SpectrumPagination(
+      page: page - 1,
+      pageCount: 12,
+      onChanged: (i) => go(i + 1),
+    ),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (page, go) => MacOs9Pagination(
       page: page - 1,
       pageCount: 12,
       onChanged: (i) => go(i + 1),

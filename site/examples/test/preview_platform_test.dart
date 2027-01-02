@@ -62,6 +62,8 @@ import 'package:design_system_examples/components/button/sketch/save_draft.dart'
     as sketch_button;
 import 'package:design_system_examples/components/button/spectrum/save_draft.dart'
     as spectrum_button;
+import 'package:design_system_examples/components/button/mac_os_9/save_draft.dart'
+    as mac_os_9_button;
 import 'package:design_system_examples/components/button/streamline/save_draft.dart'
     as streamline_button;
 import 'package:design_system_examples/components/button/studio/save_draft.dart'
@@ -105,6 +107,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -156,6 +159,7 @@ const looks = <String, WrapLook>{
   'retro_desktop': retro_desktop.wrapLook,
   'sketch': sketch.wrapLook,
   'spectrum': spectrum.wrapLook,
+  'mac_os_9': mac_os_9.wrapLook,
   'streamline': streamline.wrapLook,
   'studio': studio.wrapLook,
   'terminal': terminal.wrapLook,
@@ -195,6 +199,7 @@ const buttons = <String, Widget>{
   'retro_desktop': retro_desktop_button.SaveDraft(),
   'sketch': sketch_button.SaveDraft(),
   'spectrum': spectrum_button.SaveDraft(),
+  'mac_os_9': mac_os_9_button.SaveDraft(),
   'streamline': streamline_button.SaveDraft(),
   'studio': studio_button.SaveDraft(),
   'terminal': terminal_button.SaveDraft(),

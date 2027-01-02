@@ -163,18 +163,29 @@ class MacOs9BarChart extends StatelessWidget {
                   label == null || macOs9WidthOf(context, label, words) <= slot,
             );
             final active = chart.active?.index;
-            Widget name(String text, int i, int y, TextStyle style) =>
-                PositionedDirectional(
-                  start: grid.size(_side + i * slot),
-                  top: grid.size(y),
-                  width: grid.size(slot),
-                  child: macOs9Label(
-                    Text(text),
-                    style: style,
-                    color: c.fieldText,
-                    alignment: Alignment.center,
-                  ),
-                );
+            // Where the names have no room, every second or third is there.
+            final widest = [
+              for (final category in categories)
+                macOs9WidthOf(context, category, bold),
+            ].fold(0, math.max);
+            final every = slot == 0 ? 1 : math.max(1, (widest + 3) ~/ slot + 1);
+            Widget name(
+              String text,
+              int i,
+              int y,
+              TextStyle style, {
+              int slots = 1,
+            }) => PositionedDirectional(
+              start: grid.size(_side + i * slot - (slots - 1) * slot ~/ 2),
+              top: grid.size(y),
+              width: grid.size(slots * slot),
+              child: macOs9Label(
+                Text(text),
+                style: style,
+                color: c.fieldText,
+                alignment: Alignment.center,
+              ),
+            );
             return ExcludeSemantics(
               child: MacOs9Paint(
                 painter: (canvas) {
@@ -223,12 +234,14 @@ class MacOs9BarChart extends StatelessWidget {
                   children: [
                     const SizedBox.expand(),
                     for (final (i, category) in categories.indexed)
-                      name(
-                        category,
-                        i,
-                        base + 5,
-                        i == highlighted ? bold : words,
-                      ),
+                      if (i % every == 0)
+                        name(
+                          category,
+                          i,
+                          base + 5,
+                          i == highlighted ? bold : words,
+                          slots: every,
+                        ),
                     for (final (i, label) in labels.indexed)
                       if (label != null && (fits || i == active))
                         name(label, i, top(values[i]!) - line - 2, words),

@@ -66,7 +66,9 @@ const _mostWords = 280;
 const _mostLines = 27;
 
 /// The sentence a pubspec's description ends with where a company's design is followed. A README says it in full.
-final _rights = RegExp(r' (Independent, n|N)ot affiliated with [^.]*\.');
+final _rights = RegExp(
+  r' (Independent, not affiliated|Not affiliated|Not made by or connected) with [^.]*\.',
+);
 
 final _opening = RegExp(r'^(# \w+\n\n)(.*?)(?=\n\n(<p>|\[))', dotAll: true);
 final _table = RegExp(

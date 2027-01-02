@@ -53,8 +53,7 @@ class MacOs9StepProgress extends StatelessWidget {
     final count = steps.length;
     final look = MacOs9StyleOf([style, theme.progressStyle], const {});
     final current = math.min(currentStep, count - 1);
-    final (size, gap) = MacOs9Theme.isTouched(context) ? (8, 4) : (7, 3);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       value: steps[current],
       child: Column(
@@ -72,28 +71,10 @@ class MacOs9StepProgress extends StatelessWidget {
           macOs9Padding(
             context,
             MacOs9Align(
-              child: MacOs9Paint(
-                size: (count * (size + gap) - gap, size),
-                painter: (canvas) {
-                  for (var i = 0; i < count; i++) {
-                    final x = i * (size + gap);
-                    final done = i <= currentStep;
-                    canvas
-                      ..rect(x, 0, size, size, macOs9BoxLine(c))
-                      ..rect(
-                        x + 1,
-                        1,
-                        size - 2,
-                        size - 2,
-                        done
-                            ? look.foregroundColor ?? c.accent.base
-                            : look.backgroundColor ?? c.shades[11],
-                      );
-                    if (done) {
-                      canvas.rect(x + 1, 1, size - 2, 1, c.accent.light);
-                    }
-                  }
-                },
+              child: MacOs9StepSquares(
+                count: count,
+                current: currentStep,
+                look: look,
               ),
             ),
             top: 2,
@@ -112,5 +93,52 @@ class MacOs9StepProgress extends StatelessWidget {
       ..add(
         DiagnosticsProperty<MacOs9Style>('style', style, defaultValue: null),
       );
+  }
+}
+
+/// A little square for each of [count] steps, filled up to the [current] one.
+class MacOs9StepSquares extends StatelessWidget {
+  /// The squares, in the colours of [look].
+  const MacOs9StepSquares({
+    super.key,
+    required this.count,
+    required this.current,
+    required this.look,
+  });
+
+  /// The number of steps.
+  final int count;
+
+  /// The current step, from 0.
+  final int current;
+
+  /// Its style.
+  final MacOs9StyleOf look;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MacOs9Theme.of(context).colors;
+    final (size, gap) = MacOs9Theme.isTouched(context) ? (8, 4) : (7, 3);
+    return MacOs9Paint(
+      size: (count * (size + gap) - gap, size),
+      painter: (canvas) {
+        for (var i = 0; i < count; i++) {
+          final x = i * (size + gap);
+          final done = i <= current;
+          canvas
+            ..rect(x, 0, size, size, macOs9BoxLine(c))
+            ..rect(
+              x + 1,
+              1,
+              size - 2,
+              size - 2,
+              done
+                  ? look.foregroundColor ?? c.accent.base
+                  : look.backgroundColor ?? c.shades[11],
+            );
+          if (done) canvas.rect(x + 1, 1, size - 2, 1, c.accent.light);
+        }
+      },
+    );
   }
 }

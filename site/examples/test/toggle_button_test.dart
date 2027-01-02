@@ -68,6 +68,8 @@ import 'package:design_system_examples/components/toolbar/sketch/format_note.dar
     as sketch_format_note;
 import 'package:design_system_examples/components/toolbar/spectrum/format_note.dart'
     as spectrum_format_note;
+import 'package:design_system_examples/components/toolbar/mac_os_9/format_note.dart'
+    as mac_os_9_format_note;
 import 'package:design_system_examples/components/toolbar/streamline/format_note.dart'
     as streamline_format_note;
 import 'package:design_system_examples/components/toolbar/studio/format_note.dart'
@@ -100,6 +102,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -161,6 +164,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_format_note.FormatNote()),
   'spectrum': (spectrum.wrapLook, const spectrum_format_note.FormatNote()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_format_note.FormatNote()),
   'streamline': (
     streamline.wrapLook,
     const streamline_format_note.FormatNote(),

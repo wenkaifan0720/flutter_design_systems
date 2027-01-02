@@ -1,0 +1,12 @@
+{
+  "widget": "showMacOs9BottomSheet",
+  "parameters": [
+    "builder",
+    "title",
+    "actions",
+    "snapSizes",
+    "barrierDismissible",
+    "semanticLabel"
+  ],
+  "keyboardNote": "On a computer it opens as a dialog."
+}

@@ -15,6 +15,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'icon.dart';
 import 'selected_text.dart';
 import 'window_scope.dart';
 
@@ -35,6 +36,8 @@ class MacOs9TextField extends StatefulWidget {
     this.focusNode,
     this.labelText,
     this.hintText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.leading,
     this.trailing,
@@ -54,6 +57,7 @@ class MacOs9TextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.statesController,
     this.style,
   });
@@ -71,6 +75,13 @@ class MacOs9TextField extends StatefulWidget {
   /// Grey text in it while it is empty, such as "Find a task". The fields of a
   /// desktop have a label instead.
   final String? hintText;
+
+  /// What helps to fill in the field, in small letters under it.
+  final String? helperText;
+
+  /// What is wrong with the text, in red under the field instead of
+  /// [helperText].
+  final String? errorText;
 
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -130,6 +141,12 @@ class MacOs9TextField extends StatefulWidget {
   /// The most characters; null for no limit.
   final int? maxLength;
 
+  /// How the text could go on, in pale letters after the typed ones, such as
+  /// `See you on Monday` for `See`: the whole text, as the field shows it only
+  /// while it begins with what is typed. Tab or the arrow at its end takes it, and
+  /// Escape hides it.
+  final String? suggestion;
+
   /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
@@ -148,6 +165,8 @@ class MacOs9TextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
   }
@@ -219,6 +238,9 @@ class _MacOs9TextFieldState extends State<MacOs9TextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.secondaryText),
+      suggestionButtonBuilder: (context, take) => _TakeButton(take: take),
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
@@ -274,6 +296,21 @@ class _MacOs9TextFieldState extends State<MacOs9TextField> {
             child: sharp ? MacOs9SharpText(child: words) : words,
           ),
         );
+        if (MacOs9FieldInFrame.isIn(context)) return text;
+        Widget onLine(Widget part) => Padding(
+          padding: EdgeInsets.only(
+            top: grid.size(above),
+            bottom: grid.size(below),
+          ),
+          child: part,
+        );
+        Widget beside(Widget part) => part is Text
+            ? macOs9Label(
+                part,
+                style: style,
+                color: disabled ? c.disabledText : c.secondaryText,
+              )
+            : part;
         final face = MacOs9Paint(
           minSize:
               look.pixelMinimumSize(grid) ??
@@ -285,46 +322,61 @@ class _MacOs9TextFieldState extends State<MacOs9TextField> {
             canvas.width,
             canvas.height,
             c,
-            states: macOs9Shown(context, states),
+            states: macOs9Shown(context, {
+              ...states,
+              if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
+            }),
             color: look.backgroundColor ?? c.field,
             rings: !arrows,
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               grid.size(room.left),
-              grid.size(above),
+              0,
               grid.size(room.right),
-              grid.size(below),
+              0,
             ),
-            child: leading == null && trailing == null
-                ? text
-                : MacOs9Row(
-                    children: [
-                      if (leading != null)
-                        macOs9Padding(context, leading, end: touched ? 8 : 4),
-                      Expanded(child: text),
-                      if (trailing != null)
-                        // It may be higher than a line.
-                        MacOs9Align(
-                          height: macOs9LineOf(context, style),
-                          child: macOs9Padding(context, trailing, start: 4),
-                        ),
-                    ],
+            child: MacOs9Row(
+              children: [
+                if (leading != null)
+                  onLine(
+                    macOs9Padding(
+                      context,
+                      beside(leading),
+                      end: touched ? 8 : 4,
+                    ),
                   ),
+                Expanded(child: onLine(text)),
+                if (trailing != null)
+                  // It may be higher than a line.
+                  onLine(
+                    MacOs9Align(
+                      height: macOs9LineOf(context, style),
+                      child: macOs9Padding(context, beside(trailing), start: 4),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
         // With little arrows the room for a finger is round both.
-        return arrows ? face : RawTapTargetPadding(child: face);
+        return RawTapTargetPadding(
+          minSize: arrows ? Size.zero : null,
+          mergeSemantics: false,
+          child: face,
+        );
       },
     );
-    final name = widget.semanticLabel;
-    return MacOs9Field(
-      labelText: widget.labelText,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      child: widget.labelText == null && name != null
-          ? Semantics(label: name, child: field)
-          : field,
+    return macOs9Named(
+      widget.labelText == null ? widget.semanticLabel : null,
+      MacOs9Field(
+        labelText: widget.labelText,
+        helperText: widget.helperText,
+        errorText: widget.errorText,
+        enabled: widget.enabled,
+        focusNode: _focus,
+        child: field,
+      ),
     );
   }
 }
@@ -346,7 +398,17 @@ void macOs9FieldFace(
   final disabled = states.contains(WidgetState.disabled);
   canvas
     ..rect(x + 1, y + 1, w - 2, h - 2, color)
-    ..outline(x + 1, y + 1, w - 2, h - 2, disabled ? s[5] : s[0]);
+    ..outline(
+      x + 1,
+      y + 1,
+      w - 2,
+      h - 2,
+      disabled
+          ? s[5]
+          : states.contains(WidgetState.error)
+          ? c.error
+          : s[0],
+    );
   if (states.contains(WidgetState.focused)) {
     if (rings) {
       macOs9FocusLines(canvas, x + 1, y + 1, w - 2, h - 2, c.focus);
@@ -376,4 +438,73 @@ class MacOs9FieldWithArrows extends InheritedWidget {
 
   @override
   bool updateShouldNotify(MacOs9FieldWithArrows oldWidget) => false;
+}
+
+/// Says that the field in [child] is a part of something that draws the frame:
+/// it has the text alone.
+class MacOs9FieldInFrame extends InheritedWidget {
+  /// The field in [child] has no frame of its own.
+  const MacOs9FieldInFrame({super.key, required super.child});
+
+  /// Whether the field at [context] is one.
+  static bool isIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MacOs9FieldInFrame>() != null;
+
+  @override
+  bool updateShouldNotify(MacOs9FieldInFrame oldWidget) => false;
+}
+
+// What takes the suggestion: the key's name, or an arrow under a finger.
+class _TakeButton extends StatelessWidget {
+  const _TakeButton({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = MacOs9Theme.of(context);
+    final c = theme.colors;
+    final grid = MacOs9Grid.of(context);
+    final touched = MacOs9Theme.isTouched(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: take,
+      child: macOs9Padding(
+        context,
+        MacOs9Paint(
+          // No taller than a line of the text.
+          size: (touched ? 32 : 24, touched ? 18 : 12),
+          painter: (canvas) {
+            final w = canvas.width, h = canvas.height;
+            canvas
+              ..rect(0, 0, w, h, c.shades[14])
+              ..outline(0, 0, w, h, c.disabledText);
+            if (touched) {
+              final arrow = MacOs9Icons.next.picture;
+              canvas.picture(
+                arrow,
+                (w - arrow.width) ~/ 2,
+                (h - arrow.height) ~/ 2,
+                c,
+                color: c.text,
+                directional: true,
+              );
+            }
+          },
+          child: touched
+              ? null
+              : Center(
+                  child: macOs9Label(
+                    const Text('Tab', textScaler: TextScaler.noScaling),
+                    style: theme.textTheme.caption.copyWith(
+                      height: grid.size(10) / theme.textTheme.caption.fontSize!,
+                    ),
+                    color: c.text,
+                  ),
+                ),
+        ),
+        start: 6,
+      ),
+    );
+  }
 }

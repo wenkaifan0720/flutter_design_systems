@@ -42,6 +42,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'hyper') return hyperSample(style, palette);
   if (id == 'spectrum') return spectrumSample(look, style, palette);
   if (id == 'weui') return weuiSample(look, style, palette);
+  if (id == 'mac_os_9') return macOs9Sample(palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -792,6 +793,38 @@ void main() => runApp(
   SpectrumApp(
     theme: SpectrumThemeData.light$given,
     darkTheme: SpectrumThemeData.dark$given,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Mac OS 9: a site palette is an accent made from one colour.
+String macOs9Sample(String palette) {
+  const accents = {
+    'teal': '0xFF66CCCC',
+    'sage': '0xFF99CC99',
+    'apricot': '0xFFFFCC66',
+    'rose': '0xFFFF99CC',
+    'slate': '0xFF99AACC',
+  };
+  String theme(String brightness) {
+    final accent = accents[palette];
+    return accent == null
+        ? 'MacOs9ThemeData.$brightness()'
+        : '''
+MacOs9ThemeData(
+      colors: MacOs9Colors.$brightness(
+        accent: MacOs9Accent.from(const Color($accent)),
+      ),
+    )''';
+  }
+
+  return '''import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+
+void main() => runApp(
+  MacOs9App(
+    theme: ${theme('light')},
+    darkTheme: ${theme('dark')},
     home: const Center(child: Text('Hello')),
   ),
 );''';

@@ -1,0 +1,17 @@
+{
+  "widget": "MacOs9NumberField",
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "step",
+    "pageStep",
+    "fractionDigits",
+    "controller",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

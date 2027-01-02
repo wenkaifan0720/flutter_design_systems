@@ -44,8 +44,9 @@ BuildContext _anchor(WidgetTester tester) {
 
 /// Whose sheet doesn't move up as it grows in a window from 600 wide, as the
 /// original's: Ant Design's hangs under the window's top, Fluent's is a panel as
-/// high as the window at its side.
-const hangs = {'ant', 'fluent2'};
+/// high as the window at its side. Mac OS 9's dialog has a fifth of the room over it,
+/// so it grows mostly downwards.
+const hangs = {'ant', 'fluent2', 'mac_os_9'};
 
 const List<String> names = ['Ada', 'Ben', 'Chloe', 'Dan', 'Eve'];
 

@@ -29,7 +29,7 @@ class MacOs9MenuEntry extends RawMenuEntry {
   /// [onPressed] is switched off.
   ///
   /// The [shortcut] is only shown: `⌘` and the other signs of the keys are in
-  /// This package's typefaces. One that is `checked` has a tick.
+  /// the package's typefaces. One that is `checked` has a tick.
   const MacOs9MenuEntry({
     required super.label,
     Widget? icon,
@@ -120,8 +120,19 @@ class _Placed extends RawMenuEntry {
           onPressed: entry.onPressed == null
               ? null
               : () {
-                  close?.call();
-                  blink.choose(context, '$place$index', entry.onPressed!);
+                  if (close == null) {
+                    return blink.choose(
+                      context,
+                      '$place$index',
+                      entry.onPressed!,
+                    );
+                  }
+                  // The menu is open until its command has run.
+                  if (blink.isOn) return;
+                  blink.choose(context, '$place$index', () {
+                    entry.onPressed!();
+                    close();
+                  });
                 },
           children: entry.children == null
               ? null
@@ -331,27 +342,31 @@ class _Bar extends StatelessWidget {
           ..rect(1, h - 2, w - 1, 1, s[9])
           ..rect(0, h - 1, w, 1, s[0]);
       },
-      child: macOs9Padding(
-        context,
-        MacOs9Row(
-          children: [
-            Expanded(child: child),
-            if (trailing case final trailing?)
-              macOs9Padding(
-                context,
-                macOs9Label(
-                  trailing,
-                  style: words,
-                  color: look.foregroundColor ?? c.text,
+      // Its names stand below the status bar and beside the notch.
+      child: SafeArea(
+        bottom: false,
+        child: macOs9Padding(
+          context,
+          MacOs9Row(
+            children: [
+              Expanded(child: child),
+              if (trailing case final trailing?)
+                macOs9Padding(
+                  context,
+                  macOs9Label(
+                    trailing,
+                    style: words,
+                    color: look.foregroundColor ?? c.text,
+                  ),
+                  start: 12,
+                  top: 1,
+                  end: 15,
                 ),
-                start: 12,
-                top: 1,
-                end: 15,
-              ),
-          ],
+            ],
+          ),
+          start: touched ? 4 : 9,
+          bottom: 1,
         ),
-        start: touched ? 4 : 9,
-        bottom: 1,
       ),
     );
   }
@@ -454,6 +469,7 @@ class MacOs9ContextMenu extends StatelessWidget {
     super.key,
     required this.entries,
     this.semanticLabel,
+    this.regionLabel,
     this.style,
     required this.child,
   });
@@ -463,6 +479,10 @@ class MacOs9ContextMenu extends StatelessWidget {
 
   /// The name for a screen reader.
   final String? semanticLabel;
+
+  /// The name of [child] for a screen reader, such as "Files"; null uses the text
+  /// in it.
+  final String? regionLabel;
 
   /// Its style, over [MacOs9ThemeData.menuStyle].
   ///
@@ -479,6 +499,7 @@ class MacOs9ContextMenu extends StatelessWidget {
       builder: (context, blink) => RawContextMenu(
         menuChildren: _Placed.all(context, entries, blink: blink, style: style),
         semanticLabel: semanticLabel,
+        regionLabel: regionLabel,
         submenuDelay: _submenuDelay,
         consumeOutsideTaps: true,
         motion: RawMotion.none,
@@ -506,6 +527,7 @@ class MacOs9ContextMenu extends StatelessWidget {
     properties
       ..add(IntProperty('entries', entries.length))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<MacOs9Style>('style', style, defaultValue: null),
       );
@@ -562,7 +584,7 @@ class MacOs9Menu extends StatelessWidget {
       builder: (context, blink) => RawPopover(
         consumeOutsideTaps: true,
         motion: RawMotion.none,
-        closeMotion: MacOs9Blinking.closeMotionOf(context),
+        closeMotion: RawMotion.none,
         arrowKeyNavigation: true,
         semanticLabel: semanticLabel,
         onOpenChanged: onOpenChanged,
@@ -576,14 +598,19 @@ class MacOs9Menu extends StatelessWidget {
           child: MacOs9HeldMouse(
             isOpen: anchor.isOpen,
             toggle: anchor.toggle,
-            builder: (context, toggle) => builder(
-              context,
-              RawOverlayAnchor(
-                controller: anchor.controller,
-                isOpen: anchor.isOpen,
-                open: anchor.open,
-                close: anchor.close,
-                toggle: toggle!,
+            builder: (context, toggle) => RawOpener(
+              isOpen: anchor.isOpen,
+              child: Builder(
+                builder: (context) => builder(
+                  context,
+                  RawOverlayAnchor(
+                    controller: anchor.controller,
+                    isOpen: anchor.isOpen,
+                    open: anchor.open,
+                    close: anchor.close,
+                    toggle: toggle!,
+                  ),
+                ),
               ),
             ),
           ),

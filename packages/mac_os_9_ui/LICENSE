@@ -22,4 +22,5 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
-- fonts-MacOs9SansSmall-Bitstream-Vera.txt (MacOs9 Sans Small 12 and 13 are changed copies of DejaVu Sans)
+- fonts-MacOs9SansSmall-MacOs9Mono-Bitstream-Vera.txt (MacOs9 Sans Small 12 and 13 and MacOs9 Mono 12 are changed
+  copies of DejaVu Sans and DejaVu Sans Mono)

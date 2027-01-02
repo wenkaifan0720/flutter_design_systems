@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9Tooltip",
+  "parameters": [
+    "message",
+    "child"
+  ],
+  "keyboardNote": "It opens after 0.6 seconds, as a balloon that points at the control."
+}

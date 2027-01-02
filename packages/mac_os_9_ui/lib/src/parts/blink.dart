@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -45,6 +46,13 @@ class MacOs9Blink extends ChangeNotifier {
       _at++;
       _at == _steps ? _finish() : _tell();
     });
+    _goOn(Duration.zero);
+  }
+
+  // Asks for frames meanwhile, as an animation does, so that a test which lets
+  // the app settle sees the command run.
+  void _goOn(Duration _) {
+    if (isOn) SchedulerBinding.instance.scheduleFrameCallback(_goOn);
   }
 
   void _finish() {
@@ -127,9 +135,12 @@ class MacOs9BlinkingSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([blink, animation]),
-    builder: (context, child) => Opacity(
-      opacity: blink.isOn || animation.value >= 1 ? 1 : 0,
-      child: child,
+    builder: (context, child) => IgnorePointer(
+      ignoring: blink.isOn,
+      child: Opacity(
+        opacity: blink.isOn || animation.value >= 1 ? 1 : 0,
+        child: child,
+      ),
     ),
     child: child,
   );

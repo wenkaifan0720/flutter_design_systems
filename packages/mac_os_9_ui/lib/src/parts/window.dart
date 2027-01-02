@@ -126,7 +126,7 @@ class MacOs9Window extends StatefulWidget {
 
   /// Whether the window round [context] is the one the user works in; true without
   /// a window. A control of your own can look switched off in the others, as
-  /// This package's do.
+  /// those of the package do.
   static bool isActiveOf(BuildContext context) =>
       MacOs9WindowScope.isActiveOf(context);
 

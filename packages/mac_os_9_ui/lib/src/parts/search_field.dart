@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -8,8 +6,8 @@ import 'package:ui_core/ui_core.dart';
 import '../grid/canvas.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'bevel_button.dart';
 import 'common.dart';
+import 'field_button.dart';
 import 'text_field.dart';
 
 /// A text field to search with. Its button, and Escape, clear it.
@@ -120,7 +118,13 @@ class _MacOs9SearchFieldState extends State<MacOs9SearchField> {
           leading: const _Glass(),
           trailing: _text.text.isEmpty || !widget.enabled
               ? null
-              : _Clear(label: words.clearButtonTooltip, onPressed: _clear),
+              : ExcludeFocus(
+                  child: MacOs9FieldButton(
+                    picture: _cross,
+                    semanticLabel: words.clearButtonTooltip,
+                    onPressed: _clear,
+                  ),
+                ),
           textInputAction: TextInputAction.search,
           enabled: widget.enabled,
           autofocus: widget.autofocus,
@@ -172,53 +176,10 @@ class _Glass extends StatelessWidget {
   }
 }
 
-// The small button at the end, with a cross.
-class _Clear extends StatelessWidget {
-  const _Clear({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  static final MacOs9Picture _cross = MacOs9Picture(const [
-    'II...II',
-    '.II.II.',
-    '..III..',
-    '.II.II.',
-    'II...II',
-  ]);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = MacOs9Theme.of(context);
-    final c = theme.colors;
-    final times = macOs9TimesOf(context, theme.textTheme.list);
-    final touched = MacOs9Theme.isTouched(context);
-    final side = touched ? math.max(22, 11 * times) : 15 * times;
-    return ExcludeFocus(
-      child: RawTapTargetPadding(
-        child: RawButton(
-          onPressed: onPressed,
-          semanticLabel: label,
-          mouseCursor: SystemMouseCursors.basic,
-          builder: (context, states, _) {
-            final pressed = states.contains(WidgetState.pressed);
-            return MacOs9Paint(
-              size: (side, side),
-              painter: (canvas) {
-                macOs9BevelFace(canvas, c, pressed: pressed);
-                canvas.picture(
-                  _cross,
-                  (side - _cross.width * times) ~/ 2,
-                  (side - _cross.height * times) ~/ 2,
-                  c,
-                  times: times,
-                  color: pressed ? c.onPressed : null,
-                );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
+final MacOs9Picture _cross = MacOs9Picture(const [
+  'II...II',
+  '.II.II.',
+  '..III..',
+  '.II.II.',
+  'II...II',
+]);

@@ -58,6 +58,8 @@ import 'package:design_system_examples/components/date-picker/sketch/set_due_dat
     as sketch_date_picker;
 import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
     as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/mac_os_9/set_due_date.dart'
+    as mac_os_9_date_picker;
 import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
     as streamline_date_picker;
 import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
@@ -110,6 +112,8 @@ import 'package:design_system_examples/components/date-range-picker/sketch/book_
     as sketch_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/spectrum/book_dates.dart'
     as spectrum_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/mac_os_9/book_dates.dart'
+    as mac_os_9_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/streamline/book_dates.dart'
     as streamline_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/studio/book_dates.dart'
@@ -221,6 +225,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -444,6 +449,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
     {
       'a date': spectrum_date_picker.SetDueDate.new,
       'a range of dates': spectrum_date_range_picker.BookDates.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a date': mac_os_9_date_picker.SetDueDate.new,
+      'a range of dates': mac_os_9_date_range_picker.BookDates.new,
     },
   ),
   'streamline': (

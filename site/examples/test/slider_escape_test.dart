@@ -29,6 +29,7 @@ import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeSlider;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart' show RetroDesktopSlider;
 import 'package:sketch_ui/sketch_ui.dart' show SketchSlider;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumSlider;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Slider;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineSlider;
 import 'package:studio_ui/studio_ui.dart' show StudioFader;
 import 'package:terminal_ui/terminal_ui.dart' show TermSlider;
@@ -65,6 +66,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -391,6 +393,18 @@ final Map<String, (_Wrap, _Slider)> _looks = {
       divisions: 20,
       labelText: 'Volume',
       valueText: '${value.round()}%',
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+    ),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (value, onChanged, onChangeEnd) => MacOs9Slider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      semanticLabel: 'Volume',
+      semanticFormatterCallback: (value) => '${value.round()}%',
       onChanged: onChanged,
       onChangeEnd: onChangeEnd,
     ),

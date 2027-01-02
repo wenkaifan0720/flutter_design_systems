@@ -1,0 +1,16 @@
+{
+  "widget": "MacOs9DateRangePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "namedRanges",
+    "currentDate",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

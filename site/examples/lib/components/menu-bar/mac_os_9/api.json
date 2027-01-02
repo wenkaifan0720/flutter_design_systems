@@ -1,0 +1,23 @@
+{
+  "widget": "MacOs9MenuBar",
+  "parameters": [
+    "menus",
+    "trailing",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9MenuEntry",
+      "parameters": [
+        "label",
+        "icon",
+        "shortcut",
+        "detail",
+        "checked",
+        "isRadio",
+        "children",
+        "onPressed"
+      ]
+    }
+  ]
+}

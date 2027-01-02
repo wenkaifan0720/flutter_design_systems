@@ -1,0 +1,12 @@
+{
+  "widget": "MacOs9RadioGroup",
+  "parameters": [
+    "options",
+    "groupValue",
+    "labelOf",
+    "onChanged",
+    "isEnabled",
+    "direction",
+    "semanticLabel"
+  ]
+}

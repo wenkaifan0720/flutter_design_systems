@@ -2,8 +2,9 @@ name: mac_os_9_ui
 description: >-
   A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of
   pixels. Not made by or connected with Apple.
-version: 0.1.0
-homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+version: 0.2.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/mac_os_9/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/mac_os_9_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:
@@ -19,17 +20,27 @@ environment:
 
 resolution: workspace
 
+screenshots:
+  - description: "Stint on a 1024 × 768 desktop in light mode: a project's talk in a grey window with tabs, beside a window of places, on a violet desktop."
+    path: screenshots/desktop_light.webp
+  - description: "Stint on a 402 × 874 phone in light mode: the running timer in a grey box, and questions from agents in a list with a lit row."
+    path: screenshots/phone_light.webp
+  - description: "Stint on a 1024 × 768 desktop in dark mode: the Today window with the timer, a list with columns and a menu bar."
+    path: screenshots/desktop_dark.webp
+  - description: "Stint on a 402 × 874 phone in dark mode: projects as coloured folders with bars for the hours used."
+    path: screenshots/phone_dark.webp
+
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.28.0
+  ui_core: ^3.29.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.16.0
+  ui_core_test: ^2.18.0
 
 flutter:
   fonts:
@@ -40,12 +51,24 @@ flutter:
         # Its one weight is a heavy one: bold text is the same, and no device makes it bolder.
         - asset: assets/fonts/MacOs9Sans-400.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9Sans-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Sans-400-italic.ttf
+          weight: 700
+          style: italic
     - family: MacOs9 Sans Small
       fonts:
         - asset: assets/fonts/MacOs9SansSmall-400.ttf
           weight: 400
         - asset: assets/fonts/MacOs9SansSmall-700.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9SansSmall-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9SansSmall-700-italic.ttf
+          weight: 700
+          style: italic
     # The larger letters, for a finger.
     - family: MacOs9 Sans 14
       fonts:
@@ -53,27 +76,83 @@ flutter:
           weight: 400
         - asset: assets/fonts/MacOs9Sans14-400.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9Sans14-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Sans14-400-italic.ttf
+          weight: 700
+          style: italic
     - family: MacOs9 Sans 18
       fonts:
         - asset: assets/fonts/MacOs9Sans18-400.ttf
           weight: 400
         - asset: assets/fonts/MacOs9Sans18-400.ttf
           weight: 700
+        # It has no slanted letters: the device would bend the pixels of these.
+        - asset: assets/fonts/MacOs9Sans18-400.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Sans18-400.ttf
+          weight: 700
+          style: italic
     - family: MacOs9 Sans 34
       fonts:
         - asset: assets/fonts/MacOs9Sans34-400.ttf
           weight: 400
         - asset: assets/fonts/MacOs9Sans34-400.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9Sans34-400.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Sans34-400.ttf
+          weight: 700
+          style: italic
     - family: MacOs9 Sans Small 12
       fonts:
         - asset: assets/fonts/MacOs9SansSmall12-400.ttf
           weight: 400
         - asset: assets/fonts/MacOs9SansSmall12-700.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9SansSmall12-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9SansSmall12-700-italic.ttf
+          weight: 700
+          style: italic
     - family: MacOs9 Sans Small 13
       fonts:
         - asset: assets/fonts/MacOs9SansSmall13-400.ttf
           weight: 400
         - asset: assets/fonts/MacOs9SansSmall13-700.ttf
           weight: 700
+        - asset: assets/fonts/MacOs9SansSmall13-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9SansSmall13-700-italic.ttf
+          weight: 700
+          style: italic
+    # The letters of one width, for code.
+    - family: MacOs9 Mono
+      fonts:
+        - asset: assets/fonts/MacOs9Mono-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9Mono-400.ttf
+          weight: 700
+        - asset: assets/fonts/MacOs9Mono-400.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Mono-400.ttf
+          weight: 700
+          style: italic
+    - family: MacOs9 Mono 12
+      fonts:
+        - asset: assets/fonts/MacOs9Mono12-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9Mono12-400.ttf
+          weight: 700
+        - asset: assets/fonts/MacOs9Mono12-400.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/MacOs9Mono12-400.ttf
+          weight: 700
+          style: italic

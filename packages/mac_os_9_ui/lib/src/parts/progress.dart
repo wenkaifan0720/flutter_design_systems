@@ -19,7 +19,7 @@ import 'window_scope.dart';
 /// ```
 ///
 /// {@category Status}
-class MacOs9ProgressBar extends StatefulWidget {
+class MacOs9ProgressBar extends StatelessWidget {
   /// A bar at [value], from 0 to 1.
   const MacOs9ProgressBar({
     super.key,
@@ -40,7 +40,63 @@ class MacOs9ProgressBar extends StatefulWidget {
   final MacOs9Style? style;
 
   @override
-  State<MacOs9ProgressBar> createState() => _MacOs9ProgressBarState();
+  Widget build(BuildContext context) {
+    final theme = MacOs9Theme.of(context);
+    final c = theme.colors;
+    final look = MacOs9StyleOf([style, theme.progressStyle], const {});
+    final isActive = MacOs9WindowScope.isActiveOf(context);
+    final touched = MacOs9Theme.isTouched(context);
+    return RawProgress(
+      value: value,
+      semanticLabel: semanticLabel,
+      // The stripes move by a quarter of their pattern four times a second.
+      builder: (context, details) => RawLoopBuilder(
+        time: const Duration(seconds: 1),
+        steps: 4,
+        running: value == null && !RawMotionPolicy.of(context).reduceMotion,
+        builder: (context, turn, child) => MacOs9Paint(
+          minSize: (0, touched ? 17 : 14),
+          painter: (canvas) {
+            final s = c.shades;
+            final w = canvas.width, h = canvas.height;
+            if (w < 4) return;
+            final ground = look.backgroundColor ?? s[11];
+            if (touched && isActive) {
+              canvas
+                ..rect(1, 1, w - 1, h - 1, s[15])
+                ..rect(0, 0, w - 1, h - 1, s[0]);
+              _paintLarge(
+                canvas,
+                c,
+                w - 3,
+                details.fraction,
+                (turn * 4).round() * 5,
+                ground,
+              );
+              return;
+            }
+            if (!isActive) {
+              canvas
+                ..rect(1, 1, w - 2, h - 2, c.face)
+                ..outline(1, 1, w - 2, h - 2, s[5]);
+              return;
+            }
+            canvas
+              ..rect(1, 1, w - 1, h - 1, s[15])
+              ..rect(0, 0, w - 1, h - 1, s[10])
+              ..rect(1, 1, w - 2, h - 2, s[0]);
+            if (details.fraction case final fraction?) {
+              _paintDone(canvas, c, w - 4, fraction, ground);
+            } else {
+              _paintStripes(canvas, c, w - 4, (turn * 4).round() * 4);
+            }
+          },
+          child: child!,
+        ),
+        child: const SizedBox(width: double.infinity),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -51,95 +107,6 @@ class MacOs9ProgressBar extends StatefulWidget {
       ..add(
         DiagnosticsProperty<MacOs9Style>('style', style, defaultValue: null),
       );
-  }
-}
-
-class _MacOs9ProgressBarState extends State<MacOs9ProgressBar>
-    with SingleTickerProviderStateMixin {
-  // The stripes move by a quarter of their pattern four times a second.
-  late final AnimationController _moves = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  )..addListener(() => _step.value = (_moves.value * 4).floor() % 4);
-  final ValueNotifier<int> _step = ValueNotifier(0);
-
-  void _move() {
-    final moves =
-        widget.value == null && !RawMotionPolicy.of(context).reduceMotion;
-    if (moves == _moves.isAnimating) return;
-    moves ? _moves.repeat() : _moves.stop();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _move();
-  }
-
-  @override
-  void didUpdateWidget(MacOs9ProgressBar old) {
-    super.didUpdateWidget(old);
-    _move();
-  }
-
-  @override
-  void dispose() {
-    _moves.dispose();
-    _step.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = MacOs9Theme.of(context);
-    final c = theme.colors;
-    final look = MacOs9StyleOf([widget.style, theme.progressStyle], const {});
-    final isActive = MacOs9WindowScope.isActiveOf(context);
-    final touched = MacOs9Theme.isTouched(context);
-    return RawProgress(
-      value: widget.value,
-      semanticLabel: widget.semanticLabel,
-      builder: (context, details) => MacOs9Paint(
-        minSize: (0, touched ? 17 : 14),
-        repaint: _step,
-        painter: (canvas) {
-          final s = c.shades;
-          final w = canvas.width, h = canvas.height;
-          if (w < 4) return;
-          final ground = look.backgroundColor ?? s[11];
-          if (touched && isActive) {
-            canvas
-              ..rect(1, 1, w - 1, h - 1, s[15])
-              ..rect(0, 0, w - 1, h - 1, s[0]);
-            _paintLarge(
-              canvas,
-              c,
-              w - 3,
-              details.fraction,
-              _step.value * 5,
-              ground,
-            );
-            return;
-          }
-          if (!isActive) {
-            canvas
-              ..rect(1, 1, w - 2, h - 2, c.face)
-              ..outline(1, 1, w - 2, h - 2, s[5]);
-            return;
-          }
-          canvas
-            ..rect(1, 1, w - 1, h - 1, s[15])
-            ..rect(0, 0, w - 1, h - 1, s[10])
-            ..rect(1, 1, w - 2, h - 2, s[0]);
-          if (details.fraction case final fraction?) {
-            _paintDone(canvas, c, w - 4, fraction, ground);
-          } else {
-            _paintStripes(canvas, c, w - 4, _step.value * 4);
-          }
-        },
-        child: const SizedBox(width: double.infinity),
-      ),
-    );
   }
 }
 

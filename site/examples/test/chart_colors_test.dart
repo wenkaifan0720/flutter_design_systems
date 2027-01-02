@@ -116,6 +116,8 @@ import 'package:sketch_ui/sketch_ui.dart'
     show SketchBarChart, SketchLineChart, SketchPieChart;
 import 'package:spectrum_ui/spectrum_ui.dart'
     show SpectrumBarChart, SpectrumDonutChart, SpectrumLineChart;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart'
+    show MacOs9LineChart, MacOs9PieChart;
 import 'package:streamline_ui/streamline_ui.dart'
     show StreamlineBarChart, StreamlineDonutChart, StreamlineLineChart;
 import 'package:studio_ui/studio_ui.dart'
@@ -160,6 +162,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -647,6 +650,17 @@ final Map<String, _Look> _looks = {
       series: _raw(series),
     ),
     lines: (series) => SpectrumLineChart(
+      semanticLabel: 'Visits',
+      categories: _names(series.first),
+      series: _raw(series),
+    ),
+  ),
+  'mac_os_9': (
+    wrap: mac_os_9.wrapLook,
+    pie: (shares) =>
+        MacOs9PieChart(semanticLabel: 'Spent', slices: _slices(shares)),
+    bars: null,
+    lines: (series) => MacOs9LineChart(
       semanticLabel: 'Visits',
       categories: _names(series.first),
       series: _raw(series),

@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9Contents",
+  "parameters": [
+    "controller",
+    "onChanged",
+    "maxPageWidth",
+    "child"
+  ]
+}

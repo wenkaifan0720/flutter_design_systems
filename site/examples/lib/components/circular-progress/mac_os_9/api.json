@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9CircularProgressIndicator",
+  "parameters": [
+    "value",
+    "size",
+    "semanticLabel"
+  ],
+  "keyboardNote": "With a `value` it fills like a clock, otherwise its arrows turn."
+}

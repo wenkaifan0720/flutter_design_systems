@@ -1,0 +1,30 @@
+{
+  "widget": "MacOs9TextField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "leading",
+    "trailing",
+    "onChanged",
+    "onSubmitted",
+    "onEditingComplete",
+    "keyboardType",
+    "textInputAction",
+    "textCapitalization",
+    "textAlign",
+    "obscureText",
+    "autofillHints",
+    "inputFormatters",
+    "enabled",
+    "readOnly",
+    "maxLines",
+    "minLines",
+    "maxLength",
+    "suggestion"
+  ],
+  "keyboardNote": "`MacOs9Field` gives the same label, help and error to a control of your own."
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9IconButton",
+  "parameters": [
+    "onPressed",
+    "icon",
+    "semanticLabel",
+    "isSelected"
+  ]
+}

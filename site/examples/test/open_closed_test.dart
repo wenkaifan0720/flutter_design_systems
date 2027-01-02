@@ -103,8 +103,12 @@ import 'package:design_system_examples/components/popover/sketch/read_sharing_de
     as sketch_popover;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
     as spectrum_popover;
+import 'package:design_system_examples/components/popover/mac_os_9/read_sharing_details.dart'
+    as mac_os_9_popover;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
 import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart'
@@ -163,6 +167,8 @@ import 'package:design_system_examples/components/date-picker/sketch/set_due_dat
     as sketch_date_picker;
 import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
     as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/mac_os_9/set_due_date.dart'
+    as mac_os_9_date_picker;
 import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
     as streamline_date_picker;
 import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
@@ -213,6 +219,8 @@ import 'package:design_system_examples/components/date-range-picker/sketch/book_
     as sketch_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/spectrum/book_dates.dart'
     as spectrum_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/mac_os_9/book_dates.dart'
+    as mac_os_9_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/streamline/book_dates.dart'
     as streamline_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/studio/book_dates.dart'
@@ -263,6 +271,8 @@ import 'package:design_system_examples/components/date-time-picker/sketch/schedu
     as sketch_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/spectrum/schedule_call.dart'
     as spectrum_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/mac_os_9/schedule_call.dart'
+    as mac_os_9_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/streamline/schedule_call.dart'
     as streamline_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/studio/schedule_call.dart'
@@ -323,6 +333,8 @@ import 'package:design_system_examples/components/select/sketch/choose_paper.dar
     as sketch_select;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/select/streamline/choose_paper.dart'
     as streamline_select;
 import 'package:design_system_examples/components/select/studio/choose_paper.dart'
@@ -385,6 +397,8 @@ import 'package:design_system_examples/components/split-button/sketch/save_optio
     as sketch_split_button;
 import 'package:design_system_examples/components/split-button/spectrum/save_options.dart'
     as spectrum_split_button;
+import 'package:design_system_examples/components/split-button/mac_os_9/save_options.dart'
+    as mac_os_9_split_button;
 import 'package:design_system_examples/components/split-button/streamline/save_options.dart'
     as streamline_split_button;
 import 'package:design_system_examples/components/split-button/studio/save_options.dart'
@@ -437,6 +451,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -821,6 +836,20 @@ _looks = {
       'a date range picker': spectrum_date_range_picker.BookDates.new,
       'a date and time picker': spectrum_date_time_picker.ScheduleCall.new,
       'a split button': spectrum_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': mac_os_9_menu.SortFiles.new,
+      'a popover': mac_os_9_popover.ReadSharingDetails.new,
+      'a select': mac_os_9_select.ChoosePaper.new,
+      'a date picker': mac_os_9_date_picker.SetDueDate.new,
+      'a date range picker': mac_os_9_date_range_picker.BookDates.new,
+      'a date and time picker': mac_os_9_date_time_picker.ScheduleCall.new,
+      'a split button': mac_os_9_split_button.SaveOptions.new,
     },
     {},
     {},

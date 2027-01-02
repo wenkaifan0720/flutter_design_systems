@@ -19,7 +19,7 @@ const references = {'material', 'cupertino'};
 
 /// These name their keys only in the hover label of the button that opens the
 /// search.
-const keysOnHover = {'frosted', 'material_expressive', 'weui'};
+const keysOnHover = {'frosted', 'material_expressive', 'mac_os_9', 'weui'};
 
 /// Terminal shows no key hints on touch input (`termKeysShown`).
 const noKeysOnTouch = {'terminal'};

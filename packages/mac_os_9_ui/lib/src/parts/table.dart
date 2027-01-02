@@ -12,6 +12,7 @@ import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'choices.dart';
+import 'column_head.dart';
 import 'common.dart';
 import 'rows.dart';
 import 'triangle.dart';
@@ -126,8 +127,8 @@ class MacOs9Table<T extends Object> extends StatefulWidget {
   /// The chosen rows, outside a tree.
   final Set<T> selected;
 
-  /// Called with the chosen rows; null when none can be chosen, except in a
-  /// tree.
+  /// Called with the chosen rows, also when the only one is pressed once more;
+  /// null when none can be chosen, except in a tree.
   final ValueChanged<Set<T>>? onSelected;
 
   /// Whether several can be chosen, with Shift or Command and a click; outside a
@@ -281,7 +282,7 @@ class _MacOs9TableState<T extends Object> extends State<MacOs9Table<T>> {
       );
       return MacOs9Paint(
         painter: (canvas) {
-          _piece(
+          macOs9HeadPiece(
             canvas,
             c,
             dark: sorted || states.contains(WidgetState.pressed),
@@ -304,7 +305,7 @@ class _MacOs9TableState<T extends Object> extends State<MacOs9Table<T>> {
       painter: (canvas) {
         final from = _widths.fold(0, (sum, width) => sum + width) * times;
         if (from < canvas.width) {
-          _piece(canvas, c, from: from, isActive: isActive);
+          macOs9HeadPiece(canvas, c, from: from, isActive: isActive);
         }
       },
       child: ClipRect(
@@ -343,82 +344,14 @@ class _MacOs9TableState<T extends Object> extends State<MacOs9Table<T>> {
     );
   }
 
-  // Draws a piece of the head with its last line. What begins at [from] goes on
-  // beyond the end.
-  static void _piece(
-    MacOs9Canvas canvas,
-    MacOs9Colors c, {
-    bool dark = false,
-    bool isActive = true,
-    int? from,
-  }) {
-    final s = c.shades;
-    final x = from ?? 0;
-    final w = from == null ? canvas.width : canvas.width - from + 1;
-    final h = canvas.height - 1;
-    if (!isActive) {
-      canvas
-        ..rect(x, 0, w, h + 1, s[dark ? 7 : 10])
-        ..rect(x + 1, 1, w - 1, h - 1, s[dark ? 11 : 13])
-        ..rect(x, h, 1, 1, s[dark ? 8 : 10])
-        ..rect(x + 1, h, w - 1, 1, s[9]);
-      if (dark) {
-        canvas
-          ..rect(w - 1, 0, 1, 1, s[8])
-          ..rect(w - 1, 1, 1, h - 1, s[9]);
-      }
-      return;
-    }
-    if (dark) {
-      canvas
-        ..rect(0, 0, w, h, s[8])
-        ..rect(0, 0, w - 1, 1, s[1])
-        ..rect(w - 1, 0, 1, 1, s[2])
-        ..rect(0, 1, 1, h - 1, s[1])
-        ..rect(1, 1, w - 3, 1, s[5])
-        ..rect(w - 2, 1, 1, 1, s[7])
-        ..rect(1, 2, 1, h - 3, s[5])
-        ..rect(1, h - 1, 1, 1, s[7])
-        ..rect(2, h - 1, w - 3, 1, s[10])
-        ..rect(w - 2, 2, 1, h - 3, s[10])
-        ..rect(w - 1, 1, 1, h - 1, s[4])
-        ..rect(0, h, 1, 1, s[2])
-        ..rect(1, h, w - 1, 1, s[4]);
-      return;
-    }
-    canvas
-      ..rect(x, 0, w, h, s[12])
-      ..rect(x, 0, w, 1, s[6])
-      ..rect(x, 1, 1, h - 1, s[6])
-      ..rect(x + 1, 1, w - 2, 1, s[15])
-      ..rect(x + 1, 2, 1, h - 3, s[15])
-      ..rect(x + 2, h - 1, w - 2, 1, s[8])
-      ..rect(x + w - 1, 2, 1, h - 2, s[8])
-      ..rect(x, h, w, 1, s[3]);
-  }
-
-  static final MacOs9Picture _up = MacOs9Picture(const [
-    '...45...',
-    '...bb...',
-    '..4220..',
-    '..bbbb..',
-    '.421110.',
-    '.bbbbbb.',
-    '42111110',
-  ]);
-
-  static final MacOs9Picture _down = MacOs9Picture(const [
-    '42111110',
-    '.bbbbbb.',
-    '.421110.',
-    '..bbbb..',
-    '..4220..',
-    '...bb...',
-    '...45...',
-  ]);
-
-  void _sign(MacOs9Canvas canvas, MacOs9Colors c, int x, int y) => canvas
-      .picture(widget.sortAscending ? _up : _down, x, y, c, directional: true);
+  void _sign(MacOs9Canvas canvas, MacOs9Colors c, int x, int y) =>
+      canvas.picture(
+        widget.sortAscending ? macOs9SortedUp : macOs9SortedDown,
+        x,
+        y,
+        c,
+        directional: true,
+      );
 
   // Beside the head: turns the order round.
   Widget _corner(BuildContext context) {
@@ -426,7 +359,7 @@ class _MacOs9TableState<T extends Object> extends State<MacOs9Table<T>> {
     final sort = widget.onSort, sorted = widget.sortColumnIndex;
     Widget face(Set<WidgetState> states) => MacOs9Paint(
       painter: (canvas) {
-        _piece(
+        macOs9HeadPiece(
           canvas,
           c,
           dark: states.contains(WidgetState.pressed),
@@ -629,6 +562,7 @@ class MacOs9ListView<T extends Object> extends StatelessWidget {
   KeyEventResult _key(
     BuildContext context,
     KeyEvent event,
+    T? focused,
     ValueChanged<T> go,
   ) {
     final chosen = controller?.selected ?? selected;
@@ -638,7 +572,7 @@ class MacOs9ListView<T extends Object> extends StatelessWidget {
       if (event is KeyDownEvent) chosen.forEach(_check);
       return KeyEventResult.handled;
     }
-    final tree = controller, node = chosen.firstOrNull;
+    final tree = controller, node = chosen.firstOrNull ?? focused;
     if (tree == null || node == null) return KeyEventResult.ignored;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final (inward, outward) = rtl
@@ -724,7 +658,7 @@ class MacOs9ListView<T extends Object> extends StatelessWidget {
               ),
               null => null,
             },
-      onKey: (event, go) => _key(context, event, go),
+      onKey: (event, row, go) => _key(context, event, row, go),
       onPressedAt: (row, at) {
         final x = at == null ? null : at / grid.unit;
         if (tree != null && tree.hasChildren(row)) {
@@ -735,10 +669,18 @@ class MacOs9ListView<T extends Object> extends StatelessWidget {
             return true;
           }
         }
-        if (isChecked == null || x == null) return false;
-        if (!isOn(x, boxOf(row), size * times)) return false;
-        _check(row);
-        return true;
+        if (isChecked != null &&
+            x != null &&
+            isOn(x, boxOf(row), size * times)) {
+          _check(row);
+          return true;
+        }
+        // The list itself is silent about a row that is chosen already.
+        final chosen = tree?.selected ?? selected;
+        if (chosen.length == 1 && chosen.contains(row)) {
+          onSelected?.call(chosen);
+        }
+        return false;
       },
       ground: (canvas) {
         final s = c.shades;

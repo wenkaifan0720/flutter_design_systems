@@ -1,0 +1,20 @@
+{
+  "widget": "MacOs9DatePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "unit",
+    "firstDate",
+    "lastDate",
+    "showTime",
+    "currentDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ],
+  "keyboardNote": "`unit` is a week, a month, a quarter or a year, here and in `MacOs9DateRangePicker`."
+}

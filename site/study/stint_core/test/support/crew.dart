@@ -645,19 +645,23 @@ void checkCrew({
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 3000);
       final said = words(tester);
-      final order = [
-        w.needsYou,
-        for (final (kind, answer) in [
-          (CardKind.print, w.sendNow),
-          (CardKind.names, w.putBack),
-          (CardKind.entries, w.saveBoth),
-        ]) ...[
-          w.questionOn(kind),
-          // Not those of a question that is still to be opened.
-          if (control(starting(w.questionOn(kind))).evaluate().isEmpty) answer,
-        ],
-        w.atWorkNow,
-      ].map(said.lastIndexOf).toList();
+      final order =
+          [
+                w.needsYou,
+                for (final (kind, answer) in [
+                  (CardKind.print, w.sendNow),
+                  (CardKind.names, w.putBack),
+                  (CardKind.entries, w.saveBoth),
+                ]) ...[
+                  w.questionOn(kind),
+                  // Not those of a question that is still to be opened.
+                  if (control(starting(w.questionOn(kind))).evaluate().isEmpty)
+                    answer,
+                ],
+                w.atWorkNow,
+              ]
+              .map((words) => said.indexOf(words, said.lastIndexOf(w.needsYou)))
+              .toList();
       expect(order, everyElement(isNonNegative));
       expect(order, [...order]..sort());
     });

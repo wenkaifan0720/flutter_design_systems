@@ -9,11 +9,11 @@ import 'grid.dart';
 
 /// Takes the soft rim off the letters in [child].
 ///
-/// This package's letters fill whole pixels. macOS, iOS and Windows still draw a rim
+/// The package's letters fill whole pixels. macOS, iOS and Windows still draw a rim
 /// of a part of a pixel round them, as they do for every typeface. What doesn't
 /// cover its pixel is left out here.
 ///
-/// A text with a letter that this package's typeface doesn't have stays as it is: that
+/// A text with a letter that the package's typeface doesn't have stays as it is: that
 /// letter comes from another typeface, whose lines need their soft edges.
 ///
 /// It also moves each line of a centred text onto a whole pixel.

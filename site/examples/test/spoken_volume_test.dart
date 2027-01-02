@@ -65,6 +65,8 @@ import 'package:design_system_examples/components/slider/sketch/set_volume.dart'
     as sketch_set_volume;
 import 'package:design_system_examples/components/slider/spectrum/set_volume.dart'
     as spectrum_set_volume;
+import 'package:design_system_examples/components/slider/mac_os_9/set_volume.dart'
+    as mac_os_9_set_volume;
 import 'package:design_system_examples/components/slider/streamline/set_volume.dart'
     as streamline_set_volume;
 import 'package:design_system_examples/components/slider/studio/set_volume.dart'
@@ -97,6 +99,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -158,6 +161,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_set_volume.SetVolume()),
   'spectrum': (spectrum.wrapLook, const spectrum_set_volume.SetVolume()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_set_volume.SetVolume()),
   'streamline': (streamline.wrapLook, const streamline_set_volume.SetVolume()),
   'studio': (studio.wrapLook, const studio_set_volume.SetVolume()),
   'terminal': (terminal.wrapLook, const terminal_set_volume.SetVolume()),

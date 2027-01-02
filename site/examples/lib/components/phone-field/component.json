@@ -5,6 +5,7 @@
   "opens": "click",
   "opener": "country",
   "scrollsIn": [
+    "mac_os_9",
     "minimal"
   ],
   "previewHeight": 480,

@@ -46,6 +46,11 @@ class MacOs9WindowScope extends InheritedWidget {
           ?.hasInfo ??
       false;
 
+  /// Tells [child], which ends before the corner of the window, that it leaves no
+  /// room for the box there.
+  static Widget inner(BuildContext context, {required Widget child}) =>
+      MacOs9WindowScope(isActive: isActiveOf(context), child: child);
+
   @override
   bool updateShouldNotify(MacOs9WindowScope oldWidget) =>
       isActive != oldWidget.isActive ||

@@ -41,6 +41,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -121,6 +122,7 @@ final Map<String, (_Wrap, _Page)> _looks = {
   ),
   'sketch': (sketch.wrapLook, (content) => SketchScreen(body: content)),
   'spectrum': (spectrum.wrapLook, _plain),
+  'mac_os_9': (mac_os_9.wrapLook, _plain),
   'streamline': (streamline.wrapLook, _plain),
   'studio': (studio.wrapLook, (content) => StudioScreen(body: content)),
   'terminal': (

@@ -1,0 +1,20 @@
+{
+  "widget": "MacOs9NavigationDrawer",
+  "parameters": [
+    "sections",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "footer",
+    "width"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9NavigationSection",
+      "parameters": [
+        "title",
+        "destinations"
+      ]
+    }
+  ]
+}

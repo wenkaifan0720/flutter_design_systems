@@ -1,0 +1,27 @@
+{
+  "widget": "MacOs9Scaffold.branches",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "branches",
+    "navigatorKeys",
+    "backBehavior",
+    "hideBarOnPush",
+    "showNavigation",
+    "header",
+    "footer",
+    "modeForWidth"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge"
+      ]
+    }
+  ],
+  "keyboardNote": "A phone has the bar at the foot, a tablet the rail and a wide window the drawer. `MacOs9Scaffold` without `.branches` is one page with its bar."
+}

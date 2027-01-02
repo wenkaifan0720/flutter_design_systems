@@ -1,0 +1,16 @@
+{
+  "widget": "MacOs9DialPicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "step",
+    "tickCount",
+    "size",
+    "format",
+    "semanticLabel",
+    "onChangeStart",
+    "onChangeEnd"
+  ]
+}

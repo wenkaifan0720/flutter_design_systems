@@ -40,6 +40,10 @@ const WINDOWS = {
   // Low enough that Today scrolls by more than a few steps in every look.
   desktop: {viewport: {width: 1440, height: 800}, deviceScaleFactor: 2},
 };
+// The design systems whose rows are so low on a desktop that Today hardly scrolls in that window.
+const LOW = ['mac_os_9'];
+const windowOf = (look, size) => size === 'desktop' && LOW.includes(look)
+  ? {...WINDOWS.desktop, viewport: {width: 1440, height: 560}} : WINDOWS[size];
 // What a phone draws at most for a frame, on average, so that it scrolls without a stutter and a letter stands as soon
 // as it is typed.
 const SCROLLED = {passes: 12, screens: 2.5};
@@ -97,6 +101,7 @@ const PROGRAMS = {
   ledger: [5, 5],
   // A finger stops what it draws ahead, which may have begun by then: 5 to 16 and 10 to 17 are counted.
   liquid_glass: [20, 22],
+  mac_os_9: [3, 3],
   material: [3, 3],
   material_expressive: [5, 5],
   minimal: [3, 4],
@@ -127,7 +132,7 @@ const address = (look, page) =>
 // Stint in [look] on [page] in a window of its own, with what it draws counted in window.drawing.
 // With [held], nothing is drawn ahead until window.drawing.letGo is called.
 async function open(look, size, page, held = false) {
-  const tab = await browser.newPage(WINDOWS[size]);
+  const tab = await browser.newPage(windowOf(look, size));
   await tab.addInitScript(held => {
     const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false, programs: 0,
       builtAt: 0, quiet: 0};
@@ -329,7 +334,7 @@ async function reach(tab, size) {
 // The presets of [look] in which that moves nothing on Today, by where a screen reader finds the page's parts: frames
 // alone don't tell, as a clock on the page draws some too. In a visit of its own, as the frames of a plain one count.
 async function unmoved(look, size, presets) {
-  const tab = await browser.newPage({...WINDOWS[size], deviceScaleFactor: 1});
+  const tab = await browser.newPage({...windowOf(look, size), deviceScaleFactor: 1});
   const places = () => tab.evaluate(() => Object.fromEntries([...document.querySelectorAll('flt-semantics')]
     .map(part => [part.id, part.getBoundingClientRect().top])));
   const found = [];

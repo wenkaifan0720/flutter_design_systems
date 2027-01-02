@@ -1,0 +1,30 @@
+{
+  "widget": "MacOs9TextField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "leading",
+    "trailing",
+    "onChanged",
+    "onSubmitted",
+    "onEditingComplete",
+    "keyboardType",
+    "textInputAction",
+    "textCapitalization",
+    "textAlign",
+    "obscureText",
+    "autofillHints",
+    "inputFormatters",
+    "enabled",
+    "readOnly",
+    "maxLines",
+    "minLines",
+    "maxLength",
+    "suggestion"
+  ],
+  "keyboardNote": "`leading` and `trailing` stand inside the field."
+}

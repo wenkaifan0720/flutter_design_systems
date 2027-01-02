@@ -42,7 +42,7 @@ class MacOs9StatusView extends StatelessWidget {
   /// The picture above the title, of any size; null for none.
   final Widget? picture;
 
-  /// What happened, in a few words. For a screen reader it is a heading.
+  /// What happened, in short. For a screen reader it is a heading.
   final Widget title;
 
   /// More text below the title.

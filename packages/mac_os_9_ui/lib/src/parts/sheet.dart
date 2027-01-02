@@ -15,13 +15,11 @@ import 'common.dart';
 import 'defaults.dart';
 import 'frame.dart';
 
-/// Opens a [MacOs9Sheet] at the foot of the screen and returns what it is closed
-/// with.
+/// Opens a [MacOs9Sheet] at the bottom of the screen, or a dialog in a window at
+/// least 600 wide, and returns what it is closed with.
 ///
-/// It is a window that is drawn up by the tab with its title. A drag down, a tap
-/// on the tab or beside the sheet and Escape close it with null. In a window at
-/// least 600 wide it is a dialog in the middle. With [barrierDismissible] false
-/// a tap beside it does nothing.
+/// A drag down, a tap on its tab and Escape close it with null, and so does a tap
+/// beside it unless [barrierDismissible] is false.
 ///
 /// With [snapSizes], such as `[0.5, 1]`, it rests at these shares of the screen's
 /// height, and the user drags it from one to the other; null makes it as high as
@@ -49,38 +47,67 @@ Future<T?> showMacOs9BottomSheet<T>({
   bool barrierDismissible = true,
   String? semanticLabel,
   MacOs9Style? style,
+}) => Navigator.of(context, rootNavigator: true).push<T>(
+  macOs9SheetRoute(
+    context: context,
+    builder: builder,
+    title: title,
+    actions: actions,
+    leadingActions: leadingActions,
+    snapSizes: snapSizes,
+    barrierDismissible: barrierDismissible,
+    semanticLabel: semanticLabel,
+    style: style,
+  ),
+);
+
+/// The route of [showMacOs9BottomSheet], for the root navigator.
+Route<T> macOs9SheetRoute<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Widget? title,
+  List<Widget> actions = const [],
+  List<Widget> leadingActions = const [],
+  List<double>? snapSizes,
+  bool barrierDismissible = true,
+  String? semanticLabel,
+  MacOs9Style? style,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  final still = MediaQuery.disableAnimationsOf(context);
-  return navigator.push<T>(
-    RawBottomSheetRoute<T>(
-      snapSizes: snapSizes,
-      useSafeArea: true,
-      coversNavigationBar: true,
-      dialogFrom: 600,
-      constraints: const BoxConstraints(maxWidth: 480),
-      motion: still ? RawMotion.none : _motion,
-      closeMotion: still ? RawMotion.none : _motion,
-      transitionBuilder: (context, _, _, child) => child,
-      barrierDismissible: barrierDismissible,
-      barrierColor: const Color(0x00000000),
-      semanticLabel: semanticLabel,
-      builder: (context, details) => themes.wrap(
-        MacOs9Sheet(
-          title: title,
-          actions: actions,
-          leadingActions: leadingActions,
-          onClose: details.close,
-          scrollController: details.scrollController,
-          fillsHeight: details.snapSizes.isNotEmpty && !details.isDialog,
-          style: style,
-          child: Builder(builder: builder),
-        ),
+  // A dialog is there at once and gone at once.
+  final still =
+      MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.widthOf(context) >= _dialogFrom;
+  return RawBottomSheetRoute<T>(
+    snapSizes: snapSizes,
+    useSafeArea: true,
+    coversNavigationBar: true,
+    dialogFrom: _dialogFrom,
+    constraints: const BoxConstraints(maxWidth: 480),
+    motion: still ? RawMotion.none : _motion,
+    closeMotion: still ? RawMotion.none : _motion,
+    transitionBuilder: (context, _, _, child) => child,
+    barrierDismissible: barrierDismissible,
+    barrierColor: const Color(0x00000000),
+    semanticLabel: semanticLabel,
+    builder: (context, details) => themes.wrap(
+      MacOs9Sheet(
+        title: title,
+        actions: actions,
+        leadingActions: leadingActions,
+        onClose: details.close,
+        scrollController: details.scrollController,
+        fillsHeight: details.snapSizes.isNotEmpty && !details.isDialog,
+        style: style,
+        child: Builder(builder: builder),
       ),
     ),
   );
 }
+
+// The narrowest window in which a sheet is a dialog.
+const double _dialogFrom = 600;
 
 const RawMotion _motion = RawMotion.timed(
   duration: Duration(milliseconds: 140),
@@ -187,6 +214,8 @@ class MacOs9Sheet extends StatelessWidget {
       child: child,
     );
     body = MediaQuery.removePadding(
+      // What it holds stays as the window grows wide and a dialog has it.
+      key: GlobalObjectKey(context),
       context: context,
       removeBottom: true,
       child: DefaultTextStyle(

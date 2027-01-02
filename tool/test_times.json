@@ -432,6 +432,7 @@
   "test/looks/lacquer_test.dart": 14,
   "test/looks/ledger_test.dart": 15,
   "test/looks/liquid_glass_test.dart": 12,
+  "test/looks/mac_os_9_test.dart": 16,
   "test/looks/material_expressive_test.dart": 18,
   "test/looks/minimal_test.dart": 33,
   "test/looks/neumorphism_test.dart": 18,

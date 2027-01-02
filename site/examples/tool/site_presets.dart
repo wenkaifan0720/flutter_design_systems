@@ -55,6 +55,7 @@ import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_nothing/design/theme.dart' as nothing;
 import 'package:stint_one_design/design/theme.dart' as one_ui;
+import 'package:stint_mac_os_9/design/theme.dart' as mac_os_9;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -408,6 +409,8 @@ const _facts = <String, List<_Fact>>{
     _Fact('feel.headroom', 'Space above a title', as: _As.percent, or: '1'),
     _Fact('bar', 'Navigation bar'),
   ],
+  // It has one style.
+  'mac_os_9': [],
   'pixel_art': [
     _Fact('pixelSize', 'Pixel size', as: _As.px),
     _Fact.setting('keys'),
@@ -523,6 +526,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'carbon': (
     styles: carbon.siteStyles,
     theme: (style, brightness) => carbon.siteTheme(style, null, brightness),
+  ),
+  'mac_os_9': (
+    styles: mac_os_9.siteStyles,
+    theme: (style, brightness) => mac_os_9.siteTheme(style, null, brightness),
   ),
   'pixel_art': (
     styles: pixel_art.siteStyles,

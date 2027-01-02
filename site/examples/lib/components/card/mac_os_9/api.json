@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9Card",
+  "parameters": [
+    "title",
+    "icon",
+    "child"
+  ]
+}

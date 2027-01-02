@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9SectionHeader",
+  "parameters": [
+    "title",
+    "trailing"
+  ]
+}

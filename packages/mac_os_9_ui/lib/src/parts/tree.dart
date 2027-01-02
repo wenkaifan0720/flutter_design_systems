@@ -46,7 +46,7 @@ class MacOs9Tree<T extends Object> extends StatelessWidget {
   /// The text of an item.
   final String Function(T node) labelOf;
 
-  /// Called with the item that was chosen last.
+  /// Called with the item that was chosen last, also when it is pressed once more.
   final ValueChanged<T>? onSelected;
 
   /// Called for an item without others in it, with a double click or Enter.

@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9Kbd",
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
+}

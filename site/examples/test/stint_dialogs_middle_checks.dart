@@ -13,8 +13,8 @@ import 'package:stint_core/studio.dart';
 import 'looks.dart';
 
 /// Where the original has them elsewhere: Ant Design's stand 100 under the top,
-/// Fluent's at the window's side.
-const elsewhere = {'ant', 'fluent2'};
+/// Fluent's at the window's side, Mac OS 9's with a fifth of the room over them.
+const elsewhere = {'ant', 'fluent2', 'mac_os_9'};
 
 /// All the words of what is open over the page, or null.
 Rect? _wordsOver(WidgetTester tester) {

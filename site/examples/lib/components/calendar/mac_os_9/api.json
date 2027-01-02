@@ -1,0 +1,14 @@
+{
+  "widget": "MacOs9Calendar",
+  "parameters": [
+    "selectedDate",
+    "onDateChanged",
+    "firstDate",
+    "lastDate",
+    "currentDate",
+    "selectableDayPredicate",
+    "selectedRange",
+    "onRangeChanged",
+    "namedRanges"
+  ]
+}

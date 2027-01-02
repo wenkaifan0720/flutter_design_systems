@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// An app of nothing but [part], in the left top corner of the window.
 Widget app(
   Widget part, {
+  Key? key,
   double textScale = 1,
   MacOs9ThemeData? theme,
   bool reduceMotion = false,
 }) => WidgetsApp(
+  key: key,
   color: const Color(0xFFDDDDDD),
   debugShowCheckedModeBanner: false,
   builder: (context, _) => MediaQuery(
@@ -26,6 +28,17 @@ Widget app(
           ),
         ),
       ),
+    ),
+  ),
+);
+
+/// An app with pages that go over each other, which begins with [home].
+Widget page(Widget home) => MacOs9App(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  home: Builder(
+    builder: (context) => ColoredBox(
+      color: MacOs9Theme.of(context).colors.face,
+      child: SizedBox.expand(child: home),
     ),
   ),
 );

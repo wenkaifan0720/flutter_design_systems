@@ -52,7 +52,7 @@ For apps with a creative or fun theme.
 | Cyberpunk | [`cyberdeck_ui`](packages/cyberdeck_ui) | A cyberpunk design system for Flutter: flat boxes with their corners cut off, thin cyan lines, narrow capitals and one block of yellow. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [pub.dev](https://pub.dev/packages/cyberdeck_ui) |
 | Hologram | [`hologram_ui`](packages/hologram_ui) | A design system for Flutter drawn as light in a dark room: glowing panes with bright edges, fine scan lines and sharp text, all in one colour. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [pub.dev](https://pub.dev/packages/hologram_ui) |
 | Keycap | [`keycap_ui`](packages/keycap_ui) | A design system for Flutter that looks like a mechanical keyboard: keys that go down when pressed, in a case with recesses for lists and fields. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [pub.dev](https://pub.dev/packages/keycap_ui) |
-| Mac OS 9 | [`mac_os_9_ui`](packages/mac_os_9_ui) | A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of pixels. [pub.dev](https://pub.dev/packages/mac_os_9_ui) |
+| Mac OS 9 | [`mac_os_9_ui`](packages/mac_os_9_ui) | A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of pixels. Not made by or connected with Apple. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9/) · [pub.dev](https://pub.dev/packages/mac_os_9_ui) |
 | Mac OS X | [`mac_os_x_ui`](packages/mac_os_x_ui) | A design system for Flutter in the style of early Mac OS X: blue gel, fine stripes and soft shadows, sharp on every screen. [pub.dev](https://pub.dev/packages/mac_os_x_ui) |
 | Pixel | [`pixel_art_ui`](packages/pixel_art_ui) | A pixel art design system for Flutter: every line, corner, letter and icon on one coarse grid, with hard edges and no blur on any screen. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [pub.dev](https://pub.dev/packages/pixel_art_ui) |
 | Polariscope | [`polariscope_ui`](packages/polariscope_ui) | A design system for Flutter that looks like clear plastic with bands of rainbow colour in it, which bend and grow when it is pressed. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [pub.dev](https://pub.dev/packages/polariscope_ui) |
@@ -65,8 +65,8 @@ For apps with a creative or fun theme.
 | Windows XP | [`windows_xp_ui`](packages/windows_xp_ui) | A design system for Flutter in the style of Windows XP: blue and green, soft light on every button and small pixel letters. [pub.dev](https://pub.dev/packages/windows_xp_ui) |
 
 36 design systems are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
-behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one. Windows 95, Windows XP, Mac OS 9 and
-Mac OS X are first versions: their pages and skills follow.
+behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one. Windows 95, Windows XP and Mac OS X
+are first versions: their pages and skills follow.
 
 Every design system carries a skill that tells a coding agent which component to use and what makes a screen look right:
 `dart run skills@ get --skill frosted-ui-screens` puts Frosted Glass's in your app, and each package's README names its

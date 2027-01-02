@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9PieChart",
+  "parameters": [
+    "slices",
+    "semanticLabel",
+    "size",
+    "legend",
+    "valueFormat",
+    "semanticSummary",
+    "onActiveSliceChanged",
+    "onShowTable"
+  ]
+}

@@ -240,7 +240,7 @@ class MacOs9ListTile extends StatelessWidget {
         (states.contains(WidgetState.pressed) || isSelected && choose == null);
     final look = MacOs9StyleOf(layers, states);
     final ink = disabled ? c.disabledText : look.foregroundColor ?? c.text;
-    final more = disabled ? ink : c.secondaryText;
+    final more = disabled || lit ? ink : c.secondaryText;
     final words = look.text(theme.textTheme.list);
     final times = macOs9TimesOf(context, words);
     final box = macOs9BoxSizeOf(context);

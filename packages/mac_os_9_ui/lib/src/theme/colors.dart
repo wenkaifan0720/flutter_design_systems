@@ -60,7 +60,7 @@ class MacOs9Accent with Diagnosticable {
     deepest: Color(0xFF993333),
   );
 
-  /// This package's own, a light violet.
+  /// The standard one, a light violet.
   static const MacOs9Accent violet = MacOs9Accent(
     light: Color(0xFFCCCCFF),
     base: Color(0xFF9999FF),
@@ -127,7 +127,7 @@ class MacOs9Accent with Diagnosticable {
   }
 }
 
-/// This package's colours: sixteen greys that every surface and its edges are made of,
+/// The colours: sixteen greys that every surface and its edges are made of,
 /// one accent, and the colours of text.
 ///
 /// {@category Theme}
@@ -146,7 +146,7 @@ class MacOs9Colors with Diagnosticable {
     required this.alert,
   });
 
-  /// This package's own colours in light mode, with the given [accent].
+  /// The standard colours in light mode, with the given [accent].
   const MacOs9Colors.light({MacOs9Accent accent = MacOs9Accent.violet})
     : this(
         shades: const [
@@ -177,7 +177,7 @@ class MacOs9Colors with Diagnosticable {
         alert: MacOs9Accent.red,
       );
 
-  /// This package's own colours in dark mode, with the given [accent]: the same one as
+  /// The standard colours in dark mode, with the given [accent]: the same one as
   /// in light mode, which takes other steps of it.
   const MacOs9Colors.dark({MacOs9Accent accent = MacOs9Accent.violet})
     : this(

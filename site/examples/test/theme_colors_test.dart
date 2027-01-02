@@ -25,6 +25,7 @@ import 'package:polariscope_ui/polariscope_ui.dart'
     show PolariscopeTextTheme, PolariscopeThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchTextTheme, SketchThemeData;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumThemeData;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9ThemeData;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineThemeData;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
 import 'package:ui_core/ui_core.dart' show RawTypeface;
@@ -168,6 +169,14 @@ void main() {
       );
       final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
       return (own.body.m, now.textTheme.body.m, dark.textTheme.body.m);
+    },
+    'mac_os_9': () {
+      final light = MacOs9ThemeData.light(), dark = MacOs9ThemeData.dark();
+      final own = light.textTheme.copyWith(
+        body: light.textTheme.body.merge(_own),
+      );
+      final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
+      return (own.body, now.textTheme.body, dark.textTheme.body);
     },
     'streamline': () {
       final light = StreamlineThemeData.light(),

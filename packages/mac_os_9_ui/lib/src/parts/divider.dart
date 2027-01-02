@@ -5,7 +5,7 @@ import '../grid/canvas.dart';
 import '../theme/theme.dart';
 import 'window_scope.dart';
 
-/// A line between two parts of a window.
+/// A line that divides a window.
 ///
 /// ```dart
 /// const MacOs9Divider()

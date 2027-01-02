@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -6,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'bevel_button.dart';
 import 'common.dart';
+import 'joint.dart';
 
 /// A small button with an icon and no text.
 ///
@@ -65,9 +68,15 @@ class MacOs9IconButton extends StatelessWidget {
     final times = macOs9TimesOf(context, theme.textTheme.body);
     final (beside, above) = MacOs9Theme.isTouched(context) ? (18, 14) : (7, 4);
     final pixel = theme.pixelSize;
+    // Joined ones are as large as a finger needs.
+    final least =
+        MacOs9Theme.isTouched(context) &&
+            MacOs9Joint.of(context) != MacOs9Joint.none
+        ? macOs9TouchHeight
+        : 0;
     final size = Size(
-      (beside + 16 * times) * pixel,
-      (above + 16 * times) * pixel,
+      math.max(least, beside + 16 * times) * pixel,
+      math.max(least, above + 16 * times) * pixel,
     );
     return MacOs9BevelButton(
       onPressed: onPressed,
@@ -76,10 +85,12 @@ class MacOs9IconButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       statesController: statesController,
-      style: MacOs9Style(
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        minimumSize: WidgetStatePropertyAll(size),
-      ).merge(style),
+      style: (style ?? const MacOs9Style()).merge(
+        MacOs9Style(
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          minimumSize: WidgetStatePropertyAll(size),
+        ),
+      ),
       child: MacOs9Align(
         child: macOs9Icon(
           context,

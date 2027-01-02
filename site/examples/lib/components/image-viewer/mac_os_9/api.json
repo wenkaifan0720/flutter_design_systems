@@ -1,0 +1,10 @@
+{
+  "widget": "MacOs9Thumbnail",
+  "parameters": [
+    "images",
+    "index",
+    "child",
+    "onPressed",
+    "semanticLabel"
+  ]
+}

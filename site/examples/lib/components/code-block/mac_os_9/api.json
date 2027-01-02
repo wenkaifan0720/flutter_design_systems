@@ -1,0 +1,12 @@
+{
+  "widget": "MacOs9CodeBlock",
+  "parameters": [
+    "label",
+    "lineNumbers",
+    "wrap",
+    "textDirection",
+    "copyable",
+    "onCopy",
+    "lines"
+  ]
+}

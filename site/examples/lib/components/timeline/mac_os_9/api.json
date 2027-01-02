@@ -1,0 +1,18 @@
+{
+  "widget": "MacOs9Timeline",
+  "parameters": [
+    "entries"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9TimelineEntry",
+      "parameters": [
+        "title",
+        "time",
+        "details",
+        "status",
+        "semanticStatus"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9Badge",
+  "parameters": [
+    "text",
+    "semanticLabel"
+  ]
+}

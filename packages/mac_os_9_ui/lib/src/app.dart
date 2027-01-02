@@ -7,9 +7,10 @@ import 'page_route.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
+import 'theme/device.dart';
 import 'theme/theme.dart';
 
-/// An app with the theme of this package: a [WidgetsApp] with its pages, its scroll bars
+/// An app with the package's theme: a [WidgetsApp] with its pages, its scroll bars
 /// and its background.
 ///
 /// ```dart
@@ -37,6 +38,7 @@ class MacOs9App extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -72,6 +74,7 @@ class MacOs9App extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -162,6 +165,13 @@ class MacOs9App extends StatefulWidget {
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. When null, it is that of the theme, or the one that the app
+  /// runs on.
+  ///
+  /// For a part of a page, set `device` in the theme of a [MacOs9Theme] around it.
+  final MacOs9Device? device;
+
   /// The language; the device's when null.
   final Locale? locale;
 
@@ -208,12 +218,15 @@ class MacOs9App extends StatefulWidget {
       ..add(StringProperty('title', title))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-      );
+      )
+      ..add(EnumProperty<MacOs9Device>('device', device, defaultValue: null));
   }
 }
 
 class _MacOs9AppState extends State<MacOs9App> {
   final HeroController _heroes = HeroController();
+  final GlobalKey _pages = GlobalKey();
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   @override
   void dispose() {
@@ -227,11 +240,32 @@ class _MacOs9AppState extends State<MacOs9App> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       scrollBehavior: widget.scrollBehavior,
-      child: builder == null
-          ? child ?? const SizedBox()
-          : Builder(builder: (context) => builder(context, child)),
+      // Tab brings a control into view also where it goes back up the page.
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox()
+            : Builder(
+                builder: (context) => builder(
+                  context,
+                  child == null
+                      ? null
+                      : Builder(builder: (c) => _inSize(c, child)),
+                ),
+              ),
+      ),
     );
+  }
+
+  // The pages in a text size that the builder has set, as an app with a setting
+  // of its own does.
+  Widget _inSize(BuildContext context, Widget child) {
+    final pages = KeyedSubtree(key: _pages, child: child);
+    return MediaQuery.textScalerOf(context) == TextScaler.noScaling
+        ? pages
+        : MacOs9Theme(data: MacOs9Theme.of(context), child: pages);
   }
 
   @override
@@ -330,6 +364,7 @@ class MacOs9Host extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.scrollBehavior = const MacOs9ScrollBehavior(),
   });
 
@@ -345,6 +380,10 @@ class MacOs9Host extends StatelessWidget {
 
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes. When null, it is
+  /// that of the theme, or the one that the app runs on.
+  final MacOs9Device? device;
 
   /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
@@ -363,7 +402,7 @@ class MacOs9Host extends StatelessWidget {
     return ScrollConfiguration(
       behavior: scrollBehavior,
       child: MacOs9Theme(
-        data: data,
+        data: device == null ? data : data.copyWith(device: device),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(data.colors.face),
           child: ColoredBox(

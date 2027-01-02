@@ -1,0 +1,15 @@
+{
+  "widget": "MacOs9Gauge",
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "size",
+    "valueFormat",
+    "semanticLabel"
+  ]
+}

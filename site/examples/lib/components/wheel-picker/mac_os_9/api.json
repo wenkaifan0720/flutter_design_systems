@@ -1,0 +1,10 @@
+{
+  "widget": "MacOs9WheelPicker",
+  "parameters": [
+    "columns",
+    "selection",
+    "onChanged",
+    "semanticLabel",
+    "visibleItemCount"
+  ]
+}

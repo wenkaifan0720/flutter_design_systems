@@ -33,6 +33,7 @@ import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
 import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
@@ -54,6 +55,8 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopMenuBar;
 import 'package:spectrum_ui/spectrum_ui.dart'
     show SpectrumMenuBar, SpectrumMenuEntry;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart'
+    show MacOs9MenuBar, MacOs9MenuEntry;
 import 'package:streamline_ui/streamline_ui.dart'
     show StreamlineMenuBar, StreamlineMenuEntry;
 import 'package:terminal_ui/terminal_ui.dart' show TermMenuBar;
@@ -204,6 +207,26 @@ final Map<String, (_Wrap, Widget)> _looks = {
               ],
             ),
             SpectrumMenuEntry(label: 'Copy', onPressed: () {}),
+          ],
+        ),
+      ],
+    ),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    MacOs9MenuBar(
+      menus: [
+        MacOs9MenuEntry(
+          label: 'Edit',
+          children: [
+            MacOs9MenuEntry(
+              label: 'Send to',
+              children: [
+                for (final name in _places)
+                  MacOs9MenuEntry(label: name, onPressed: () {}),
+              ],
+            ),
+            MacOs9MenuEntry(label: 'Copy', onPressed: () {}),
           ],
         ),
       ],

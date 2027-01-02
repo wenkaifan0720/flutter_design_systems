@@ -1,0 +1,25 @@
+{
+  "widget": "MacOs9SlideToConfirm",
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "isDestructiveAction",
+    "onError"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9HoldToConfirm",
+      "parameters": [
+        "label",
+        "onConfirm",
+        "duration",
+        "workingLabel",
+        "doneLabel",
+        "isDestructiveAction",
+        "onError"
+      ]
+    }
+  ]
+}

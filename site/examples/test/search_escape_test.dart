@@ -32,6 +32,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopSearchField;
 import 'package:sketch_ui/sketch_ui.dart' show SketchSearchField;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumSearchField;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9SearchField;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineSearchField;
 import 'package:studio_ui/studio_ui.dart' show StudioSearchField;
 import 'package:ui_core_test/escape.dart';
@@ -67,6 +68,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/weui/theme.dart' as weui;
@@ -184,6 +186,10 @@ final _looks = {
   'spectrum': (
     spectrum.wrapLook,
     (ValueChanged<String> heard) => SpectrumSearchField(onChanged: heard),
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (ValueChanged<String> heard) => MacOs9SearchField(onChanged: heard),
   ),
   'streamline': (
     streamline.wrapLook,

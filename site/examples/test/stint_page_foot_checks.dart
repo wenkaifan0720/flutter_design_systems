@@ -11,7 +11,7 @@ import 'looks.dart';
 
 /// Flutter's own two and Liquid Glass have a bar of their own, and so have Ant
 /// Design, Fluent, Hologram, Material 3 Expressive, Neumorphism,
-/// Northern Lights, Spectrum and WeUI, whose bar stands under the page, and
+/// Northern Lights, Mac OS 9, Spectrum and WeUI, whose bar stands under the page, and
 /// Nothing and Polariscope: there it floats with the button beside it, and the two
 /// leave together.
 const ownBar = {
@@ -25,6 +25,7 @@ const ownBar = {
   'neumorphism',
   'northern_lights',
   'nothing',
+  'mac_os_9',
   'polariscope',
   'spectrum',
   'weui',

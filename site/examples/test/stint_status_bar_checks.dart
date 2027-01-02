@@ -92,13 +92,18 @@ void main() {
         }
         expect(stayed, isEmpty, reason: 'These stay where they are.');
         // A list of projects or of chats may have room for all it holds, and on an
-        // iPad the tasks are on a board and other pages have room too.
+        // iPad the tasks are on a board and other pages have room too, as Today has
+        // with Mac OS 9's low rows.
         expect(
           scrolled,
           containsAll([
             for (final page in _pages.keys)
               if (device == 'an iPad'
-                  ? const {'Today', 'a task', 'a project'}.contains(page)
+                  ? {
+                      if (look != 'mac_os_9') 'Today',
+                      'a task',
+                      'a project',
+                    }.contains(page)
                   : page != 'Projects' && page != 'Chats')
                 page,
           ]),

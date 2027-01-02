@@ -1,0 +1,20 @@
+{
+  "widget": "showMacOs9CommandPalette",
+  "parameters": [
+    "commands",
+    "hintText"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Command",
+      "parameters": [
+        "label",
+        "onPressed",
+        "icon",
+        "group",
+        "keywords",
+        "shortcut"
+      ]
+    }
+  ]
+}

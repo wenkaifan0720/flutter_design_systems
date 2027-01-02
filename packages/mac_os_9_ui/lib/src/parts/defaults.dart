@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -10,8 +11,9 @@ import '../theme/theme.dart';
 /// [child], and Escape or ⌘. the one that cancels. The button is dark for a
 /// moment first, as if it were pressed.
 ///
-/// While the keyboard is on another button, Return presses that one, and the
-/// default one has no ring.
+/// While the keyboard is on another button, or on something else that Return
+/// presses, such as a link, Return presses that one, and the default one has no
+/// ring.
 class MacOs9Defaults extends StatefulWidget {
   /// Looks after the buttons in [child].
   const MacOs9Defaults({super.key, this.isDialog = false, required this.child});
@@ -30,8 +32,8 @@ class MacOs9Defaults extends StatefulWidget {
 class _MacOs9DefaultsState extends State<MacOs9Defaults> {
   // The buttons with a key, the newest last.
   final List<_MacOs9KeyedButtonState> _buttons = [];
-  // The button with the focus, or null.
-  final ValueNotifier<_MacOs9KeyedButtonState?> _focused = ValueNotifier(null);
+  // What has the focus and is pressed by Return itself, or null.
+  final ValueNotifier<Object?> _focused = ValueNotifier(null);
   late final FocusNode _node = FocusNode(
     debugLabel: 'MacOs9Defaults',
     canRequestFocus: widget.isDialog,
@@ -41,9 +43,11 @@ class _MacOs9DefaultsState extends State<MacOs9Defaults> {
   @override
   void initState() {
     super.initState();
+    FocusManager.instance.addListener(_focusMoved);
     if (!widget.isDialog) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _node.hasFocus) return;
+      if (SemanticsBinding.instance.semanticsEnabled) return _focusForReader();
       // With a finger a field would open the keyboard.
       final field = MacOs9Theme.isTouched(context)
           ? null
@@ -59,8 +63,37 @@ class _MacOs9DefaultsState extends State<MacOs9Defaults> {
     });
   }
 
+  // A screen reader says what has the focus, and the dialog itself has no words:
+  // its default button gets it, or the first part that can.
+  void _focusForReader() {
+    final nodes = _node.traversalDescendants;
+    final button = _buttons.where((button) => button.widget.isDefault);
+    final first = button.isEmpty
+        ? null
+        : nodes
+              .where(
+                (node) =>
+                    node.context
+                        ?.findAncestorStateOfType<_MacOs9KeyedButtonState>() ==
+                    button.last,
+              )
+              .firstOrNull;
+    (first ?? nodes.firstOrNull)?.requestFocus();
+  }
+
+  void _focusMoved() => _focused.value = _pressedByReturn();
+
+  // A keyed button, or what else is a button; Space ticks a checkbox.
+  Object? _pressedByReturn() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null || !focused.mounted || !_node.hasFocus) return null;
+    return focused.findAncestorStateOfType<_MacOs9KeyedButtonState>() ??
+        focused.findAncestorWidgetOfExactType<RawButton>();
+  }
+
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_focusMoved);
     _focused.dispose();
     _node.dispose();
     super.dispose();
@@ -84,13 +117,11 @@ class _MacOs9DefaultsState extends State<MacOs9Defaults> {
         .lastOrNull;
     if (button?.widget.onPressed == null) return KeyEventResult.ignored;
     if (enters) {
-      final focused = FocusManager.instance.primaryFocus?.context;
       // Another button with the focus presses itself.
-      if (focused?.findAncestorStateOfType<_MacOs9KeyedButtonState>() != null) {
-        return KeyEventResult.ignored;
-      }
+      if (_pressedByReturn() != null) return KeyEventResult.ignored;
       // Return starts a new line, or takes what is being composed.
-      final field = focused?.findAncestorWidgetOfExactType<EditableText>();
+      final field = FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>();
       final composing = field?.controller.value.composing;
       if (field != null &&
           (field.maxLines != 1 ||
@@ -142,13 +173,8 @@ class MacOs9KeyedButton extends StatefulWidget {
   final VoidCallback? onPressed;
 
   /// Builds the button: whether it has the ring of the default one, and whether
-  /// its key presses it at the moment. Call `onStatesChanged` with its states.
-  final Widget Function(
-    BuildContext context,
-    bool ringed,
-    bool flashes,
-    ValueChanged<Set<WidgetState>> onStatesChanged,
-  )
+  /// its key presses it at the moment.
+  final Widget Function(BuildContext context, bool ringed, bool flashes)
   builder;
 
   @override
@@ -178,27 +204,7 @@ class _MacOs9KeyedButtonState extends State<MacOs9KeyedButton> {
     super.dispose();
   }
 
-  void _leave() {
-    final defaults = _defaults;
-    defaults?._buttons.remove(this);
-    if (defaults == null || defaults._focused.value != this) return;
-    // Not while the tree is built.
-    scheduleMicrotask(() {
-      if (defaults.mounted && defaults._focused.value == this) {
-        defaults._focused.value = null;
-      }
-    });
-  }
-
-  void _changed(Set<WidgetState> states) {
-    final focused = _defaults?._focused;
-    if (focused == null) return;
-    if (states.contains(WidgetState.focused)) {
-      focused.value = this;
-    } else if (focused.value == this) {
-      focused.value = null;
-    }
-  }
+  void _leave() => _defaults?._buttons.remove(this);
 
   // Dark for eight sixtieths of a second, then it acts.
   void _flash() {
@@ -218,16 +224,12 @@ class _MacOs9KeyedButtonState extends State<MacOs9KeyedButton> {
   Widget build(BuildContext context) {
     final focused = _defaults?._focused, flashes = _timer != null;
     if (!widget.isDefault || focused == null) {
-      return widget.builder(context, widget.isDefault, flashes, _changed);
+      return widget.builder(context, widget.isDefault, flashes);
     }
     return ValueListenableBuilder(
       valueListenable: focused,
-      builder: (context, button, _) => widget.builder(
-        context,
-        button == null || button == this,
-        flashes,
-        _changed,
-      ),
+      builder: (context, button, _) =>
+          widget.builder(context, button == null || button == this, flashes),
     );
   }
 }

@@ -35,6 +35,7 @@ const designSystems = [
   'northern_lights',
   'nothing',
   'one_ui',
+  'mac_os_9',
   'pixel_art',
   'polariscope',
   'retro_desktop',

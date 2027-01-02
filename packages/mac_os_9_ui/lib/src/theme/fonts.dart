@@ -1,6 +1,6 @@
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package with this package's typefaces; null when the app has them itself.
+/// The package with the typefaces; null when the app has them itself.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? macOs9FontPackage = 'mac_os_9_ui';
 
@@ -10,12 +10,16 @@ const String macOs9FontFamily = 'MacOs9 Sans';
 /// The typeface of lists and notes.
 const String macOs9SmallFontFamily = 'MacOs9 Sans Small';
 
-/// The sizes that the letters of each of this package's typefaces are drawn for, in
+/// The letters of one width, for code.
+const String macOs9MonoFontFamily = 'MacOs9 Mono';
+
+/// The sizes that the letters of each of the package's typefaces are drawn for, in
 /// whole pixels, with the height of their lines. The first size is for a mouse.
 /// The larger ones are typefaces of their own, such as `MacOs9 Sans 14`.
 const Map<String, Map<int, int>> macOs9LetterSizes = {
   macOs9FontFamily: {12: 16, 14: 18, 18: 23, 34: 40},
   macOs9SmallFontFamily: {10: 13, 12: 16, 13: 18},
+  macOs9MonoFontFamily: {10: 13, 12: 16},
 };
 
 /// The name of the typeface with the letters of [family] that are drawn for
@@ -24,11 +28,11 @@ String macOs9FamilyOf(String family, int size) =>
     size == macOs9LetterSizes[family]!.keys.first ? family : '$family $size';
 
 /// The size that the letters of [family] are drawn for; null when it isn't one
-/// of this package's.
+/// of the package's.
 int? macOs9LetterSizeOf(String? family) => _letters[family]?.$2;
 
 /// Which of the [macOs9LetterSizes] the typeface [family] is: the name of the
-/// first size, and its own size. Null when it isn't one of this package's.
+/// first size, and its own size. Null when it isn't one of the package's.
 (String, int)? macOs9LettersOf(String? family) => _letters[family];
 
 final Map<String?, (String, int)> _letters = {
@@ -46,10 +50,10 @@ String macOs9RegisteredFamily(
   String? package = macOs9FontPackage,
 }) => package == null ? family : 'packages/$package/$family';
 
-/// Whether [family] is one of this package's own typefaces.
+/// Whether [family] is one of the package's typefaces.
 bool isMacOs9Font(String? family) => macOs9LetterSizeOf(family) != null;
 
-/// Whether this package's typefaces have every letter of [text]: those of the
+/// Whether the package's typefaces have every letter of [text]: those of the
 /// languages in Latin letters, and the signs of the keys. The others come from the platform's typefaces.
 bool macOs9HasLetters(String text) => text.codeUnits.every(
   (unit) =>
@@ -65,7 +69,7 @@ final Set<int> _more =
     'ȘșȚț–—‘’‚“”„•…‹›€™←→↑↓≤≥≠≈⌘⇧⌥⌃⌫⌦↵⎋⇥\u{2009}\u{202f}\u{2011}'.codeUnits
         .toSet();
 
-/// Loads this package's typefaces in a widget test, which otherwise draws its test
+/// Loads the package's typefaces in a widget test, which otherwise draws its test
 /// font.
 ///
 /// ```dart
@@ -75,9 +79,19 @@ final Set<int> _more =
 /// An app doesn't need it: Flutter loads a package's fonts by itself.
 Future<void> macOs9LoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: sizes) in macOs9LetterSizes.entries)
-    for (final name in sizes.keys.map((size) => macOs9FamilyOf(family, size)))
+    for (final (size, name) in sizes.keys.map(
+      (size) => (size, macOs9FamilyOf(family, size)),
+    ))
       macOs9RegisteredFamily(name): [
-        for (final weight in [400, if (family == macOs9SmallFontFamily) 700])
+        for (final weight in [
+          '400',
+          if (family == macOs9SmallFontFamily) ...[
+            '700',
+            '400-italic',
+            '700-italic',
+          ],
+          if (family == macOs9FontFamily && size < 18) '400-italic',
+        ])
           _file('${name.replaceAll(' ', '')}-$weight'),
       ],
 });

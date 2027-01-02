@@ -61,6 +61,8 @@ import 'package:design_system_examples/components/tree-view/sketch/browse_folder
     as sketch_tree_view;
 import 'package:design_system_examples/components/tree-view/spectrum/browse_folders.dart'
     as spectrum_tree_view;
+import 'package:design_system_examples/components/tree-view/mac_os_9/browse_folders.dart'
+    as mac_os_9_tree_view;
 import 'package:design_system_examples/components/tree-view/streamline/browse_folders.dart'
     as streamline_tree_view;
 import 'package:design_system_examples/components/tree-view/studio/browse_folders.dart'
@@ -89,6 +91,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -141,6 +144,7 @@ final Map<String, (_Wrap, ValueGetter<Widget>)> _looks = {
   ),
   'sketch': (sketch.wrapLook, sketch_tree_view.BrowseFolders.new),
   'spectrum': (spectrum.wrapLook, spectrum_tree_view.BrowseFolders.new),
+  'mac_os_9': (mac_os_9.wrapLook, mac_os_9_tree_view.BrowseFolders.new),
   'streamline': (streamline.wrapLook, streamline_tree_view.BrowseFolders.new),
   'studio': (studio.wrapLook, studio_tree_view.BrowseFolders.new),
   'terminal': (terminal.wrapLook, terminal_tree_view.BrowseFolders.new),

@@ -78,9 +78,10 @@ class MacOs9Rows<T extends Object> extends StatefulWidget {
   /// press was for something else in the row.
   final bool Function(T value, double? at)? onPressedAt;
 
-  /// Called with the keys that the rows don't use. `go` chooses a row and brings
-  /// it into view.
-  final KeyEventResult Function(KeyEvent event, ValueChanged<T> go)? onKey;
+  /// Called with the keys that the rows don't use, and the row that has the
+  /// focus. `go` chooses a row and brings it into view.
+  final KeyEventResult Function(KeyEvent event, T? row, ValueChanged<T> go)?
+  onKey;
 
   /// Whether a row is open, for a screen reader; null when it can't be.
   final bool? Function(T value)? expandedOf;
@@ -356,7 +357,16 @@ class _MacOs9RowsState<T extends Object> extends State<MacOs9Rows<T>> {
         keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
-    final own = widget.onKey?.call(event, _go) ?? KeyEventResult.ignored;
+    final own =
+        widget.onKey?.call(
+          event,
+          _nodes.entries
+              .where((entry) => entry.value.hasFocus)
+              .firstOrNull
+              ?.key,
+          _go,
+        ) ??
+        KeyEventResult.ignored;
     if (own != KeyEventResult.ignored) return own;
     final position = _down.position;
     final page = math.max(_extent, position.viewportDimension - _extent);

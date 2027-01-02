@@ -67,6 +67,8 @@ import 'package:design_system_examples/components/tour/sketch/take_tour.dart'
     as sketch_tour;
 import 'package:design_system_examples/components/tour/spectrum/take_tour.dart'
     as spectrum_tour;
+import 'package:design_system_examples/components/tour/mac_os_9/take_tour.dart'
+    as mac_os_9_tour;
 import 'package:design_system_examples/components/tour/streamline/take_tour.dart'
     as streamline_tour;
 import 'package:design_system_examples/components/tour/studio/take_tour.dart'
@@ -99,6 +101,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -148,6 +151,7 @@ final Map<String, (_Wrap, ValueGetter<Widget>)> _looks = {
   'retro_desktop': (retro_desktop.wrapLook, retro_desktop_tour.TakeTour.new),
   'sketch': (sketch.wrapLook, sketch_tour.TakeTour.new),
   'spectrum': (spectrum.wrapLook, spectrum_tour.TakeTour.new),
+  'mac_os_9': (mac_os_9.wrapLook, mac_os_9_tour.TakeTour.new),
   'streamline': (streamline.wrapLook, streamline_tour.TakeTour.new),
   'studio': (studio.wrapLook, studio_tour.TakeTour.new),
   'terminal': (terminal.wrapLook, terminal_tour.TakeTour.new),

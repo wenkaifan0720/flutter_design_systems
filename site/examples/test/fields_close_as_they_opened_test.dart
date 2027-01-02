@@ -68,6 +68,8 @@ import 'package:design_system_examples/components/action-sheet/sketch/file_actio
     as sketch_action_sheet;
 import 'package:design_system_examples/components/action-sheet/spectrum/file_actions.dart'
     as spectrum_action_sheet;
+import 'package:design_system_examples/components/action-sheet/mac_os_9/file_actions.dart'
+    as mac_os_9_action_sheet;
 import 'package:design_system_examples/components/action-sheet/streamline/file_actions.dart'
     as streamline_action_sheet;
 import 'package:design_system_examples/components/action-sheet/studio/file_actions.dart'
@@ -130,6 +132,8 @@ import 'package:design_system_examples/components/combobox/sketch/find_city.dart
     as sketch_combobox;
 import 'package:design_system_examples/components/combobox/spectrum/find_city.dart'
     as spectrum_combobox;
+import 'package:design_system_examples/components/combobox/mac_os_9/find_city.dart'
+    as mac_os_9_combobox;
 import 'package:design_system_examples/components/combobox/streamline/find_city.dart'
     as streamline_combobox;
 import 'package:design_system_examples/components/combobox/studio/find_city.dart'
@@ -188,6 +192,8 @@ import 'package:design_system_examples/components/command-palette/sketch/find_co
     as sketch_command_palette;
 import 'package:design_system_examples/components/command-palette/spectrum/find_command.dart'
     as spectrum_command_palette;
+import 'package:design_system_examples/components/command-palette/mac_os_9/find_command.dart'
+    as mac_os_9_command_palette;
 import 'package:design_system_examples/components/command-palette/streamline/find_command.dart'
     as streamline_command_palette;
 import 'package:design_system_examples/components/command-palette/studio/find_command.dart'
@@ -252,6 +258,8 @@ import 'package:design_system_examples/components/dialog/sketch/draft_details.da
     as sketch_dialog;
 import 'package:design_system_examples/components/dialog/spectrum/draft_details.dart'
     as spectrum_dialog;
+import 'package:design_system_examples/components/dialog/mac_os_9/draft_details.dart'
+    as mac_os_9_dialog;
 import 'package:design_system_examples/components/dialog/streamline/draft_details.dart'
     as streamline_dialog;
 import 'package:design_system_examples/components/dialog/studio/draft_details.dart'
@@ -310,6 +318,8 @@ import 'package:design_system_examples/components/multi-select/sketch/tag_draft.
     as sketch_multi_select;
 import 'package:design_system_examples/components/multi-select/spectrum/tag_draft.dart'
     as spectrum_multi_select;
+import 'package:design_system_examples/components/multi-select/mac_os_9/tag_draft.dart'
+    as mac_os_9_multi_select;
 import 'package:design_system_examples/components/multi-select/streamline/tag_draft.dart'
     as streamline_multi_select;
 import 'package:design_system_examples/components/multi-select/studio/tag_draft.dart'
@@ -342,6 +352,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -627,6 +638,16 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a dialog': spectrum_dialog.DraftDetails.new,
       'an action sheet': spectrum_action_sheet.FileActions.new,
       'a command palette': spectrum_command_palette.FindCommand.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a combobox': mac_os_9_combobox.FindCity.new,
+      'a field with tags': mac_os_9_multi_select.TagDraft.new,
+      'a dialog': mac_os_9_dialog.DraftDetails.new,
+      'an action sheet': mac_os_9_action_sheet.FileActions.new,
+      'a command palette': mac_os_9_command_palette.FindCommand.new,
     },
   ),
   'streamline': (

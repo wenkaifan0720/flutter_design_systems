@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9TimeField",
+  "parameters": [
+    "value",
+    "onChanged",
+    "showSeconds",
+    "onEditingComplete",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

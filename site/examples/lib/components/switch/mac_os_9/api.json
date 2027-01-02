@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9Switch",
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "onText",
+    "offText",
+    "semanticLabel"
+  ]
+}

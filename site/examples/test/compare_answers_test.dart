@@ -93,8 +93,11 @@ import 'package:design_system_examples/sketch/theme.dart' as sketch_look;
 import 'package:design_system_examples/components/chat-bubble/sketch/compare_answers.dart'
     as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum_look;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9_look;
 import 'package:design_system_examples/components/chat-bubble/spectrum/compare_answers.dart'
     as spectrum;
+import 'package:design_system_examples/components/chat-bubble/mac_os_9/compare_answers.dart'
+    as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart'
     as streamline_look;
 import 'package:design_system_examples/components/chat-bubble/streamline/compare_answers.dart'
@@ -174,6 +177,7 @@ final _examples = <String, (_Wrap, Widget Function())>{
   ),
   'sketch': (sketch_look.wrapLook, () => const sketch.CompareAnswers()),
   'spectrum': (spectrum_look.wrapLook, () => const spectrum.CompareAnswers()),
+  'mac_os_9': (mac_os_9_look.wrapLook, () => const mac_os_9.CompareAnswers()),
   'streamline': (
     streamline_look.wrapLook,
     () => const streamline.CompareAnswers(),

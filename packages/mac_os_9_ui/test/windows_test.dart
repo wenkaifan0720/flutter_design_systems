@@ -1,5 +1,6 @@
 // What windows, dialogs and the smaller parts round them do.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -482,9 +483,12 @@ void main() {
     await tester.pumpWidget(
       app(const MacOs9ProgressBar(value: .4, semanticLabel: 'Copying')),
     );
+    // VoiceOver on a Mac reads no value of its own.
     expect(
       tester.getSemantics(find.byType(MacOs9ProgressBar)),
-      isSemantics(label: 'Copying', value: '40'),
+      defaultTargetPlatform == TargetPlatform.macOS
+          ? isSemantics(label: 'Copying, 40%')
+          : isSemantics(label: 'Copying', value: '40'),
     );
     await tester.pumpWidget(app(const MacOs9ProgressBar(value: null)));
     expect(tester.hasRunningAnimations, isTrue);
@@ -492,7 +496,7 @@ void main() {
       app(const MacOs9ProgressBar(value: null), reduceMotion: true),
     );
     expect(tester.hasRunningAnimations, isFalse);
-  }, variant: desktop);
+  }, variant: both);
 
   testWidgets('a slider goes from mark to mark', (tester) async {
     await tester.pumpWidget(
@@ -517,7 +521,7 @@ void main() {
     expect(valueOf<double>(tester), 0);
   }, variant: both);
 
-  testWidgets('a balloon waits until the mouse rests, and goes at once', (
+  testWidgets('a balloon waits until the mouse rests, and goes soon after it', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -536,7 +540,7 @@ void main() {
     expect(message, findsOneWidget);
     await mouse.moveTo(const Offset(500, 500));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
     expect(message, findsNothing);
   }, variant: desktop);
 

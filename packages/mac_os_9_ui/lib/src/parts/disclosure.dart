@@ -26,6 +26,7 @@ class MacOs9Disclosure extends StatelessWidget {
   const MacOs9Disclosure({
     super.key,
     required this.label,
+    this.value,
     this.isExpanded,
     this.initiallyExpanded = false,
     this.onChanged,
@@ -34,6 +35,9 @@ class MacOs9Disclosure extends StatelessWidget {
 
   /// The label, usually a [Text].
   final Widget label;
+
+  /// What stands for it in a [MacOs9Accordion].
+  final Object? value;
 
   /// Whether [child] shows; null lets it keep that itself, from
   /// [initiallyExpanded] on.
@@ -57,6 +61,7 @@ class MacOs9Disclosure extends StatelessWidget {
     final times = macOs9TimesOf(context, words);
     final line = macOs9LineOf(context, words);
     return RawDisclosure(
+      value: value,
       expanded: isExpanded,
       initiallyExpanded: initiallyExpanded,
       onExpansionChanged: onChanged,
@@ -116,6 +121,7 @@ class MacOs9Disclosure extends StatelessWidget {
                       label,
                       style: words,
                       color: disabled ? c.disabledText : c.text,
+                      maxLines: null,
                     ),
                   ),
                 ],
@@ -124,8 +130,13 @@ class MacOs9Disclosure extends StatelessWidget {
           ),
         ),
       ),
-      bodyBuilder: (context, _) =>
-          macOs9Padding(context, child, start: 18 * times, top: 6),
+      bodyBuilder: (context, _) => macOs9Padding(
+        context,
+        child,
+        start: 18 * times,
+        top: 6,
+        bottom: MacOs9Theme.isTouched(context) ? 8 : 0,
+      ),
     );
   }
 

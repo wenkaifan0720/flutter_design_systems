@@ -1,0 +1,13 @@
+{
+  "widget": "showMacOs9Toast",
+  "parameters": [
+    "message",
+    "title",
+    "actionLabel",
+    "onAction",
+    "semanticLabel",
+    "duration",
+    "persist"
+  ],
+  "keyboardNote": "`MacOs9App` shows them. In an app without it, put a `MacOs9Toaster` above the pages."
+}

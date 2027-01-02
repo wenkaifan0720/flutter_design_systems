@@ -1,0 +1,14 @@
+{
+  "widget": "MacOs9PhoneField",
+  "parameters": [
+    "value",
+    "onChanged",
+    "initialCountry",
+    "textInputAction",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../grid/grid.dart';
 import 'colors.dart';
+import 'device.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
@@ -24,11 +25,12 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class MacOs9ThemeData with Diagnosticable {
-  /// A theme with the given values; what is null is this package's own in light mode.
+  /// A theme with the given values; what is null is the standard in light mode.
   MacOs9ThemeData({
     this.colors = const MacOs9Colors.light(),
     MacOs9TextTheme? textTheme,
     this.pixelSize = 1,
+    this.device,
     this.buttonStyle,
     this.bevelButtonStyle,
     this.checkboxStyle,
@@ -61,20 +63,54 @@ class MacOs9ThemeData with Diagnosticable {
     this.calendarStyle,
     this.chartStyle,
     this.statusViewStyle,
+    this.segmentedControlStyle,
+    this.toolbarStyle,
+    this.kbdStyle,
+    this.linkStyle,
+    this.confirmStyle,
+    this.tagStyle,
+    this.ratingStyle,
+    this.dropZoneStyle,
+    this.popoverStyle,
+    this.valuePickerStyle,
+    this.colorPickerStyle,
+    this.bannerStyle,
+    this.codeBlockStyle,
+    this.commandPaletteStyle,
+    this.wizardStyle,
+    this.descriptionListStyle,
+    this.mediaStyle,
+    this.timelineStyle,
+    this.accordionStyle,
+    this.animatedRowsStyle,
+    this.boardStyle,
+    this.carouselStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swipeActionsStyle,
+    this.tourStyle,
+    this.refreshIndicatorStyle,
+    this.swapStyle,
+    this.counterStyle,
+    this.meterStyle,
+    this.statStyle,
+    this.navigationDrawerStyle,
+    this.navigationRailStyle,
     this.skeletonStyle,
   }) : textTheme = textTheme ?? MacOs9TextTheme.standard(),
        _reference = null;
 
-  /// This package's own theme in light mode.
+  /// The standard theme in light mode.
   factory MacOs9ThemeData.light() => MacOs9ThemeData();
 
-  /// This package's own theme in dark mode.
+  /// The standard theme in dark mode.
   factory MacOs9ThemeData.dark() =>
       MacOs9ThemeData(colors: const MacOs9Colors.dark());
 
   MacOs9ThemeData._resolved(MacOs9ThemeData reference, this.textTheme)
     : colors = reference.colors,
       pixelSize = reference.pixelSize,
+      device = reference.device,
       buttonStyle = reference.buttonStyle,
       bevelButtonStyle = reference.bevelButtonStyle,
       checkboxStyle = reference.checkboxStyle,
@@ -107,6 +143,39 @@ class MacOs9ThemeData with Diagnosticable {
       calendarStyle = reference.calendarStyle,
       chartStyle = reference.chartStyle,
       statusViewStyle = reference.statusViewStyle,
+      segmentedControlStyle = reference.segmentedControlStyle,
+      toolbarStyle = reference.toolbarStyle,
+      kbdStyle = reference.kbdStyle,
+      linkStyle = reference.linkStyle,
+      confirmStyle = reference.confirmStyle,
+      tagStyle = reference.tagStyle,
+      ratingStyle = reference.ratingStyle,
+      dropZoneStyle = reference.dropZoneStyle,
+      popoverStyle = reference.popoverStyle,
+      valuePickerStyle = reference.valuePickerStyle,
+      colorPickerStyle = reference.colorPickerStyle,
+      bannerStyle = reference.bannerStyle,
+      codeBlockStyle = reference.codeBlockStyle,
+      commandPaletteStyle = reference.commandPaletteStyle,
+      wizardStyle = reference.wizardStyle,
+      descriptionListStyle = reference.descriptionListStyle,
+      mediaStyle = reference.mediaStyle,
+      timelineStyle = reference.timelineStyle,
+      accordionStyle = reference.accordionStyle,
+      animatedRowsStyle = reference.animatedRowsStyle,
+      boardStyle = reference.boardStyle,
+      carouselStyle = reference.carouselStyle,
+      followEndStyle = reference.followEndStyle,
+      soundBarsStyle = reference.soundBarsStyle,
+      swipeActionsStyle = reference.swipeActionsStyle,
+      tourStyle = reference.tourStyle,
+      refreshIndicatorStyle = reference.refreshIndicatorStyle,
+      swapStyle = reference.swapStyle,
+      counterStyle = reference.counterStyle,
+      meterStyle = reference.meterStyle,
+      statStyle = reference.statStyle,
+      navigationDrawerStyle = reference.navigationDrawerStyle,
+      navigationRailStyle = reference.navigationRailStyle,
       skeletonStyle = reference.skeletonStyle,
       _reference = reference;
 
@@ -123,6 +192,10 @@ class MacOs9ThemeData with Diagnosticable {
   /// It is rounded to whole device pixels, so that all lines have the same
   /// width.
   final double pixelSize;
+
+  /// The device that the components are made for: a computer, or a phone and a
+  /// tablet. When null, it is the one that the app runs on.
+  final MacOs9Device? device;
 
   /// The style of every [MacOs9Button].
   final MacOs9Style? buttonStyle;
@@ -220,6 +293,105 @@ class MacOs9ThemeData with Diagnosticable {
   /// The style of every [MacOs9StatusView].
   final MacOs9Style? statusViewStyle;
 
+  /// The style of a [MacOs9SegmentedControl] and a [MacOs9ToggleGroup].
+  final MacOs9Style? segmentedControlStyle;
+
+  /// The style of a [MacOs9Toolbar].
+  final MacOs9Style? toolbarStyle;
+
+  /// The style of a [MacOs9Kbd].
+  final MacOs9Style? kbdStyle;
+
+  /// The style of a [MacOs9Link].
+  final MacOs9Style? linkStyle;
+
+  /// The style of a [MacOs9SlideToConfirm] and a [MacOs9HoldToConfirm].
+  final MacOs9Style? confirmStyle;
+
+  /// The style of the tags in a [MacOs9TagInput].
+  final MacOs9Style? tagStyle;
+
+  /// The style of a [MacOs9Rating].
+  final MacOs9Style? ratingStyle;
+
+  /// The style of a [MacOs9DropZone].
+  final MacOs9Style? dropZoneStyle;
+
+  /// The style of a [MacOs9Popover].
+  final MacOs9Style? popoverStyle;
+
+  /// The style of a [MacOs9WheelPicker], a [MacOs9RulerPicker] and a [MacOs9DialPicker].
+  final MacOs9Style? valuePickerStyle;
+
+  /// The style of a [MacOs9ColorPicker].
+  final MacOs9Style? colorPickerStyle;
+
+  /// How [MacOs9Banner]s look.
+  final MacOs9Style? bannerStyle;
+
+  /// How [MacOs9CodeBlock]s look.
+  final MacOs9Style? codeBlockStyle;
+
+  /// How [MacOs9CommandPalette]s look.
+  final MacOs9Style? commandPaletteStyle;
+
+  /// The style of every [MacOs9Wizard].
+  final MacOs9Style? wizardStyle;
+
+  /// How the values of [MacOs9DescriptionList]s look.
+  final MacOs9Style? descriptionListStyle;
+
+  /// How [MacOs9Media] and [MacOs9Thumbnail]s look.
+  final MacOs9Style? mediaStyle;
+
+  /// How the titles of [MacOs9Timeline]s look.
+  final MacOs9Style? timelineStyle;
+
+  /// How [MacOs9Accordion]s look.
+  final MacOs9Style? accordionStyle;
+
+  /// How [MacOs9AnimatedRows] move.
+  final MacOs9Style? animatedRowsStyle;
+
+  /// How [MacOs9Board]s look.
+  final MacOs9Style? boardStyle;
+
+  /// How [MacOs9CarouselView]s look.
+  final MacOs9Style? carouselStyle;
+
+  /// How the button of a [MacOs9FollowEnd] looks.
+  final MacOs9Style? followEndStyle;
+
+  /// How [MacOs9SoundBars] look.
+  final MacOs9Style? soundBarsStyle;
+
+  /// How the buttons of [MacOs9SwipeActions] look.
+  final MacOs9Style? swipeActionsStyle;
+
+  /// How the steps of a [MacOs9Tour] look.
+  final MacOs9Style? tourStyle;
+
+  /// How a [MacOs9RefreshIndicator] looks.
+  final MacOs9Style? refreshIndicatorStyle;
+
+  /// How a [MacOs9Swap] changes.
+  final MacOs9Style? swapStyle;
+
+  /// How a [MacOs9Counter] changes.
+  final MacOs9Style? counterStyle;
+
+  /// How [MacOs9Meter]s look.
+  final MacOs9Style? meterStyle;
+
+  /// How [MacOs9Stat]s look.
+  final MacOs9Style? statStyle;
+
+  /// How [MacOs9NavigationDrawer]s look.
+  final MacOs9Style? navigationDrawerStyle;
+
+  /// How [MacOs9NavigationRail]s look.
+  final MacOs9Style? navigationRailStyle;
+
   /// The style of every [MacOs9Skeleton].
   final MacOs9Style? skeletonStyle;
 
@@ -231,6 +403,7 @@ class MacOs9ThemeData with Diagnosticable {
     MacOs9Colors? colors,
     MacOs9TextTheme? textTheme,
     double? pixelSize,
+    MacOs9Device? device,
     MacOs9Style? buttonStyle,
     MacOs9Style? bevelButtonStyle,
     MacOs9Style? checkboxStyle,
@@ -263,6 +436,39 @@ class MacOs9ThemeData with Diagnosticable {
     MacOs9Style? calendarStyle,
     MacOs9Style? chartStyle,
     MacOs9Style? statusViewStyle,
+    MacOs9Style? segmentedControlStyle,
+    MacOs9Style? toolbarStyle,
+    MacOs9Style? kbdStyle,
+    MacOs9Style? linkStyle,
+    MacOs9Style? confirmStyle,
+    MacOs9Style? tagStyle,
+    MacOs9Style? ratingStyle,
+    MacOs9Style? dropZoneStyle,
+    MacOs9Style? popoverStyle,
+    MacOs9Style? valuePickerStyle,
+    MacOs9Style? colorPickerStyle,
+    MacOs9Style? bannerStyle,
+    MacOs9Style? codeBlockStyle,
+    MacOs9Style? commandPaletteStyle,
+    MacOs9Style? wizardStyle,
+    MacOs9Style? descriptionListStyle,
+    MacOs9Style? mediaStyle,
+    MacOs9Style? timelineStyle,
+    MacOs9Style? accordionStyle,
+    MacOs9Style? animatedRowsStyle,
+    MacOs9Style? boardStyle,
+    MacOs9Style? carouselStyle,
+    MacOs9Style? followEndStyle,
+    MacOs9Style? soundBarsStyle,
+    MacOs9Style? swipeActionsStyle,
+    MacOs9Style? tourStyle,
+    MacOs9Style? refreshIndicatorStyle,
+    MacOs9Style? swapStyle,
+    MacOs9Style? counterStyle,
+    MacOs9Style? meterStyle,
+    MacOs9Style? statStyle,
+    MacOs9Style? navigationDrawerStyle,
+    MacOs9Style? navigationRailStyle,
     MacOs9Style? skeletonStyle,
   }) {
     final base = _reference ?? this;
@@ -270,6 +476,7 @@ class MacOs9ThemeData with Diagnosticable {
       colors: colors ?? base.colors,
       textTheme: textTheme ?? base.textTheme,
       pixelSize: pixelSize ?? base.pixelSize,
+      device: device ?? base.device,
       buttonStyle: buttonStyle ?? base.buttonStyle,
       bevelButtonStyle: bevelButtonStyle ?? base.bevelButtonStyle,
       checkboxStyle: checkboxStyle ?? base.checkboxStyle,
@@ -302,6 +509,42 @@ class MacOs9ThemeData with Diagnosticable {
       calendarStyle: calendarStyle ?? base.calendarStyle,
       chartStyle: chartStyle ?? base.chartStyle,
       statusViewStyle: statusViewStyle ?? base.statusViewStyle,
+      segmentedControlStyle:
+          segmentedControlStyle ?? base.segmentedControlStyle,
+      toolbarStyle: toolbarStyle ?? base.toolbarStyle,
+      kbdStyle: kbdStyle ?? base.kbdStyle,
+      linkStyle: linkStyle ?? base.linkStyle,
+      confirmStyle: confirmStyle ?? base.confirmStyle,
+      tagStyle: tagStyle ?? base.tagStyle,
+      ratingStyle: ratingStyle ?? base.ratingStyle,
+      dropZoneStyle: dropZoneStyle ?? base.dropZoneStyle,
+      popoverStyle: popoverStyle ?? base.popoverStyle,
+      valuePickerStyle: valuePickerStyle ?? base.valuePickerStyle,
+      colorPickerStyle: colorPickerStyle ?? base.colorPickerStyle,
+      bannerStyle: bannerStyle ?? base.bannerStyle,
+      codeBlockStyle: codeBlockStyle ?? base.codeBlockStyle,
+      commandPaletteStyle: commandPaletteStyle ?? base.commandPaletteStyle,
+      wizardStyle: wizardStyle ?? base.wizardStyle,
+      descriptionListStyle: descriptionListStyle ?? base.descriptionListStyle,
+      mediaStyle: mediaStyle ?? base.mediaStyle,
+      timelineStyle: timelineStyle ?? base.timelineStyle,
+      accordionStyle: accordionStyle ?? base.accordionStyle,
+      animatedRowsStyle: animatedRowsStyle ?? base.animatedRowsStyle,
+      boardStyle: boardStyle ?? base.boardStyle,
+      carouselStyle: carouselStyle ?? base.carouselStyle,
+      followEndStyle: followEndStyle ?? base.followEndStyle,
+      soundBarsStyle: soundBarsStyle ?? base.soundBarsStyle,
+      swipeActionsStyle: swipeActionsStyle ?? base.swipeActionsStyle,
+      tourStyle: tourStyle ?? base.tourStyle,
+      refreshIndicatorStyle:
+          refreshIndicatorStyle ?? base.refreshIndicatorStyle,
+      swapStyle: swapStyle ?? base.swapStyle,
+      counterStyle: counterStyle ?? base.counterStyle,
+      meterStyle: meterStyle ?? base.meterStyle,
+      statStyle: statStyle ?? base.statStyle,
+      navigationDrawerStyle:
+          navigationDrawerStyle ?? base.navigationDrawerStyle,
+      navigationRailStyle: navigationRailStyle ?? base.navigationRailStyle,
       skeletonStyle: skeletonStyle ?? base.skeletonStyle,
     );
   }
@@ -310,6 +553,7 @@ class MacOs9ThemeData with Diagnosticable {
     colors,
     textTheme,
     pixelSize,
+    device,
     buttonStyle,
     bevelButtonStyle,
     checkboxStyle,
@@ -342,6 +586,39 @@ class MacOs9ThemeData with Diagnosticable {
     calendarStyle,
     chartStyle,
     statusViewStyle,
+    segmentedControlStyle,
+    toolbarStyle,
+    kbdStyle,
+    linkStyle,
+    confirmStyle,
+    tagStyle,
+    ratingStyle,
+    dropZoneStyle,
+    popoverStyle,
+    valuePickerStyle,
+    colorPickerStyle,
+    bannerStyle,
+    codeBlockStyle,
+    commandPaletteStyle,
+    wizardStyle,
+    descriptionListStyle,
+    mediaStyle,
+    timelineStyle,
+    accordionStyle,
+    animatedRowsStyle,
+    boardStyle,
+    carouselStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swipeActionsStyle,
+    tourStyle,
+    refreshIndicatorStyle,
+    swapStyle,
+    counterStyle,
+    meterStyle,
+    statStyle,
+    navigationDrawerStyle,
+    navigationRailStyle,
     skeletonStyle,
   ];
 
@@ -359,6 +636,7 @@ class MacOs9ThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<MacOs9Colors>('colors', colors))
       ..add(DiagnosticsProperty<MacOs9TextTheme>('textTheme', textTheme))
       ..add(DoubleProperty('pixelSize', pixelSize, defaultValue: 1.0))
+      ..add(EnumProperty<MacOs9Device>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<MacOs9Style>(
           'buttonStyle',
@@ -585,6 +863,237 @@ class MacOs9ThemeData with Diagnosticable {
       )
       ..add(
         DiagnosticsProperty<MacOs9Style>(
+          'segmentedControlStyle',
+          segmentedControlStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'toolbarStyle',
+          toolbarStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'kbdStyle',
+          kbdStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'linkStyle',
+          linkStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'confirmStyle',
+          confirmStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'tagStyle',
+          tagStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'ratingStyle',
+          ratingStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'dropZoneStyle',
+          dropZoneStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'popoverStyle',
+          popoverStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'valuePickerStyle',
+          valuePickerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'colorPickerStyle',
+          colorPickerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'bannerStyle',
+          bannerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'commandPaletteStyle',
+          commandPaletteStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'wizardStyle',
+          wizardStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'descriptionListStyle',
+          descriptionListStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'mediaStyle',
+          mediaStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'timelineStyle',
+          timelineStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'accordionStyle',
+          accordionStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'boardStyle',
+          boardStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'carouselStyle',
+          carouselStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'soundBarsStyle',
+          soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'swipeActionsStyle',
+          swipeActionsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'tourStyle',
+          tourStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'refreshIndicatorStyle',
+          refreshIndicatorStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'meterStyle',
+          meterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'statStyle',
+          statStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'navigationDrawerStyle',
+          navigationDrawerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
+          'navigationRailStyle',
+          navigationRailStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MacOs9Style>(
           'skeletonStyle',
           skeletonStyle,
           defaultValue: null,
@@ -594,7 +1103,7 @@ class MacOs9ThemeData with Diagnosticable {
 }
 
 /// Gives the widgets below it a [MacOs9ThemeData], the grid for the screen, and
-/// text on it in this package's typeface.
+/// text on it in the package's typeface.
 ///
 /// {@category Theme}
 class MacOs9Theme extends StatelessWidget {
@@ -611,10 +1120,10 @@ class MacOs9Theme extends StatelessWidget {
   /// and with a mouse just what is drawn.
   static const RawTapTargets tapTargets = RawTapTargets(pointer: Size.zero);
 
-  /// Whether a finger uses the app, and not a mouse, so that controls have room
-  /// for one.
+  /// Whether controls have room for a finger: by [MacOs9ThemeData.device], or else on
+  /// a phone and a tablet.
   static bool isTouched(BuildContext context) =>
-      !RawTapTargets.of(context).sizeOn().isEmpty;
+      RawTapTargets.of(context).inputOn() == RawInput.touch;
 
   /// The theme above [context]; the light one when there is none.
   static MacOs9ThemeData of(BuildContext context) {
@@ -649,8 +1158,12 @@ class MacOs9Theme extends StatelessWidget {
       pixelSize: reference.pixelSize,
       devicePixelRatio: media.devicePixelRatio,
     );
-    final targets = RawTapTargets.maybeOf(context);
-    final touched = !(targets ?? tapTargets).sizeOn().isEmpty;
+    final above = RawTapTargets.maybeOf(context);
+    final targets = (above ?? tapTargets).copyWith(
+      input: reference.device?.input,
+    );
+    final touched =
+        targets.inputOn(RawPlatformScope.maybeOf(context)) == RawInput.touch;
     final resolved = MacOs9ThemeData._resolved(
       reference,
       reference.textTheme.resolve(grid, scale, touched: touched),
@@ -671,11 +1184,15 @@ class MacOs9Theme extends StatelessWidget {
         ),
       ),
     );
-    if (targets != null) return themed;
+    if (above != null) {
+      return reference.device == null
+          ? themed
+          : RawTapTargetScope(targets: targets, child: themed);
+    }
     // A held button lets go at its edge, and is pressed again when the pointer
     // comes back. A finger covers the edge, and may go further.
     return RawTapTargetScope(
-      targets: tapTargets,
+      targets: targets,
       child: RawPressReachScope(
         reach: const RawPressReach.beyondEdge(20),
         child: themed,

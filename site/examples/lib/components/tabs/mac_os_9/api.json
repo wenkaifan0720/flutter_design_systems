@@ -1,0 +1,19 @@
+{
+  "widget": "MacOs9Tabs",
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "child"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Tab",
+      "parameters": [
+        "label",
+        "enabled"
+      ]
+    }
+  ]
+}

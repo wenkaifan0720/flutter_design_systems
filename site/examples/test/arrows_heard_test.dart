@@ -235,14 +235,23 @@ import 'package:design_system_examples/components/combobox/sketch/find_city.dart
 import 'package:design_system_examples/components/command-palette/sketch/find_command.dart'
     as sketch_command_palette;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/combobox/spectrum/find_city.dart'
     as spectrum_combobox;
+import 'package:design_system_examples/components/combobox/mac_os_9/find_city.dart'
+    as mac_os_9_combobox;
 import 'package:design_system_examples/components/command-palette/spectrum/find_command.dart'
     as spectrum_command_palette;
+import 'package:design_system_examples/components/command-palette/mac_os_9/find_command.dart'
+    as mac_os_9_command_palette;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
@@ -519,6 +528,15 @@ final _looks = {
       'a select': spectrum_select.ChoosePaper.new,
       'a combobox': spectrum_combobox.FindCity.new,
       'a command palette': spectrum_command_palette.FindCommand.new,
+    },
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': mac_os_9_menu.SortFiles.new,
+      'a select': mac_os_9_select.ChoosePaper.new,
+      'a combobox': mac_os_9_combobox.FindCity.new,
+      'a command palette': mac_os_9_command_palette.FindCommand.new,
     },
   ),
   'streamline': (

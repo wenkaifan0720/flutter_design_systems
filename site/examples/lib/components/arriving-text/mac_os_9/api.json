@@ -1,0 +1,10 @@
+{
+  "widget": "MacOs9ArrivingText",
+  "parameters": [
+    "text",
+    "done",
+    "isNew",
+    "textStyle",
+    "span"
+  ]
+}

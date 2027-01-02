@@ -29,6 +29,7 @@ import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_nothing/design/theme.dart' as nothing;
 import 'package:stint_one_design/design/theme.dart' as one_ui;
+import 'package:stint_mac_os_9/design/theme.dart' as mac_os_9;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -54,6 +55,10 @@ final editionDesigns =
       'liquid_glass': (
         palettes: liquid_glass.sitePalettes,
         styles: liquid_glass.siteStyles,
+      ),
+      'mac_os_9': (
+        palettes: mac_os_9.sitePalettes,
+        styles: mac_os_9.siteStyles,
       ),
       'pixel_art': (
         palettes: pixel_art.sitePalettes,

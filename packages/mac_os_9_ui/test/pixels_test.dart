@@ -131,16 +131,22 @@ void main() {
   }) {
     drawn.add(name);
     for (final ratio in [1.0, 1.25, 1.5, 2.0, 3.0]) {
-      testWidgets('$name at $ratio', (tester) async {
-        await _expectDrawn(
-          tester,
-          name,
-          build(),
-          ratio: ratio,
-          at: at,
-          act: act,
-        );
-      }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+      testWidgets(
+        '$name at $ratio',
+        (tester) async {
+          await _expectDrawn(
+            tester,
+            name,
+            build(),
+            ratio: ratio,
+            at: at,
+            act: act,
+          );
+          // With a screen reader the default button has the focus, and its lines.
+        },
+        semanticsEnabled: false,
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
     }
   }
 

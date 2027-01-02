@@ -1,0 +1,12 @@
+{
+  "widget": "MacOs9SearchField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "semanticLabel",
+    "onChanged",
+    "onSubmitted",
+    "enabled"
+  ]
+}

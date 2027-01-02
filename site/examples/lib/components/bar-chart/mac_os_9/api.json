@@ -1,0 +1,14 @@
+{
+  "widget": "MacOs9BarChart",
+  "parameters": [
+    "values",
+    "categories",
+    "semanticLabel",
+    "highlighted",
+    "valueFormat",
+    "height",
+    "semanticSummary",
+    "onActiveChanged",
+    "onShowTable"
+  ]
+}

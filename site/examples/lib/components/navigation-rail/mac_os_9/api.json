@@ -1,0 +1,21 @@
+{
+  "widget": "MacOs9NavigationRail",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "leading",
+    "trailing",
+    "width"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "MacOs9SwipeActions",
+  "parameters": [
+    "child",
+    "startActions",
+    "endActions",
+    "fullSwipe",
+    "initiallyOpen",
+    "controller",
+    "onOpenChanged"
+  ]
+}

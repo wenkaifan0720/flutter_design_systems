@@ -119,8 +119,12 @@ import 'package:design_system_examples/components/range-slider/sketch/show_price
     as sketch_show_prices;
 import 'package:design_system_examples/components/range-slider/spectrum/choose_price_range.dart'
     as spectrum_choose_price_range;
+import 'package:design_system_examples/components/range-slider/mac_os_9/choose_price_range.dart'
+    as mac_os_9_choose_price_range;
 import 'package:design_system_examples/components/range-slider/spectrum/show_prices.dart'
     as spectrum_show_prices;
+import 'package:design_system_examples/components/range-slider/mac_os_9/show_prices.dart'
+    as mac_os_9_show_prices;
 import 'package:design_system_examples/components/range-slider/streamline/choose_price_range.dart'
     as streamline_choose_price_range;
 import 'package:design_system_examples/components/range-slider/streamline/show_prices.dart'
@@ -161,6 +165,7 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
@@ -370,6 +375,13 @@ final Map<String, (_Wrap, List<Widget>)> _looks = {
     const [
       spectrum_choose_price_range.ChoosePriceRange(),
       spectrum_show_prices.ShowPrices(),
+    ],
+  ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    const [
+      mac_os_9_choose_price_range.ChoosePriceRange(),
+      mac_os_9_show_prices.ShowPrices(),
     ],
   ),
   'streamline': (
