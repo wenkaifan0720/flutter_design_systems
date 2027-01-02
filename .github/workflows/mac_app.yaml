@@ -1,0 +1,45 @@
+name: mac-app
+
+# ui_core's Mac part, run for real in an app on each macOS there is (tool/mac_app).
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/mac-app]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: macos-15, flutter: 3.47.0 }
+          - { on: macos-26, flutter: 3.47.0 }
+          - { on: macos-26, flutter: 3.50.3 }
+          # macOS 27.
+          - { on: xcode-27, flutter: 3.47.0 }
+          # Yes and no are of another type on Intel's processors.
+          - { on: macos-15-intel, flutter: 3.47.0 }
+    name: ${{ matrix.on }}, Flutter ${{ matrix.flutter }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "${{ matrix.flutter }}" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: The app
+        run: tool/mac_app/run.sh "$RUNNER_TEMP/mac_app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mac_app_${{ matrix.on }}_${{ matrix.flutter }}
+          path: |
+            ${{ runner.temp }}/mac_app/*.txt
+            ${{ runner.temp }}/mac_app/*.ips
+          retention-days: 7
