@@ -2221,6 +2221,7 @@ class _RawTextFieldState extends State<RawTextField>
                 child: HiddenText(
                   isHidden: widget.obscureText,
                   controller: editedWith,
+                  undoController: widget.undoController,
                   focusNode: focusNode,
                   obscuringCharacter: widget.obscuringCharacter,
                   showKeyboard: _requestKeyboard,
@@ -2239,7 +2240,7 @@ class _RawTextFieldState extends State<RawTextField>
                     showSelectionHandles: _showSelectionHandles,
                     controller: edited.controller,
                     focusNode: focusNode,
-                    undoController: widget.undoController,
+                    undoController: edited.undoController,
                     keyboardType: widget.keyboardType,
                     textInputAction: widget.textInputAction,
                     textCapitalization: widget.textCapitalization,

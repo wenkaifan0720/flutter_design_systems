@@ -34,16 +34,17 @@ mixin EntryBeside on RenderObject {
   ) {
     if (kIsWeb ||
         defaultTargetPlatform != TargetPlatform.macOS ||
-        !config.isTextField && !_isInWords ||
-        node.isMergedIntoParent) {
+        node.isMergedIntoParent ||
+        !config.isTextField && (config.explicitChildNodes || !_isInWords)) {
       _entry = null;
       super.assembleSemanticsNode(node, config, children);
       return;
     }
     // Words that become a text field are another part. The system gives the
     // keyboard to one it knows whose text has changed.
-    if (_wasInWords != _isInWords) _entry = null;
-    _wasInWords = _isInWords;
+    final inWords = !config.isTextField;
+    if (_wasInWords != inWords) _entry = null;
+    _wasInWords = inWords;
     final entry = _entry ??= SemanticsNode(showOnScreen: showOnScreen);
     entry.rect = node.rect;
     // What is merged into the entry stays in it.
@@ -64,8 +65,16 @@ mixin EntryBeside on RenderObject {
   bool get _isInWords {
     var isInWords = false;
     void look(RenderObject part) {
-      if (part is RenderHiddenText) isInWords = part.isInWords;
-      if (!isInWords) part.visitChildrenForSemantics(look);
+      if (isInWords) return;
+      if (part is RenderHiddenText) {
+        isInWords = part.isInWords;
+        return;
+      }
+      // A password on a node of its own leaves the group's words there.
+      final config = SemanticsConfiguration();
+      part.describeSemanticsConfiguration(config);
+      if (config.isSemanticBoundary || config.explicitChildNodes) return;
+      part.visitChildrenForSemantics(look);
     }
 
     visitChildrenForSemantics(look);

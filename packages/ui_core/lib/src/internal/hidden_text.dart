@@ -28,6 +28,7 @@ enum _As { itself, empty, taken, words }
 /// What an [EditableText] edits, and who hears of it.
 typedef EditedText = ({
   TextEditingController controller,
+  UndoHistoryController? undoController,
   List<TextInputFormatter>? formatters,
   ValueChanged<String>? onChanged,
   ValueChanged<String>? onSubmitted,
@@ -41,6 +42,7 @@ class HiddenText extends StatefulWidget {
     super.key,
     required this.isHidden,
     required this.controller,
+    this.undoController,
     required this.focusNode,
     required this.obscuringCharacter,
     required this.showKeyboard,
@@ -55,6 +57,9 @@ class HiddenText extends StatefulWidget {
 
   /// Holds the text.
   final TextEditingController controller;
+
+  /// Undoes and redoes what was typed.
+  final UndoHistoryController? undoController;
 
   /// Has the keyboard.
   final FocusNode focusNode;
@@ -76,7 +81,7 @@ class HiddenText extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Makes the [EditableText], with what it edits.
-  final Widget Function(BuildContext context, EditedText edited) builder;
+  final EditableText Function(BuildContext context, EditedText edited) builder;
 
   /// What is typed is read by VoiceOver again, as in an app that has just begun.
   @visibleForTesting
@@ -123,14 +128,19 @@ class _HiddenTextState extends State<HiddenText> {
   void didUpdateWidget(HiddenText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
+      _resting?.cancel();
       oldWidget.controller.removeListener(_type);
       widget.controller.addListener(_type);
       _text = widget.controller.text;
-      _standIn?.follow(widget.controller);
     }
     if (widget.focusNode != oldWidget.focusNode) {
+      _resting?.cancel();
       oldWidget.focusNode.removeListener(_takeKeyboard);
       widget.focusNode.addListener(_takeKeyboard);
+    }
+    if (widget.controller != oldWidget.controller ||
+        widget.obscuringCharacter != oldWidget.obscuringCharacter) {
+      _standIn?.follow(widget.controller, widget.obscuringCharacter);
     }
     _look();
   }
@@ -144,6 +154,8 @@ class _HiddenTextState extends State<HiddenText> {
     _resting?.cancel();
     _asking?.cancel();
     _life.dispose();
+    _listen(null, null);
+    _editor?.dispose();
     _standIn?.dispose();
     super.dispose();
   }
@@ -171,8 +183,13 @@ class _HiddenTextState extends State<HiddenText> {
     if (next == _next) return;
     _next = next;
     _trying?.cancel();
+    _resting?.cancel();
     if (isOn) {
-      _standIn = _StandIn(widget.controller, widget.obscuringCharacter);
+      _standIn = _StandIn(
+        widget.controller,
+        widget.obscuringCharacter,
+        _change,
+      );
       if (!_isEditorHidden) {
         _as = _As.empty;
         return _hide(1);
@@ -217,6 +234,7 @@ class _HiddenTextState extends State<HiddenText> {
 
   // There is a frame for each step.
   void _go(List<_As> steps) {
+    _trying?.cancel();
     _steps = steps;
     _as = steps.first;
     _hasCome = false;
@@ -231,6 +249,7 @@ class _HiddenTextState extends State<HiddenText> {
 
   void _takeKeyboard() {
     if (_asking != null) _ask();
+    if (!widget.focusNode.hasFocus) _resting?.cancel();
     if (_as == _As.words && widget.focusNode.hasFocus) setState(_become);
   }
 
@@ -244,8 +263,7 @@ class _HiddenTextState extends State<HiddenText> {
     return _standIn!.covered;
   }
 
-  void _change(TextEditingValue? value) {
-    if (value == null) return;
+  void _change(TextEditingValue value) {
     final isChanged = value.text != widget.controller.text;
     widget.controller.value = value;
     if (isChanged) widget.onChanged?.call(value.text);
@@ -257,17 +275,23 @@ class _HiddenTextState extends State<HiddenText> {
     var to = math.max(after.selection.end, after.composing.end);
     if (to < 0) to = length;
     final rest = math.min(length - to, before.text.length);
-    final most = math.min(before.text.length, length) - rest;
+    var most = math.min(before.text.length, length) - rest;
+    // A bullet in the selection may itself have been typed.
+    for (final range in [before.selection, before.composing]) {
+      if (range.isValid) most = math.min(most, range.start);
+    }
     var from = 0;
     while (from < most && before.text[from] == after.text[from]) {
       from++;
     }
-    return after.copyWith(
-      text: widget.controller.text.replaceRange(
-        from,
-        before.text.length - rest,
-        after.text.substring(from, length - rest),
-      ),
+    final letters = widget.controller.text.characters;
+    final left = letters.take(from).string;
+    final typed = after.text.substring(from, length - rest);
+    return _withText(
+      after,
+      left + typed + letters.takeLast(rest).string,
+      (at) =>
+          at < from ? letters.take(at).string.length : left.length + at - from,
     );
   }
 
@@ -299,73 +323,147 @@ class _HiddenTextState extends State<HiddenText> {
     });
   }
 
+  // Flutter keeps listening to its undo controller when the text is hidden.
+  // Give it one of its own, so the app never undoes a change to the bullets.
+  UndoHistoryController? _editor, _inside, _outside;
+
+  void _listen(UndoHistoryController? outside, UndoHistoryController? inside) {
+    if (outside == _outside && inside == _inside) return;
+    _outside?.onUndo.removeListener(_inside!.undo);
+    _outside?.onRedo.removeListener(_inside!.redo);
+    _inside?.removeListener(_tell);
+    _outside = outside;
+    _inside = inside;
+    if (outside == null || inside == null) return;
+    outside.onUndo.addListener(inside.undo);
+    outside.onRedo.addListener(inside.redo);
+    inside.addListener(_tell);
+    _tell();
+  }
+
+  void _tell() {
+    // The app's undo button may be in the middle of a build.
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) => _tell());
+      return;
+    }
+    _outside?.value = _inside!.value;
+  }
+
   @override
-  Widget build(BuildContext context) => _Words(
-    as: _as,
-    hasCome: _hasCome,
-    controller: widget.controller,
-    focusNode: widget.focusNode,
-    obscuringCharacter: widget.obscuringCharacter,
-    textDirection: Directionality.of(context),
-    child: Actions(
-      actions: {
-        if (_standIn case final standIn?) ...{
-          UndoTextIntent: CallbackAction<UndoTextIntent>(
-            onInvoke: (_) => _change(standIn.past.back()),
-          ),
-          RedoTextIntent: CallbackAction<RedoTextIntent>(
-            onInvoke: (_) => _change(standIn.past.forth()),
-          ),
+  Widget build(BuildContext context) {
+    final past = _standIn?.past;
+    var undo = widget.undoController;
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      if (undo != null) _editor ??= UndoHistoryController();
+      _listen(undo, undo == null ? null : past ?? _editor);
+      undo = _editor;
+    } else {
+      _listen(null, null);
+    }
+    final field = widget.builder(context, switch (_standIn) {
+      null => (
+        controller: widget.controller,
+        undoController: undo,
+        formatters: widget.formatters,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+      ),
+      final standIn => (
+        controller: standIn,
+        undoController: undo,
+        formatters: [TextInputFormatter.withFunction(_takeOver)],
+        onChanged: null,
+        onSubmitted: (_) => widget.onSubmitted?.call(widget.controller.text),
+      ),
+    });
+    past?.readOnly = field.readOnly;
+    return _Words(
+      as: _as,
+      hasCome: _hasCome,
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      obscuringCharacter: widget.obscuringCharacter,
+      textDirection: Directionality.of(context),
+      child: Actions(
+        actions: {
+          if (past != null) ...{
+            UndoTextIntent: CallbackAction<UndoTextIntent>(
+              onInvoke: (_) => past.undo(),
+            ),
+            RedoTextIntent: CallbackAction<RedoTextIntent>(
+              onInvoke: (_) => past.redo(),
+            ),
+          },
         },
-      },
-      child: widget.builder(context, switch (_standIn) {
-        null => (
-          controller: widget.controller,
-          formatters: widget.formatters,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-        ),
-        final standIn => (
-          controller: standIn,
-          formatters: [TextInputFormatter.withFunction(_takeOver)],
-          onChanged: null,
-          onSubmitted: (_) => widget.onSubmitted?.call(widget.controller.text),
-        ),
-      }),
-    ),
+        child: field,
+      ),
+    );
+  }
+}
+
+// The system counts bullets. A letter of the text may take more than one unit.
+TextEditingValue _withText(
+  TextEditingValue value,
+  String text,
+  int Function(int) offset,
+) {
+  final selection = value.selection, composing = value.composing;
+  return TextEditingValue(
+    text: text,
+    selection: selection.isValid
+        ? selection.copyWith(
+            baseOffset: offset(selection.baseOffset),
+            extentOffset: offset(selection.extentOffset),
+          )
+        : selection,
+    composing: composing.isValid
+        ? TextRange(start: offset(composing.start), end: offset(composing.end))
+        : composing,
   );
 }
 
 // Shows the system a bullet for each letter of another controller's text, which
 // has its caret.
 class _StandIn extends TextEditingController {
-  _StandIn(this._controller, this._character)
-    : super.fromValue(_cover(_controller, _character));
+  _StandIn(
+    this._controller,
+    this._character,
+    ValueChanged<TextEditingValue> change,
+  ) : past = _Past(_controller.value, change),
+      super.fromValue(_cover(_controller, _character));
 
   TextEditingController _controller;
-  final String _character;
-  late final _Past past = _Past(_controller.value);
+  String _character;
+  final _Past past;
 
   TextEditingValue get covered => _cover(_controller, _character);
 
   static TextEditingValue _cover(
     TextEditingController controller,
     String character,
-  ) => controller.value.copyWith(text: character * controller.text.length);
+  ) => _withText(
+    controller.value,
+    _lengthOf(controller.text, character),
+    (at) => controller.text.substring(0, at).characters.length,
+  );
 
   // The field moves the caret. What is typed has come already.
   @override
   set value(TextEditingValue value) {
-    _controller.value = _controller.value.copyWith(
-      selection: value.selection,
-      composing: value.composing,
+    if (value == super.value) return;
+    _controller.value = _withText(
+      value,
+      _controller.text,
+      (at) => _controller.text.characters.take(at).string.length,
     );
     cover();
   }
 
-  void follow(TextEditingController controller) {
+  void follow(TextEditingController controller, String character) {
     _controller = controller;
-    past.keep(controller.value);
+    _character = character;
     cover();
   }
 
@@ -386,41 +484,76 @@ class _StandIn extends TextEditingController {
 
 // What the text was, to undo to: the field itself knows only the bullets. As
 // with [UndoHistory], what comes within half a second is one step.
-class _Past {
-  _Past(TextEditingValue first) : _values = [first];
+class _Past extends UndoHistoryController {
+  _Past(TextEditingValue first, this._change) : _values = [first];
 
+  final ValueChanged<TextEditingValue> _change;
   final List<TextEditingValue> _values;
   int _at = 0;
   TextEditingValue? _next;
   Timer? _timer;
+  bool _readOnly = false;
+
+  set readOnly(bool readOnly) {
+    if (_readOnly == readOnly) return;
+    _readOnly = readOnly;
+    _tell();
+  }
+
+  void _tell() {
+    final typing = _next != null && _next!.text != _values[_at].text;
+    value = UndoHistoryValue(
+      canUndo: !_readOnly && (typing || _at > 0),
+      canRedo: !_readOnly && !typing && _at < _values.length - 1,
+    );
+  }
 
   void keep(TextEditingValue value) {
     if (!value.composing.isCollapsed) return;
-    if (_timer == null && value.text == _values[_at].text) return;
-    _next = value;
-    _timer ??= Timer(const Duration(milliseconds: 500), () {
-      _timer = null;
-      if (_next!.text == _values[_at].text) return;
-      _values
-        ..removeRange(++_at, _values.length)
-        ..add(_next!);
-    });
-  }
-
-  TextEditingValue? back() {
-    if (_timer case final timer?) {
-      timer.cancel();
-      _timer = null;
-      return _values[_at];
+    if (_timer == null && value.text == _values[_at].text) {
+      // The first caret comes with the keyboard, after the text.
+      if (!_values[_at].selection.isValid) _values[_at] = value;
+      return;
     }
-    return _at == 0 ? null : _values[--_at];
+    _next = value;
+    _timer ??= Timer(const Duration(milliseconds: 500), _save);
+    _tell();
   }
 
-  TextEditingValue? forth() {
-    return _timer != null || _at == _values.length - 1 ? null : _values[++_at];
+  // Undo can come before the typing rests. Keep that step for redo.
+  void _save() {
+    _timer?.cancel();
+    _timer = null;
+    final next = _next;
+    _next = null;
+    if (next == null || next.text == _values[_at].text) return;
+    _values
+      ..removeRange(++_at, _values.length)
+      ..add(next);
   }
 
-  void dispose() => _timer?.cancel();
+  @override
+  void undo() {
+    if (_readOnly) return;
+    _save();
+    if (_at == 0) return;
+    _change(_values[--_at]);
+    _tell();
+  }
+
+  @override
+  void redo() {
+    if (!value.canRedo) return;
+    _save();
+    _change(_values[++_at]);
+    _tell();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 }
 
 String _lengthOf(String text, String character) =>
@@ -470,11 +603,40 @@ class RenderHiddenText extends RenderProxyBox {
   set _words(_Words value) {
     final before = _said;
     _said = value;
-    if (before?.as == _As.itself && value.as == _As.itself) return;
-    if (attached) {
-      before?._changes?.removeListener(markNeedsSemanticsUpdate);
-      value._changes?.addListener(markNeedsSemanticsUpdate);
+    final same =
+        before?.as == value.as &&
+        before?.controller == value.controller &&
+        before?.focusNode == value.focusNode;
+    // A route may build again on the way out, after the controller is gone.
+    if (attached && !same) {
+      before?._changes?.removeListener(_changed);
+      value._changes?.addListener(_changed);
     }
+    if (same &&
+        before?.textDirection == value.textDirection &&
+        before?.hasCome == value.hasCome &&
+        before?.obscuringCharacter == value.obscuringCharacter) {
+      return;
+    }
+    _changed();
+  }
+
+  // Moving the caret leaves the words alone.
+  (_As, TextDirection, bool, String)? _last;
+  void _changed() {
+    final said = _said!;
+    final now = said.as == _As.itself
+        ? null
+        : (
+            said.as,
+            said.textDirection,
+            isInWords && said.hasCome && said.focusNode.hasFocus,
+            said.as == _As.empty
+                ? ''
+                : _lengthOf(said.controller.text, said.obscuringCharacter),
+          );
+    if (_last == now) return;
+    _last = now;
     markNeedsSemanticsUpdate();
   }
 
@@ -484,12 +646,12 @@ class RenderHiddenText extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _said?._changes?.addListener(markNeedsSemanticsUpdate);
+    _said?._changes?.addListener(_changed);
   }
 
   @override
   void detach() {
-    _said?._changes?.removeListener(markNeedsSemanticsUpdate);
+    _said?._changes?.removeListener(_changed);
     super.detach();
   }
 
