@@ -67,7 +67,7 @@ class _LargeSignsState extends State<LargeSigns>
   }
 
   void _move(PointerMoveEvent event) {
-    if (event.pointer == _pointer) _to(event.position);
+    if (mounted && event.pointer == _pointer) _to(event.position);
   }
 
   void _up(PointerEvent event) {
@@ -153,6 +153,8 @@ class _LargeSignsState extends State<LargeSigns>
 
   @override
   void dispose() {
+    // The finger may still move after its bar has gone.
+    _pointer = null;
     // The overlay can't change while the tree is being taken down.
     final entry = _entry;
     _entry = null;

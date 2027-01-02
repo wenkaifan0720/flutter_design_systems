@@ -369,6 +369,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   final _scroll = ScrollController();
   int? _mouse; // the pointer pressed in a panel and still down
+  bool _closed = false;
 
   // Where the pointer was last, and whether the keys have marked a row since: one that only rests takes the mark back when it moves, not when
   // a row comes under it as the menu scrolls.
@@ -462,6 +463,7 @@ class _DeskMenuState extends State<DeskMenu> {
     }
     if (identical(old.items, widget.items)) return;
     if (old.anchor == widget.anchor) return _renew();
+    _grace?.cancel();
     _levels = [_Level(widget.items, other: _other)];
     if (widget.keys) _levels.first.at = _start(_levels.first);
   }
@@ -470,10 +472,16 @@ class _DeskMenuState extends State<DeskMenu> {
   void _renew() {
     var items = widget.items;
     for (var l = 0; l < _levels.length; l++) {
-      final level = _levels[l]..show(items);
+      final level = _levels[l], at = level.at;
+      final row = at == null ? null : level.items[at];
+      level.show(items);
+      if (at != null && level.items.elementAtOrNull(at) != row) {
+        _grace?.cancel();
+      }
       final more = level.at == null ? null : level.items[level.at!].items;
       if (l + 1 == _levels.length) return;
       if (more == null || more.isEmpty) {
+        _grace?.cancel();
         _levels = _levels.sublist(0, l + 1);
         return;
       }
@@ -547,6 +555,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   // Whether [at] lies in the triangle from where the pointer left the open submenu's row to that submenu's near side: on its way there.
   bool _heading(int l, Offset at) {
+    if (_place.levels.elementAtOrNull(l + 1) != _levels[l + 1]) return false;
     final apex = _apex,
         sub = _place.rects.length > l + 1 ? _place.rects[l + 1] : null,
         menu = _place.rects.length > l ? _place.rects[l] : null;
@@ -560,6 +569,10 @@ class _DeskMenuState extends State<DeskMenu> {
     return !(neg && pos);
   }
 
+  // Until the next frame a panel that has gone can still hear the pointer.
+  bool _current(int l, _Level level) =>
+      mounted && !_closed && _levels.elementAtOrNull(l) == level;
+
   void _hover(int l, int i, Offset at) {
     if (_keyed && at == _pointer) return;
     _keyed = false;
@@ -571,16 +584,20 @@ class _DeskMenuState extends State<DeskMenu> {
       _apex = at;
       return;
     }
-    final target = level.canPoint(i) ? i : null;
+    final row = level.items[i], target = level.canPoint(i) ? i : null;
+    void mark() {
+      if (_current(l, level) && level.items.elementAtOrNull(i) == row) {
+        _mark(l, target);
+      }
+    }
+
     if (open != null && _heading(l, at)) {
       // On its way into the submenu: the row under it is marked only once it rests there.
       _grace?.cancel();
-      _grace = Timer(const Duration(milliseconds: 300), () {
-        if (mounted) _mark(l, target);
-      });
+      _grace = Timer(const Duration(milliseconds: 300), mark);
       return;
     }
-    final opens = target != null && level.items[target].items != null;
+    final opens = target != null && row.items != null;
     if (opens) _apex = at;
     final waits = level.at == target && (_grace?.isActive ?? false);
     if (level.at != target) {
@@ -588,9 +605,7 @@ class _DeskMenuState extends State<DeskMenu> {
       _light(l, target);
     }
     if (opens && !waits && _levels.length == l + 1) {
-      _grace = Timer(_rests, () {
-        if (mounted) _mark(l, target);
-      });
+      _grace = Timer(_rests, mark);
     }
   }
 
@@ -615,6 +630,9 @@ class _DeskMenuState extends State<DeskMenu> {
 
   // It closes at once, and the page is in use again; what fades is a picture of it.
   void _close({bool chosen = false}) {
+    _closed = true;
+    _mouse = null;
+    _grace?.cancel();
     final overlay = maybeOverlayOver(context),
         to = overlay?.context.findRenderObject(),
         me = context.findRenderObject();
@@ -674,7 +692,7 @@ class _DeskMenuState extends State<DeskMenu> {
   // The press that opened it let go: where it pressed, it stays open, as after a click, also with a row under the pointer; moved on to a
   // row, as in a Mac's menu, that row is chosen; anywhere else it closes.
   void _lifted() {
-    if (!(widget.held?.moved ?? false)) return;
+    if (_closed || !(widget.held?.moved ?? false)) return;
     final l = _active, at = _levels[l].at;
     if (at != null) {
       if (_levels[l].items[at].items == null) _press(l, at);
@@ -691,7 +709,7 @@ class _DeskMenuState extends State<DeskMenu> {
 
   // A mouse pressed in a panel lets go: on a row that one is chosen, also another than it was pressed on, and beside the panels the menu closes.
   void _released(PointerUpEvent e) {
-    if (e.pointer != _mouse) return;
+    if (!mounted || _closed || e.pointer != _mouse) return;
     _mouse = null;
     final here = (context.findRenderObject()! as RenderBox).globalToLocal(
       e.position,
@@ -701,6 +719,7 @@ class _DeskMenuState extends State<DeskMenu> {
       if (!(widget.hole?.contains(here) ?? false)) _close();
       return;
     }
+    if (!_current(l, _place.levels[l])) return;
     // At an edge that stands for more the rows are hidden.
     final level = _levels[l], panel = _place.rects[l];
     if (level.above && here.dy < panel.top + _edge ||
@@ -784,6 +803,7 @@ class _DeskMenuState extends State<DeskMenu> {
     } else if (key == back) {
       // Back closes the deepest submenu, the one the keys are in or one the pointer opened; its row stays marked.
       if (_levels.length > 1) {
+        _grace?.cancel();
         setState(
           () => _levels = _levels.sublist(
             0,
@@ -853,20 +873,25 @@ class _DeskMenuState extends State<DeskMenu> {
                   anchor: widget.anchor,
                   // The middle of the row's words, half a point under its own.
                   over: _topOf(_overRow) + _rowHigh(_overRow) / 2 + .5,
-                  froms: [for (final l in _levels) l.from],
+                  levels: _levels,
                   rtl: _rtl,
                   pad: pad,
                   rects: _place,
                 ),
                 children: [
-                  for (var l = 0; l < _levels.length; l++)
+                  for (final (l, level) in _levels.indexed)
                     LayoutId(
                       id: l,
                       child: Listener(
-                        onPointerDown: _pressedIn,
+                        onPointerDown: (e) {
+                          if (_current(l, level)) _pressedIn(e);
+                        },
                         onPointerUp: _released,
+                        onPointerCancel: (e) {
+                          if (e.pointer == _mouse) _mouse = null;
+                        },
                         child: _Panel(
-                          level: _levels[l],
+                          level: level,
                           least: _leastOf(l),
                           scroll: l == 0 ? _scroll : null,
                           ink: ink,
@@ -877,14 +902,21 @@ class _DeskMenuState extends State<DeskMenu> {
                                         .popupMenuLabel
                               : _levels[l - 1].items[_levels[l - 1].at!].label,
                           hasKeys: widget.takesFocus && l == _keysAt,
-                          open: l + 1 < _levels.length ? _levels[l].at : null,
-                          onHover: (i, at) => _hover(l, i, at),
-                          onLeave: () => _leave(l),
+                          open: l + 1 < _levels.length ? level.at : null,
+                          onHover: (i, at) {
+                            if (_current(l, level)) _hover(l, i, at);
+                          },
+                          onLeave: () {
+                            if (_current(l, level)) _leave(l);
+                          },
                           onEdge: () {
+                            if (!_current(l, level)) return;
                             _grace?.cancel();
                             _light(l, null);
                           },
-                          onPress: (i) => _press(l, i),
+                          onPress: (i) {
+                            if (_current(l, level)) _press(l, i);
+                          },
                         ),
                       ),
                     ),
@@ -1012,13 +1044,14 @@ class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
 
 class _Rects {
   final rects = <Rect>[];
+  List<_Level> levels = const [];
 }
 
 class _Place extends MultiChildLayoutDelegate {
   _Place({
     required this.anchor,
     required this.over,
-    required this.froms,
+    required this.levels,
     required this.rtl,
     required this.pad,
     required this.rects,
@@ -1026,7 +1059,7 @@ class _Place extends MultiChildLayoutDelegate {
 
   final DeskAnchor anchor;
   final double over; // how far down the middle of the row over the button is
-  final List<Rect?> froms;
+  final List<_Level> levels;
   final bool rtl;
   final EdgeInsets pad;
   final _Rects rects;
@@ -1038,8 +1071,9 @@ class _Place extends MultiChildLayoutDelegate {
     );
     double clampIn(double v, double lo, double hi) =>
         v.clamp(lo, math.max(lo, hi));
+    rects.levels = levels;
     rects.rects.clear();
-    for (var l = 0; l < froms.length; l++) {
+    for (var l = 0; l < levels.length; l++) {
       if (!hasChild(l)) break;
       final s = layoutChild(l, BoxConstraints.loose(b.size));
       double x, y;
@@ -1065,7 +1099,7 @@ class _Place extends MultiChildLayoutDelegate {
           }
         }
       } else {
-        final parent = rects.rects[l - 1], from = froms[l] ?? parent;
+        final parent = rects.rects[l - 1], from = levels[l].from ?? parent;
         final ahead = rtl
                 ? parent.left + _into - s.width
                 : parent.right - _into,
@@ -1087,7 +1121,7 @@ class _Place extends MultiChildLayoutDelegate {
   bool shouldRelayout(_Place old) =>
       old.anchor != anchor ||
       old.over != over ||
-      !listEquals(old.froms, froms) ||
+      !listEquals(old.levels, levels) ||
       old.rtl != rtl ||
       old.pad != pad;
 }

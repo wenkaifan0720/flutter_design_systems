@@ -2190,6 +2190,11 @@ class _TypedWheelsState extends State<_TypedWheels> {
   @override
   void didUpdateWidget(_TypedWheels old) {
     super.didUpdateWidget(old);
+    // The same digits can mean another hour on the new clock.
+    if (widget.h24 != old.h24) {
+      _only = null;
+      _text.clear();
+    }
     if (widget.onTyped == null) _keys.unfocus();
   }
 

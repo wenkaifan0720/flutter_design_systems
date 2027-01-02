@@ -31,7 +31,7 @@
   Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
 - **Changed: an alert always gets its answer.** Where none of the answers is a Cancel, Escape now leaves the alert open, on every device with keys, as on
   a Mac. It closed the alert, and `showGlassAlert` ended with null. Give the answer that Escape should choose `cancel: true`. Android's back still
-  closes such an alert, with null.
+  closes such an alert, with null, and so does Escape where no answer can be given, as all are disabled.
 - **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
   It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
 - **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
@@ -65,6 +65,9 @@
   of a `GlassBadge`**, after the name: "Copying, 40%". It read the name alone. A `GlassCheckbox` that is mixed says so.
 - **A badge or a dot on a place of a `GlassSidebar` is read by a screen reader**, after the name, as on a tab, a button and a row: "Today, 3 questions". It was drawn
   there and never read.
+- **A `GlassSplitView` keeps what is typed in its page as its window goes under 600 points wide and back**, such as an app beside another on an iPad: the
+  text in a field with its caret, what is open there, and where the page and the list beside it were scrolled to. Both began anew, with tabs, with two columns
+  and with three.
 
 ## 1.9.0
 
