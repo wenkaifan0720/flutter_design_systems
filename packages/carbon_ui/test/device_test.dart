@@ -115,4 +115,34 @@ void main() {
     expect(targets, const Size.square(44));
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets('a field is as high with a tag as without', (tester) async {
+    for (final device in CarbonDevice.values) {
+      Future<double> high(List<String> tags) async {
+        await tester.pumpWidget(
+          CarbonApp(
+            device: device,
+            home: Center(
+              child: SizedBox(
+                width: 320,
+                child: CarbonTagInput<String>(
+                  values: tags,
+                  options: const ['Work', 'Home'],
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getSize(find.byType(CarbonTagInput<String>)).height;
+      }
+
+      expect(
+        await high(const ['Work']),
+        closeTo(await high(const []), .1),
+        reason: device.name,
+      );
+    }
+  });
 }

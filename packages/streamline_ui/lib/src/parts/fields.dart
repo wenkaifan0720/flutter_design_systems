@@ -233,9 +233,16 @@ class _RangePainter extends CustomPainter {
       old.enabled != enabled;
 }
 
-// The window's room above and below a tag field's tags and line: a text
-// field's, less what the line takes to stand Streamline's floor high.
-const double _tagRoom = 7;
+// How high a tag is at the text's own size.
+const double _tagHeight = 32;
+
+// The window's room above and below a tag field's tags and line, with which a
+// field with a tag is as high as a text field: 7, or 5 on a computer.
+double _tagRoomOf(StreamlineThemeData theme) =>
+    ((theme.density.height(fieldHeight, least: 24) - _tagHeight) / 2).clamp(
+      0,
+      7,
+    );
 
 /// A field that turns text into tags, each with a cross that removes it. The
 /// [options] that match the text show in a list below it. Enter or one of the
@@ -336,6 +343,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
     // The line's node, for a press on the window round the tags.
     FocusNode? line;
     final error = errorText != null;
+    final room = _tagRoomOf(StreamlineTheme.of(context));
     return FieldFrame(
       label: label,
       helperText: helperText,
@@ -374,7 +382,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                   enabled: enabled,
                   onEditingComplete: field.submit,
                   // With the window's own, a field's.
-                  air: fieldAir - _tagRoom,
+                  air: fieldAir - room,
                 ),
               ),
             );
@@ -421,9 +429,9 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 12,
-                _tagRoom,
+                room,
                 error ? Metal.windowJewelRoom + 6 : 12,
-                _tagRoom,
+                room,
               ),
               child: Wrap(
                 spacing: 6,
@@ -485,7 +493,7 @@ class _Tag extends StatelessWidget {
     final theme = m.theme;
     final c = theme.colors;
     final scaler = MediaQuery.textScalerOf(context);
-    final h = math.max(32.0, scaler.scale(13.5) + 16);
+    final h = math.max(_tagHeight, scaler.scale(13.5) + 16);
     return SizedBox(
       height: h,
       child: MetalPart(
