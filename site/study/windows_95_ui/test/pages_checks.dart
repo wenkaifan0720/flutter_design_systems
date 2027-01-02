@@ -23,7 +23,13 @@ void main() => checkPages(
     '"Projects"), 27': _branch,
     '"Chats"), 27': _branch,
     '"Texts"), 364.5': _branch,
+    // The same in a window on the desktop.
+    '"Projects"), 147': _branch,
+    '"Chats"), 147': _branch,
+    '"Texts"), 383.5': _branch,
     'words after a mark begin at 37 ("Fri':
+        'a box that unfolds is smaller than a folder',
+    'words after a mark begin at 287 ("Fri':
         'a box that unfolds is smaller than a folder',
   },
   columnsUnless: const {

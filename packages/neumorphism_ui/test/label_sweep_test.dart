@@ -153,6 +153,14 @@ String? _named(String problem) {
   ).hasMatch(problem)) {
     return "a ruler's tick over its numbers";
   }
+  // The calendars of the compact page begin 0.43 of a pixel below a whole one, and letters are drawn from a whole one:
+  // laid out, the month's capitals are 0.1 off the middle.
+  if (RegExp(
+    r'^compact · a button "Bill for": the capitals of "November 2026" are drawn 0\.[56] device px below the middle of '
+    r'its face$',
+  ).hasMatch(problem)) {
+    return 'a calendar between two pixels';
+  }
   final m = _problem.firstMatch(problem);
   if (m == null) return null;
   final (kind, control, label) = (m[1]!, m[2]!, m[3] ?? m[4]);
