@@ -147,16 +147,19 @@ class _Message {
 
   final _Name name;
 
-  // By the class of the object: that knows it for all of its objects, and asking
-  // takes longer than the message itself.
-  final Map<int, bool> _isKnown = {};
+  // A class knows a message for all its objects. What a proxy forwards depends
+  // on the object it speaks for.
+  final Set<int> _known = {};
 
   bool isKnownTo(AppleObject object) {
     final type = _typeOf(object);
-    return _isKnown[type.address] ??=
-        // By the runtime, as this is a message too.
-        _hasMethod(type, _responds.name) &&
-        _isTrueOf(object, _responds.name, name);
+    if (_known.contains(type.address)) return true;
+    if (!_hasMethod(type, _responds.name) ||
+        !_isTrueOf(object, _responds.name, name)) {
+      return false;
+    }
+    if (_hasMethod(type, name)) _known.add(type.address);
+    return true;
   }
 
   static final _responds = _Message(withText('respondsToSelector:', _register));

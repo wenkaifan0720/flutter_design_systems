@@ -124,6 +124,8 @@ class _Heard {
     for (final timer in _next.values) {
       timer.cancel();
     }
+    _next.clear();
+    _opening.clear();
     _reader.dispose();
   }
 
@@ -144,6 +146,7 @@ class _Heard {
       timer.cancel();
       return true;
     });
+    _opening.removeWhere((_, name) => !_next.containsKey(name));
     if (!isHere) return _mac?.keyboardAt(null);
     // The first heading of each page that came without a name, or null before
     // one: a page that is still empty isn't in it.

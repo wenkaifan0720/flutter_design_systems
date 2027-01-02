@@ -30,13 +30,35 @@ MacElements? _find() =>
           'NSAccessibilityFocusedUIElementChangedNotification',
           'NSEventTrackingRunLoopMode',
         ].every(_app.providesSymbol) &&
+        _Elements._isMainThread &&
         _nsApp != nullptr
     ? const _Elements()
     : null;
 
-/// The same without an app, for a test on a Mac that makes elements itself.
+/// The same without an app. A test may supply a [view] and its [editor].
 @visibleForTesting
-MacElements macElementsWithoutApp() => const _Elements();
+MacElements macElementsWithoutApp([
+  AppleObject? view,
+  AppleObject? Function()? editor,
+]) => view == null ? const _Elements() : _OneView(view, editor);
+
+class _OneView extends _Elements {
+  _OneView(this.view, this._editor);
+
+  @override
+  final _Id view;
+
+  final _Id? Function()? _editor;
+
+  @override
+  int? numberOf(Object view) => view == this.view ? 0 : null;
+
+  @override
+  List<_Id> _views() => [view];
+
+  @override
+  List<_Id> _editorsIn(_Id view) => [?_editor?.call()];
+}
 
 final DynamicLibrary _app = DynamicLibrary.process();
 
@@ -44,11 +66,13 @@ class _Elements implements MacElements {
   const _Elements();
 
   @override
-  bool get hasVoiceOver => says(
-    ask(_workspace, 'sharedWorkspace'),
-    'isVoiceOverEnabled',
-    otherwise: true,
-  );
+  bool get hasVoiceOver =>
+      _isMainThread &&
+      says(
+        ask(_workspace, 'sharedWorkspace'),
+        'isVoiceOverEnabled',
+        otherwise: true,
+      );
 
   @override
   List<Object> pagesOf(int number) => [
@@ -116,7 +140,7 @@ class _Elements implements MacElements {
 
   // Flutter's views in every window, also those of other engines. AppKit is the
   // main thread's alone: Dart runs on it, unless an app turns that off.
-  static List<_Id> _views() {
+  List<_Id> _views() {
     if (!_isMainThread) return const [];
     final views = <_Id>[];
     // Its view has the controller for the next responder. No other is asked:
@@ -180,7 +204,10 @@ class _Elements implements MacElements {
     if (!_isMainThread) return;
     if (element case final _Id element) {
       _say(element);
-      return put(_notes, _mark, (view as _Id?) ?? _mark);
+      // An engine can go away before it takes its answer back.
+      final on = view as _Id?;
+      final address = askOf(_value, 'valueWithPointer:', on ?? nullptr);
+      return put(_notes, _mark, address == nullptr ? _mark : address);
     }
     if (_isAnotherOnes) return;
     final it = ask(_window, 'accessibilityFocusedUIElement');
@@ -198,17 +225,19 @@ class _Elements implements MacElements {
   static bool _hasAnswered = false;
 
   @override
-  bool get hasAnswered => _hasAnswered || _told != nullptr;
+  bool get hasAnswered => _isMainThread && (_hasAnswered || _told != nullptr);
 
   // Whether another engine has said what has the keyboard in its own view.
   bool get _isAnotherOnes {
     final on = view as _Id?;
-    return on != null && _told == on && numberOf(on) == null;
+    return on != null &&
+        ask(_told, 'pointerValue') == on &&
+        numberOf(on) == null;
   }
 
   // What belongs to a thread for as long as the app runs. Every engine reads it,
   // and Dart begins anew with a hot restart and knows nothing of what it told the
-  // app: the view that the last answer was for, or only that there was one.
+  // app: the address of the view it answered for, or only that it answered.
   static _Id get _notes => ask(ask(_thread, 'mainThread'), 'threadDictionary');
   static _Id get _mark => write('ui_core.answers');
   static _Id get _told => askOf(_notes, 'objectForKey:', _mark);
@@ -225,7 +254,7 @@ class _Elements implements MacElements {
   bool isField(Object element) =>
       read(ask(element as _Id, 'accessibilityRole')) == 'AXTextField';
 
-  static List<_Id> _editorsIn(_Id view) => [
+  List<_Id> _editorsIn(_Id view) => [
     for (final field in all(ask(view, 'subviews')).where(_isField))
       if (_editorOf(field) case final editor when editor != nullptr) editor,
   ];
@@ -260,7 +289,7 @@ class _Elements implements MacElements {
   @override
   bool hideEditor() {
     bool holdsField(_Id element) =>
-        _isField(element) || childrenOf(element).any(holdsField);
+        isField(element) || childrenOf(element).any(holdsField);
 
     // An engine has one for all of its views. While none is known to be ours, all
     // are hidden, and it is asked again.
@@ -279,14 +308,17 @@ class _Elements implements MacElements {
   }
 
   @override
-  String get secureField => read(
-    _app.lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
-      'NSAccessibilityRoleDescription',
-    )(
-      _app.lookup<_Id>('NSAccessibilityTextFieldRole').value,
-      _app.lookup<_Id>('NSAccessibilitySecureTextFieldSubrole').value,
-    ),
-  );
+  String get secureField {
+    if (!_isMainThread) return '';
+    return read(
+      _app.lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
+        'NSAccessibilityRoleDescription',
+      )(
+        _app.lookup<_Id>('NSAccessibilityTextFieldRole').value,
+        _app.lookup<_Id>('NSAccessibilitySecureTextFieldSubrole').value,
+      ),
+    );
+  }
 }
 
 // Where the app is. It is there once AppKit has begun.
@@ -295,6 +327,7 @@ _Id get _nsApp => _ofApp.value;
 final _Id _inMenus = appleConstant('NSEventTrackingRunLoopMode');
 final _Id _loop = appleClass('NSRunLoop');
 final _Id _thread = appleClass('NSThread');
+final _Id _value = appleClass('NSValue');
 final _Id _view = appleClass('NSView');
 final _Id _field = appleClass('NSTextField');
 final _Id _controller = appleClass('FlutterViewController');

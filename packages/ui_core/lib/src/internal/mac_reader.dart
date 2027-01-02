@@ -48,8 +48,9 @@ class MacReader {
     _watch?.cancel();
     _unlisten();
     _left = 0;
-    _view = _last = null;
-    _isSaid = false;
+    _view = null;
+    _byNumber.clear();
+    _saidFor = null;
     _elements = elements;
   }
 
@@ -76,6 +77,7 @@ class MacReader {
   // Where the keyboard is, whether its element is still to be found, and whether
   // VoiceOver has been there.
   SemanticsNode? _place;
+  (String, String, String)? _path;
   bool _isSought = false;
   bool _hasBeen = false;
 
@@ -88,11 +90,14 @@ class MacReader {
   // The name that the field typed in last has for the moment.
   String? _lent;
 
-  Timer? _timer;
+  // The next look, and how long it was waited for.
+  Timer? _timer, _resting;
+  int _wait = 0;
 
   /// Ends it.
   void dispose() {
     _timer?.cancel();
+    _resting?.cancel();
     _leave();
     _fields = const {};
     _untold.clear();
@@ -112,9 +117,10 @@ class MacReader {
     };
     // One that came or has changed, and one that moved: the system makes another
     // element for that.
-    _untold.addAll(
-      _fields.keys.where((field) => before[field] != _fields[field]),
-    );
+    final changed = {
+      for (final field in _fields.keys)
+        if (before[field] != _fields[field]) field,
+    };
     final texts = _texts, typed = _typed;
     _texts = {
       for (final field in _fields.keys) field: field.getSemanticsData().value,
@@ -123,17 +129,36 @@ class MacReader {
     if (_typed != typed) _hasBegun = false;
     for (final field in _fields.keys) {
       if (!texts.containsKey(field) || texts[field] == _texts[field]) continue;
-      _untold.add(field);
+      changed.add(field);
       _hasTaken = true;
       if (field != _typed || _hasBegun) continue;
       _hasBegun = true;
-      _untold.addAll(_fields.keys);
+      changed.addAll(_fields.keys);
     }
     // The system writes the text of the field that the keyboard comes to, and the
     // first letter typed there, into the field it has left.
-    if (_typed != typed) _untold.addAll(_fields.keys);
-    _isSought = _place != null;
-    if (_fields.isNotEmpty || _isSought) _begin();
+    if (_typed != typed) changed.addAll(_fields.keys);
+    _untold.addAll(changed);
+    final path = _pathTo(_place);
+    final moved = path != null && path != _path;
+    _path = path;
+    if (moved) _isSought = true;
+
+    // Changes to the page must let a visit finish and a borrowed name go back,
+    // which takes until the look after 128 milliseconds.
+    _resting?.cancel();
+    final isNew = moved || changed.isNotEmpty;
+    if ((_timer?.isActive ?? false) && (!isNew || _wait <= 128)) return;
+    if (isNew || _untold.isNotEmpty) {
+      _begin();
+    } else if (_fields.isNotEmpty && system != null) {
+      // A Mac may replace even an unchanged field as the page scrolls.
+      _resting = Timer(const Duration(milliseconds: 255), () {
+        _untold.addAll(_fields.keys);
+        _tell(isLast: true);
+        if (_untold.isNotEmpty) _begin();
+      });
+    }
   }
 
   static bool _hasKeyboard(SemanticsNode field) =>
@@ -155,8 +180,9 @@ class MacReader {
     if (node == null || mac == null || !mac.hasVoiceOver && !mac.hasAnswered) {
       return;
     }
-    _last = this;
+    _byNumber[_number] = this;
     _place = node;
+    _path = _pathTo(node);
     _isSought = true;
     _hasBeen = !isHeard;
     if (isHeard && _isTyping && mac.hasVoiceOver) _lend(node);
@@ -176,7 +202,12 @@ class MacReader {
   void _leave() {
     _place = _visit = _otherwise = null;
     _isSought = _isVisiting = false;
-    if (_last == this) _last = null;
+    _path = null;
+    if (_fields.isEmpty) {
+      _timer?.cancel();
+      _end();
+    }
+    if (_byNumber[_number] == this) _byNumber.remove(_number);
     _rest();
   }
 
@@ -205,6 +236,13 @@ class MacReader {
         : label.replaceAll(RegExp(r'\s*\n\s*'), ', ');
   }
 
+  // A button can keep its node as another takes its place.
+  static (String, String, String)? _pathTo(SemanticsNode? node) {
+    if (node == null) return null;
+    final data = node.getSemanticsData();
+    return (_placeOf(node), data.label, data.tooltip);
+  }
+
   // The nodes it is in.
   static String _placeOf(SemanticsNode node) {
     final place = StringBuffer();
@@ -219,9 +257,11 @@ class MacReader {
   // something is still to be told then, as a busy Mac takes longer. Once the page
   // rests, each field is told again, in case the first was the old element.
   void _begin() {
+    _resting?.cancel();
     _timer?.cancel();
     if (system == null) return _end();
     void after(int milliseconds) {
+      _wait = milliseconds;
       _timer = Timer(Duration(milliseconds: milliseconds), () {
         final isLast = milliseconds >= 128;
         // VoiceOver doesn't go back to where somebody was seconds ago.
@@ -270,11 +310,12 @@ class MacReader {
   /// Whether VoiceOver runs. True where that can't be asked.
   static bool get hasVoiceOver => system?.hasVoiceOver ?? true;
 
-  // The window whose node has the keyboard, Flutter's view that had it as it was
-  // asked last, and whether the app says the element of that node.
-  static MacReader? _last;
+  // Each window keeps its own focus while another has the keyboard.
+  static final Map<int, MacReader> _byNumber = {};
+
+  // The view that had it last, and which window gave the app its answer.
   static Object? _view;
-  static bool _isSaid = false;
+  static int? _saidFor;
   static Timer? _watch;
 
   // VoiceOver asks the app what has the keyboard, as it hears of it or some
@@ -285,9 +326,10 @@ class MacReader {
   // Nothing tells Flutter of an open panel or of a menu, so this looks. The
   // system's own notices would need a function of Dart's that it calls, and that
   // isn't there any more after a hot restart. It looks often for a second after
-  // somebody did something, as that is when they open, seldom at rest, and once a
-  // second when VoiceOver has ended. It can't end then: what the system would say
-  // is only true for a moment. Behind other apps it stays the same.
+  // somebody did something, as that is when they open, and seldom at rest. Once
+  // VoiceOver has ended it looks a few times after a click or a key, then once a
+  // second. What the system would say is only true for a moment. Behind other
+  // apps it stays the same.
   static AppLifecycleListener? _life;
   static const _often = Duration(milliseconds: 16);
   static const _seldom = Duration(milliseconds: 100);
@@ -335,16 +377,13 @@ class MacReader {
     final mac = system;
     if (mac == null || !mac.hasAnswered) return;
     if (_life == null) _listen();
-    final isInFront = _isInFront;
-    if (!isInFront && _left == 0) return;
-    _watch = Timer(
-      isInFront && !mac.hasVoiceOver
-          ? const Duration(seconds: 1)
-          : _left > 0
-          ? _often
-          : _seldom,
-      _look,
-    );
+    if (!_isInFront && _left == 0) return;
+    if (!mac.hasVoiceOver) {
+      if (_left > 4) _left = 4;
+      _watch = Timer(_left > 0 ? _seldom : const Duration(seconds: 1), _look);
+    } else {
+      _watch = Timer(_left > 0 ? _often : _seldom, _look);
+    }
   }
 
   static void _look() {
@@ -354,16 +393,18 @@ class MacReader {
     final view = mac.view;
     if (view != _view) {
       _view = view;
-      _isSaid = false;
-      if (view != null) _last?._return();
+      _saidFor = null;
+      if (view != null) _byNumber[mac.numberOf(view)]?._return();
     }
     // Under a menu the answer stays, as the system's own does.
-    if (!_isSaid && !mac.isInMenu) mac.answer(null);
+    if (_saidFor == null && !mac.isInMenu) mac.answer(null);
     _keepUp();
   }
 
-  static void _rest() {
-    _isSaid = false;
+  void _rest() {
+    // A late answer from a window behind must leave the front one's alone.
+    if (_saidFor != null && _saidFor != _number) return;
+    _saidFor = null;
     final mac = system;
     if (mac != null && mac.hasAnswered) mac.answer(null);
   }
@@ -419,12 +460,17 @@ class MacReader {
     required bool isHeard,
   }) {
     final view = mac.view;
-    if (view == null || mac.numberOf(view) != _number) return false;
+    if (view == null) return false;
+    if (mac.numberOf(view) != _number) {
+      // Once the other view is known, its leaving brings us back.
+      if (view == _view) _isSought = false;
+      return false;
+    }
     for (final page in mac.pagesIn(view)) {
       final element = _follow(mac, way, page);
       if (element == null) continue;
       _view = view;
-      _isSaid = true;
+      _saidFor = _number;
       mac.answer(element);
       if (isHeard) mac.goTo(element);
       _left = 60;
@@ -502,10 +548,15 @@ class MacReader {
       on = parts[index];
       // VoiceOver presses what it stands on: rather nowhere than elsewhere.
       final data = node.getSemanticsData();
-      if (data.flagsCollection.isTextField
-          ? !mac.isField(on)
-          : mac.nameOf(on) != data.label) {
-        return null;
+      final flags = data.flagsCollection;
+      if (flags.isTextField && !flags.isReadOnly && !flags.isButton) {
+        if (!mac.isField(on)) return null;
+      } else {
+        final name = mac.nameOf(on);
+        if (name != data.label &&
+            (data.tooltip.isEmpty || name != data.tooltip)) {
+          return null;
+        }
       }
     }
     return on;
