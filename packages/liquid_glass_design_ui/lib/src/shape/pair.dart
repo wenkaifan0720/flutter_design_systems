@@ -39,25 +39,33 @@ final _known = Expando<Map<Ring, Way>>();
 // [count] places an equal way apart on a [way].
 (Float64List, Float64List) _along(Way way, int count) {
   final a = Float64List(count), b = Float64List(count);
-  double gone(int k) => way[k].$1 - way[0].$1 + way[k].$2 - way[0].$2;
-  final each = gone(way.length - 1) / count;
-  var k = 0;
+  final first = way.first;
+  double gone((double, double) p) => p.$1 - first.$1 + p.$2 - first.$2;
+  final each = gone(way.last) / count;
+  var k = 1;
+  var start = first, end = way[k];
+  var before = gone(start), after = gone(end);
   for (var i = 0; i < count; i++) {
-    while (k < way.length - 2 && gone(k + 1) <= i * each) {
-      k++;
+    final at = i * each;
+    while (k < way.length - 1 && after <= at) {
+      start = end;
+      end = way[++k];
+      before = after;
+      after = gone(end);
     }
-    final long = gone(k + 1) - gone(k);
-    final t = long <= 0 ? 0.0 : ((i * each - gone(k)) / long).clamp(0.0, 1.0);
-    final (s0, u0) = way[k];
-    final (s1, u1) = way[k + 1];
-    a[i] = (s0 + (s1 - s0) * t) % 1;
-    b[i] = (u0 + (u1 - u0) * t) % 1;
+    final long = after - before;
+    final t = long <= 0 ? 0.0 : ((at - before) / long).clamp(0.0, 1.0);
+    a[i] = (start.$1 + (end.$1 - start.$1) * t) % 1;
+    b[i] = (start.$2 + (end.$2 - start.$2) * t) % 1;
   }
   return (a, b);
 }
 
 // Places compared on the first line, and how much finer those on the second are.
 const _few = 96, _fine = 2, _all = _few * _fine;
+
+// Leave room before each row for all four steps, even at the start.
+const _most = 4, _wide = _all + _most;
 
 // The line with its middle at zero, and 1 wide or high.
 Float64List _unitOf(Float64List line) {
@@ -93,8 +101,8 @@ Float64List _ways(Float64List line, int reach) {
 
 /// The way on which the places move and turn the least, and on which the line
 /// crosses itself the least.
-Way _leastWay(Float64List from, Ring to) {
-  final p = _unitOf(spread(from, _few)), q = _unitOf(spread(to.places, _all));
+Way _leastWay(Float64List p, Ring to) {
+  final q = _unitOf(spread(to.places, _all));
   final u = _ways(p, 1), v = _ways(q, _fine);
   final a = _bends(u), b = _bends(v);
   // How far apart two places are, how much the way turns between them, and
@@ -114,6 +122,10 @@ Way _leastWay(Float64List from, Ring to) {
   var least = double.infinity;
   Float64List? best;
   final costs = Float64List(_few * _all);
+  final sums = Float64List((_few + 1) * _wide);
+  // Every start fills the same part of each row. The rest stays out of reach.
+  sums.fillRange(0, sums.length, double.infinity);
+  final near = _Crossings();
   search:
   for (final (turn, even, bend) in const [
     (.18, .012, .0),
@@ -127,11 +139,13 @@ Way _leastWay(Float64List from, Ring to) {
     (.02, .03, .3),
     (.5, .03, .06),
   ]) {
-    for (var i = 0; i < costs.length; i++) {
-      costs[i] = off[i] + turns[i] * turn + bends[i] * bend;
-    }
-    for (final found in _rounds(costs, even)) {
-      final faults = _faults(p, q, found);
+    _costs(costs, off, turns, bends, turn, bend);
+    for (final found in _rounds(costs, even, sums)) {
+      // Crossings often stay near the same places. Those alone may rule a way out.
+      if (least.isFinite && _faults(p, q, found, least, only: near) >= least) {
+        continue;
+      }
+      final faults = _faults(p, q, found, least, mark: near);
       if (faults < least) (least, best) = (faults, found);
       if (least == 0) break search;
     }
@@ -140,6 +154,19 @@ Way _leastWay(Float64List from, Ring to) {
     for (var i = 0; i < _few; i++) (i / _few, best![i] / _all),
     (1, best![0] / _all + 1),
   ];
+}
+
+void _costs(
+  Float64List costs,
+  Float64List off,
+  Float64List turns,
+  Float64List bends,
+  double turn,
+  double bend,
+) {
+  for (var i = 0; i < costs.length; i++) {
+    costs[i] = off[i] + turns[i] * turn + bends[i] * bend;
+  }
 }
 
 /// How many ways had to be found afresh.
@@ -156,7 +183,7 @@ Way calmWay(Float64List from, Ring to) {
     matches++;
     return true;
   }());
-  const n = 96;
+  const n = _few;
   final p = _unitOf(spread(from, n)), q = _unitOf(spread(to.places, n));
   final u = _steps(p), v = _steps(q);
   final a = _bends(_ways(p, 1)), b = _bends(_ways(q, 1));
@@ -171,23 +198,31 @@ Way calmWay(Float64List from, Ring to) {
       bends[i * n + j] = bend * bend;
     }
   }
-  final was = math.max(_turning(p), _turning(q));
+  final trial = _Trial(p, q);
+  final sums = Float64List((n + 1) * (n + 1));
   Way? best;
   var least = double.infinity, calmest = double.infinity;
   for (final weights in _weights) {
-    for (final way in _walks(off, turns, bends, n, weights)) {
-      final faults = _faultsOn(p, q, way);
+    for (final way in _walks(off, turns, bends, n, weights, sums)) {
+      trial.set(way);
+      // When no way can have fewer faults, only a calmer one can win.
+      final early = least <= 1e-9 ? trial.unrest(calmest) : null;
+      if (early != null && early >= calmest) continue;
+      final faults = trial.faultsOn(least + 1e-9);
       if (faults > least + 1e-9) continue;
-      final unrest = _unrest(p, q, way, was);
-      if (faults < least - 1e-9 || unrest < calmest) {
+      final fewer = faults < least - 1e-9;
+      final unrest = early ?? trial.unrest(fewer ? double.infinity : calmest);
+      if (fewer || unrest < calmest) {
         (least, calmest, best) = (faults, unrest, way);
       }
     }
   }
-  final old = _leastWay(from, to);
-  final faults = _faultsOn(p, q, old);
+  final old = _leastWay(p, to);
+  trial.set(old);
+  final limit = calmest - _margin;
+  final faults = trial.faultsOn(least + 1e-9);
   if (faults < least - 1e-9 ||
-      faults < least + 1e-9 && _unrest(p, q, old, was) < calmest - _margin) {
+      faults < least + 1e-9 && trial.unrest(limit) < limit) {
     return old;
   }
   return best!;
@@ -233,6 +268,7 @@ List<Way> _walks(
   Float64List bends,
   int n,
   (double, double, double) weights,
+  Float64List sums,
 ) {
   final (turn, bend, gap) = weights;
   final first = Float64List(n);
@@ -256,54 +292,64 @@ List<Way> _walks(
     if (tried.length == 3) break;
   }
   final wide = n + 1;
-  final sums = Float64List(wide * wide), by = Uint8List(wide * wide);
-  return [
-    for (final start in tried)
-      () {
-        for (var i = 0; i <= n; i++) {
-          final row = i % n * n;
-          for (var j = 0; j <= n; j++) {
-            if (i == 0 && j == 0) {
-              sums[0] = 0;
-              continue;
-            }
-            final at = row + (start + j) % n;
-            final here = off[at] + bends[at] * bend;
-            var sum = double.infinity, how = 0;
-            if (i > 0 && j > 0) {
-              // The stretch before this place, on both.
-              final before = (i - 1) * n + (start + j - 1) % n;
-              sum = sums[(i - 1) * wide + j - 1] + here + turns[before] * turn;
-            }
-            if (i > 0) {
-              final one = sums[(i - 1) * wide + j] + here / 2 + gap;
-              if (one < sum) (sum, how) = (one, 1);
-            }
-            if (j > 0) {
-              final one = sums[i * wide + j - 1] + here / 2 + gap;
-              if (one < sum) (sum, how) = (one, 2);
-            }
-            sums[i * wide + j] = sum;
-            by[i * wide + j] = how;
-          }
+  final walks = <Way>[];
+  for (final start in tried) {
+    sums[0] = 0;
+    for (var j = 1; j <= n; j++) {
+      final at = (start + j) % n;
+      sums[j] = sums[j - 1] + (off[at] + bends[at] * bend) / 2 + gap;
+    }
+    for (var i = 1; i <= n; i++) {
+      final row = i % n * n;
+      final previous = (i - 1) * n;
+      final above = (i - 1) * wide;
+      final first = off[row + start] + bends[row + start] * bend;
+      var left = sums[above] + first / 2 + gap;
+      sums[i * wide] = left;
+      var column = start;
+      var diagonal = sums[above];
+      for (var j = 1; j <= n; j++) {
+        final before = previous + column;
+        if (++column == n) column = 0;
+        final at = row + column;
+        final here = off[at] + bends[at] * bend;
+        final both = diagonal + here + turns[before] * turn;
+        diagonal = sums[above + j];
+        final up = diagonal + here / 2 + gap;
+        final across = left + here / 2 + gap;
+        left = math.min(math.min(both, up), across);
+        sums[i * wide + j] = left;
+      }
+    }
+    // Find the steps only on the way back. On a tie take both, then up.
+    final way = <(double, double)>[];
+    for (var i = n, j = n; i > 0 || j > 0;) {
+      way.add((i / n, (start + j) / n));
+      if (i == 0) {
+        j--;
+      } else if (j == 0) {
+        i--;
+      } else {
+        final at = i % n * n + (start + j) % n;
+        final before = (i - 1) * n + (start + j - 1) % n;
+        final here = off[at] + bends[at] * bend;
+        final both = sums[(i - 1) * wide + j - 1] + here + turns[before] * turn;
+        final up = sums[(i - 1) * wide + j] + here / 2 + gap;
+        final sum = sums[i * wide + j];
+        if (both == sum) {
+          i--;
+          j--;
+        } else if (up == sum) {
+          i--;
+        } else {
+          j--;
         }
-        final way = <(double, double)>[];
-        for (var i = n, j = n; i > 0 || j > 0;) {
-          way.add((i / n, (start + j) / n));
-          switch (by[i * wide + j]) {
-            case 0:
-              i--;
-              j--;
-            case 1:
-              i--;
-            default:
-              j--;
-          }
-        }
-        way.add((0, start / n));
-        return _eased(way.reversed.toList());
-      }(),
-  ];
+      }
+    }
+    way.add((0, start / n));
+    walks.add(_eased(way.reversed.toList()));
+  }
+  return walks;
 }
 
 // Without its steps, which show as dents.
@@ -322,18 +368,23 @@ Way _eased(Way way) {
     a[i] = way[k].$1 + (way[k + 1].$1 - way[k].$1) * t;
     b[i] = way[k].$2 + (way[k + 1].$2 - way[k].$2) * t;
   }
-  for (final one in [a, b]) {
-    for (var turn = 0; turn < _easing; turn++) {
-      var before = one[many - 1] - 1;
-      final next = one[1] + 1;
-      for (var i = 0; i <= many; i++) {
-        final now = one[i];
-        one[i] = (before + 2 * now + (i == many ? next : one[i + 1])) / 4;
-        before = now;
-      }
-    }
-  }
+  _ease(a);
+  _ease(b);
   return [for (var i = 0; i <= many; i++) (a[i], b[i])];
+}
+
+void _ease(Float64List one) {
+  final many = one.length - 1;
+  for (var turn = 0; turn < _easing; turn++) {
+    var before = one[many - 1] - 1;
+    final next = one[1] + 1;
+    for (var i = 0; i < many; i++) {
+      final now = one[i];
+      one[i] = (before + 2 * now + one[i + 1]) / 4;
+      before = now;
+    }
+    one[many] = (before + 2 * one[many] + next) / 4;
+  }
 }
 
 (double, double) _placeOn(Float64List line, double share) {
@@ -346,40 +397,71 @@ Way _eased(Way way) {
 }
 
 const _shown = 120;
+const _moments = [.2, .35, .5, .65, .8];
 
-// The line on its straight way over, at a few moments.
-Iterable<(double, Float64List)> _between(
-  Float64List p,
-  Float64List q,
-  Way way,
-) sync* {
-  final (a, b) = _along(way, _shown);
+// The places at both ends of a way, and on the line in between.
+class _Trial {
+  _Trial(this.p, this.q)
+    : from = areaOf(p).abs(),
+      to = areaOf(q).abs(),
+      was = math.max(_turning(p), _turning(q));
+
+  final Float64List p, q;
+  final double was, from, to;
   final x = Float64List(2 * _shown), y = Float64List(2 * _shown);
-  for (var i = 0; i < _shown; i++) {
-    final from = _placeOn(p, a[i]), to = _placeOn(q, b[i]);
-    x[2 * i] = from.$1;
-    x[2 * i + 1] = from.$2;
-    y[2 * i] = to.$1;
-    y[2 * i + 1] = to.$2;
-  }
-  for (final t in const [.2, .35, .5, .65, .8]) {
-    final line = Float64List(2 * _shown);
+  final line = Float64List(2 * _shown);
+
+  void between(double t) {
     for (var i = 0; i < line.length; i++) {
       line[i] = x[i] + (y[i] - x[i]) * t;
     }
-    yield (t, line);
   }
-}
 
-double _faultsOn(Float64List p, Float64List q, Way way) {
-  final from = areaOf(p).abs(), to = areaOf(q).abs();
-  var sum = 0.0;
-  for (final (t, line) in _between(p, q, way)) {
-    sum += crossingsOf(line, 6);
-    final thin = areaOf(line).abs() / (from + (to - from) * t);
-    sum += math.max(.7 - thin, 0) * 10;
+  void set(Way way) {
+    final (a, b) = _along(way, _shown);
+    for (var i = 0; i < _shown; i++) {
+      final start = _placeOn(p, a[i]), end = _placeOn(q, b[i]);
+      x[2 * i] = start.$1;
+      x[2 * i + 1] = start.$2;
+      y[2 * i] = end.$1;
+      y[2 * i + 1] = end.$2;
+    }
   }
-  return sum;
+
+  double faultsOn(double least) {
+    var sum = 0.0;
+    for (final t in _moments) {
+      between(t);
+      sum += crossingsOf(line, 6);
+      final thin = areaOf(line).abs() / (from + (to - from) * t);
+      sum += math.max(.7 - thin, 0) * 10;
+      // With no area at either end a later share can be undefined.
+      if (sum > least && (from > 0 || to > 0)) break;
+    }
+    return sum;
+  }
+
+  // How little stays where it is, and how much more the line bends on its way.
+  double unrest(double calmest) {
+    var moves = 0.0;
+    for (var i = 0; i < x.length; i += 2) {
+      final dx = x[i] - y[i], dy = x[i + 1] - y[i + 1];
+      moves += 1 - math.exp(-(dx * dx + dy * dy) / .005);
+    }
+    var bent = 0.0, close = 0;
+    var sum = moves / _shown;
+    for (final t in _moments) {
+      if (sum >= calmest) break;
+      between(t);
+      bent += math.max(_turning(line) - was, 0);
+      close += _closeOn(line);
+      sum =
+          moves / _shown +
+          bent / 5 * _restless +
+          close / 5 / _shown * _closeness;
+    }
+    return sum;
+  }
 }
 
 // How much it bends altogether, either way.
@@ -403,49 +485,51 @@ int _closeOn(Float64List line) {
   const near = .03;
   final n = line.length ~/ 2;
   var found = 0;
-  for (var i = 0; i < n; i++) {
-    final x = line[2 * i], y = line[2 * i + 1];
-    final k = (i + 1) % n;
-    final ux = line[2 * k] - x, uy = line[2 * k + 1] - y;
-    for (var j = i + 8; j < math.min(n, n + i - 7); j++) {
-      final dx = line[2 * j] - x, dy = line[2 * j + 1] - y;
-      if (dx * dx + dy * dy > near * near) continue;
+  // Places fewer than eight apart don't count. Put a box round each run of eight.
+  const run = 8;
+  for (var a = 0; a < n; a += run) {
+    final end = math.min(n, a + run);
+    var left = line[2 * a], right = left;
+    var top = line[2 * a + 1], bottom = top;
+    for (var i = a + 1; i < end; i++) {
+      final x = line[2 * i], y = line[2 * i + 1];
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+    // Count each of the eight at most once.
+    var seen = 0;
+    for (var j = end; j < n; j++) {
+      final x = line[2 * j], y = line[2 * j + 1];
+      if (left - x > near ||
+          x - right > near ||
+          top - y > near ||
+          y - bottom > near) {
+        continue;
+      }
       final m = (j + 1) % n;
-      // Both sides of it go opposite ways.
-      if (ux * (line[2 * m] - line[2 * j]) +
-              uy * (line[2 * m + 1] - line[2 * j + 1]) <
-          0) {
-        found++;
-        break;
+      final ux = line[2 * m] - x, uy = line[2 * m + 1] - y;
+      final low = math.max(a, j + run - n), high = math.min(end, j - run + 1);
+      for (var i = low; i < high; i++) {
+        final bit = 1 << (i - a);
+        if (seen & bit != 0) continue;
+        final px = line[2 * i], py = line[2 * i + 1];
+        final dx = px - x, dy = py - y;
+        if (dx * dx + dy * dy > near * near) continue;
+        // Both sides of it go opposite ways.
+        if (ux * (line[2 * i + 2] - px) + uy * (line[2 * i + 3] - py) < 0) {
+          found++;
+          seen |= bit;
+        }
       }
     }
   }
   return found;
 }
 
-// How little of the line stays where it is, and how much more than at both ends it
-// bends on its way.
-double _unrest(Float64List p, Float64List q, Way way, double was) {
-  final (a, b) = _along(way, _shown);
-  var moves = 0.0;
-  for (var i = 0; i < _shown; i++) {
-    final (x, y) = _placeOn(p, a[i]);
-    final (u, v) = _placeOn(q, b[i]);
-    final far = (x - u) * (x - u) + (y - v) * (y - v);
-    moves += 1 - math.exp(-far / .005);
-  }
-  var bent = 0.0, close = 0;
-  for (final (_, line) in _between(p, q, way)) {
-    bent += math.max(_turning(line) - was, 0);
-    close += _closeOn(line);
-  }
-  return moves / _shown +
-      bent / 5 * _restless +
-      close / 5 / _shown * _closeness;
-}
-
 // The cheapest way round from each of a few starting places, cheapest first.
-List<Float64List> _rounds(Float64List costs, double even) {
+List<Float64List> _rounds(Float64List costs, double even, Float64List sums) {
   final first = Float64List(_all);
   for (var j = 0; j < _all; j++) {
     for (var k = 0; k < 8; k++) {
@@ -464,37 +548,43 @@ List<Float64List> _rounds(Float64List costs, double even) {
     }
     if (tried.length == 5) break;
   }
-  const most = 4, wide = _all + 1;
   final found = <(double, Float64List)>[];
-  final sums = Float64List((_few + 1) * wide);
-  final back = Uint8List((_few + 1) * wide);
   for (final start in tried) {
-    sums.fillRange(0, sums.length, double.infinity);
-    sums[0] = costs[start];
+    sums[_most - 1] = costs[start];
     for (var i = 1; i <= _few; i++) {
-      final low = math.max(i, _all - (_few - i) * most);
-      final high = math.min(i * most, _all - (_few - i));
+      final low = math.max(i, _all - (_few - i) * _most);
+      final high = math.min(i * _most, _all - (_few - i));
       final row = i % _few * _all;
-      for (var j = low; j <= high; j++) {
-        var sum = double.infinity, by = 0;
-        for (var step = 1; step <= most && step <= j; step++) {
-          final one =
-              sums[(i - 1) * wide + j - step] +
-              (step - _fine) * (step - _fine) * even;
-          if (one < sum) (sum, by) = (one, step);
-        }
-        sums[i * wide + j] = sum + costs[row + (start + j) % _all];
-        back[i * wide + j] = by;
+      var column = (start + low) % _all;
+      var at = (i - 1) * _wide + low + _most - 1;
+      // The four possible steps share three of their sums with the next place.
+      var four = sums[at - 4], three = sums[at - 3], two = sums[at - 2];
+      for (var j = low; j <= high; j++, at++) {
+        final one = sums[at - 1];
+        final a = math.min(one + even, two);
+        final b = math.min(three + even, four + 4 * even);
+        sums[at + _wide] = math.min(a, b) + costs[row + column];
+        four = three;
+        three = two;
+        two = one;
+        if (++column == _all) column = 0;
       }
     }
     final way = Float64List(_few);
     var j = _all;
     for (var i = _few; i > 0; i--) {
-      j -= back[i * wide + j];
+      final at = (i - 1) * _wide + j + _most - 1;
+      // On a tie take the shorter step, before adding the cost of this place.
+      var sum = double.infinity, by = 0;
+      for (var step = 1; step <= _most; step++) {
+        final one = sums[at - step] + (step - _fine) * (step - _fine) * even;
+        if (one < sum) (sum, by) = (one, step);
+      }
+      j -= by;
       way[i - 1] = (start + j).toDouble();
     }
     _even(way);
-    found.add((sums[_few * wide + _all], way));
+    found.add((sums.last, way));
   }
   found.sort((a, b) => a.$1.compareTo(b.$1));
   return [for (final one in found) one.$2];
@@ -528,43 +618,85 @@ Float64List _bends(Float64List ways) {
 
 // How much the line crosses itself on its straight way over, and how much thinner
 // than both the shape gets.
-double _faults(Float64List p, Float64List q, Float64List way) {
+double _faults(
+  Float64List p,
+  Float64List q,
+  Float64List way,
+  double least, {
+  _Crossings? only,
+  _Crossings? mark,
+}) {
   final line = Float64List(2 * _few);
   final from = areaOf(p).abs(), to = areaOf(q).abs();
   var sum = 0.0;
-  for (final t in const [.2, .35, .5, .65, .8]) {
+  for (final t in _moments) {
     for (var i = 0; i < _few; i++) {
       final j = way[i].toInt() % _all;
       line[2 * i] = p[2 * i] + (q[2 * j] - p[2 * i]) * t;
       line[2 * i + 1] = p[2 * i + 1] + (q[2 * j + 1] - p[2 * i + 1]) * t;
     }
-    sum += crossingsOf(line, 5);
+    sum += _crossings(line, 5, only: only, mark: mark);
     final thin = areaOf(line).abs() / (from + (to - from) * t);
     sum += math.max(.7 - thin, 0) * 10;
+    if (sum >= least) break;
   }
   return sum;
 }
 
 /// How often a closed [line] crosses itself. Loops of fewer than [least] places
 /// don't count: they don't show.
-int crossingsOf(Float64List line, int least) {
+int crossingsOf(Float64List line, int least) => _crossings(line, least);
+
+// The two stretches of places to look at first on the next way.
+class _Crossings {
+  int first = _few, last = 0, start = _few, end = 0;
+
+  void add(int i, int j) {
+    // A crossing can move a few places either way.
+    first = math.min(first, i - 4);
+    last = math.max(last, i + 5);
+    start = math.min(start, j - 4);
+    end = math.max(end, j + 5);
+  }
+}
+
+int _crossings(
+  Float64List line,
+  int least, {
+  _Crossings? only,
+  _Crossings? mark,
+}) {
   final n = line.length ~/ 2;
+  final first = only == null ? 0 : math.max(0, only.first);
+  final last = only == null ? n - least : math.min(n - least, only.last);
+  final low = only?.start ?? 0, high = math.min(n, only?.end ?? n);
   var sum = 0;
-  for (var i = 0; i < n; i++) {
+  for (var i = first; i < last; i++) {
+    final start = math.max(i + least, low);
+    final end = math.min(high, n + i - least + 1);
+    if (start >= end) continue;
+    // The end of one stretch starts the next. Keep which side it lies on.
     final k = (i + 1) % n;
     final px = line[2 * i], py = line[2 * i + 1];
     final dx = line[2 * k] - px, dy = line[2 * k + 1] - py;
-    for (var j = i + least; j < math.min(n, n + i - least + 1); j++) {
-      final m = (j + 1) % n;
-      final ax = line[2 * j], ay = line[2 * j + 1];
+    var ax = line[2 * start], ay = line[2 * start + 1];
+    var a = dx * (ay - py) - dy * (ax - px);
+    for (var j = start; j < end; j++) {
+      final m = j + 1 == n ? 0 : j + 1;
       final bx = line[2 * m], by = line[2 * m + 1];
-      final a = dx * (ay - py) - dy * (ax - px);
       final b = dx * (by - py) - dy * (bx - px);
-      if (a * b >= 0) continue;
-      final ex = bx - ax, ey = by - ay;
-      final c = ex * (py - ay) - ey * (px - ax);
-      final d = ex * (py + dy - ay) - ey * (px + dx - ax);
-      if (c * d < 0) sum++;
+      if (!(a * b >= 0)) {
+        final ex = bx - ax, ey = by - ay;
+        final c = ex * (py - ay) - ey * (px - ax);
+        final d = ex * (py + dy - ay) - ey * (px + dx - ax);
+        if (c * d < 0) {
+          sum++;
+          mark?.add(i, j);
+        }
+      }
+      a = b;
+      ax = bx;
+      ay = by;
     }
   }
   return sum;
