@@ -42,6 +42,7 @@
 
 ### Fixed
 
+- The bar of colours in a `RawColorPicker` turns when the app changes its reading direction while the picker is open.
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.

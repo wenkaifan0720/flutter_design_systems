@@ -1,4 +1,4 @@
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +46,62 @@ Widget _view(RawColorController c) => Align(
 late RawColorController _cc;
 
 void main() {
+  testWidgets('a gradient in the track turns with the reading direction', (
+    tester,
+  ) async {
+    final color = RawColorController(const Color(0xFFFF0000));
+    addTearDown(color.dispose);
+    final key = GlobalKey();
+    for (final direction in [
+      TextDirection.ltr,
+      TextDirection.rtl,
+      TextDirection.ltr,
+    ]) {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 112,
+              child: RepaintBoundary(
+                key: key,
+                child: RawColorSlider(
+                  controller: color,
+                  channel: RawColorChannel.hue,
+                  thumbSize: const Size(12, 12),
+                  trackBuilder: (context, channel, color) => const SizedBox(
+                    height: 12,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [Color(0xFF000000), Color(0xFFFFFFFF)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  thumbBuilder: (context, states) => const SizedBox(),
+                ),
+              ),
+            ),
+          ),
+          textDirection: direction,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final box =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = box.toImageSync();
+      final bytes = await tester.runAsync(image.toByteData);
+      int lightAt(int x) =>
+          bytes!.getUint8((box.size.height ~/ 2 * image.width + x) * 4);
+      final isDarkFirst = lightAt(20) < lightAt(90);
+      image.dispose();
+      expect(isDarkFirst, direction == TextDirection.ltr);
+    }
+  });
+
   behaviourContract(
     'RawColorPicker',
     build: (c) => Owned<RawColorController>(
