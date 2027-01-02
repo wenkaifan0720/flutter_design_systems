@@ -31,6 +31,8 @@
   the menus of macOS. It went on to the next.
 - The bar and the footer of a `LedgerScreen` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text.
+- The two dates over the calendar of a `LedgerDateRangePicker` are never cut. On a narrow phone they go without their
+  weekday, and long words go on in a second line.
 
 ## 5.13.0
 
