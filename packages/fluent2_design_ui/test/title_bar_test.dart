@@ -88,7 +88,7 @@ void main() {
       );
       for (final name in [
         'Minimize',
-        if (maximized) 'Restore down' else 'Maximize',
+        if (maximized) 'Restore' else 'Maximize',
         'Close',
       ]) {
         final sign = find.descendant(
@@ -218,7 +218,7 @@ void main() {
       ),
     );
     expect(_button('Maximize'), findsNothing);
-    for (final name in ['Minimize', 'Restore down', 'Close']) {
+    for (final name in ['Minimize', 'Restore', 'Close']) {
       await tester.tap(_button(name));
     }
     expect(log, ['minimize', 'restore', 'close']);

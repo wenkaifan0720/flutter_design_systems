@@ -656,6 +656,10 @@ class RawPopover extends StatefulWidget {
   /// Null does so for a menu and for a popover that takes the focus
   /// ([focusOnOpen]), but not for a hover card or one opened from inside
   /// another.
+  ///
+  /// On macOS and Windows the page comes back into reach once the popover has
+  /// gone, not as it starts to close, and a change while it is open counts the
+  /// next time it opens.
   final bool? blockSemantics;
 
   /// Whether Android's back button closes it before it leaves the page. Set it
@@ -1144,10 +1148,34 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   OverlayEntry? _standIn;
 
   bool get _blocks =>
+      _keeps ??
       widget.blockSemantics ??
       (widget.trigger != RawPopoverTrigger.hover &&
           (widget.arrowKeyNavigation || widget.focusOnOpen) &&
           !_inSurface);
+
+  // On a Mac and on Windows, whether it hides the page from the moment it
+  // opens until it has gone; null while it is closed, and elsewhere. The
+  // surface hangs from the stand-in or from the anchor's node, and Flutter
+  // doesn't send it again when it goes from one to the other. The engine there
+  // takes no such update, and the page was gone for a screen reader from then
+  // on, which only heard what opened next (common/accessibility_bridge.cc,
+  // "will not be in the tree and is not the new root").
+  bool? _keeps;
+
+  // Opening again while it closes: Flutter closes it first, in the same frame,
+  // and its surface stays.
+  bool _opensAgain = false;
+
+  static bool get _losesWhatMoves =>
+      !kIsWeb &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.macOS || TargetPlatform.windows => true,
+        _ => false,
+      };
+
+  // Whether a screen reader has the surface: until it closes, or has gone.
+  bool get _isHeard => _open && !_closing || _keeps != null;
 
   // Whether it is a page of its own to a screen reader, which hears its name as
   // it opens, and no menu or list, of which it hears the item that is marked.
@@ -1159,14 +1187,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // Whether the surface hides the page now: while the stand-in holds the
   // surface's place, so no frame drops both, or has both.
   bool get _hidesPage =>
-      _open &&
-      !_closing &&
-      (_traversalParent == null ? _blocks : _standIn != null);
+      _isHeard && (_traversalParent == null ? _blocks : _standIn != null);
 
   // Puts the stand-in in while the page is to be hidden, and takes it out.
   void _syncStandIn() {
-    final want =
-        mounted && _blocks && _open && !_closing && _traversalParent != null;
+    final want = mounted && _blocks && _isHeard && _traversalParent != null;
     if (want == (_standIn != null)) return;
     // The page left in reach by a surface that stays.
     final stays = mounted && _open && !_closing;
@@ -1300,7 +1325,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   }
 
   @override
-  bool get holdsPage => _hidesPage;
+  bool get holdsPage => !_closing && _hidesPage;
 
   @override
   bool shows(BuildContext context) {
@@ -1519,7 +1544,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _held.reset();
     _holdBack(true);
     if (!_blocks && !_apart && _sharesNode()) setState(() => _apart = true);
+    _opensAgain = _controller.isOpen;
     showOverlay();
+    _opensAgain = false;
     _run(1, widget._token);
   }
 
@@ -1538,6 +1565,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
+    if (_losesWhatMoves) _keeps ??= _blocks;
     _joinOuter();
     _hearEscape(true);
     _watchFocus(true);
@@ -1624,6 +1652,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   void _onClose() {
     _closing = false;
+    if (!_opensAgain) _keeps = null;
     _left = null;
     _holds.clear();
     _leaveOuter();

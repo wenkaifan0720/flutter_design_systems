@@ -356,7 +356,7 @@ void main() {
     for (final (finder, tip) in [
       (find.text('Route'), 'Route'),
       (_close('Route'), 'Close tab (Ctrl+W)'),
-      (_add, 'Add new tab'),
+      (_add, 'New tab'),
     ]) {
       await mouse.moveTo(tester.getCenter(finder));
       await tester.pump(const Duration(seconds: 1));
@@ -391,7 +391,7 @@ void main() {
     expect(find.semantics.byLabel('The page of Plan'), findsOne);
     expect(data.controlsNodes, {page.identifier});
     expect(
-      find.semantics.byLabel('Add new tab').evaluate().single,
+      find.semantics.byLabel('New tab').evaluate().single,
       isSemantics(isButton: true, hasTapAction: true),
     );
     handle.dispose();

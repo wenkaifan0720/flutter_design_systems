@@ -282,11 +282,11 @@ abstract class Fluent2Localizations {
   /// "Maximize", for the button of a [Fluent2TitleBar].
   String get maximizeWindow => 'Maximize';
 
-  /// "Restore down", for the button of a [Fluent2TitleBar] whose window fills the screen.
-  String get restoreWindow => 'Restore down';
+  /// "Restore", for the button of a [Fluent2TitleBar] whose window fills the screen.
+  String get restoreWindow => 'Restore';
 
-  /// "Add new tab", for the button of a [Fluent2TabView].
-  String get addTab => 'Add new tab';
+  /// "New tab", for the button of a [Fluent2TabView].
+  String get addTab => 'New tab';
 
   /// "Close tab", for the button of a tab in a [Fluent2TabView].
   String get closeTab => 'Close tab';
@@ -602,9 +602,9 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   @override
   String get maximizeWindow => _translated?.maximizeWindow ?? 'Maximize';
   @override
-  String get restoreWindow => _translated?.restoreWindow ?? 'Restore down';
+  String get restoreWindow => _translated?.restoreWindow ?? 'Restore';
   @override
-  String get addTab => _translated?.addTab ?? 'Add new tab';
+  String get addTab => _translated?.addTab ?? 'New tab';
   @override
   String get closeTab => _translated?.closeTab ?? 'Close tab';
   @override
