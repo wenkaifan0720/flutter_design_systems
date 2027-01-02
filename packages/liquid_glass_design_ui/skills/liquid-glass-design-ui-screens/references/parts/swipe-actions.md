@@ -16,7 +16,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `required Widget child`: The row's content, which slides aside on its card.
 - `List<GlassSwipeAction> startActions = const []`: The actions a swipe toward the end shows, the first at the edge.
 - `List<GlassSwipeAction> endActions = const []`: The actions a swipe toward the start shows, the first at the edge.
-- `bool fullSwipe = true`: Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.
+- `bool fullSwipe = true`: Whether a swipe across most of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`: from .54 of its width on, or from a little past the actions where several take more than that.
 - `RawSwipeActionsController? controller`: Opens and closes it from outside.
 - `ValueChanged<bool>? onOpenChanged`: Called when a side opens and when the row closes.
 - `ValueChanged<bool>? onSwipeChanged`: Called with true when the row turns into its card and with false when it is back at rest: a list of your own hides the lines beside it meanwhile, as a `GlassListSection` does itself.

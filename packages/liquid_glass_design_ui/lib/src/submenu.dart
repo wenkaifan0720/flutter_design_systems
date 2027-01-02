@@ -3,9 +3,12 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPopoverTapRegion;
 
 import 'menu_item.dart';
+import 'rows.dart' show RowsScope;
 import 'run.dart' show Moves;
+import 'too_soon.dart';
 
 /// A submenu's glass over the menu it belongs to. It grows down out of its heading as Apple's does, critically damped at 21 a second, and
 /// goes back into it once [item] is null.
@@ -95,24 +98,33 @@ class _SubmenuState extends State<Submenu> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final item = _item;
     if (item == null) return const SizedBox.shrink();
+    final fade = _grown.drive(
+      CurveTween(
+        curve: widget._beside
+            ? const Interval(.5, 1, curve: Curves.easeIn)
+            : const Interval(0, .2),
+      ),
+    );
     return ExcludeSemantics(
       excluding: !_there,
       child: ExcludeFocus(
         excluding: !_there,
         child: IgnorePointer(
           ignoring: !_there,
-          child: FadeTransition(
-            opacity: _grown.drive(
-              CurveTween(
-                curve: widget._beside
-                    ? const Interval(.5, 1, curve: Curves.easeIn)
-                    : const Interval(0, .2),
-              ),
-            ),
-            child: _Grown(
-              grown: _grown,
-              child: Builder(
-                builder: (context) => widget.builder(context, item),
+          // A press that it takes isn't one beside the menu.
+          child: RawPopoverTapRegion(
+            child: TooSoon(
+              // Beside the menu it only shows once it is half as large.
+              when: () => (widget._beside ? fade : _grown).value < .5,
+              rows: context.getInheritedWidgetOfExactType<RowsScope>()?.opened,
+              child: FadeTransition(
+                opacity: fade,
+                child: _Grown(
+                  grown: _grown,
+                  child: Builder(
+                    builder: (context) => widget.builder(context, item),
+                  ),
+                ),
               ),
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -140,6 +141,34 @@ void main() {
       await t.pumpAndSettle();
       expect(told, isEmpty);
     });
+
+    for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+      testWidgets('$where Escape gives it up on its way, by ${kind.name}', (
+        t,
+      ) async {
+        await pump(t, menu: menu);
+        final from = t.getCenter(find.text('Carry me')),
+            to = t.getCenter(find.text('Drop here'));
+        final hand = await t.startGesture(from, kind: kind);
+        for (var i = 0; i < 18; i++) {
+          await t.pump(const Duration(milliseconds: 50));
+        }
+        await go(t, hand, to - from);
+        expect(told, ['started']);
+        await t.sendKeyDownEvent(LogicalKeyboardKey.escape);
+        expect(told, ['started', 'let go']);
+        // Held longer, the key isn't for what is round it.
+        expect(await t.sendKeyRepeatEvent(LogicalKeyboardKey.escape), isTrue);
+        expect(await t.sendKeyUpEvent(LogicalKeyboardKey.escape), isTrue);
+        await go(t, hand, const Offset(0, 20));
+        await hand.up();
+        await t.pumpAndSettle();
+        expect(told, ['started', 'let go']);
+        expect(t.getCenter(find.text('Carry me')), from);
+        // Nothing is carried any more.
+        expect(await t.sendKeyEvent(LogicalKeyboardKey.escape), isFalse);
+      });
+    }
 
     testWidgets('$where a mouse carries it off at once', (t) async {
       await pump(t, menu: menu);

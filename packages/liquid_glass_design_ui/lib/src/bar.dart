@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'app.dart'
     show LargeTitle, bringsOut, markLargeTitle, markPage, setComesOut;
+import 'badge_said.dart';
 import 'bar_covers.dart';
 import 'bar_flight.dart';
 import 'beside.dart';
@@ -30,6 +31,7 @@ import 'group.dart' show GlassGroup;
 import 'found_scroll.dart';
 import 'hover.dart';
 import 'keyboard_gate.dart';
+import 'large_sign.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'lists.dart' show BadgesOff;
@@ -37,6 +39,7 @@ import 'margin.dart';
 import 'menu.dart' show GlassMenu;
 import 'menu_item.dart';
 import 'motion.dart';
+import 'moving_page.dart';
 import 'page_follow.dart';
 import 'press_reach.dart';
 import 'return_presses.dart' show ReturnButton;
@@ -60,6 +63,7 @@ import 'toolbar_search.dart'
         Follows,
         GlassToolbarSearch,
         ScopesRoom,
+        SearchAtEnd,
         SearchBeside,
         SearchInMiddle,
         SearchRow,
@@ -1594,7 +1598,10 @@ class _ButtonState extends State<_Button>
                   edge: keys.edge,
                   child: Toned(
                     on: item.selected && mark.lit,
-                    child: ConstrainedBox(constraints: room, child: face),
+                    child: ConstrainedBox(
+                      constraints: room,
+                      child: NameFirst(child: face),
+                    ),
                   ),
                 ),
               ),
@@ -1603,6 +1610,9 @@ class _ButtonState extends State<_Button>
         ),
       ),
     );
+    if (desk && item._ownLabel == GlassBarItem._back) {
+      button = MetaData(metaData: off ? null : MovingPage.back, child: button);
+    }
     // A Mac names a button without words to a pointer that rests on it.
     if (desk &&
         label == null &&
@@ -1614,7 +1624,8 @@ class _ButtonState extends State<_Button>
         child: button,
       );
     }
-    return item._toggles
+    final own = item.semanticLabel ?? item._ownLabel?.call(context);
+    final whole = item._toggles
         ? RawRovingFocusItem(
             focusNode: _focus,
             enabled: !off,
@@ -1625,8 +1636,17 @@ class _ButtonState extends State<_Button>
         ? _holdable(button)
         : menu == null || menu.isEmpty
         ? button
-        // A mouse gets a desktop's menu there, from its press.
-        : UnfoldHold(mouse: !desk, child: button);
+        // A mouse gets a desktop's menu there, from its press. While a finger's press shows the button large, the menu opens as it lifts.
+        : UnfoldHold(
+            mouse: !desk,
+            finger: !showsLargeSigns(context),
+            child: button,
+          );
+    return LargeSigns.one(
+      icon: item.icon,
+      name: label ?? (own == null ? null : Text(own)),
+      child: whole,
+    );
   }
 }
 
@@ -3217,23 +3237,69 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     BuildContext context,
     List<Widget> children, {
     bool end = false,
-  }) => _flowsHeld(
-    context,
-    Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: _betweenIn(context),
-      children: [
-        // A group whose buttons may go into a menu has the room the others leave.
-        for (final (i, child) in children.indexed)
-          Flexible(
-            // Not a bare number, which an app may use itself.
-            key: ValueKey(('group', end ? children.length - i : i)),
-            flex: _folds(child) ? 1 : 0,
-            child: BesideGlass(child: child),
+  }) => _flowsHeld(context, _line(context, children, end: end));
+
+  static Widget _line(
+    BuildContext context,
+    List<Widget> children, {
+    bool end = false,
+    double keep = 0,
+  }) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: _betweenIn(context),
+    children: [
+      // A group whose buttons may go into a menu has the room the others leave.
+      for (final (i, child) in children.indexed)
+        Flexible(
+          // Not a bare number, which an app may use itself.
+          key: ValueKey(('group', end ? children.length - i : i)),
+          flex: _folds(child) ? 1 : 0,
+          child: BesideGlass(
+            child: keep > 0 && _folds(child)
+                ? LayoutBuilder(
+                    builder: (context, room) => ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          room.maxWidth - keep,
+                          Sizes.of(context).key,
+                        ),
+                      ),
+                      child: child,
+                    ),
+                  )
+                : child,
           ),
-      ],
-    ),
+        ),
+    ],
   );
+
+  // A Mac's search at the bar's end has the room that the buttons before it and the title leave.
+  List<Widget> _macTrailing(BuildContext context) {
+    final all = [...widget.trailing, ?widget.search];
+    if (all.lastOrNull case final GlassToolbarSearch search) {
+      all.removeLast();
+      // Only the groups that can put buttons in a menu give up room for the search.
+      final groups = all.where(_folds).length;
+      return [
+        SearchAtEnd(
+          before: all.isEmpty
+              ? null
+              : (keep) => _line(
+                  context,
+                  all,
+                  end: true,
+                  keep: groups == 0 ? 0 : keep / groups,
+                ),
+          search: search,
+          between: _betweenIn(context),
+          titled: widget.title != null,
+          room: _searchRoom,
+        ),
+      ];
+    }
+    _searchRoom.clear();
+    return all;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3243,9 +3309,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         onMac = macSizesAt(context) ? bar.search : null,
         inMiddle = bar._middleSearch(context),
         trailing = macSizesAt(context)
-            ? [...bar.trailing, ?onMac]
+            ? _macTrailing(context)
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
+        searchAtEnd = title != null && trailing.lastOrNull is SearchAtEnd,
         subtitle = bar.subtitle,
         beyond = SplitBarScope.beyondOf(context),
         toggle = SplitBarScope.toggleOf(context);
@@ -3510,6 +3577,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                               taken: taken,
                               between: _betweenIn(context),
                               folds: trailing.any(_folds),
+                              searchAtEnd: searchAtEnd,
                               field: _searchRoom,
                               first: pad ? 10 : 0,
                               alone: !pad && !desk,
@@ -3551,7 +3619,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                     shown: shown,
                                     child: BesideGlass(
                                       child: _TitleFit(
-                                        folding: _folding,
+                                        // A Mac's search leaves room for the title even beside a menu.
+                                        folding: searchAtEnd ? null : _folding,
                                         least: _TitleRow.least - _TitleRow.gap,
                                         child: middle,
                                       ),
@@ -4194,7 +4263,7 @@ class _TitleFit extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  final _Folding folding;
+  final _Folding? folding;
   final double least;
 
   @override
@@ -4211,12 +4280,12 @@ class _TitleFit extends SingleChildRenderObjectWidget {
 class _RenderTitleFit extends RenderProxyBox {
   _RenderTitleFit(this._folding, this._least);
 
-  _Folding _folding;
-  set folding(_Folding value) {
+  _Folding? _folding;
+  set folding(_Folding? value) {
     if (value == _folding) return;
     if (attached) {
-      _folding.removeListener(markNeedsPaint);
-      value.addListener(markNeedsPaint);
+      _folding?.removeListener(markNeedsPaint);
+      value?.addListener(markNeedsPaint);
     }
     _folding = value;
     markNeedsPaint();
@@ -4232,17 +4301,17 @@ class _RenderTitleFit extends RenderProxyBox {
   // Too little room for the title.
   bool _cut = false;
 
-  bool get _gone => _cut || _folding.any;
+  bool get _gone => _cut || (_folding?.any ?? false);
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _folding.addListener(markNeedsPaint);
+    _folding?.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
-    _folding.removeListener(markNeedsPaint);
+    _folding?.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -4272,6 +4341,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
     this.taken = 0,
     this.between = _between,
     this.folds = true,
+    this.searchAtEnd = false,
     this.field,
     this.first = 0,
     this.alone = true,
@@ -4294,6 +4364,9 @@ class _TitleRow extends MultiChildLayoutDelegate {
 
   // Whether buttons at the end may go into a menu.
   final bool folds;
+
+  // A Mac's search leaves room for the title from where its words start.
+  final bool searchAtEnd;
 
   // How much a search among the buttons at the end takes.
   final SearchRoom? field;
@@ -4329,7 +4402,6 @@ class _TitleRow extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     final rtl = way == TextDirection.rtl,
         search = hasChild(#search) ? _field + beside : 0.0;
-    double start = 0, end = 0;
     Size side(Object id, [double off = 0]) => hasChild(id)
         ? layoutChild(
             id,
@@ -4341,9 +4413,18 @@ class _TitleRow extends MultiChildLayoutDelegate {
     // Buttons at the end that may go into a menu have the room those at the start leave, and the title at least [gap]: they go there where
     // they don't fit, as on iOS, where the title gives way to them. Others are as wide as they want.
     final lead = side(#leading, taken),
+        start = math.max(
+          lead.width == 0
+              ? (taken == 0 ? first : taken)
+              : taken + lead.width + beside,
+          this.from ?? 0,
+        ),
+        after = opens ? beside : gap,
         trail = side(
           #trailing,
-          folds
+          searchAtEnd
+              ? start + (hasChild(#large) ? beside : after)
+              : folds
               ? (lead.width == 0 ? taken : taken + lead.width + between) +
                     (search == 0 ? gap : beside + search)
               : 0,
@@ -4366,14 +4447,8 @@ class _TitleRow extends MultiChildLayoutDelegate {
         ),
       );
     }
-    start = math.max(
-      lead.width == 0
-          ? (taken == 0 ? first : taken)
-          : taken + lead.width + beside,
-      this.from ?? 0,
-    );
-    end = math.max(
-      trail.width == 0 ? 0 : trail.width + (opens ? beside : gap),
+    final end = math.max(
+      trail.width == 0 ? 0 : trail.width + after,
       keep == 0 ? 0 : keep + gap,
     );
     final clear = math.max(
@@ -4478,6 +4553,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
       old.taken != taken ||
       old.between != between ||
       old.folds != folds ||
+      old.searchAtEnd != searchAtEnd ||
       old.field != field ||
       old.first != first ||
       old.alone != alone ||
@@ -4492,6 +4568,7 @@ bool _folds(Widget item) => switch (item) {
   // Its buttons are a bar's own but on a trough.
   GlassToggleGroup(:final children, trackColor: null) => children.length > 1,
   SearchBeside(:final group?) => _folds(group),
+  SearchAtEnd() => true,
   _ => false,
 };
 

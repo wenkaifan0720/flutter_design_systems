@@ -189,7 +189,8 @@ class _Row extends StatelessWidget implements _Bleeds {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  if (facts case final facts?) Text(facts, maxLines: factLines ?? 3, overflow: TextOverflow.ellipsis),
+                  // At the accessibility sizes one line is too few words; an iPhone's Messages has two at every size.
+                  if (facts case final facts?) Text(facts, maxLines: largeText(context) ? math.max(factLines ?? 3, 2) : factLines ?? 3, overflow: TextOverflow.ellipsis),
                   if (under) trailing!,
                 ],
               ),

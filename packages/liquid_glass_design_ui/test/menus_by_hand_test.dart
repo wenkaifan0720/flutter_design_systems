@@ -221,7 +221,8 @@ void main() {
       'from row to row': [37, 24, 24],
       'its second line': 1,
       'Down and Return on the row with a tick': 'false, []',
-      'Return, Up and Return': '[Delete]',
+      // The keys stay at the first row, and Escape closes all of it.
+      'Return, Up and Return': '[Filters]',
       'Right on the row with more': [
         'Filters',
         'Grid',
@@ -230,7 +231,7 @@ void main() {
         'Mail',
         'Messages',
       ],
-      'Escape': ['Filters', 'Grid', 'Share', 'Delete'],
+      'Escape': <String>[],
       'and once more': <String>[],
       'a click': 4,
       // Apple names a red row for a phone and an iPad alone.

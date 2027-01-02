@@ -26,8 +26,9 @@ void main() {
     ),
   );
 
+  // An iPhone's: with a Mac's sizes Page Up and Page Down go to its ends, as keys_by_hand_test has it.
   testSliderKeys(
-    app: app,
+    app: (home) => GlassApp(device: GlassDevice.mobile, home: home),
     slider: (value, onChanged) => GlassSlider(
       value: value,
       max: 100,

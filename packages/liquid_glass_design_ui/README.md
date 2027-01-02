@@ -99,7 +99,8 @@ MaterialApp(
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
 It also has `Glass`, a pane of glass, `GlassGroup`, whose panes flow together, and `GlassUnfold`, a pane that opens out
-of another. It has no icons.
+of another. Use `GlassText` for large words or a clock over a photograph. `GlassSilhouette` makes glass of a symbol,
+a logo or a drawing. Bring your own icons.
 
 ## Documentation
 

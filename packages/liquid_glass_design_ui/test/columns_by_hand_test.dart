@@ -178,7 +178,11 @@ void main() {
       await t.pump(const Duration(milliseconds: 16));
     }
     got['pulled down by 120 at its top, the page gives'] =
-        scrolls['page']!.offset < -20;
+        switch (scrolls['page']!.offset) {
+          < -20 => 'much',
+          < -5 => 'a little',
+          _ => 'nothing',
+        };
     await pad.panZoomEnd(timeStamp: const Duration(milliseconds: 1300));
     await t.pumpAndSettle();
     got['and comes back'] = scrolls['page']!.offset;
@@ -261,7 +265,7 @@ void main() {
       'a wheel over the page moves': 'page',
       'a wheel over the inspector moves': 'inspector',
       'two fingers over the inspector move': 'inspector',
-      'pulled down by 120 at its top, the page gives': true,
+      'pulled down by 120 at its top, the page gives': 'a little',
       'and comes back': 0.0,
       'a wheel at its top': 0.0,
       'a name after a second': 'Share',
@@ -287,7 +291,7 @@ void main() {
       'a wheel over the page moves': 'page',
       'a wheel over the inspector moves': 'inspector',
       'two fingers over the inspector move': 'inspector',
-      'pulled down by 120 at its top, the page gives': true,
+      'pulled down by 120 at its top, the page gives': 'much',
       'and comes back': 0.0,
       'a wheel at its top': 0.0,
       'a name after a second': '',

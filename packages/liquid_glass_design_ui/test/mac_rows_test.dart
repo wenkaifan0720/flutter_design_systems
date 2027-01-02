@@ -8,7 +8,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// A list's rows under a Mac's pointer: one that is carried keeps its size, and one whose context menu is open has a ring where it isn't chosen.
+// A list's rows under a Mac's pointer: one that is carried keeps its size, and one whose context menu is open has a ring.
 void main() {
   SceneBinding.instance;
   const white = Color(0xFFF2F2F7);
@@ -176,13 +176,19 @@ void main() {
         await t.sendKeyEvent(LogicalKeyboardKey.escape);
         await t.pumpAndSettle();
         expect(edges(t, await see(t)), rest);
-        // The menu of the chosen row is for the chosen: no ring.
+        // Round a row that is chosen in the accent it is thinner, with two clear points within it, as AppKit's.
         await (await rightClick(t, 'Cleo')).up();
         await t.pumpAndSettle();
         now = edges(t, await see(t));
-        for (var i = 0; i < 3; i++) {
-          expect(now[i], near(rest[i]));
-        }
+        expect(now[0], near(card));
+        expect(now[1], near(card));
+        final cleo = t.getRect(find.widgetWithText(GlassListRow, 'Cleo')),
+            seen = await see(t);
+        List<int> at(double x) => seen.colour(cleo.centerLeft + Offset(x, 0));
+        expect(at(.5), blue);
+        expect(at(1.5), near(card));
+        expect(at(2.5), near(card));
+        expect(at(3.5), blue);
       }),
     );
   }

@@ -506,42 +506,15 @@ class GlassSlab implements Pane {
   }
 
   /// This glass's device pixels on the page: two axes and an origin.
-  List<double> placed(PageLayer page) {
-    final m = wayUp(owner, page),
-        o = MatrixUtils.transformPoint(m, _rect.topLeft),
-        k = page.dpr / _dpr;
-    final x =
-            MatrixUtils.transformPoint(
-              m,
-              _rect.topLeft + const ui.Offset(1, 0),
-            ) -
-            o,
-        y =
-            MatrixUtils.transformPoint(
-              m,
-              _rect.topLeft + const ui.Offset(0, 1),
-            ) -
-            o;
-    return [
-      x.dx * k,
-      x.dy * k,
-      y.dx * k,
-      y.dy * k,
-      o.dx * page.dpr,
-      o.dy * page.dpr,
-    ];
-  }
+  List<double> placed(PageLayer page) =>
+      placedOn(owner, _rect.topLeft, _dpr, page);
 
   /// Where this glass and [margin] points around it lie on the page, in device pixels.
   ui.Rect _box(double margin, List<double> to) {
-    final box = (ui.Offset.zero & _rect.size * _dpr).inflate(margin * _dpr);
-    final turn = Matrix4.identity()
-      ..setEntry(0, 0, to[0])
-      ..setEntry(1, 0, to[1])
-      ..setEntry(0, 1, to[2])
-      ..setEntry(1, 1, to[3])
-      ..setTranslationRaw(to[4], to[5], 0);
-    return MatrixUtils.transformRect(turn, box);
+    return boxOn(
+      (ui.Offset.zero & _rect.size * _dpr).inflate(margin * _dpr),
+      to,
+    );
   }
 
   // What the bar's shader is given where there is no mark: one far away, with nothing on it.
@@ -616,6 +589,34 @@ class GlassSlab implements Pane {
       s.dispose();
     }
   }
+}
+
+/// Where the device pixels of what [layer] draws at [at], [dpr] to a point, lie on [page]: two axes and an origin.
+List<double> placedOn(Layer layer, ui.Offset at, double dpr, PageLayer page) {
+  final m = wayUp(layer, page),
+      o = MatrixUtils.transformPoint(m, at),
+      k = page.dpr / dpr;
+  final x = MatrixUtils.transformPoint(m, at + const ui.Offset(1, 0)) - o,
+      y = MatrixUtils.transformPoint(m, at + const ui.Offset(0, 1)) - o;
+  return [
+    x.dx * k,
+    x.dy * k,
+    y.dx * k,
+    y.dy * k,
+    o.dx * page.dpr,
+    o.dy * page.dpr,
+  ];
+}
+
+/// Where [box] lies on a page, [to] being as [placedOn] gives it.
+ui.Rect boxOn(ui.Rect box, List<double> to) {
+  final turn = Matrix4.identity()
+    ..setEntry(0, 0, to[0])
+    ..setEntry(1, 0, to[1])
+    ..setEntry(0, 1, to[2])
+    ..setEntry(1, 1, to[3])
+    ..setTranslationRaw(to[4], to[5], 0);
+  return MatrixUtils.transformRect(turn, box);
 }
 
 /// From where [layer] is drawn to where the children of [top], a layer above it, are.

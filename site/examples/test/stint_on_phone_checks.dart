@@ -99,6 +99,7 @@ void main() {
     void test(String what, Future<void> Function(WidgetTester tester) body) =>
         testWidgets('$id: $what', (tester) async {
           debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
           tester.view
             ..physicalSize = const Size(402, 874)
             ..devicePixelRatio = 1;

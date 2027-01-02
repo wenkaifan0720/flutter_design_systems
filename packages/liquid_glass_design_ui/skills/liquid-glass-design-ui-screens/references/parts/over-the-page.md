@@ -6,7 +6,7 @@ Asks a question in the middle of the screen.
 
 `showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
-- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go, with that answer's `GlassAlertAction.value`.
+- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like; the future ends as the alert starts to go, with the chosen answer's `GlassAlertAction.value`, or null where it closed without one.
 - `required String title`: A screen reader hears an alert called by `title`.
 - `String? message`: The text below the title.
 - `Widget? content`: `content` lies under the message, such as a field to type a name in.
@@ -177,7 +177,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 - `DragUpdateCallback? onDragUpdate`: Called as it moves.
 - `DragEndCallback? onDragEnd`: Called as it is let go.
 - `VoidCallback? onDragCompleted`: Called when a target has taken it.
-- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, or given up with Escape, as it sets off back to its place.
 - `required Widget child`: What can be carried off.
 
 ## Its pieces

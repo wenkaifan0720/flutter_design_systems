@@ -113,7 +113,7 @@ class GlassEditMenuItem {
 
 // The motion.
 /// The menu iOS shows at selected text, on glass: a capsule of what can be done with it (Cut, Copy, Paste...) under the selection, or
-/// over it where the keyboard leaves no room, with as many as fit in a phone's width. Its chevron opens all of them as a menu, Cut, Copy
+/// over it where the keyboard leaves no room, with as many as fit in a phone's width or, on a wider screen, in 500 points. Its chevron opens all of them as a menu, Cut, Copy
 /// and Paste in a row of marks at its top. For a field's `contextMenuBuilder`.
 ///
 /// With a Mac's sizes ([GlassDevice]) the menu that a right-click or the keys ask for is a Mac's, at the pointer, as the package's other
@@ -419,6 +419,10 @@ const _title = Tones(
 
 // Under a submenu the open menu draws back, 4 points on each side, and lies 33 lower (Replace... and AutoFill alike).
 const _down = 33.0, _up = 4.8;
+
+// How wide the capsule is at most, as on an iPad (iPadOS 27.2, upright and on its side: 13 entries of 35.5 stand on it, 497.5 wide, and a
+// fourteenth is behind the chevron).
+const _widest = 500.0;
 
 // The way out of the capsule, in seconds from the chevron (fitted frame by frame): the capsule draws in towards its end, as the square of the time over 82 ms (74 points in at 44
 // ms, 132 at 60), and is gone after 72; a drop falls out of its end 40 ms in, 40 wide and 30 high, 18 in from that end under it, and each of its sides goes to the menu's on a
@@ -810,18 +814,23 @@ class _GlassEditMenuState extends State<GlassEditMenu>
                         ignoring: _open,
                         child: ExcludeSemantics(
                           excluding: _open,
-                          child: _capsule(
-                            items,
-                            ink: ink,
-                            dark: dark,
-                            strong: strong,
-                            dense: dense,
-                            moves: moves,
-                            come: come,
-                            fade: flows
-                                ? (1 - tau / .035).clamp(0.0, 1.0)
-                                : (_open ? 1 - open : 1.0),
-                            flows: flows,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: scaler.scale(_widest),
+                            ),
+                            child: _capsule(
+                              items,
+                              ink: ink,
+                              dark: dark,
+                              strong: strong,
+                              dense: dense,
+                              moves: moves,
+                              come: come,
+                              fade: flows
+                                  ? (1 - tau / .035).clamp(0.0, 1.0)
+                                  : (_open ? 1 - open : 1.0),
+                              flows: flows,
+                            ),
                           ),
                         ),
                       ),

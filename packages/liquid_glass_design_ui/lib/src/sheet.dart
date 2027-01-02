@@ -1775,7 +1775,10 @@ class _GlassSheetState extends State<GlassSheet>
     Widget content, {
     required bool shown,
   }) {
-    content = ReturnPresses(child: PageOrder(child: content));
+    content = ReturnPresses(
+      name: widget.semanticLabel,
+      child: PageOrder(child: content),
+    );
     Widget named(Widget sheet) =>
         OpenedPage(name: widget.semanticLabel, holds: !_clear, child: sheet);
     if (heights == null) return named(content);

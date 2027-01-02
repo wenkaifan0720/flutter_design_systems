@@ -22,6 +22,8 @@ All in [glass.md](parts/glass.md).
 
 - `Glass`: One pane, for a control of your own that floats over the page. Takes `kind`, `shape`, `brightness`, `tint`, `touch`, `shown`, `from`, `union` and 2 more.
 - `GlassGroup`: Lets panes near each other flow together. Takes `spacing`, `child`.
+- `GlassText`: Large, bold words or a clock of glass over a picture. Tabular figures in the text `style` keep the digits in place. First `data`, without its name. Takes `textAlign`, `textDirection`, `locale`, `softWrap`, `overflow`, `textScaler`, `maxLines`, `semanticsLabel` and 7 more.
+- `GlassSilhouette`: A symbol, logo or drawing of glass. Change `value` with the drawing to let play flow into pause. Needs `child`. Takes `value`, `kind`, `brightness`, `tint`, `change`, `duration`, `curve`, `legibility` and 1 more.
 - `GlassStyle`: How all glass of an app looks and moves. Takes `optics`, `feel`.
 - `GlassAccent`: The app's own accent, for light and dark. Needs `light`, `dark`, `highContrastLight`, `highContrastDark`.
 - `GlassSettings`: Another style, or no glass at all, for a part of the app. Needs `child`. Takes `tintAmount`, `glass`.
@@ -108,7 +110,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Checkbox group](parts/checkbox-group.md), `GlassCheckbox`: A checkbox group is one question with several answers, any number of which can be chosen. Use it for a short list of answers that can all be in view. Needs `value`, `onChanged`. Takes `tristate`, `label`, `size`, `brightness`.
 - [Radio group](parts/radio-group.md), `GlassRadioGroup`: A radio group is one question with a few answers, one of which can be chosen. Use it for two to five answers people compare before they choose. Needs `groupValue`, `onChanged`, `children`. Takes `label`, `axis`, `size`, `brightness`.
 - [Switch](parts/switch.md), `GlassSwitch`: A switch turns one setting on or off, at once. Use it for a setting that needs no Save button, such as reminders. Needs `value`, `onChanged`. Takes `color`, `brightness`.
-- [Slider](parts/slider.md), `GlassSlider`: A slider sets a value by moving a handle along a track. Use it for a value people judge by its effect, such as sound or brightness. Needs `value`, `onChanged`. Takes `onChangeStart`, `onChangeEnd`, `min`, `max`, `step`, `ticks`, `neutralValue`, `showThumb` and 4 more.
+- [Slider](parts/slider.md), `GlassSlider`: A slider sets a value by moving a handle along a track. Use it for a value people judge by its effect, such as sound or brightness. Needs `value`, `onChanged`. Takes `onChangeStart`, `onChangeEnd`, `min`, `max`, `minIcon`, `maxIcon`, `step`, `altStep` and 7 more.
 - [Range slider](parts/range-slider.md), `GlassRangeSlider`: A range slider sets a lowest and a highest value on one track. Use it for a filter with two ends, such as a price range. Needs `values`, `onChanged`. Takes `onChangeStart`, `onChangeEnd`, `min`, `max`, `minGap`, `step`, `ticks`, `color` and 5 more.
 - [Segmented control](parts/segmented-control.md), `GlassSegmentedControl`: A segmented control is a row of short options, one of which is always on. Use it for two to five options that take effect at once, such as day, week or month. Needs `value`, `onChanged`, `children`. Takes `color`, `trackColor`, `brightness`, `tabs`, `disabledChildren`, `tooltips`, `menus`.
 - [Chips](parts/chips.md), `GlassChip`: Chips are small labels that each turn a filter on or off. Use them above a list, for a few filters people switch often. Needs `label`, `selected`, `onSelected`. Takes `icon`, `tint`, `color`, `brightness`.

@@ -257,7 +257,16 @@ abstract final class GlassPrograms {
     final alone = _lost.isEmpty;
     _lost.add(program);
     if (!alone) return;
-    if (_wait == _soonest) {
+    if (_wait == _soonest) _report(error, stack);
+    Timer(_wait, () {
+      final lost = [..._lost];
+      _lost.clear();
+      unawaited(bring(lost));
+    });
+    _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
+  }
+
+  static void _report(Object error, StackTrace stack) =>
       FlutterError.reportError(
         FlutterErrorDetails(
           exception: error,
@@ -271,14 +280,6 @@ abstract final class GlassPrograms {
           ],
         ),
       );
-    }
-    Timer(_wait, () {
-      final lost = [..._lost];
-      _lost.clear();
-      unawaited(bring(lost));
-    });
-    _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
-  }
 
   /// What a host draws under its page, to have it compiled.
   static final trial = Trial();
@@ -419,6 +420,56 @@ abstract final class GlassPrograms {
       image.dispose();
       page.dispose();
     }
+  }
+}
+
+/// The programs of glass in any shape, such as [GlassText]: they are loaded when the first of it is built, and never in an app without.
+abstract final class ShapePrograms {
+  static ui.FragmentProgram? _glass, _join;
+  static Future<void>? _coming;
+  static var _isLost = false;
+  static var _wait = GlassPrograms._soonest;
+
+  /// The glass, or null until it is there.
+  static ui.FragmentProgram? get glass => _glass;
+
+  /// What puts two pictures of shapes together; see silhouette.dart.
+  static ui.FragmentProgram? get join => _join;
+
+  /// Whether they are there.
+  static bool get has => _glass != null && _join != null;
+
+  /// Whether they are on their way, for the first time.
+  static bool get isComing => _coming != null && !has && !_isLost;
+
+  /// Asks for them if they aren't there. [GlassPrograms.news] tells once they have come.
+  static void want() {
+    if (!GlassPrograms.plain) unawaited(load());
+  }
+
+  /// Loads them, once. A failure is reported as Flutter reports errors, once, and they are asked for again until they come.
+  static Future<void> load() => _coming ??= _load();
+
+  static Future<void> _load() async {
+    Future<ui.FragmentProgram> bring(String name) async {
+      final asset = '${GlassPrograms.folder}/$name.frag';
+      // See GlassPrograms._load.
+      if (kIsWeb) await rootBundle.load(asset);
+      return ui.FragmentProgram.fromAsset(asset);
+    }
+
+    try {
+      _join = await bring('shape_join');
+      _glass = await bring('silhouette');
+    } catch (error, stack) {
+      if (!_isLost) GlassPrograms._report(error, stack);
+      _isLost = true;
+      Timer(_wait, () => _coming = _load());
+      _wait = _wait * 2 < GlassPrograms._latest
+          ? _wait * 2
+          : GlassPrograms._latest;
+    }
+    GlassPrograms._news.tell();
   }
 }
 
