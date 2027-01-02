@@ -7,6 +7,8 @@
 - **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
   the page's words, and a tap on them does nothing. Upright the one for the most is on top.
 - **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
+- **A `GlassTabBar.strip` shows the badge of a tab**, as an iPad's: a `GlassBadge` round the tab's `icon` stands at the end of its name there, and a screen reader
+  says it after the name. The strip left it out with the icon, so that nobody saw or heard how many there were. No tab gets wider for it.
 - **Changed: with a Mac's sizes Return gives an alert's suggested answer**, wherever the keyboard is in it. Return chooses the answer marked
   `isDefaultAction` even when it is red. `GlassConfirmationDialog` used to ignore that mark. If you set both `isDestructiveAction` and
   `isDefaultAction` on Delete, remove `isDefaultAction` to keep Return from deleting. With no mark, the first answer that is neither red nor

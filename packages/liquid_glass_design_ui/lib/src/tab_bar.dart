@@ -31,6 +31,7 @@ import 'keyboard_ride.dart';
 import 'large_sign.dart';
 import 'laws.dart';
 import 'line.dart';
+import 'lists.dart' show BadgeAlone, GlassBadge;
 import 'lens.dart' show LensFeel, LensMotion, LensPane, LensPlaces, LensRoom;
 import 'motion.dart';
 import 'presence.dart';
@@ -53,6 +54,8 @@ class GlassTab {
   final String label;
 
   /// Shown above the [label] in a bar along the bottom and on a rail; a strip leaves it out.
+  ///
+  /// Of an icon in a [GlassBadge] a strip shows the badge, at the end of the [label], as an iPad's does. It has to be the outermost widget here.
   ///
   /// An iPhone's tab bar shows a symbol in its filled form where it has one, as a sun, a check in a circle or a clock filled in: give that
   /// form here.
@@ -638,15 +641,15 @@ class GlassTabBar extends StatelessWidget {
     GlassTab tab,
     bool chosen,
     Color ink,
-    double name,
-  ) {
+    double name, {
+    bool whole = true,
+  }) {
     if (_strip) {
-      return Center(
+      final desk = macSizesAt(context), side = desk ? 14.0 : 16.0;
+      final words = Center(
         widthFactor: 1,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: macSizesAt(context) ? 14 : 16,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: side),
           // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that. A
           // name that is cut off is so in either weight.
           child: CutWords(
@@ -703,6 +706,30 @@ class GlassTabBar extends StatelessWidget {
             ),
           ),
         ),
+      );
+      final badge = tab.icon;
+      if (badge is! GlassBadge) return words;
+      // Apple's: it starts half a point after the name and 2 under the top of the glass, which is 4 over the tab's, and makes no tab wider.
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          words,
+          PositionedDirectional(
+            end: side - .5,
+            top: -2,
+            child: FractionalTranslation(
+              translation: Offset(
+                Directionality.of(context) == TextDirection.rtl ? -1 : 1,
+                0,
+              ),
+              child: BadgeAlone(
+                badge: badge,
+                scale: (desk ? 15 / 18.33 : 1) * name / Sizes.of(context).body,
+                whole: whole,
+              ),
+            ),
+          ),
+        ],
       );
     }
     final icon = tab.icon;
@@ -826,13 +853,19 @@ class GlassTabBar extends StatelessWidget {
                             ink,
                             mark,
                           );
-                      Widget item(BuildContext context, int i, bool chosen) {
+                      Widget item(
+                        BuildContext context,
+                        int i,
+                        bool chosen, {
+                        bool whole = true,
+                      }) {
                         final tab = _tab(
                           context,
                           list[i],
                           chosen,
                           chosen ? accent : ink,
                           name,
+                          whole: whole,
                         );
                         // An iPad's strip has none: its names grow.
                         return _strip
@@ -928,7 +961,12 @@ class GlassTabBar extends StatelessWidget {
                               : _Share(
                                   share: share(i),
                                   ahead: ahead(i),
-                                  child: item(context, i, chosen),
+                                  child: item(
+                                    context,
+                                    i,
+                                    chosen,
+                                    whole: share(i) >= 1,
+                                  ),
                                 ),
                         ),
                       );

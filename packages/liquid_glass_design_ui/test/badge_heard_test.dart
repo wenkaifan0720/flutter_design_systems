@@ -51,6 +51,10 @@ void main() {
       height: 500,
       child: GlassTabBar.rail(tabs: tabs, index: 1, onChanged: (_) {}),
     ),
+    'a tab of a strip': () =>
+        GlassTabBar.strip(tabs: tabs, index: 1, onChanged: (_) {}),
+    'the chosen tab of a strip': () =>
+        GlassTabBar.strip(tabs: tabs, index: 0, onChanged: (_) {}),
     'a place of a sidebar': () => SizedBox(
       width: 280,
       height: 600,

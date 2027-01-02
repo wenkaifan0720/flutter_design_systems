@@ -7072,19 +7072,21 @@ class GlassBadge extends StatelessWidget {
   /// What it marks.
   final Widget child;
 
+  String? _words(BuildContext context) => _dot
+      ? null
+      : switch (count) {
+          _ when label != null => label!,
+          null || 0 => null,
+          final count => RawWidgetsLocalizations.of(
+            context,
+          ).formatDecimal(count),
+        };
+
   @override
   Widget build(BuildContext context) {
     // In the row of a bar's ··· menu the icon stands alone, as on iOS.
     if (BadgesOff.on(context)) return child;
-    final words = _dot
-        ? null
-        : switch (count) {
-            _ when label != null => label!,
-            null || 0 => null,
-            final count => RawWidgetsLocalizations.of(
-              context,
-            ).formatDecimal(count),
-          };
+    final words = _words(context);
     // Without a badge the child stays where it is in the tree: a button keeps its focus, and a press goes on, as a count comes or goes.
     final shows = _dot || words != null;
     // Apple's capsules: 18.33 high, the words 5 in from each end, never narrower than high. A tab's (icon) starts 1.67 before its symbol's
@@ -7327,6 +7329,41 @@ class _BadgeDot extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What [badge] shows without what it marks, [scale] times as large as on an iPhone: at the end of a tab's name in a strip, which leaves out
+/// its icon. Within a [NameFirst] it is heard after the name. It lies over the lens while it is [whole], not while its tab comes or goes with a page.
+@internal
+class BadgeAlone extends StatelessWidget {
+  /// Shows [badge] alone.
+  const BadgeAlone({
+    super.key,
+    required this.badge,
+    this.scale = 1,
+    this.whole = true,
+  });
+
+  /// The badge.
+  final GlassBadge badge;
+
+  /// How large it is.
+  final double scale;
+
+  /// Whether all of its tab is there.
+  final bool whole;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = badge._words(context);
+    if (!badge._dot && words == null) return const SizedBox.shrink();
+    final shown = words == null
+        ? _BadgeDot(scale: scale, brightness: badge.brightness)
+        : _BadgePill(words: words, scale: scale, brightness: badge.brightness);
+    return BadgeSaid(
+      words: badge.semanticLabel ?? words,
+      child: whole ? OverLens(child: shown) : shown,
+    );
+  }
 }
 
 class _BadgePill extends StatelessWidget {
