@@ -1,9 +1,13 @@
 #!/bin/bash
-# Builds an app that runs ui_core's Mac part for real (see main.dart), and runs it on the Mac this is on. For GitHub's: it opens windows
-# and menus of its own, and another app over them.
+# Builds an app that runs ui_core's Mac part for real (see main.dart), and runs it. Only on GitHub's Macs: it opens windows and menus,
+# another app over them, and presses keys.
 #
 #   tool/mac_app/run.sh <an empty folder for the app and its log> [<the ui_core to run>]
 set -euo pipefail
+if [ "${GITHUB_ACTIONS:-}" != true ]; then
+  echo "This opens windows and presses keys, which somebody at this Mac would get. It only runs on GitHub: start the workflow mac-app." >&2
+  exit 1
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 to=$1
 core=$(cd "${2:-$here/../../packages/ui_core}" && pwd)

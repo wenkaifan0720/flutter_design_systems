@@ -51,7 +51,9 @@ class MainFlutterWindow: NSWindow {
       return [
         "isActive": NSApp.isActive, "key": NSApp.keyWindow?.title ?? "none",
         "responder": NSApp.keyWindow?.firstResponder.map { String(describing: type(of: $0)) } ?? "none",
+        "typed": typed(),
       ]
+    case "watch": watch(milliseconds: with as! Int)
     case "menu": open(milliseconds: with as! Int)
     case "panel":
       let panel = NSOpenPanel()
@@ -72,10 +74,40 @@ class MainFlutterWindow: NSWindow {
     return nil
   }
 
-  // What the app answers to the question of what has the keyboard.
+  // What the app was given as the answer to the question of what has the keyboard, and what its window says by itself, which is the answer
+  // as long as the app has none.
   private func focused() -> [String: String] {
-    guard let on = NSApp.accessibilityFocusedUIElement as AnyObject? else { return [:] }
-    return told(on)
+    let own = NSApp.keyWindow?.accessibilityFocusedUIElement ?? NSApp.mainWindow?.accessibilityFocusedUIElement
+    let given = NSApp.accessibilityApplicationFocusedUIElement()
+    guard let on = (given ?? own) as AnyObject? else { return [:] }
+    var it = told(on)
+    it["isGiven"] = given == nil ? "no" : "yes"
+    it["the window says"] = own.map { brief($0 as AnyObject) } ?? "nothing"
+    return it
+  }
+
+  private func brief(_ one: AnyObject) -> String {
+    let it = told(one)
+    return "\(it["class"] ?? "") \(it["label"] ?? it["value"] ?? "")"
+  }
+
+  // The field that what is typed goes into, for AppKit.
+  private func typed() -> String {
+    guard let editor = firstResponder as? NSTextView, let field = editor.delegate as? NSControl, let cell = field.cell
+    else { return "none" }
+    return brief(cell)
+  }
+
+  // Writes down what the app answers while something else has the loop.
+  private func watch(milliseconds: Int) {
+    let end = Date().addingTimeInterval(Double(milliseconds) / 1000)
+    let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] timer in
+      guard let self, Date() < end else { return timer.invalidate() }
+      let mode = RunLoop.current.currentMode?.rawValue ?? "none"
+      let bar = NSApp.mainMenu?.highlightedItem?.title ?? "none"
+      note("  \(mode), in the menu bar \(bar), active \(NSApp.isActive), the app answers \(self.focused())")
+    }
+    RunLoop.main.add(timer, forMode: .common)
   }
 
   private func told(_ one: AnyObject) -> [String: String] {
