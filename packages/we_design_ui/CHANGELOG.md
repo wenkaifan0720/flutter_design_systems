@@ -5,10 +5,20 @@
 - `WeDevice` says which device the components are made for: `desktop`, with fields and rows 44 high, buttons 40 and text of 15, or `mobile` for a phone and a tablet.
   Set `device` on `WeApp`, on a `WeHost` or in `WeThemeData`. `WeDevice.adaptive(context)` asks the device.
   Without it nothing changes.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `WeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
   phone a button above the page opens the list.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `WeStepProgress` and `WeTimeline` after the name, such as "Payment, done". It read the
+  name alone.
+
+## 1.5.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -16,8 +26,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `WeStepProgress` and `WeTimeline` after the name, such as "Payment, done". It read the
-  name alone.
 - A `WeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it showed
   the new ones.
 - On a phone held sideways a `WeNavigationRail` and the side of a `WeScaffold` keep clear of the notch. It lay over

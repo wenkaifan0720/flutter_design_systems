@@ -2,10 +2,19 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `PixelContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `PixelMeter` after the name, such as "Storage, 70%". It read the name alone.
+
+## 5.12.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -15,7 +24,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `PixelMeter` after the name, such as "Storage, 70%". It read the name alone.
 - A row that is lifted out of a `PixelReorderableList` leaves the dots under it in the list. They went along below its
   frame.
 - Menus, selects, pop-ups, calendars, tooltips and the dots behind a dialog open in even steps. Two steps came at once

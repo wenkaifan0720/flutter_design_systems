@@ -6,14 +6,8 @@
   Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
 - `RawDensity` comes with the package, for the `density` of a theme.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `OneContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
   phone a button above the page opens the list.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -21,6 +15,20 @@
   gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
   name alone.
+
+## 1.5.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A `OneTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On a phone held sideways a `OneNavigationRail` keeps clear of the notch, which lay over its icons, and the side of a

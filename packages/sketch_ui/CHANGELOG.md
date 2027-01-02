@@ -6,10 +6,20 @@
   `mobile`, for a phone and a tablet, buttons are 44 high and fields 48. Set `device` on `SketchApp`, on a
   `SketchHost` or in `SketchThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room
   of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `SketchContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
+
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `SketchSparkline` and `SketchMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -17,8 +27,6 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `SketchSparkline` and `SketchMeter` after the name, such as "Storage, 70%". It read the
-  name alone.
 - A `SketchBadge` with one figure is round in large text. It was higher than wide.
 - The count of a tab or a segment keeps its distance from the words in large text. It touched them.
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
