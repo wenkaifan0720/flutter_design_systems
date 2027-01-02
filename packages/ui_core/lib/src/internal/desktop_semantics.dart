@@ -209,7 +209,15 @@ class _Heard {
     _focus = focus;
     _focusPage = page;
     final mac = _mac;
-    if (mac == null || _first) return;
+    if (mac == null) return;
+    if (_first) {
+      // VoiceOver looks for it itself as it begins, and the system knows it, as
+      // long as the app was never told.
+      if (MacReader.system?.hasAnswered ?? false) {
+        mac.keyboardAt(focus, isHeard: false);
+      }
+      return;
+    }
     final name = _opening[page];
     if (name != null && _opens(page!) && focus != name && focus != page) {
       if (isNewHere) return mac.keyboardAt(focus, isHeard: false);

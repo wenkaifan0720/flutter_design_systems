@@ -1620,14 +1620,28 @@ void main() {
       expect(mac.said, isNull);
       await _rest(tester, 1000);
       expect(mac.said, isNull);
-      // And again as they come back.
+      // And again as they come back, before the keyboard moves. VoiceOver looks
+      // for that itself as it begins.
+      mac.take();
       final again = tester.ensureSemantics();
       await _rest(tester);
+      expect(mac.answered, 'Save');
+      expect(mac.take(), isEmpty);
       await tab(tester);
       expect(mac.answered, 'Send');
       again.dispose();
       await tester.pump();
     }, hasReader: false);
+
+    // The system has no answer of its own then.
+    test('in a window that opens once another one has said it', (tester) async {
+      mac.hasAnswered = true;
+      await tester.pumpWidget(
+        page([_field('Title'), _field('City', autofocus: true)]),
+      );
+      await _rest(tester);
+      expect(mac.answered, 'City');
+    });
 
     // Dart begins anew, and the app still says what it was told before.
     test('and nothing of before a hot restart', (tester) async {
