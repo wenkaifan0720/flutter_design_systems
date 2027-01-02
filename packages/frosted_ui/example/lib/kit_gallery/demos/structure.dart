@@ -79,6 +79,7 @@ Widget kitStructureDemo(Brightness brightness) => kitScreen(
       children: [kitSpecimenNudge(), kitSpecimenNudgeOk()],
     ),
     kitSection('A standing notice', children: [kitSpecimenBanner()]),
+    kitSection('On this page', children: [kitSpecimenContents()]),
   ],
 );
 
@@ -454,4 +455,53 @@ Widget kitSpecimenBanner() => const FrostedBanner(
     'New purchases and cash withdrawals are declined. Autopay, refunds '
     'and payments still go through.',
   ),
+);
+
+const _guide = [
+  (
+    'Your card',
+    'It works the moment you add it to your phone. The plastic one comes within a week.',
+  ),
+  (
+    'Move money',
+    'Between your own accounts it is there at once; to another bank it takes until the evening.',
+  ),
+  (
+    'Goals',
+    'Put something aside each time you are paid. You can take it back whenever you need it.',
+  ),
+  (
+    'If a card is lost',
+    'Freeze it in the app. Autopay goes on, and nobody can buy anything with it.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+Widget kitSpecimenContents() => Builder(
+  builder: (context) {
+    final t = context.frostedTheme.textTheme;
+    return SizedBox(
+      height: 300,
+      child: FrostedContents(
+        maxPageWidth: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              for (final (title, text) in _guide) ...[
+                RawContentsHeading(
+                  label: title,
+                  child: Text(title, style: t.titleMedium),
+                ),
+                Text(text, style: t.bodyMedium),
+                const SizedBox(height: 40),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  },
 );

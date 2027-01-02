@@ -2319,6 +2319,27 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       ..addListener(_seeRows);
     _along.addListener(_slid);
     model.orders.addListener(_ordered);
+    _watched.addListener(_look);
+  }
+
+  // The cells that are there, and what their states come from. They have one
+  // listener together: with one each, every cell that is scrolled away would
+  // have to be found among all the others.
+  final _cells = <_CellState<R>>{};
+  late final _watched = Listenable.merge([
+    _hovered,
+    movingId,
+    _under,
+    _narrow,
+    model.orders,
+    _keyboard,
+    _chosen,
+  ]);
+
+  void _look() {
+    for (final cell in _cells) {
+      cell._look();
+    }
   }
 
   @override
@@ -2356,6 +2377,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     _hold?.cancel();
     _stopDrawing();
     model.orders.removeListener(_ordered);
+    _watched.removeListener(_look);
     _down.dispose();
     _along.dispose();
     for (final node in _headings.values) {
@@ -4278,16 +4300,6 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
     return range != null && range.row == widget.index && _isAt(range.column);
   }
 
-  late final _watched = Listenable.merge([
-    widget.grid._hovered,
-    widget.grid.movingId,
-    widget.grid._under,
-    widget.grid._narrow,
-    widget.grid.model.orders,
-    widget.grid._keyboard,
-    widget.grid._chosen,
-  ]);
-
   void _look() {
     final now = _now, current = _isCurrent;
     if (setEquals(now, _states) &&
@@ -4304,7 +4316,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
   @override
   void initState() {
     super.initState();
-    _watched.addListener(_look);
+    widget.grid._cells.add(this);
   }
 
   @override
@@ -4316,7 +4328,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
 
   @override
   void dispose() {
-    _watched.removeListener(_look);
+    widget.grid._cells.remove(this);
     super.dispose();
   }
 

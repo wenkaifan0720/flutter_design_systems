@@ -15,6 +15,10 @@
   to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
   `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
   `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- **`Fluent2TableView` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. With `Fluent2Device.windows` it has Windows' colours and lines. It needs
+  ui_core 3.29.0. A `Fluent2DataGrid` is still the one for some dozens of rows.
+- `Fluent2ColorPicker.showRgb` adds fields for red, green and blue, and for the opacity with `showAlpha`.
 
 ### Changed
 
@@ -34,6 +38,10 @@
   "Payment, done". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The bar and the footer of a `Fluent2Scaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text, and such a body is as wide as the window,
+  where it ended at 1120.
+- The hex field of a `Fluent2ColorPicker` shows the colour again when somebody leaves it with a text that is no colour.
 
 ## 5.15.0
 
@@ -75,6 +83,7 @@
   that is on is filled with the accent color.
 - A button or toggle in a toolbar that shows only its icon has its label in a tooltip.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- The buttons of a `Fluent2TitleBar` are in plainer words, in all languages: "Restore", which was "Restore down".
 - On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
   selected item in place of bold text. In the phone's design its rows are 48 tall.
 - On Windows a password shows while you hold the button of a `Fluent2PasswordField`, or Alt+F8, and hides again as you let

@@ -78,7 +78,7 @@ CarbonApp(
 )
 ```
 
-For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. With `CarbonDevice.adaptive(context)` a narrow window on a computer keeps a computer's sizes, and a phone's browser is a phone. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `CarbonDensity.comfortable`, sets the sizes whatever the device is. With `CarbonDevice.adaptive(context)` a narrow window on a computer keeps a computer's sizes, and a phone's browser is a phone. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

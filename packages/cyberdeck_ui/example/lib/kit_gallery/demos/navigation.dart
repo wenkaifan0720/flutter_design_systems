@@ -9,7 +9,7 @@ import '../kit.dart';
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Navigation',
-  sections: const [_Navigation()],
+  sections: const [_Navigation(), _Contents()],
 );
 
 class _Navigation extends StatefulWidget {
@@ -109,4 +109,57 @@ class _NavigationState extends State<_Navigation> {
       ),
     ],
   );
+}
+
+const _guide = [
+  (
+    'Link up',
+    'Hold the deck near the port until the light stays on. The first time takes a minute.',
+  ),
+  (
+    'Load a program',
+    'Six fit in memory. Anything else is on the shelf and comes up when you ask for it.',
+  ),
+  (
+    'Trace',
+    'It counts down from the moment a guard sees you. At zero the link is cut.',
+  ),
+  ('Jack out', 'Save first. What is not saved stays in the other system.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CyberdeckTheme.of(context).textTheme;
+    return KitSection(
+      title: 'On this page',
+      children: [
+        SizedBox(
+          height: 300,
+          child: CyberdeckContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.heading),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -25,6 +25,8 @@
   and a screen reader; `RawFilterRows.chips` is the same in one line. You only draw them.
 - **`RawValueSemantics` tells a screen reader what a chart, a ring or another widget of your own is called and what it shows**, such as
   "Storage, 70%". Use it where you would use a `Semantics` with a `value`: on a Mac, Flutter leaves out the value of what is no control.
+- `RawScheduleSizes.scrollBar` is the width of a scroll bar that stands beside the hours of a `RawSchedule` and not over them, as on old
+  desktops: the heads of the days end where the days do.
 - `RawTypeToFind.inMenu` and `RawTypedLetters.inMenu` say that the rows of your own design are a menu's, for the letters on a Mac. `RawPopover` and
   `RawSelect` do it by themselves.
 
@@ -36,9 +38,13 @@
   list the same letter goes on to the next row after a pause, as before, and not while it is typed quickly. In a `RawTree` the right arrow does
   nothing on an open node; it went to its first row.
 - An item dragged to the end of a list on a Mac scrolls it as a Mac does: from 22 points before the end on, slowly at first and then faster.
+- **Labels are laid out once, not twice.** `RawCapCenter` laid a text out a second time to find its capital letters. In a data grid whose cells
+  have it, that was a seventh of the work of fast scrolling.
+- A `RawDataGrid` has less to do for each row that scrolls by: about a tenth of the time of a frame when a screen of rows goes by at once.
 
 ### Fixed
 
+- The bar of colours in a `RawColorPicker` turns when the app changes its reading direction while the picker is open.
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - A `RawListRow` in another keeps its control in its own room, so that a row has one at each end.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
@@ -167,6 +173,8 @@ languages.
 
 **For a screen reader**
 
+- On a Mac it goes on hearing your app after a menu, a select or a popover has faded out. After the first one it heard nothing new anywhere in
+  the app.
 - On a Mac, Windows and Linux it hears toasts, live regions and alerts, which Flutter doesn't pass on there. If your app announces the same
   text itself, take that out, or it is heard twice.
 - It hears the name of a dialog, a sheet or a popover as it opens, the option that Enter takes while one types, and the error of a field on

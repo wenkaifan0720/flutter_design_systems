@@ -19,10 +19,12 @@ import 'button/button.dart';
 import 'date/date_picker.dart';
 import 'dialog/dialog.dart';
 import 'dropdown/dropdown.dart';
+import 'field/field.dart';
 import 'input/field_core.dart';
 import 'input/input.dart';
 import 'pressable/pressable.dart';
 import 'raised.dart';
+import 'spin_button/spin_button.dart';
 import 'tag/tag.dart';
 
 import '../styled.dart';
@@ -1768,6 +1770,8 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
 /// ```dart
 /// Fluent2ColorPicker(controller: brand)
 /// ```
+///
+/// With [showRgb] also by the numbers of red, green and blue, as on Windows.
 class Fluent2ColorPicker extends StatelessWidget {
   /// A colour picker with [controller].
   const Fluent2ColorPicker({
@@ -1775,6 +1779,7 @@ class Fluent2ColorPicker extends StatelessWidget {
     super.key,
     required this.controller,
     this.showAlpha = false,
+    this.showRgb = false,
   });
 
   /// The selected colour. Dispose it yourself.
@@ -1782,6 +1787,10 @@ class Fluent2ColorPicker extends StatelessWidget {
 
   /// Whether the opacity can be chosen too.
   final bool showAlpha;
+
+  /// Whether red, green and blue have fields too, from 0 to 255. With
+  /// [showAlpha] the opacity has one, in percent.
+  final bool showRgb;
 
   /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   ///
@@ -1906,6 +1915,12 @@ class Fluent2ColorPicker extends StatelessWidget {
               ],
             ),
           ),
+          if (showRgb)
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) =>
+                  _ChannelFields(controller: controller, showAlpha: showAlpha),
+            ),
         ],
       ),
     );
@@ -1919,8 +1934,110 @@ class Fluent2ColorPicker extends StatelessWidget {
     );
     properties
       ..add(DiagnosticsProperty<RawColorController>('controller', controller))
-      ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'));
+      ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'))
+      ..add(FlagProperty('showRgb', value: showRgb, ifTrue: 'showRgb'));
   }
+}
+
+/// Red, green and blue as numbers: side by side with their names above
+/// them, or below each other on Windows and where there is no room.
+class _ChannelFields extends StatelessWidget {
+  const _ChannelFields({required this.controller, required this.showAlpha});
+
+  final RawColorController controller;
+  final bool showAlpha;
+
+  // The least widths of a field, with "100%" and its buttons, and of a name.
+  static const double _least = 88, _leastName = 80;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final t = context.fluent2Theme;
+      final texts = Fluent2Localizations.of(context);
+      final shared = RawWidgetsLocalizations.of(context);
+      final color = controller.color;
+      final onWindows = fluent2OnWindows(t);
+      final scale = MediaQuery.textScalerOf(context).scale(_least) / _least;
+      final isRow =
+          !onWindows &&
+          !Fluent2Layout.padded(context) &&
+          constraints.maxWidth >=
+              (showAlpha ? 4 : 3) * (_least * scale + t.spacing.s);
+      final width = onWindows ? 120.0 : _least;
+      final room =
+          constraints.maxWidth -
+          width * scale -
+          // Under a finger the two buttons stand side by side.
+          (Fluent2Layout.padded(context) ? 72 : 0) -
+          t.spacing.s;
+      final isBeside = !isRow && room >= _leastName * scale;
+
+      Widget channel(
+        String name,
+        double part,
+        Color Function(double part) withPart, {
+        bool isPercent = false,
+      }) {
+        final max = isPercent ? 100 : 255;
+        final field = Fluent2SpinButton(
+          semanticLabel: isBeside ? name : null,
+          value: (part * max).round(),
+          min: 0,
+          max: max,
+          format: isPercent
+              ? (value) => shared.formatPercent(value / 100)
+              : null,
+          width: isBeside ? width : double.infinity,
+          onChanged: (value) => controller.color = withPart(value / max),
+        );
+        if (!isBeside) return Fluent2FormField(labelText: name, child: field);
+        final label = Expanded(
+          child: ExcludeSemantics(
+            child: Text(name, style: t.body1.c(t.colors.neutralForeground1)),
+          ),
+        );
+        return Row(
+          spacing: t.spacing.s,
+          children: onWindows ? [field, label] : [label, field],
+        );
+      }
+
+      final channels = [
+        channel(texts.red, color.r, (red) => color.withValues(red: red)),
+        channel(
+          texts.green,
+          color.g,
+          (green) => color.withValues(green: green),
+        ),
+        channel(texts.blue, color.b, (blue) => color.withValues(blue: blue)),
+        if (showAlpha)
+          channel(
+            shared.colorChannelLabel(RawColorChannel.alpha),
+            color.a,
+            (alpha) => color.withValues(alpha: alpha),
+            isPercent: true,
+          ),
+      ];
+      return isRow
+          ? Row(
+              spacing: t.spacing.s,
+              children: [for (final it in channels) Expanded(child: it)],
+            )
+          : Padding(
+              // On Windows 12 above each, the first too.
+              padding: EdgeInsets.only(
+                top: onWindows ? t.spacing.m - t.spacing.s : 0,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: onWindows ? t.spacing.m : t.spacing.s,
+                children: channels,
+              ),
+            );
+    },
+  );
 }
 
 class _HexField extends StatefulWidget {
@@ -1934,7 +2051,12 @@ class _HexField extends StatefulWidget {
 
 class _HexFieldState extends State<_HexField> {
   late final _text = TextEditingController(text: widget.controller.hex);
-  final _focus = FocusNode(debugLabel: 'hex');
+  late final _focus = FocusNode(debugLabel: 'hex')..addListener(_onFocus);
+
+  // What was typed may be no colour, or a short form of one.
+  void _onFocus() {
+    if (!_focus.hasFocus) _text.text = widget.controller.hex;
+  }
 
   @override
   void didUpdateWidget(_HexField old) {

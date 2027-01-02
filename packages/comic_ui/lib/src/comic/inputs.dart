@@ -1180,7 +1180,10 @@ class _ComicMultiSelectState<T extends Object>
                 // Under tags the row is its target, and the rim at its foot.
                 height: widget.values.isEmpty
                     ? _frameHeight(context, style)
-                    : comicTargetOf(context) + rim,
+                    : math.min(
+                        comicTargetOf(context) + rim,
+                        _frameHeight(context, style),
+                      ),
               ),
             ),
           ),

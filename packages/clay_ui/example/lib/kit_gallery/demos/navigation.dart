@@ -53,6 +53,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
           'which step (balls on a groove) and which slide (dots).',
       children: [_Wayfinding()],
     ),
+    _Contents(),
     KitSection(
       title: 'A menu bar and commands',
       note:
@@ -336,4 +337,60 @@ class _Commands extends StatelessWidget {
       ),
     ],
   );
+}
+
+const _guide = [
+  (
+    'Start small',
+    'Two minutes a day is enough for the first week. A habit that is easy to begin is easy to keep.',
+  ),
+  (
+    'Choose a time',
+    'Put it after something that you do anyway, such as coffee or brushing your teeth.',
+  ),
+  (
+    'A day is missed',
+    'That happens. One day changes nothing; go on with the next.',
+  ),
+  (
+    'Look back',
+    'At the end of a month, keep what does you good and drop the rest.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.clayTheme.textTheme;
+    return KitSection(
+      title: 'On this page',
+      children: [
+        SizedBox(
+          height: 300,
+          child: ClayContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.title),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

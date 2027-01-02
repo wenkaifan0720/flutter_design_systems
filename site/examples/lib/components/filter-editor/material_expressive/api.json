@@ -1,3 +1,11 @@
 {
-  "gap": "only Ant Design, Carbon, Fluent, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off."
+  "widget": "ExpressiveFilterEditor",
+  "parameters": [
+    "fields",
+    "filter",
+    "onChanged",
+    "currentDate",
+    "words",
+    "semanticLabel"
+  ]
 }

@@ -39,6 +39,7 @@ export 'lacquer/actions.dart';
 export 'lacquer/app.dart';
 export 'lacquer/button.dart' hide LacquerLabel;
 export 'lacquer/charts.dart' hide lacquerSeriesColor;
+export 'lacquer/contents.dart';
 export 'lacquer/stat_message.dart';
 export 'lacquer/data_views.dart';
 export 'lacquer/choices.dart'

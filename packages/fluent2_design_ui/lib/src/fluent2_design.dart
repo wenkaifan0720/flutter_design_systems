@@ -107,6 +107,7 @@ export 'fluent2_design/components/swap/swap.dart';
 export 'fluent2_design/components/swipe/swipe.dart';
 export 'fluent2_design/components/switch/switch.dart';
 export 'fluent2_design/components/table/table.dart';
+export 'fluent2_design/components/table_view.dart';
 export 'fluent2_design/components/tabs/tab_view.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;

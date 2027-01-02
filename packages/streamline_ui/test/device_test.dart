@@ -121,4 +121,34 @@ void main() {
     expect(targets, const Size.square(36));
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets('a field is as high with a tag as without', (tester) async {
+    for (final device in StreamlineDevice.values) {
+      Future<double> high(List<String> tags) async {
+        await tester.pumpWidget(
+          StreamlineApp(
+            device: device,
+            home: Center(
+              child: SizedBox(
+                width: 320,
+                child: StreamlineTagInput<String>(
+                  values: tags,
+                  options: const ['Work', 'Home'],
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getSize(find.byType(StreamlineTagInput<String>)).height;
+      }
+
+      expect(
+        await high(const ['Work']),
+        closeTo(await high(const []), .1),
+        reason: device.name,
+      );
+    }
+  });
 }

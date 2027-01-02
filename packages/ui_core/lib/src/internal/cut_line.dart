@@ -13,7 +13,7 @@ void paintWholeLetters(
   RenderBox child,
   Offset offset,
 ) {
-  final line = _paragraph(child);
+  final line = onlyParagraph(child);
   final words = line == null ? null : _cutWords(line);
   if (line == null || words == null) {
     context.paintChild(child, offset);
@@ -44,9 +44,9 @@ void paintWholeLetters(
   words.dispose();
 }
 
-// The paragraph [box] is, or holds inside what only describes it (a [Text]'s
-// semantics label, its mouse cursor).
-RenderParagraph? _paragraph(RenderBox box) {
+/// The paragraph that [box] is, or holds inside what only describes it (the
+/// semantics label of a text, its mouse cursor).
+RenderParagraph? onlyParagraph(RenderBox box) {
   RenderBox? at = box;
   while (at is RenderSemanticsAnnotations ||
       at is RenderExcludeSemantics ||

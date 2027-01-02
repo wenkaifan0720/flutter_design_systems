@@ -66,6 +66,10 @@ class LedgerScreen extends StatelessWidget {
   final bool scrollable;
 
   /// The space around the body; null takes the page's margins.
+  ///
+  /// Use [EdgeInsets.zero] for a [body] that scrolls by itself, and put the
+  /// space inside the scroll view: its scroll bar is then at the edge of the
+  /// window, not beside the text. The bar and the footer keep their space.
   final EdgeInsetsGeometry? padding;
 
   /// What is behind the body, such as a [LedgerWatermark].
@@ -133,16 +137,24 @@ class LedgerScreen extends StatelessWidget {
     // footer's band: a max, never a sum.
     final bodyInset = footer == null ? mq.padding.bottom : 0.0;
     final reserve = math.max(bodyInset, shellAllowance);
-    final room =
-        padding?.resolve(Directionality.of(context)) ??
-        (wide
-            ? LedgerInsets.screenWide
-            : pushed
-            ? LedgerInsets.screenPushed
-            : LedgerInsets.screen);
-    final masthead = bar == null
+    final usual = wide
+        ? LedgerInsets.screenWide
+        : pushed
+        ? LedgerInsets.screenPushed
+        : LedgerInsets.screen;
+    final room = padding?.resolve(Directionality.of(context)) ?? usual;
+    // The room of the bar and the footer: the body's, but for a body that goes
+    // to the edges of the window.
+    final edges = room.horizontal == 0 ? usual : room;
+    Widget? masthead = bar == null
         ? null
         : LedgerBarSlotScope(slot: LedgerBarSlot.masthead, child: bar);
+    if (masthead != null && edges != room) {
+      masthead = Padding(
+        padding: EdgeInsets.only(left: edges.left, right: edges.right),
+        child: masthead,
+      );
+    }
     // A phone's first section stands 28 under the masthead (a pushed page
     // has none, and starts 28 under its bar), a form's column 24
     // (`.form-col`); a page with no head starts at its top.
@@ -227,7 +239,7 @@ class LedgerScreen extends StatelessWidget {
     // under the page, still as the page scrolls over them: the margin rule
     // stands in the start gutter, clear of the column.
     final paper = t.marks.paper, rules = t.marks.rules;
-    final start = rtl ? room.right : room.left;
+    final start = rtl ? edges.right : edges.left;
     return RawStatusBarScrollToTop(
       child: ColoredBox(
         color: t.background,
@@ -276,8 +288,8 @@ class LedgerScreen extends StatelessWidget {
                       // Its sides are the page's, so its acts stand on the
                       // column's edges (a page's own padding included).
                       padding: footerInsets.copyWith(
-                        left: (rtl ? 0 : side) + room.left,
-                        right: (rtl ? side : 0) + room.right,
+                        left: (rtl ? 0 : side) + edges.left,
+                        right: (rtl ? side : 0) + edges.right,
                         bottom: math.max(
                           footerInsets.bottom,
                           // An open keyboard swallows the home-indicator

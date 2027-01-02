@@ -32,7 +32,8 @@ const double _gripDot = 3;
 
 /// A table that can be sorted, with pages and rows that can be selected. It
 /// scrolls sideways when the columns don't fit. For a table without this, use
-/// [Fluent2Table].
+/// [Fluent2Table], and for thousands of rows or cells that people change,
+/// [Fluent2TableView].
 ///
 /// ```dart
 /// Fluent2DataGrid<Map<String, String>>(semanticLabel: 'Files', controller: files, cell: (row, column) => row[column.id] ?? '')

@@ -1239,7 +1239,16 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     final sizes = widget.sizes;
     final scale = _textScale(context);
     final side = _sideOf(context, scale);
-    final width = math.max(0.0, constraints.maxWidth - side.width);
+    final width = math.max(
+      0.0,
+      constraints.maxWidth - side.width - sizes.scrollBar,
+    );
+    Widget aboveBar(Widget row) => sizes.scrollBar == 0
+        ? row
+        : Padding(
+            padding: EdgeInsetsDirectional.only(end: sizes.scrollBar),
+            child: row,
+          );
     _viewport = constraints.maxHeight;
 
     // The hours stay where they are under the fingers.
@@ -1308,60 +1317,64 @@ class _RawScheduleState<T extends Object> extends State<RawSchedule<T>>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            SizedBox(width: side.width, child: side.zones),
-            Expanded(
-              child: strip(
-                _headSide,
-                (date, {required isShown}) =>
-                    _heads(date, column, isShown: isShown),
-              ),
-            ),
-          ],
-        ),
-        if (hasLines)
+        aboveBar(
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              SizedBox(
-                width: side.width,
-                child: ExcludeSemantics(
-                  child: Padding(
-                    padding: sizes.hoursPadding,
-                    child: Text(
-                      _words.allDayLabel,
-                      style: widget.hourStyle,
-                      textAlign: TextAlign.end,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ),
+              SizedBox(width: side.width, child: side.zones),
               Expanded(
                 child: strip(
-                  _lineSide,
-                  (date, {required isShown}) => _linesOf(
-                    _columnsOf(date),
-                    linesOf(date),
-                    column,
-                    line,
-                    isShown: isShown,
-                  ),
-                  (page) => _dayPlaces(
-                    page,
-                    label: _words.allDayLabel,
-                    rows: [_columnsOf(_date)],
-                    linesOf: (_) => linesOf(_date),
-                    column: column,
-                    row: linesOf(_date).count * line,
-                    line: line,
-                  ),
+                  _headSide,
+                  (date, {required isShown}) =>
+                      _heads(date, column, isShown: isShown),
                 ),
               ),
             ],
+          ),
+        ),
+        if (hasLines)
+          aboveBar(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: side.width,
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: sizes.hoursPadding,
+                      child: Text(
+                        _words.allDayLabel,
+                        style: widget.hourStyle,
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: strip(
+                    _lineSide,
+                    (date, {required isShown}) => _linesOf(
+                      _columnsOf(date),
+                      linesOf(date),
+                      column,
+                      line,
+                      isShown: isShown,
+                    ),
+                    (page) => _dayPlaces(
+                      page,
+                      label: _words.allDayLabel,
+                      rows: [_columnsOf(_date)],
+                      linesOf: (_) => linesOf(_date),
+                      column: column,
+                      row: linesOf(_date).count * line,
+                      line: line,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         Expanded(
           child: RawGestureDetector(

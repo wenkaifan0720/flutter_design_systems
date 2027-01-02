@@ -41,6 +41,7 @@ import '../parts/style_layers.dart';
 import 'chips.dart' show ExpressiveChip;
 import 'progress.dart' show ExpressiveCircularProgressIndicator;
 import 'select.dart' show ExpressiveSelectOption;
+import 'selection.dart' show ExpressiveCheckbox;
 import '../parts/child_widgets.dart';
 import '../parts/entering.dart';
 import '../parts/field_room.dart';
@@ -3507,6 +3508,7 @@ Widget _optionFace(
   required String label,
   String? supporting,
   IconData? icon,
+  Widget? leading,
   Widget? trailing,
   bool selectable = true,
   bool keyboard = true,
@@ -3574,6 +3576,9 @@ Widget _optionFace(
             children: <Widget>[
               if (glyph != null) ...<Widget>[
                 Icon(glyph, size: ExpressiveSpacing.s20, color: colors.leading),
+                const SizedBox(width: ExpressiveSpacing.s12),
+              ] else if (leading != null) ...<Widget>[
+                leading,
                 const SizedBox(width: ExpressiveSpacing.s12),
               ] else if (keepsCheckRoom)
                 const SizedBox(
@@ -3661,6 +3666,38 @@ Widget expressiveMenuRow(
           ),
   );
 }
+
+/// A row of a list of choices in a popover or a sheet, such as that of a filter.
+///
+/// What is chosen is filled, as in the menu of an [ExpressiveSelect]; with
+/// [hasCheckbox] the checkbox says so.
+Widget expressiveChoiceRow(
+  BuildContext context,
+  Set<WidgetState> states, {
+  required String label,
+  required bool isChosen,
+  bool hasCheckbox = false,
+  Widget? leading,
+}) => _optionFace(
+  context,
+  states: {...states, if (isChosen && !hasCheckbox) WidgetState.selected},
+  resolved: true,
+  label: label,
+  checked: false,
+  leading: hasCheckbox
+      ? Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: ExpressiveSpacing.s12,
+          children: <Widget>[
+            ExpressiveCheckbox.mark(
+              value: isChosen,
+              enabled: !states.contains(WidgetState.disabled),
+            ),
+            ?leading,
+          ],
+        )
+      : leading,
+);
 
 /// The line between the rows of such a menu.
 Widget expressiveMenuLine(BuildContext context) => const _MenuDivider();

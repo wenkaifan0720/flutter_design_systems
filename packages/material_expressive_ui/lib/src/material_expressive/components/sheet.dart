@@ -1695,17 +1695,28 @@ Future<T?> showExpressiveBottomSheet<T>(
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
-    _ModalSheetRoute<T>(
-      style: style,
-      content: builder,
+    expressiveBottomSheetRoute<T>(
+      context,
+      navigator,
+      builder: builder,
       skipPartiallyExpanded: skipPartiallyExpanded,
-      motion: ExpressiveMotion.of(context),
-      dismissLabel: RawWidgetsLocalizations.of(context)
-          .modalBarrierDismissLabel,
-      capturedThemes: InheritedTheme.capture(
-        from: context,
-        to: navigator.context,
-      ),
+      style: style,
     ),
   );
 }
+
+/// The route of a sheet with what [builder] builds, for [navigator].
+Route<T> expressiveBottomSheetRoute<T>(
+  BuildContext context,
+  NavigatorState navigator, {
+  required WidgetBuilder builder,
+  bool skipPartiallyExpanded = false,
+  ExpressiveComponentThemeData? style,
+}) => _ModalSheetRoute<T>(
+  style: style,
+  content: builder,
+  skipPartiallyExpanded: skipPartiallyExpanded,
+  motion: ExpressiveMotion.of(context),
+  dismissLabel: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+  capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
+);

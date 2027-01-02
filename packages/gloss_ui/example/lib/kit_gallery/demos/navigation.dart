@@ -22,6 +22,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
     KitSection(title: 'Bars', children: [_Bars()]),
     KitSection(title: 'Where you are', children: [_Trail()]),
     KitSection(title: 'Steps and pages', children: [_Steps()]),
+    _Contents(),
     KitSection(
       title: 'A menu bar',
       note: 'A desktop app\'s menus, along the top of its window.',
@@ -259,4 +260,60 @@ class _Palette extends StatelessWidget {
       ],
     ),
   );
+}
+
+const _guide = [
+  (
+    'Before you cook',
+    'Read the recipe to its end once and put everything on the table.',
+  ),
+  (
+    'Dough',
+    'It is ready when it no longer sticks to the bowl. That takes ten minutes by hand.',
+  ),
+  (
+    'Let it rest',
+    'An hour in a warm place, or a night in the fridge. The night tastes better.',
+  ),
+  (
+    'Bake',
+    'Very hot at first, then lower after ten minutes. Knock on it: it has to sound hollow.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.glossTheme.textTheme;
+    return KitSection(
+      title: 'On this page',
+      children: [
+        SizedBox(
+          height: 300,
+          child: GlossContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.title),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

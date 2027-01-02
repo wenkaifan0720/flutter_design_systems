@@ -500,6 +500,18 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .look-words table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line); }
 .look-words :is(th, td) { padding: 10px 15px 10px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
 .look-words th:first-child { width: 30%; }
+/* A table of two names and what differs: where there is little room they stand one under the other. */
+.look-words:has(th:nth-child(3)) { container-type: inline-size; }
+.look-words th:nth-child(2):not(:last-child) { width: 34%; }
+@container (max-width: 640px) {
+  .look-words table:has(th:nth-child(3)) :is(thead, tbody, tr, th, td) { display: block; width: auto; }
+  .look-words table:has(th:nth-child(3)) { display: block; }
+  .look-words table:has(th:nth-child(3)) tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .look-words tr:has(:nth-child(3)) > * { padding: 2px 0; border: 0; }
+  .look-words tr:has(:nth-child(3)) > :nth-child(2)::before { content: '→ ' / ''; }
+  .look-words table:has(th:nth-child(3)) thead th { display: inline; }
+  .look-words table:has(th:nth-child(3)) :is(thead th, td:empty):nth-child(3) { display: none; }
+}
 .look-facts details { margin: .8rem 0; }
 .look-facts details summary { cursor: pointer; }
 .preset-pair + p { margin-block-start: 1rem; }

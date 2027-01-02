@@ -65,6 +65,7 @@ export 'cyberdeck/choices.dart'
 export 'cyberdeck/code_block.dart';
 export 'cyberdeck/confirm.dart';
 export 'cyberdeck/containers.dart';
+export 'cyberdeck/contents.dart';
 export 'cyberdeck/counter.dart';
 export 'cyberdeck/date_time_picker.dart';
 export 'cyberdeck/dial_picker.dart';

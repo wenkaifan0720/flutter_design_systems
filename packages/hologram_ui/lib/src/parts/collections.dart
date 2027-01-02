@@ -370,15 +370,17 @@ class HologramListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (head != null) ...[
-          Padding(
-            // In line with the rows' words.
-            // In line with the rows' words, the rows 4 in from the edge.
-            padding: const EdgeInsetsDirectional.only(start: 16),
-            child: Semantics(
-              header: true,
-              child: DefaultTextStyle(
-                style: theme.textTheme.label.copyWith(color: c.inkMuted),
-                child: head,
+          hologramHeading(
+            head,
+            Padding(
+              // In line with the rows' words, the rows 4 in from the edge.
+              padding: const EdgeInsetsDirectional.only(start: 16),
+              child: Semantics(
+                header: true,
+                child: DefaultTextStyle(
+                  style: theme.textTheme.label.copyWith(color: c.inkMuted),
+                  child: head,
+                ),
               ),
             ),
           ),

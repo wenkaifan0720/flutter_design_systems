@@ -2,6 +2,7 @@
   "widget": "Fluent2ColorPicker",
   "parameters": [
     "controller",
-    "showAlpha"
+    "showAlpha",
+    "showRgb"
   ]
 }

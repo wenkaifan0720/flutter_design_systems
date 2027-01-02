@@ -580,6 +580,9 @@ class CarbonRadioGroup<T> extends StatelessWidget {
   /// Also uses `motion`.
   final CarbonStyle? style;
 
+  // Carbon's room between two rows, which belongs half to each.
+  static const double _betweenRadios = CarbonSpacing.spacing03;
+
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
@@ -592,7 +595,7 @@ class CarbonRadioGroup<T> extends StatelessWidget {
         (errorText != null || RawInputDecorator.isErrorOf(context)) &&
         change != null;
     final rows = [
-      for (final option in options)
+      for (final (i, option) in options.indexed)
         CarbonGroupRadio<T>(
           key: ObjectKey(option),
           isError: wrong,
@@ -639,7 +642,17 @@ class CarbonRadioGroup<T> extends StatelessWidget {
                 ],
               ),
             );
-            return room == null ? row : Padding(padding: room, child: row);
+            // 21 is less than the 24 a pointer needs: a press between two rows
+            // goes to the nearer one.
+            return Padding(
+              padding: direction == Axis.vertical
+                  ? EdgeInsets.only(
+                      top: i == 0 ? 0 : _betweenRadios / 2,
+                      bottom: i == options.length - 1 ? 0 : _betweenRadios / 2,
+                    )
+                  : const EdgeInsets.only(top: 1, bottom: 2),
+              child: room == null ? row : Padding(padding: room, child: row),
+            );
           },
         ),
     ];
@@ -655,7 +668,6 @@ class CarbonRadioGroup<T> extends StatelessWidget {
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: CarbonSpacing.spacing03,
               children: rows,
             )
           : Wrap(spacing: CarbonSpacing.spacing05, children: rows),

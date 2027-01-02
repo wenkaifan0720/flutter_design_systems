@@ -31,6 +31,7 @@
 
 - On a Mac, VoiceOver reads the value of `CarbonSparkline` and `CarbonMeter` after the name, such as "Storage, 70%". It read the
   name alone.
+- A radio button of a `CarbonRadioGroup` can be pressed in the space around it too: at least 24 high, where it was 21.
 - A screen reader hears the label of `CarbonDateTimePicker` once. It heard it twice.
 
 ## 5.14.0

@@ -36,6 +36,7 @@ export 'package:ui_core/ui_core.dart'
 
 export 'keycap/actions.dart';
 export 'keycap/charts.dart';
+export 'keycap/contents.dart';
 export 'keycap/localizations.dart';
 export 'keycap/stat_message.dart';
 export 'keycap/data_views.dart';
@@ -84,7 +85,7 @@ export 'keycap/image_viewer.dart';
 export 'keycap/lists.dart' hide KeycapValueCap;
 export 'keycap/mentions.dart';
 export 'keycap/menus.dart';
-export 'keycap/navigation.dart';
+export 'keycap/navigation.dart' hide keycapPlaceFace;
 export 'keycap/overlays.dart' hide keycapSheetScroll, showKeycapSheet;
 export 'keycap/page_transitions.dart';
 export 'keycap/palette_swatch.dart';

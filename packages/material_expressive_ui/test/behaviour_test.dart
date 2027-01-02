@@ -873,6 +873,18 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  'ExpressiveFilterEditor': _Part(
+    (hit) => ExpressiveFilterEditor(
+      fields: const [RawFilterField.number('hours', label: 'Hours')],
+      filter: const RawFilterGroup.all([
+        RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+      ]),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveDataGrid': _Part(
     (hit) => SizedBox(
       height: 360,
