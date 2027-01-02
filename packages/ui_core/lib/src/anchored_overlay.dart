@@ -1167,13 +1167,6 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // and its surface stays.
   bool _opensAgain = false;
 
-  static bool get _losesWhatMoves =>
-      !kIsWeb &&
-      switch (defaultTargetPlatform) {
-        TargetPlatform.macOS || TargetPlatform.windows => true,
-        _ => false,
-      };
-
   // Whether a screen reader has the surface: until it closes, or has gone.
   bool get _isHeard => _open && !_closing || _keeps != null;
 
@@ -1565,7 +1558,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
-    if (_losesWhatMoves) _keeps ??= _blocks;
+    if (losesWhatMoves) _keeps ??= _blocks;
     _joinOuter();
     _hearEscape(true);
     _watchFocus(true);
@@ -2222,6 +2215,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // after the page in the overlay, so blocking what was painted before it
     // hides the page and every surface opened before this one.
     return OverlayOrder(
+      hangs: _standIn == null,
       child: _PageBlock(
         blocking: _hidesPage,
         overlay: Overlay.maybeOf(

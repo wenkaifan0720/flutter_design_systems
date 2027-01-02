@@ -23,11 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// directions, that it marks what is read and goes there by mouse, finger and
 /// keys, what a screen reader hears, and that large text has room.
 ///
-/// [app] puts a home page in the design system's app. [contents] puts the list
-/// beside a page, and [heading] builds a title that the list finds by itself.
-/// [pagePadding] is the space that the design system's pages have beside their
-/// text on a phone. [widthStep] is for a design system that stands on a grid,
-/// such as the cells of a terminal: its list ends within a step of the edge.
+/// [app] puts a home page in the design system's app, [contents] puts the list
+/// beside a page, and [heading] builds a title that it finds by itself.
+/// [pagePadding] is the space beside the text on a phone. On a grid, such as
+/// the cells of a terminal, the list ends within a [widthStep] of the edge.
 void testContents({
   required Widget Function(Widget home) app,
   required Widget Function(Widget page) contents,

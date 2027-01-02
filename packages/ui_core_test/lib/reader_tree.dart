@@ -21,17 +21,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// The binding of a test that fails where a screen reader on a Mac or on Windows
 /// would lose the page.
 ///
-/// Flutter's engine keeps a tree of the page there. Where something comes under
-/// another parent, it is taken out with all that is in it, and each of those has
-/// to be sent again in the same update. Flutter doesn't always do that: where the
-/// node with a [SemanticsProperties.traversalParentIdentifier] goes before what
-/// hangs from it, that moves and isn't sent. The engine then gives the update up
-/// and writes "Failed to update ui::AXTree". On a Mac the page is gone for a screen
-/// reader from then on, and only what opens next is heard. Windows has the same
-/// code.
-///
-/// It checks tests that run as on a Mac or on Windows, with one view. For a
-/// binding of your own, use [ReaderTree].
+/// It happens where a [SemanticsProperties.traversalParentIdentifier] goes before
+/// what hangs from it: that moves, and Flutter doesn't send it again. It checks
+/// tests that run as on a Mac or on Windows, with one view. For a binding of
+/// your own, use [ReaderTree].
 class ReaderTreeBinding extends AutomatedTestWidgetsFlutterBinding
     with ReaderTree {
   static ReaderTreeBinding? _instance;
@@ -101,7 +94,10 @@ class _Node {
   final List<int> children;
 }
 
-/// The tree, by the rule of the engine's accessibility_bridge.cc and ax_tree.cc.
+/// The tree, by the rule of the engine's accessibility_bridge.cc and ax_tree.cc:
+/// what comes under another parent is taken out with all that is in it, and each
+/// of those has to be sent again in the same update. Else the engine gives the
+/// update up and writes "Failed to update ui::AXTree".
 class _Tree {
   final _nodes = <int, _Node>{};
   final _parents = <int, int>{};
