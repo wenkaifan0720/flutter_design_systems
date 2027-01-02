@@ -19,6 +19,7 @@
 
 - On a Mac, VoiceOver reads the value of `PolariscopeStepProgress` after the name, such as "Payment, done". It read the name
   alone.
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
 
 ## 5.13.0
 

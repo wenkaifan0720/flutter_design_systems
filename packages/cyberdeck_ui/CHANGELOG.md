@@ -19,6 +19,10 @@
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
+### Fixed
+
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
+
 ## 5.16.0
 
 ### Added

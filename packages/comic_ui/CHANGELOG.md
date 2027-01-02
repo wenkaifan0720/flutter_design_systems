@@ -25,6 +25,7 @@
   `ComicBadge` after the name, such as "Storage, 70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
 
 ## 5.16.0
 

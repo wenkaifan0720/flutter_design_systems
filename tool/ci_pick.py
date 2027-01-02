@@ -37,8 +37,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ['ui_core', 'ui_core_test']
 STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 
-# In how many jobs a package's tests run, where that is not one.
-PARTS = {'liquid_glass_design_ui': 3}
+# In how many jobs a package's tests run, where that is not one. Three are enough for Liquid Glass once half its tests are out.
+PARTS = {'liquid_glass_design_ui': 5}
 
 # The names of the other jobs: of a design system, and of ui_core.
 PAGES = ': Stint and pages'
@@ -78,7 +78,10 @@ class Repository:
     def __init__(self):
         members = re.findall(r'^  - ((?:packages|tool)/[^/\s]+)$', read('pubspec.yaml'), flags=re.M)
         self.folders = {member.split('/')[1]: member for member in members} | {SKILL: SKILL_DIR}
-        self.systems = {system: entry['package'] for system, entry in json.loads(read('site/looks.json')).items()}
+        looks = json.loads(read('site/looks.json'))
+        self.systems = {system: look['package'] for system, look in looks.items()}
+        # Those that the documentation has in WebAssembly alone.
+        self.wasm = {look['package'] for look in looks.values() if look.get('wasm')}
 
     def tests(self, name):
         parts = PARTS.get(name, 1)
@@ -261,9 +264,11 @@ class Pick:
                 continue
             name, part, parts = re.fullmatch(r'(\w+)(?: \((\d+)/(\d+)\))?', job).groups('1')
             folder = self.repository.folders[name]
-            # The analysis of every package has the API docs of ui_core and ui_core_test.
+            # The analysis of every package has the API docs of ui_core and ui_core_test. No other job builds the JavaScript of
+            # a package that the documentation has in WebAssembly alone: the last part does, as the first has the analysis.
             tests.append({'name': job, 'package': name, 'dir': folder, 'part': int(part), 'parts': int(parts),
-                          'api_docs': part == '1' and folder.startswith('packages/') and name in self.packages and name not in CORE})
+                          'api_docs': part == '1' and folder.startswith('packages/') and name in self.packages and name not in CORE,
+                          'web': part == parts and name in self.repository.wasm})
         if 'site' in self.more:
             jobs += [job for name in STAND_INS if (job := name + PAGES) not in jobs]
         # The quick checks look at the folders of these alone, or at all.

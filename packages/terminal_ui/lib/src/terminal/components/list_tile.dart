@@ -774,7 +774,7 @@ class TermListTile extends StatelessWidget {
         line = piece;
       } else {
         var kept = '';
-        for (final letter in piece.characters) {
+        for (final letter in piece.characters.toList()) {
           if (grid.widthOf('$kept$letter…') > room + 0.5) break;
           kept += letter;
         }
@@ -797,7 +797,7 @@ class TermListTile extends StatelessWidget {
         continue;
       }
       var joint = ' ', piece = '', afterWide = false;
-      for (final letter in word.characters) {
+      for (final letter in word.characters.toList()) {
         final isWide = wide(letter);
         if (piece.isNotEmpty &&
             (isWide || afterWide) &&
@@ -838,7 +838,7 @@ class TermListTile extends StatelessWidget {
         line = word;
         while (!fits(line)) {
           var kept = '';
-          for (final letter in line.characters) {
+          for (final letter in line.characters.toList()) {
             if (kept.isNotEmpty && !fits('$kept$letter')) break;
             kept += letter;
           }

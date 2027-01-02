@@ -29,6 +29,7 @@
 - The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text.
 - A long date in a `FrostedDateField` or a `FrostedDateRangeField` goes on in a second line. Its end was cut.
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
 
 ## 5.16.0
 

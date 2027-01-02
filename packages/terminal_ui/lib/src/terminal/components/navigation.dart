@@ -1219,7 +1219,7 @@ String _cutTo(TermGrid grid, String name, int cells) {
   if (grid.widthOf(name) <= room) return name;
   if (cells < 1) return '';
   var kept = '';
-  for (final letter in name.characters) {
+  for (final letter in name.characters.toList()) {
     if (grid.widthOf('$kept$letter…') > room) break;
     kept += letter;
   }

@@ -147,7 +147,7 @@ void _testClosed(
       tester,
     ) async {
       await show(tester, 'Apples');
-      for (final letter in typed.characters) {
+      for (final letter in typed.characters.toList()) {
         await tester.sendKeyEvent(_letters[letter]!, character: letter);
       }
       await restOf(tester);

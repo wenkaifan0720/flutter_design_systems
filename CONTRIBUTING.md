@@ -71,6 +71,8 @@ CI also runs these in one job, for the packages that go out, or for all with `ui
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `python3 tool/shaders.py`, which finds each function in a shader that returns before its end and each loop it leaves
   early: Direct3D's compiler on Windows takes seconds over those, or ends the app;
+- `python3 tool/character_loops.py`, which finds each loop straight over the characters of a text: `flutter build web` stops at
+  them in some apps, and not at `.characters.toList()`;
 - `bash tool/raw_canary/generate.sh`, which writes the list of `ui_core`'s Raw types: run it after adding one, and commit
   the list.
 

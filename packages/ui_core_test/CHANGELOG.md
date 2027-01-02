@@ -1,3 +1,7 @@
+## 2.18.1
+
+- Fixed: `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
+
 ## 2.18.0
 
 ### Added
