@@ -272,15 +272,46 @@ class TextContent extends ShapeContent {
                   .reduce((a, b) => a.expandToInclude(b)),
       );
     }
+    // A line from right to left that ends with a break is told to lie as far beside its place as the break would be wide.
+    for (final line in _painter.computeLineMetrics()) {
+      final end = line.left + line.width;
+      final inside = [
+        for (final (i, room) in found.indexed)
+          if (room.top < line.baseline && room.bottom > line.baseline) i,
+      ];
+      final off =
+          inside.fold(end, (most, i) => math.max(most, found[i].right)) - end;
+      // A space at the end of a line is no part of its width either.
+      if (off < .5 || !line.hardBreak || direction == TextDirection.ltr) {
+        continue;
+      }
+      for (final i in inside) {
+        found[i] = found[i].shift(Offset(-off, 0));
+      }
+    }
     return found;
   }();
 
   @override
   Future<List<Placed>> figures(double anchor, Object owner) async {
-    final bases = [
-      for (final line in _painter.computeLineMetrics())
-        (line.baseline + .5).floorToDouble(),
-    ];
+    final bases = <double>[];
+    // A line begins on a whole pixel, and its baseline is drawn on one. The metrics say a number in between, up to half a pixel away.
+    final lines = _painter.computeLineMetrics();
+    var top = 0.0;
+    for (final line in lines) {
+      // Not so where a font without these letters makes the line higher.
+      final isTold =
+          (top + line.height - line.descent - line.baseline).abs() < .02;
+      bases.add(
+        isTold
+            ? top + line.ascent.roundToDouble()
+            : (baselineOf(TextBaseline.alphabetic) +
+                      line.baseline -
+                      lines.first.baseline)
+                  .roundToDouble(),
+      );
+      top += line.height;
+    }
     final places = [
       for (final room in rooms)
         (
