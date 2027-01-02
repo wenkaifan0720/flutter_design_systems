@@ -70,6 +70,7 @@ class MainFlutterWindow: NSWindow {
       makeKeyAndOrderFront(nil)
     case "close": close()
     case "open": makeKeyAndOrderFront(nil)
+    case "crash": abort()
     default: return FlutterMethodNotImplemented
     }
     return nil

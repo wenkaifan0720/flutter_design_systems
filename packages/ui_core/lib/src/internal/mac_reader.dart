@@ -17,9 +17,9 @@ library;
 //   file makes the field the first responder by its VALUE_CHANGED, and no key
 //   comes to the app any more.
 //
-// Not mended: a second window with an engine of its own has no semantics, so
-// nothing in it is named. And as the keyboard comes back to a password, its
-// length may be said once by the name of the field typed in before.
+// Not mended: in a second window with an engine of its own nothing is named until
+// Flutter turns its semantics on. And as the keyboard comes back to a password,
+// its length may be said once by the name of the field typed in before.
 
 import 'dart:async';
 import 'dart:ui' show Tristate;

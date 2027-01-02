@@ -30,7 +30,7 @@ pid=$!
 
 # The menu bar is opened from outside, as people do. Where this Mac doesn't allow that, the run goes on without.
 asked=0
-for _ in $(seq 300); do
+for _ in $(seq "${MAC_APP_SECONDS:-600}"); do
   kill -0 $pid 2> /dev/null || break
   if [ $asked = 0 ] && grep -q "WANTS the menu bar" "$MAC_APP_LOG"; then
     asked=1
@@ -46,21 +46,26 @@ for _ in $(seq 300); do
 done
 
 code=0
+stood=0
 if kill -0 $pid 2> /dev/null; then
+  stood=1
   echo "FAULT: it stands still" >> "$MAC_APP_LOG"
+  # Where it stands.
+  sample $pid 3 -file "$to/stands.txt" > /dev/null 2>&1 || true
   kill -9 $pid
   code=1
 fi
 wait $pid || code=$?
 
-# A report of a crash is written a moment later.
-for _ in $(seq 20); do
+# Ended by a signal it crashed. The report of that is written a moment later, and the first one on a new Mac much later.
+if [ $stood = 0 ] && [ $code -ge 128 ]; then echo "FAULT: it crashed, by signal $((code - 128))" >> "$MAC_APP_LOG"; fi
+for _ in $(seq 60); do
   [ $code -lt 128 ] && break
   find "$reports" -name 'mac_app*' -newer "$to/begin" 2> /dev/null | grep -q . && break
   sleep 1
 done
 find "$reports" -name 'mac_app*' -newer "$to/begin" -exec cp {} "$to/" \; 2> /dev/null || true
-if ls "$to"/mac_app*.ips > /dev/null 2>&1; then code=1; echo "FAULT: it crashed" >> "$MAC_APP_LOG"; fi
+if ls "$to"/mac_app*.ips > /dev/null 2>&1; then code=1; echo "FAULT: it crashed, see the report" >> "$MAC_APP_LOG"; fi
 
 cat "$MAC_APP_LOG"
 echo "ended with $code"

@@ -3,6 +3,7 @@
 // AppKit's objects doesn't know ends the app, which no test without an app sees.
 //
 // tool/mac_app/run.sh builds it and runs it. It never starts VoiceOver.
+// MAC_APP_CRASH names a step at which the app crashes, to see that this is seen.
 import 'dart:async';
 import 'dart:io';
 
@@ -12,6 +13,8 @@ import 'package:ui_core/ui_core.dart';
 
 const _mac = MethodChannel('mac_app');
 final _log = Platform.environment['MAC_APP_LOG'];
+final _crash = Platform.environment['MAC_APP_CRASH'];
+final _since = Stopwatch()..start();
 final _navigator = GlobalKey<NavigatorState>();
 
 final _name = FocusNode(), _city = FocusNode(), _note = FocusNode();
@@ -100,8 +103,17 @@ void _say(String line) {
   }
 }
 
-Future<void> _wait([int milliseconds = 700]) =>
-    Future<void>.delayed(Duration(milliseconds: milliseconds));
+// How much longer than asked the waits of a step took: a Mac that is busy, or an
+// app that is.
+int _late = 0, _latest = 0;
+
+Future<void> _wait([int milliseconds = 700]) async {
+  final clock = Stopwatch()..start();
+  await Future<void>.delayed(Duration(milliseconds: milliseconds));
+  final late = clock.elapsedMilliseconds - milliseconds;
+  _late += late;
+  if (late > _latest) _latest = late;
+}
 
 Future<T?> _ask<T>(String what, [Object? about]) =>
     _mac.invokeMethod<T>(what, about);
@@ -126,12 +138,14 @@ bool _isCalled(Map<Object?, Object?> one, String name) =>
 
 // Until the app says [label] for what has the keyboard.
 Future<void> _expectAt(String label) async {
+  final clock = Stopwatch()..start();
   var found = await _focused();
   for (var i = 0; i < 15; i++) {
     if (_isCalled(found, label)) break;
     await _wait(200);
     found = await _focused();
   }
+  _say('  after ${clock.elapsedMilliseconds} ms');
   _expect(
     'the app says the keyboard is at $label',
     _isCalled(found, label),
@@ -139,7 +153,17 @@ Future<void> _expectAt(String label) async {
   );
   if (_isCalled(found, label)) return;
   _say('    of ${[for (final one in await _elements()) _brief(one)]}');
-  _say('    Flutter has it at ${FocusManager.instance.primaryFocus}');
+  final has = FocusManager.instance.primaryFocus;
+  final fields = {
+    _name: 'Name',
+    _city: 'City',
+    _note: 'Note',
+    _save: 'Save',
+    _password: 'Password',
+    _answer: 'Delete',
+  };
+  _say('    Flutter has it at ${fields[has] ?? has}');
+  _say('    the window: ${await _ask<Object>('state')}');
 }
 
 String _brief(Map<Object?, Object?> one) =>
@@ -161,9 +185,30 @@ Future<void> _expectNames(List<String> names) async {
 }
 
 Future<void> _step(String what, Future<void> Function() run) async {
-  _say('STEP $what');
+  _say('STEP $what, at ${_since.elapsed.inSeconds} s');
+  if (what == _crash) await _ask<void>('crash');
+  _late = _latest = 0;
   await run();
+  _say('  its waits took $_late ms more than asked, $_latest at most');
   await _wait();
+}
+
+// Brings the app in front, which a slow Mac takes some seconds for. Behind another
+// app it has no keyboard, and nothing can be said of that.
+Future<void> _front() async {
+  Map<Object?, Object?>? state;
+  for (var i = 0; i < 10; i++) {
+    await _ask<void>('front');
+    await _wait(1000);
+    state = await _ask<Map<Object?, Object?>>('state');
+    if (state?['isActive'] == true && state?['key'] == 'mac_app') break;
+  }
+  await _wait(500);
+  _expect(
+    'its window has the keyboard',
+    state?['isActive'] == true && state?['key'] == 'mac_app',
+    state,
+  );
 }
 
 Future<void> _besides() async {
@@ -181,12 +226,7 @@ Future<void> _run() async {
   await _wait(1500);
 
   // Started from a script, it isn't in front by itself.
-  await _step('in front', () async {
-    await _ask<void>('front');
-    await _wait(1500);
-    final state = await _ask<Map<Object?, Object?>>('state');
-    _expect('its window has the keyboard', state?['key'] == 'mac_app', state);
-  });
+  await _step('in front', _front);
   await _step('a menu, before anybody asks for the elements', () async {
     await _ask<void>('menu', 1500);
     await _wait(2500);
@@ -267,8 +307,7 @@ Future<void> _run() async {
     await _expectAt('Name');
     await _wait(4500);
     _say('  ${await _ask<Object>('state')}');
-    await _ask<void>('front');
-    await _wait(1500);
+    await _front();
     await _expectAt('Name');
   });
   await _step('a panel of the system', () async {
@@ -306,8 +345,7 @@ Future<void> _run() async {
     _city.requestFocus();
     await _wait(1500);
     _say('  ${await _focused()}');
-    await _ask<void>('front');
-    await _wait(2000);
+    await _front();
     _say('  ${await _ask<Object>('state')} ${await _focused()}');
   });
   await _step('its window closed, and open again', () async {
@@ -315,7 +353,7 @@ Future<void> _run() async {
     await _wait(2500);
     _say('  ${await _ask<Object>('state')} ${await _focused()}');
     await _ask<void>('open');
-    await _wait(1500);
+    await _front();
     _name.requestFocus();
     await _expectAt('Name');
   });
