@@ -177,7 +177,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 - `DragUpdateCallback? onDragUpdate`: Called as it moves.
 - `DragEndCallback? onDragEnd`: Called as it is let go.
 - `VoidCallback? onDragCompleted`: Called when a target has taken it.
-- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, or given up with Escape, as it sets off back to its place.
 - `required Widget child`: What can be carried off.
 
 ## Its pieces

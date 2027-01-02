@@ -50,7 +50,6 @@ Large, bold words or a clock of glass over a picture. Tabular figures in the tex
 - `Duration? duration`: How long that takes.
 - `Curve? curve`: Along which curve it changes; `Curves.easeInOut` when null.
 - `double legibility = 1`: How far it keeps itself easy to read, from 0 to 1; see `GlassSilhouette.legibility`.
-- `double? stroke`: About how wide its strokes are, as a share of the font size.
 
 ## `GlassSilhouette`
 

@@ -22,7 +22,7 @@ All in [glass.md](parts/glass.md).
 
 - `Glass`: One pane, for a control of your own that floats over the page. Takes `kind`, `shape`, `brightness`, `tint`, `touch`, `shown`, `from`, `union` and 2 more.
 - `GlassGroup`: Lets panes near each other flow together. Takes `spacing`, `child`.
-- `GlassText`: Large, bold words or a clock of glass over a picture. Tabular figures in the text `style` keep the digits in place. First `data`, without its name. Takes `textAlign`, `textDirection`, `locale`, `softWrap`, `overflow`, `textScaler`, `maxLines`, `semanticsLabel` and 8 more.
+- `GlassText`: Large, bold words or a clock of glass over a picture. Tabular figures in the text `style` keep the digits in place. First `data`, without its name. Takes `textAlign`, `textDirection`, `locale`, `softWrap`, `overflow`, `textScaler`, `maxLines`, `semanticsLabel` and 7 more.
 - `GlassSilhouette`: A symbol, logo or drawing of glass. Change `value` with the drawing to let play flow into pause. Needs `child`. Takes `value`, `kind`, `brightness`, `tint`, `change`, `duration`, `curve`, `legibility` and 1 more.
 - `GlassStyle`: How all glass of an app looks and moves. Takes `optics`, `feel`.
 - `GlassAccent`: The app's own accent, for light and dark. Needs `light`, `dark`, `highContrastLight`, `highContrastDark`.
