@@ -4,8 +4,6 @@
 
 - `PolariscopeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
   them. On a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `PolariscopeDatePicker`, `PolariscopeDateRangePicker` and `PolariscopeCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -15,15 +13,28 @@
 
 ### Changed
 
-- Menus, lists, popovers, tooltips, dialogs, the command palette and toasts come on and go out like the light between
-  two filters that turn. They were there and gone at once.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `PolariscopeStepProgress` after the name, such as "Payment, done". It read the name
   alone.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Menus, lists, popovers, tooltips, dialogs, the command palette and toasts come on and go out like the light between
+  two filters that turn. They were there and gone at once.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - In a `PolariscopeNavigationBar`, a `PolariscopeNavigationRail` and a `PolariscopeSegmentedButton` a name becomes light
   when the dark background is under it, as in a `PolariscopeTabBar`. It became light at once, and for a moment you
   couldn't read it on the light plate.

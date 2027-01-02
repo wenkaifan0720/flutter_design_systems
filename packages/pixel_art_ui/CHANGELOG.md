@@ -4,8 +4,6 @@
 
 - `PixelContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `PixelDatePicker`, `PixelDateRangePicker` and `PixelCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -15,14 +13,27 @@
 
 ### Changed
 
-- In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box, and goes the same way. It faded
-  in from a little below.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `PixelMeter` after the name, such as "Storage, 70%". It read the name alone.
+
+## 5.12.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box, and goes the same way. It faded
+  in from a little below.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A row that is lifted out of a `PixelReorderableList` leaves the dots under it in the list. They went along below its
   frame.
 - Menus, selects, pop-ups, calendars, tooltips and the dots behind a dialog open in even steps. Two steps came at once
