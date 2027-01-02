@@ -3768,6 +3768,18 @@ class _RenderOnFirstLine extends RenderBox
   RenderBox get _picture => childForSlot(_FirstPart.picture)!;
   RenderBox get _words => childForSlot(_FirstPart.words)!;
 
+  // A title that builds to the room beside the picture can't say how wide it wants to be beforehand.
+  bool _breaks(double room) {
+    if (room <= 0) return true;
+    RenderBox? words = _words;
+    while (words is RenderProxyBox) {
+      words = words.child;
+    }
+    return words is RenderParagraph &&
+        words.childCount == 0 &&
+        room < words.getMinIntrinsicWidth(double.infinity);
+  }
+
   @override
   Iterable<RenderBox> get children => [
     ?childForSlot(_FirstPart.picture),
@@ -3781,10 +3793,7 @@ class _RenderOnFirstLine extends RenderBox
   ) {
     final width = constraints.maxWidth,
         picture = lay(_picture, BoxConstraints(maxWidth: width)),
-        over =
-            width.isFinite &&
-            width - picture.width <
-                _words.getMinIntrinsicWidth(double.infinity),
+        over = width.isFinite && _breaks(width - picture.width),
         start = over ? _inset : picture.width,
         room = math.max(0.0, width - start),
         words = lay(
@@ -7094,13 +7103,13 @@ class GlassBadge extends StatelessWidget {
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
     final heard = shows ? semanticLabel ?? words : null,
-        // With a name beside it, it is heard after that.
-        beside = NameFirst.of(
-          context,
-        );
+            // On a Mac the count goes into the name. Say it on the badge itself so nothing comes or goes round the child.
+            onBadge =
+            NameFirst.of(context) ||
+            defaultTargetPlatform == TargetPlatform.macOS && !kIsWeb;
     final pill = shows
         ? BadgeSaid(
-            words: beside ? heard : null,
+            words: onBadge ? heard : null,
             child: OverLens(
               child: words == null
                   ? _BadgeDot(scale: s, brightness: brightness)
@@ -7113,12 +7122,12 @@ class GlassBadge extends StatelessWidget {
     // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
     if (!grows && !desk) {
       return RawValueSemantics(
-        value: beside ? null : heard,
+        value: onBadge ? null : heard,
         child: _OnPlace(rtl: rtl, children: [child, ?pill]),
       );
     }
     return RawValueSemantics(
-      value: beside ? null : heard,
+      value: onBadge ? null : heard,
       child: Stack(
         clipBehavior: Clip.none,
         // As large as without a badge.

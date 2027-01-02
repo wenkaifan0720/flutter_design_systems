@@ -1214,6 +1214,8 @@ bool _fetches(BuildContext context) =>
 class _GlassSliderState extends State<GlassSlider>
     with TickerProviderStateMixin {
   late final _motion = LensMotion(this);
+  // Keep the finger on the line when a picture comes or goes beside it.
+  final _track = GlobalKey();
   late _Stops _stops = _places();
   late double _value = widget.value;
   double? _base, _from; // the knob is held: its share there, and the finger
@@ -1375,6 +1377,20 @@ class _GlassSliderState extends State<GlassSlider>
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
+  // Near an end a page key and an arrow can ask for the same value. Only the arrow stops at a named mark on the way.
+  double _key(double value) {
+    if (_form.mac && _stops.step == null && !_stops.only) {
+      final keys = HardwareKeyboard.instance;
+      if (value == widget.max &&
+              keys.isLogicalKeyPressed(LogicalKeyboardKey.pageUp) ||
+          value == widget.min &&
+              keys.isLogicalKeyPressed(LogicalKeyboardKey.pageDown)) {
+        return value;
+      }
+    }
+    return _stops.key(widget.value, value);
+  }
+
   // An arrow with Option, on a Mac: by a step of its own, past the places the others go by.
   KeyEventResult _altKey(FocusNode node, KeyEvent event) {
     final by = widget.altStep, keys = HardwareKeyboard.instance;
@@ -1515,7 +1531,7 @@ class _GlassSliderState extends State<GlassSlider>
         step: _stops.by,
         // AppKit's goes to an end, beside marks too.
         pageStep: form.mac ? widget.max - widget.min : null,
-        clampValue: (value) => _stops.key(widget.value, value),
+        clampValue: _key,
         onChanged: widget.onChanged,
         onChangeStart: widget.onChangeStart,
         onChangeEnd: widget.onChangeEnd,
@@ -1551,6 +1567,7 @@ class _GlassSliderState extends State<GlassSlider>
       ),
     );
     final line = Scaled(
+      key: _track,
       by: Sizes.of(context).track.slider,
       child: Grip(
         // Without a knob the line is taken from anywhere, where a click doesn't fetch it.
