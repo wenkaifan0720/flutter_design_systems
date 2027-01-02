@@ -320,7 +320,7 @@ class GlassSwipeAction {
 ///
 /// As the row leaves its rest it turns into a grey card with round corners, and each action pops in as the card uncovers it; let go once
 /// the action at the edge shows and the row stays open, its actions 10 points apart. Pulled on past them, the action at the edge stretches
-/// after the card and the others fade to half; pulled on past three quarters of the row, letting go runs it ([fullSwipe]). A tap on the
+/// after the card and the others fade to half; pulled on past a little more than half of the row, letting go runs it ([fullSwipe]). A tap on the
 /// open row closes it, as do scrolling and opening another row of the list; so does a tap on another row of the list, which does nothing
 /// else. In a `RawListSelectionItem` of ui_core whose list is edited there is no swipe.
 ///
@@ -358,7 +358,8 @@ class GlassSwipeRow extends StatefulWidget {
   /// The actions a swipe toward the start shows, the first at the edge.
   final List<GlassSwipeAction> endActions;
 
-  /// Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.
+  /// Whether a swipe across most of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`: from .54 of its width on, or from a little
+  /// past the actions where several take more than that. With a Mac's sizes ([GlassDevice]) from three quarters on.
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
@@ -688,6 +689,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     });
   }
 
+  // From which share of its width on a pulled row runs its first action: Apple's .54, let go at rest. Ours are 40 points past where its actions
+  // stand, up to three quarters, where there are many, and three quarters with a Mac's sizes, where it isn't measured.
+  double _full(_ActionsFit fit, {required bool mac}) {
+    final width = _row?.width ?? 0;
+    if (mac || width == 0) return .75;
+    return math.max(.54, math.min((fit.from(0) + _gap + 40) / width, .75));
+  }
+
   @override
   Widget build(BuildContext context) {
     final fit = _fit = _ActionsFit(context, _of(_side), _row),
@@ -729,7 +738,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         ],
         actionExtent: extent,
         fullSwipe: widget.fullSwipe,
-        fullSwipeFraction: .75,
+        fullSwipeFraction: _full(fit, mac: macSizesAt(context)),
         // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
         openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
         motion: _leaving ? _leave : _slide,
