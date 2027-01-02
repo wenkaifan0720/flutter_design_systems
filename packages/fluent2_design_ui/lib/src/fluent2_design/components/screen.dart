@@ -109,6 +109,10 @@ class Fluent2Scaffold extends StatefulWidget {
 class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   double? _bar;
 
+  // What is round the body differs with the width of the window. With a key the
+  // body keeps its state, such as what somebody typed, when that changes.
+  final _body = GlobalKey(debugLabel: 'body');
+
   void _measuredBar(double height) {
     if (height != _bar) setState(() => _bar = height);
   }
@@ -359,8 +363,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     );
   }
 
-  /// The content; a check of the layout looks for it here.
-  Widget _held(Widget body) => body;
+  Widget _held(Widget body) => KeyedSubtree(key: _body, child: body);
 
   /// Whether [body] is a form: a [Fluent2FormSection], or a column of only
   /// those and gaps.

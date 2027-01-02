@@ -971,6 +971,32 @@ final Map<String, DocExample> _examples = {
       onMove: (move) {},
     ),
   ),
+  'ExpressiveSchedule': (context) => SizedBox(
+    height: 600,
+    child: ExpressiveSchedule<DateTime>(
+      events: [DateTime(2027, 1, 5, 9)],
+      slotOf: (start) =>
+          RawScheduleSlot(start, start.add(const Duration(hours: 1))),
+      labelOf: (start) => 'Review',
+      onEventPressed: (start) {},
+    ),
+  ),
+  'ExpressiveScheduleEvent': (context) {
+    final bookings = [DateTime(2027, 1, 5, 9)];
+    RawScheduleSlot slotOf(DateTime start) =>
+        RawScheduleSlot(start, start.add(const Duration(hours: 1)));
+    String labelOf(DateTime start) => 'Review';
+    return SizedBox(
+      height: 600,
+      child: ExpressiveSchedule(
+        events: bookings,
+        slotOf: slotOf,
+        labelOf: labelOf,
+        eventBuilder: (context, event) =>
+            ExpressiveScheduleEvent(event, tone: ExpressiveTone.success),
+      ),
+    );
+  },
   'ExpressiveMentions': (context) {
     final comment = _own(RawMentionsController());
     return ExpressiveMentions(

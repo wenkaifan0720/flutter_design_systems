@@ -43,6 +43,7 @@ import 'package:ui_core_test/open_closed.dart';
 import 'package:ui_core_test/opens_heard.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
+import 'package:ui_core_test/page_state.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/period_pickers.dart';
 import 'package:ui_core_test/panel_theme.dart';
@@ -53,6 +54,7 @@ import 'package:ui_core_test/reader_tree.dart';
 import 'package:ui_core_test/reading_order.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
+import 'package:ui_core_test/schedule.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/select_keys.dart';
 import 'package:ui_core_test/shader_pixels.dart';
@@ -1075,6 +1077,19 @@ class PlannerMoneyFormField extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// The page state library's example.
+void _pageState() {
+  testPageKeepsState(
+    app: (home) => PlannerApp(home: home),
+    pages: {
+      'a page with a top bar': (body) => PlannerPage(
+        topBar: const PlannerTopBar(title: Text('New task')),
+        body: body,
+      ),
+    },
+  );
+}
+
 /// A page with the list of its headings.
 class PlannerContents extends StatelessWidget {
   /// A list.
@@ -1085,6 +1100,66 @@ class PlannerContents extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => child;
+}
+
+/// Events by days and hours.
+class PlannerSchedule<T extends Object> extends StatelessWidget {
+  /// A schedule.
+  const PlannerSchedule({
+    super.key,
+    required this.events,
+    required this.slotOf,
+    required this.labelOf,
+    this.controller,
+    this.view,
+    this.selected,
+    this.onViewChanged,
+    this.onEventPressed,
+    this.onCreate,
+    this.onMove,
+    this.onDaysChanged,
+    this.workingHours,
+  });
+
+  /// The events.
+  final List<T> events;
+
+  /// When one is.
+  final RawScheduleSlot Function(T event) slotOf;
+
+  /// What it is called.
+  final String Function(T event) labelOf;
+
+  /// Which day is shown.
+  final RawScheduleController? controller;
+
+  /// What is shown.
+  final RawScheduleView? view;
+
+  /// The selected event.
+  final T? selected;
+
+  /// Called for another view.
+  final ValueChanged<RawScheduleView>? onViewChanged;
+
+  /// Called on a press.
+  final ValueChanged<T>? onEventPressed;
+
+  /// Called for a new event.
+  final ValueChanged<RawScheduleSlot>? onCreate;
+
+  /// Called for an event that was moved.
+  final void Function(T event, RawScheduleSlot slot)? onMove;
+
+  /// Called with the days in sight.
+  final FutureOr<void> Function(RawDateRange days)? onDaysChanged;
+
+  /// When people work.
+  final RawScheduleHours? Function(DateTime day, Object? resource)?
+  workingHours;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }
 
 /// A title of a part of a page.
@@ -2135,6 +2210,27 @@ void _loopsRest() {
   );
 }
 
+/// The schedule library's example.
+void _schedule() {
+  testSchedule(
+    app: (home) => PlannerApp(home: home),
+    schedule: (it) => PlannerSchedule(
+      events: it.events,
+      slotOf: it.slotOf,
+      labelOf: it.labelOf,
+      controller: it.controller,
+      view: it.view,
+      selected: it.selected,
+      onViewChanged: it.onViewChanged,
+      onEventPressed: it.onEventPressed,
+      onCreate: it.onCreate,
+      onMove: it.onMove,
+      onDaysChanged: it.onDaysChanged,
+      workingHours: it.workingHours,
+    ),
+  );
+}
+
 /// The tag_input library's example.
 void _tagInput() {
   testTagInput(
@@ -2807,6 +2903,7 @@ void main() {
     expect(_avatarGroup, isNotNull);
     expect(_namedDateRanges, isNotNull);
     expect(_periodPickers, isNotNull);
+    expect(_pageState, isNotNull);
     expect(_statusBar, isNotNull);
     expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
@@ -2855,6 +2952,7 @@ void main() {
     expect(_dataGrid, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
+    expect(_schedule, isNotNull);
     expect(_tagInput, isNotNull);
     expect(_loopsRest, isNotNull);
     expect(_evenGaps, isNotNull);

@@ -18,6 +18,7 @@ A schedule shows events by days and hours, as a calendar app does.
 - `required RawScheduleSlot Function(T) slotOf`: When an event is, and whose.
 - `required String Function(T) labelOf`: What an event is called.
 - `RawScheduleEventBuilder<T>? eventBuilder`: Draws an event; null for a `MinimalScheduleEvent`.
+- `T? selected`: The selected event, such as the one whose details are open beside the schedule; null for none.
 - `ValueChanged<T>? onEventPressed`: Called when an event is pressed; null for events that can't be pressed.
 - `ValueChanged<RawScheduleSlot>? onCreate`: Called with the time of a new event, drawn over free time with a mouse or with a finger that rests there; a click is an hour.
 - `void Function(T, RawScheduleSlot)? onMove`: Called when an event was moved or made longer, with its new time.
@@ -59,11 +60,12 @@ A schedule shows events by days and hours, as a calendar app does.
 - `required RawScheduleSlot slot`: Its place in time.
 - `required RawScheduleEventForm form`: How it is drawn.
 - `double? height`: How high it is; null in a list.
+- `bool isBar = false`: Whether it is all day or on several days, as a bar over them.
 - `bool startsBefore = false`: Whether it goes on before what is seen of it, or after it.
 - `bool endsAfter = false`: Whether it goes on before what is seen of it, or after it.
 - `bool isPreview = false`: Whether this is where it would go, while it is moved or made longer.
 - `Set<RawDragEdge> handles = const {}`: The edges that show a handle, as a finger has held it.
-- `Set<WidgetState> states = const {}`: Whether it is hovered, pressed or focused, or `WidgetState.dragged` in its old place while it is moved.
+- `Set<WidgetState> states = const {}`: Whether it is hovered, pressed or focused, `WidgetState.selected` as the schedule's `selected` event, or `WidgetState.dragged` in its old place while it is moved.
 
 `RawScheduleHours(from, to)`: The hours of a day in which one works.
 

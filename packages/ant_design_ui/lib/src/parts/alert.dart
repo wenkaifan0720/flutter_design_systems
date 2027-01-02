@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawClipRRect;
+import 'package:ui_core/ui_core.dart' show RawBesideOrUnder, RawClipRRect;
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
@@ -151,24 +151,36 @@ class AntAlert extends StatelessWidget {
               SizedBox(width: more == null ? m.xs : m.sm),
             ],
             Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: m.xs,
-                children: [
-                  DefaultTextStyle(
-                    style: part.text(more == null ? type.base : strong, ink),
-                    child: title,
-                  ),
-                  if (more != null)
-                    DefaultTextStyle(
-                      style: part.text(type.base, ink),
-                      child: more,
+              child: more == null
+                  ? RawBesideOrUnder(
+                      spacing: m.xs,
+                      underSpacing: m.xs,
+                      end: action,
+                      child: DefaultTextStyle(
+                        style: part.text(type.base, ink),
+                        child: title,
+                      ),
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: m.xs,
+                      children: [
+                        DefaultTextStyle(
+                          style: part.text(strong, ink),
+                          child: title,
+                        ),
+                        DefaultTextStyle(
+                          style: part.text(type.base, ink),
+                          child: more,
+                        ),
+                      ],
                     ),
-                ],
-              ),
             ),
-            if (action case final action?) ...[SizedBox(width: m.xs), action],
+            if (action case final action? when more != null) ...[
+              SizedBox(width: m.xs),
+              action,
+            ],
             if (onClose case final close?) ...[
               first(AntCross(gap: m.xs, onPressed: close), head),
             ],
@@ -236,29 +248,30 @@ class AntAlert extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: DefaultTextStyle(
-                  style: words,
-                  child: more == null
-                      ? title
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DefaultTextStyle.merge(
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                child: RawBesideOrUnder(
+                  spacing: 12,
+                  underSpacing: 8,
+                  end: action,
+                  child: DefaultTextStyle(
+                    style: words,
+                    child: more == null
+                        ? title
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              DefaultTextStyle.merge(
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                child: title,
                               ),
-                              child: title,
-                            ),
-                            more,
-                          ],
-                        ),
+                              more,
+                            ],
+                          ),
+                  ),
                 ),
               ),
-              if (action case final action?) ...[
-                const SizedBox(width: 12),
-                action,
-              ],
               if (onClose case final close?) ...[
                 AntCross(size: 18, gap: 12, color: ink, onPressed: close),
               ],

@@ -2,7 +2,7 @@ name: retro_desktop_ui
 description: >-
   A design system for Flutter that looks like a desktop of the late 1990s: grey windows, striped title bars, thin
   bevels and a pixel typeface.
-version: 5.16.0
+version: 5.17.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/retro_desktop/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/retro_desktop_ui

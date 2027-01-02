@@ -30,6 +30,7 @@ import 'kit_gallery/demos/lists.dart';
 import 'kit_gallery/demos/cards.dart';
 import 'kit_gallery/demos/carousel.dart';
 import 'kit_gallery/demos/table.dart';
+import 'kit_gallery/demos/schedule.dart';
 import 'kit_gallery/demos/panes.dart';
 import 'kit_gallery/demos/media.dart';
 import 'kit_gallery/demos/content.dart';
@@ -84,6 +85,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'cards', title: 'Cards', build: kitCardsDemo),
   (id: 'carousel', title: 'Carousel', build: kitCarouselDemo),
   (id: 'table', title: 'Table', build: kitTableDemo),
+  (id: 'schedule', title: 'Schedule', build: kitScheduleDemo),
   (id: 'panes', title: 'Panes', build: kitPanesDemo),
   (id: 'media', title: 'Media', build: kitMediaDemo),
   (id: 'content', title: 'Content', build: kitContentDemo),

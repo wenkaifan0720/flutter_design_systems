@@ -132,7 +132,7 @@ All in [drawing.md](parts/drawing.md).
 - No carousel: a carousel slides cards sideways under a finger, and Terminal's structure never travels: a set of pages is a list, or tabs with page dots
 - [Reorderable list](parts/reorderable-list.md), `TermReorderableList`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `onReorder`, `labelOf`. Takes `itemBuilder`, `keyOf`, `shrinkWrap`.
 - [Board](parts/board.md), `TermBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnCols`, `padding`, `controller`.
-- No schedule: only Minimal has one so far. Put a list under a calendar.
+- No schedule: only Fluent and Minimal have one so far. Put a list under a calendar.
 - [Animated rows](parts/animated-rows.md), `TermAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - No swipe actions: swiping a row aside moves the structure, which Terminal never does: a row's actions are its keys and a menu on the row
 - [Pull to refresh](parts/pull-to-refresh.md), `TermPullToRefresh`: Pull to refresh loads a list again when people pull it down from the top. Use it on a phone, for a list that changes while people are away. Needs `onRefresh`, `child`.

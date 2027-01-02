@@ -1,3 +1,24 @@
 {
-  "gap": "only Minimal has one so far. Put a list under a calendar."
+  "widget": "ExpressiveSchedule",
+  "parameters": [
+    "events",
+    "slotOf",
+    "labelOf",
+    "eventBuilder",
+    "selected",
+    "onEventPressed",
+    "onCreate",
+    "onMove",
+    "canMove",
+    "onDaysChanged",
+    "controller",
+    "views",
+    "view",
+    "workingHours",
+    "zone",
+    "zonesBeside",
+    "ExpressiveScheduleEvent.tone",
+    "ExpressiveScheduleEvent.color",
+    "ExpressiveScheduleEvent.isTentative"
+  ]
 }

@@ -7,11 +7,20 @@
   from, if not all, and `topCountries` come first.
 - `AntMoneyField` takes an amount with the sign of its currency, where the language has it. With several `currencies` the sign is a select.
 - `AntPhoneFormField` and `AntMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
+- **`AntSchedule` shows events by days and hours**: a day, a week, a month and a year drawn as Ant Design's Calendar, an agenda, or people
+  beside each other. The events are of any type of your app. Two selects go to a year and a month, and joined buttons have the views. On a
+  phone three days stand in place of the week, a month has dots with the events of a day below, and the title opens wheels. With
+  `onCreate` people draw a new event over free time, and with `onMove` they drag one to another time or make it longer.
+  `AntScheduleEvent` draws one in a `hue`, a `status` or a colour of your own, with a dashed border while it isn't certain.
 
 ### Fixed
 
 - A data grid without rows opens no menu to copy nothing.
 - A data grid whose server finds nothing says "No results". It said "No data".
+- A page in an `AntLayout` keeps what is typed in it when its window goes from a phone's width to a wider one or back,
+  as when a tablet is turned. It began anew.
+- The button of an `AntAlert` goes below its title where there is too little room for both, as with large text on a phone. It
+  squeezed the title to a letter in a line.
 
 ## 1.8.0
 

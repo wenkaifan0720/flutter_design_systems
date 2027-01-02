@@ -70,6 +70,10 @@ void main() {
       [for (var d = 1; d <= 7; d++) en.formatShortWeekday(d)],
       ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     );
+    expect(
+      [for (var d = 1; d <= 7; d++) en.formatMediumWeekday(d)],
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    );
     expect(en.firstDayOfWeek, DateTime.sunday);
     expect(en.requiredHint, 'required');
     expect([1, 2].map(en.formProblemsMessage), [

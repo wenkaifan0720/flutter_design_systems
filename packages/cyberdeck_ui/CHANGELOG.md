@@ -1,3 +1,10 @@
+## 5.18.0
+
+### Fixed
+
+- A page in a `CyberdeckScreen` keeps what is typed in it when its window goes from a phone's width to a wider one or
+  back, as when a tablet is turned. It began anew.
+
 ## 5.17.0
 
 ### Added

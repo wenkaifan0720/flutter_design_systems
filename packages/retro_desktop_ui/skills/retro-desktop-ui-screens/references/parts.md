@@ -145,7 +145,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - No carousel: Slides that move and play on their own aren't of the period; show one picture with Previous and Next and where you are.
 - [Reorderable list](parts/reorderable-list.md), `RetroDesktopReorderableListView`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `onReorder`, `labelOf`, `itemBuilder`. Takes `keyOf`, `shrinkWrap`, `gripLabel`, `mouseCursor`.
 - [Board](parts/board.md), `RetroDesktopBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnWidth`, `padding`, `controller`.
-- No schedule: only Minimal has one so far. Put a list under a calendar.
+- No schedule: only Fluent and Minimal have one so far. Put a list under a calendar.
 - [Animated rows](parts/animated-rows.md), `RetroDesktopAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - No swipe actions: Swiping a row aside isn't of the period, and nothing here slides; a row's actions go in its contextual menu or a menu button.
 - No pull to refresh: Pull to refresh is a phone's gesture the desktop never had; a Refresh command (a button or a menu item) shows the busy pointer while it works.

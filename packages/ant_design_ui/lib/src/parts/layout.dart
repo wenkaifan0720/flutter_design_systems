@@ -154,8 +154,13 @@ class AntLayout extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) =>
-      branches == null ? _frame(context, child!) : _Places(this);
+  Widget build(BuildContext context) => branches == null
+      ? _frame(
+          context,
+          // It keeps its state where a phone's frame becomes a desktop's.
+          KeyedSubtree(key: GlobalObjectKey(context), child: child!),
+        )
+      : _Places(this);
 
   // The bars and the side round [page]. With [branches] the places are [side],
   // or the bar that [page] draws itself on a phone.

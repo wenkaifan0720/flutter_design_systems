@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawSchedule;
+import 'package:ui_core_test/schedule.dart';
 
 typedef _Booking = ({
   String title,
@@ -114,6 +114,24 @@ String _said(WidgetTester tester, String label) => tester
     .replaceAll(String.fromCharCode(0x202F), ' ');
 
 void main() {
+  testSchedule(
+    app: (home) => MinimalApp(home: MinimalScaffold(scroll: false, body: home)),
+    schedule: (it) => MinimalSchedule<ScheduleBooking>(
+      events: it.events,
+      slotOf: it.slotOf,
+      labelOf: it.labelOf,
+      controller: it.controller,
+      view: it.view,
+      selected: it.selected,
+      onViewChanged: it.onViewChanged,
+      onEventPressed: it.onEventPressed,
+      onCreate: it.onCreate,
+      onMove: it.onMove,
+      onDaysChanged: it.onDaysChanged,
+      workingHours: it.workingHours,
+    ),
+  );
+
   testWidgets('a window has a week, a phone three days', (tester) async {
     await _pump(tester, (c) => _schedule(controller: c));
     for (final view in ['Day', 'Week', 'Month', 'Agenda']) {
@@ -157,22 +175,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(chosen, [const RawScheduleView.day()]);
     expect(_shown(tester), const RawScheduleView.week());
-  });
-
-  testWidgets('a day of a month opens, and the head of a day', (tester) async {
-    final controller = await _pump(tester, (c) => _schedule(controller: c));
-    await tester.tap(_segment('Month'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('13'));
-    await tester.pumpAndSettle();
-    expect(_shown(tester), const RawScheduleView.day());
-    expect(controller.date, _at(13));
-    await tester.tap(_segment('Week'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('15'));
-    await tester.pumpAndSettle();
-    expect(_shown(tester), const RawScheduleView.day());
-    expect(controller.date, _at(15));
   });
 
   testWidgets('with one view there is nothing to choose', (tester) async {
@@ -268,20 +270,6 @@ void main() {
     expect(colors, contains(const Color(0xFF7A3EF0)));
   });
 
-  testWidgets('Today keeps the focus', (tester) async {
-    final controller = await _pump(tester, (c) => _schedule(controller: c));
-    final today = find.widgetWithText(MinimalButton, 'Today');
-    Focus.of(
-      tester.element(find.descendant(of: today, matching: find.text('Today'))),
-    ).requestFocus();
-    await tester.pump();
-    final focus = FocusManager.instance.primaryFocus;
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(controller.date, isNot(_at(5)));
-    expect(FocusManager.instance.primaryFocus, focus);
-  });
-
   testWidgets('an event that is moved is faint, and is seen where it goes', (
     tester,
   ) async {
@@ -355,30 +343,6 @@ void main() {
     expect(moved, [RawScheduleSlot(_at(5, 12), _at(5, 13))]);
   });
 
-  testWidgets('a new event shows its time while it is drawn', (tester) async {
-    final made = <RawScheduleSlot>[];
-    await _pump(tester, (c) => _schedule(controller: c, onCreate: made.add));
-    final lunch = tester.getTopLeft(find.text('Lunch').first);
-    final pointer = await tester.startGesture(
-      lunch + const Offset(20, 2 * 48),
-      kind: PointerDeviceKind.mouse,
-    );
-    await pointer.moveBy(const Offset(0, 20));
-    await pointer.moveBy(const Offset(0, 20));
-    await tester.pumpAndSettle();
-    final shown = find.byWidgetPredicate(
-      (w) =>
-          w is Text &&
-          (w.data ?? '').replaceAll(String.fromCharCode(0x202F), ' ') ==
-              '2:00 PM – 3:00 PM',
-    );
-    expect(shown, findsOne);
-    await pointer.up();
-    await tester.pumpAndSettle();
-    expect(made, [RawScheduleSlot(_at(8, 14), _at(8, 15))]);
-    expect(shown, findsNothing);
-  }, variant: _mac);
-
   testWidgets('a month on a phone folds to a week, and turns by weeks', (
     tester,
   ) async {
@@ -399,28 +363,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Next page'));
     await tester.pumpAndSettle();
     expect(controller.date, _at(12));
-  });
-
-  testWidgets('the name of an event stays in sight as the hours scroll', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      (c) => _schedule(
-        controller: c,
-        view: const RawScheduleView.days(3),
-        events: [_booking('Night', _at(5, 0), _at(5, 14))],
-      ),
-    );
-    final hours = find.byWidgetPredicate(
-      (w) => w is Scrollable && w.axis == Axis.vertical,
-    );
-    final top = tester.getTopLeft(hours).dy;
-    expect(
-      tester.state<ScrollableState>(hours).position.pixels,
-      greaterThan(0),
-    );
-    expect(tester.getTopLeft(find.text('Night')).dy, closeTo(top, 4));
   });
 
   testWidgets('a ring turns while events are on their way', (tester) async {
@@ -463,42 +405,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(_shown(tester), const RawScheduleView.agenda());
   });
-
-  for (final (name, size, scale) in [
-    ('a window', _window, 1.0),
-    ('a phone', _phone, 1.0),
-    ('a phone with large text', _phone, 2.0),
-    // Here two events beside each other have no room for a letter.
-    ('a very narrow phone with large text', const Size(280, 760), 2.0),
-  ]) {
-    testWidgets('fits in $name, both ways, in the dark too', (tester) async {
-      for (final direction in TextDirection.values) {
-        for (final view in const [
-          RawScheduleView.day(),
-          RawScheduleView.days(3),
-          RawScheduleView.week(),
-          RawScheduleView.month(),
-          RawScheduleView.agenda(),
-          RawScheduleView.resources([
-            RawScheduleResource('ines', label: 'Inês Duarte'),
-            RawScheduleResource('room', label: 'Room 2'),
-          ], label: 'People'),
-        ]) {
-          await _pump(
-            tester,
-            (c) => _schedule(controller: c, view: view),
-            size: size,
-            scale: scale,
-            direction: direction,
-            brightness: direction == TextDirection.rtl
-                ? Brightness.dark
-                : Brightness.light,
-          );
-          expect(tester.takeException(), isNull, reason: '$view, $direction');
-        }
-      }
-    });
-  }
 }
 
 /// The view that is shown.

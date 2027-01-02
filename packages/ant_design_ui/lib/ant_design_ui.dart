@@ -122,6 +122,7 @@ export 'src/parts/rate.dart';
 export 'src/parts/refresh_indicator.dart';
 export 'src/parts/reorderable_list.dart';
 export 'src/parts/result.dart';
+export 'src/parts/schedule.dart';
 export 'src/parts/scroll_area.dart';
 export 'src/parts/scroll_behavior.dart';
 export 'src/parts/segmented.dart' hide antThumbRadius;

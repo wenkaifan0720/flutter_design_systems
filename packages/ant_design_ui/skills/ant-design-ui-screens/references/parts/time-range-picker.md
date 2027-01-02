@@ -8,6 +8,7 @@ A time range picker takes a start and an end within a day.
 
 - [`AntTimePicker`](time-picker.md) for a single time.
 - [`AntDatePicker`](date-time-picker.md) for a start and an end on certain days: two of them.
+- [`AntSchedule`](schedule.md) to put events beside each other.
 
 ## How it is made
 

@@ -1424,7 +1424,11 @@ class RetroDesktopScaffold extends StatelessWidget {
                       RetroDesktopWindow(
                         title: windowTitle,
                         info: bar?.subtitle,
-                        child: body,
+                        // Keeps its state where a phone's page becomes a desk.
+                        child: KeyedSubtree(
+                          key: GlobalObjectKey(context),
+                          child: body,
+                        ),
                       ),
                     ],
                   ),

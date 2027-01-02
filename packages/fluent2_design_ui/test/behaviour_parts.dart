@@ -638,6 +638,25 @@ final behaviourParts = <String, LawPart>{
       ],
     ),
   ),
+  'Fluent2Schedule': LawPart(
+    (hit) => _tall(
+      Fluent2Schedule<int>(
+        events: const [9],
+        slotOf: (hour) => RawScheduleSlot(
+          DateTime(2027, 1, 5, hour),
+          DateTime(2027, 1, 5, hour + 1),
+        ),
+        labelOf: (_) => 'Review',
+        controller: _forThisTest(
+          RawScheduleController(date: DateTime(2027, 1, 5)),
+        ),
+        onEventPressed: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'Fluent2TableView': LawPart(
     (hit) => _tall(
       Fluent2TableView<String>(

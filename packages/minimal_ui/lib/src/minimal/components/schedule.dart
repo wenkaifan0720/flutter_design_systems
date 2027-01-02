@@ -33,6 +33,7 @@ export 'package:ui_core/ui_core.dart'
         RawScheduleEventBuilder,
         RawScheduleEventDetails,
         RawScheduleEventForm,
+        RawScheduleEventText,
         RawScheduleHours,
         RawScheduleResource,
         RawScheduleSlot,
@@ -59,6 +60,7 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
     required this.slotOf,
     required this.labelOf,
     this.eventBuilder,
+    this.selected,
     this.onEventPressed,
     this.onCreate,
     this.onMove,
@@ -86,6 +88,11 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
   /// Draws an event; null for a [MinimalScheduleEvent]. Return one with a tone
   /// or a colour to tell kinds of events apart.
   final RawScheduleEventBuilder<T>? eventBuilder;
+
+  /// The selected event, such as the one whose details are open beside the
+  /// schedule; null for none. It is drawn in its full colour. Set it in
+  /// [onEventPressed]: pressing it again doesn't clear it by itself.
+  final T? selected;
 
   /// Called when an event is pressed; null for events that can't be pressed.
   final ValueChanged<T>? onEventPressed;
@@ -153,6 +160,7 @@ class MinimalSchedule<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('slotOf', slotOf))
       ..add(ObjectFlagProperty.has('labelOf', labelOf))
       ..add(ObjectFlagProperty.has('eventBuilder', eventBuilder))
+      ..add(DiagnosticsProperty<T>('selected', selected, defaultValue: null))
       ..add(ObjectFlagProperty.has('onEventPressed', onEventPressed))
       ..add(ObjectFlagProperty.has('onCreate', onCreate))
       ..add(ObjectFlagProperty.has('onMove', onMove))
@@ -277,6 +285,7 @@ class _MinimalScheduleState<T extends Object>
           events: widget.events,
           slotOf: widget.slotOf,
           labelOf: widget.labelOf,
+          selected: widget.selected,
           onEventPressed: widget.onEventPressed,
           onCreate: widget.onCreate,
           onMove: widget.onMove,
@@ -287,6 +296,14 @@ class _MinimalScheduleState<T extends Object>
                   _controller.date = date;
                   _choose(day);
                 },
+          onMonthPressed:
+              view.kind != RawScheduleViewKind.year ||
+                  !views.contains(const RawScheduleView.month())
+              ? null
+              : (date) {
+                  _controller.date = date;
+                  _choose(const RawScheduleView.month());
+                },
           onMorePressed: _list,
           onDaysChanged: widget.onDaysChanged,
           workingHours: widget.workingHours,
@@ -295,7 +312,6 @@ class _MinimalScheduleState<T extends Object>
           firstWeekday: widget.firstWeekday,
           sizes: RawScheduleSizes(
             hour: isFinger ? 60 : 48,
-            event: isFinger ? 24 : 22,
             target: isFinger ? minimalTapTargetHeight(context) : 0,
             monthHead: 32,
           ),
@@ -310,6 +326,7 @@ class _MinimalScheduleState<T extends Object>
           ),
           dayHeadBuilder: (context, day) => _DayHead(day),
           monthDayBuilder: (context, day) => _MonthDay(day),
+          yearMonthBuilder: (context, month) => _YearMonth(month),
           listHeadBuilder: (context, day) => _ListHead(day),
           backgroundBuilder: (context, background) => CustomPaint(
             painter: _BackgroundPainter(
@@ -363,10 +380,21 @@ class MinimalScheduleEvent extends StatelessWidget {
     final bar = color ?? colors.indicator;
     // The grey of a neutral tone is that of the hours outside work.
     final isTinted = color != null || tone == MinimalTone.neutral;
-    final fill = isTinted ? _tint(t, color ?? t.foreground) : colors.background;
-    final quiet = isTinted
-        ? Color.lerp(fill, t.foreground, 0.75)!
-        : colors.foreground;
+    final tint = isTinted ? _tint(t, color ?? t.foreground) : colors.background;
+    final isSelected = event.states.contains(WidgetState.selected);
+    final onBar = isSelected
+        ? RawPalette.mostReadable([t.background, t.foreground], on: [bar])
+        : null;
+    final ink = (
+      bar: bar,
+      fill: isSelected ? bar : tint,
+      name: onBar ?? t.foreground,
+      time:
+          onBar ??
+          (isTinted
+              ? Color.lerp(tint, t.foreground, 0.75)!
+              : colors.foreground),
+    );
     final drawn = switch (event.form) {
       RawScheduleEventForm.mark => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 1),
@@ -377,9 +405,9 @@ class MinimalScheduleEvent extends StatelessWidget {
           ),
         ),
       ),
-      RawScheduleEventForm.row => _row(context, t, bar, quiet),
-      RawScheduleEventForm.line => _line(context, t, bar, fill, quiet),
-      RawScheduleEventForm.block => _block(context, t, bar, fill, quiet),
+      RawScheduleEventForm.row => _row(context, t, ink),
+      RawScheduleEventForm.line => _line(t, ink),
+      RawScheduleEventForm.block => _block(t, ink),
     };
     if (event.states.contains(WidgetState.dragged)) {
       return Opacity(opacity: 0.4, child: drawn);
@@ -440,151 +468,54 @@ class MinimalScheduleEvent extends StatelessWidget {
     axis: axis,
   );
 
-  Widget _block(
-    BuildContext context,
-    MinimalThemeData t,
-    Color bar,
-    Color fill,
-    Color quiet,
-  ) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final height = event.height ?? 0;
-    final letter = scaler.scale(t.caption.fontSize!);
-    final line = letter * t.caption.height!;
-    // A short event has less room above and below its one line.
-    final pad = ((height - 2 - line) / 2).clamp(0.0, 4.0);
-    final lines = math.max(1, ((height - 2 - 2 * pad) / line).floor());
+  Widget _text(MinimalThemeData t, _Ink ink) => RawScheduleEventText(
+    event,
+    style: t.caption.medium.c(ink.name),
+    timeStyle: t.caption.c(ink.time),
+  );
+
+  Widget _block(MinimalThemeData t, _Ink ink) {
     final shape = _shape(t, Axis.vertical);
     return Padding(
       // A gap to the next event.
       padding: const EdgeInsetsDirectional.only(end: 2, bottom: 2),
       child: DecoratedBox(
-        decoration: minimalFrame(shape, fill: fill, shadows: _shadows(t)),
+        decoration: minimalFrame(shape, fill: ink.fill, shadows: _shadows(t)),
         child: DecoratedBox(
           decoration: minimalStateLayer(
             t,
             shape,
             event.states,
             inside: true,
-            backgroundColor: fill,
+            backgroundColor: ink.fill,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(3),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  child: _bar(bar),
-                ),
-                PositionedDirectional(
-                  start: 8,
-                  end: 0,
-                  top: 0,
-                  bottom: 0,
-                  // The name stays to the last as the hours scroll on.
-                  child: RawScheduleText(
-                    extent: math.max(0, pad - 3) + line,
-                    child: Padding(
-                      padding: EdgeInsets.only(top: math.max(0, pad - 3)),
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          final name = t.caption.medium.c(t.foreground);
-                          final time = t.caption.c(quiet);
-                          final room = box.maxWidth;
-                          // Too narrow for a letter, it is only its colour.
-                          if (room < letter) return const SizedBox.shrink();
-                          final times = [event.timeLabel, event.startLabel];
-                          if (lines == 1) {
-                            return _oneLine(
-                              context,
-                              room: room,
-                              name: name,
-                              time: time,
-                              times: times,
-                            );
-                          }
-                          final when = times
-                              .where(
-                                (text) =>
-                                    _measure(context, text, time).width <= room,
-                              )
-                              .firstOrNull;
-                          // A word that has no room in a line would break.
-                          final wraps =
-                              _measure(
-                                context,
-                                event.label,
-                                name,
-                              ).longestWord <=
-                              room;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                event.label,
-                                style: name,
-                                maxLines: wraps ? math.min(3, lines - 1) : 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (when != null) Text(when, style: time),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PositionedDirectional(
+                start: 3,
+                top: 3,
+                bottom: 3,
+                child: _bar(ink.bar),
+              ),
+              PositionedDirectional(
+                start: 11,
+                end: 3,
+                top: 0,
+                bottom: 0,
+                child: _text(t, ink),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  // The label, and after it the first of [times] that has room.
-  Widget _oneLine(
-    BuildContext context, {
-    required double room,
-    required TextStyle name,
-    required TextStyle time,
-    required List<String> times,
-  }) {
-    final left = room - _measure(context, event.label, name).width;
-    final when = times
-        .map((text) => '  $text')
-        .where((text) => _measure(context, text, time).width <= left)
-        .firstOrNull;
-    return Text.rich(
-      TextSpan(
-        text: event.label,
-        style: name,
-        children: [if (when != null) TextSpan(text: when, style: time)],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
-  Widget _line(
-    BuildContext context,
-    MinimalThemeData t,
-    Color bar,
-    Color fill,
-    Color quiet,
-  ) {
-    final slot = event.slot;
-    final last = slot.end.subtract(const Duration(microseconds: 1));
+  Widget _line(MinimalThemeData t, _Ink ink) {
+    final isSelected = event.states.contains(WidgetState.selected);
     // One of several days is a bar over them.
-    final isFilled =
-        slot.isAllDay ||
-        event.startsBefore ||
-        event.endsAfter ||
-        last.isAfter(slot.start) && _dayOf(slot.start) != _dayOf(last);
+    final isFilled = event.isBar || isSelected;
     final shape = _shape(t, Axis.horizontal);
     return Padding(
       padding: EdgeInsetsDirectional.only(
@@ -595,7 +526,7 @@ class MinimalScheduleEvent extends StatelessWidget {
       child: DecoratedBox(
         decoration: minimalFrame(
           shape,
-          fill: isFilled || event.isPreview ? fill : null,
+          fill: isFilled || event.isPreview ? ink.fill : null,
           shadows: _shadows(t),
         ),
         child: DecoratedBox(
@@ -604,45 +535,34 @@ class MinimalScheduleEvent extends StatelessWidget {
             shape,
             event.states,
             inside: true,
-            backgroundColor: isFilled ? fill : null,
+            backgroundColor: isFilled ? ink.fill : null,
           ),
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: 3, end: 4),
             child: Row(
               children: [
                 if (!event.startsBefore) ...[
-                  if (isFilled)
+                  if (event.isBar)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: SizedBox(
                         height: double.infinity,
-                        child: _bar(bar),
+                        child: _bar(ink.bar),
                       ),
                     )
                   else
-                    SizedBox(
-                      width: 6,
-                      height: 6,
+                    SizedBox.square(
+                      dimension: 6,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: bar,
+                          color: isSelected ? ink.name : ink.bar,
                           shape: BoxShape.circle,
                         ),
                       ),
                     ),
                   const SizedBox(width: 5),
                 ],
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) => _oneLine(
-                      context,
-                      room: box.maxWidth,
-                      name: t.caption.medium.c(t.foreground),
-                      time: t.caption.c(t.mutedForeground),
-                      times: [if (!isFilled) event.startLabel],
-                    ),
-                  ),
-                ),
+                Expanded(child: _text(t, ink)),
               ],
             ),
           ),
@@ -651,58 +571,63 @@ class MinimalScheduleEvent extends StatelessWidget {
     );
   }
 
-  Widget _row(
-    BuildContext context,
-    MinimalThemeData t,
-    Color bar,
-    Color quiet,
-  ) => DecoratedBox(
-    decoration: minimalStateLayer(
-      t,
-      minimalKitRowShape(t),
-      event.states,
-      inside: true,
-    ),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: math.max(
-          MinimalChromeMetrics.row,
-          minimalTapTargetHeight(context),
+  Widget _row(BuildContext context, MinimalThemeData t, _Ink ink) {
+    final shape = minimalKitRowShape(t);
+    final isSelected = event.states.contains(WidgetState.selected);
+    return DecoratedBox(
+      decoration: minimalFrame(shape, fill: isSelected ? ink.fill : null),
+      child: DecoratedBox(
+        decoration: minimalStateLayer(
+          t,
+          shape,
+          event.states,
+          inside: true,
+          backgroundColor: isSelected ? ink.fill : null,
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: MinimalSpacing.s8,
-          vertical: MinimalSpacing.s4 + MinimalSpacing.s2,
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _bar(bar),
-              const SizedBox(width: MinimalSpacing.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      event.label,
-                      style: t.bodySmall.medium.c(t.foreground),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(
+              MinimalChromeMetrics.row,
+              minimalTapTargetHeight(context),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MinimalSpacing.s8,
+              vertical: MinimalSpacing.s4 + MinimalSpacing.s2,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _bar(isSelected ? ink.name : ink.bar),
+                  const SizedBox(width: MinimalSpacing.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          event.label,
+                          style: t.bodySmall.medium.c(ink.name),
+                        ),
+                        Text(
+                          event.timeLabel,
+                          style: t.caption.c(
+                            isSelected ? ink.time : t.mutedForeground,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      event.timeLabel,
-                      style: t.caption.c(t.mutedForeground),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -719,6 +644,9 @@ class MinimalScheduleEvent extends StatelessWidget {
       ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
+
+// The colours of an event.
+typedef _Ink = ({Color bar, Color fill, Color name, Color time});
 
 // The bar at the side of an event, in its colour.
 Widget _bar(Color color) => SizedBox(
@@ -802,14 +730,8 @@ class _Free extends StatelessWidget {
 Color _tint(MinimalThemeData t, Color color) =>
     Color.alphaBlend(color.withValues(alpha: 0.1), t.background);
 
-DateTime _dayOf(DateTime time) => DateTime(time.year, time.month, time.day);
-
-// How wide [text] is in one line, and its longest word.
-({double width, double longestWord}) _measure(
-  BuildContext context,
-  String text,
-  TextStyle style,
-) {
+// How wide [text] is in one line.
+double _widthOf(BuildContext context, String text, TextStyle style) {
   final painter = TextPainter(
     text: TextSpan(
       text: text,
@@ -818,12 +740,9 @@ DateTime _dayOf(DateTime time) => DateTime(time.year, time.month, time.day);
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
-  final measured = (
-    width: painter.width,
-    longestWord: painter.minIntrinsicWidth,
-  );
+  final width = painter.width;
   painter.dispose();
-  return measured;
+  return width;
 }
 
 // The title, what turns the days, and the switch between the views: in one line
@@ -906,8 +825,7 @@ class _Header extends StatelessWidget {
           (!isNarrow ||
               labels.every(
                 (label) =>
-                    _measure(context, label, t.control).width +
-                        MinimalSpacing.s16 <=
+                    _widthOf(context, label, t.control) + MinimalSpacing.s16 <=
                     width / views.length,
               ));
       choice = fits && views.contains(view)
@@ -937,6 +855,9 @@ class _Header extends StatelessWidget {
               ],
             );
     }
+    final failure = header.error == null
+        ? null
+        : _Failure(onRetry: header.retry);
     return Padding(
       padding: const EdgeInsets.only(bottom: MinimalSpacing.s12),
       child: isLarge && isNarrow
@@ -951,6 +872,7 @@ class _Header extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [turns, ?choice],
                 ),
+                ?failure,
               ],
             )
           : Column(
@@ -975,8 +897,54 @@ class _Header extends StatelessWidget {
                           child: choice,
                         )
                       : choice,
+                ?failure,
               ],
             ),
+    );
+  }
+}
+
+// The events of the days in sight couldn't be loaded.
+class _Failure extends StatelessWidget {
+  const _Failure({required this.onRetry});
+
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    return Wrap(
+      spacing: MinimalSpacing.s12,
+      runSpacing: MinimalSpacing.s4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: MinimalSpacing.s8,
+          children: [
+            MinimalGlyph(
+              RawGlyph.error,
+              size: MinimalIconSize.i14,
+              color: t.mutedForeground,
+            ),
+            Flexible(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  RawWidgetsLocalizations.of(context).searchFailedMessage,
+                  style: t.bodySmall.c(t.foreground),
+                ),
+              ),
+            ),
+          ],
+        ),
+        MinimalButton(
+          onPressed: onRetry,
+          variant: MinimalButtonVariant.secondary,
+          size: MinimalButtonSize.small,
+          child: Text(MinimalLocalizations.of(context).tryAgain),
+        ),
+      ],
     );
   }
 }
@@ -1144,6 +1112,74 @@ class _MonthDay extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+// A month of a year, with how many events it has.
+class _YearMonth extends StatelessWidget {
+  const _YearMonth(this.month);
+
+  final RawScheduleMonthDetails month;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final line = minimalLineSide(t.border, t.hairline);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: BorderDirectional(top: line, start: line),
+      ),
+      child: DecoratedBox(
+        decoration: minimalStateLayer(
+          t,
+          t.shapes.mark,
+          month.states,
+          inside: true,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(MinimalSpacing.s8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: MinimalSpacing.s4,
+            children: [
+              DecoratedBox(
+                decoration: minimalFrame(
+                  t.shapes.small,
+                  fill: month.isChosen ? t.primary : null,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: month.isChosen ? MinimalSpacing.s4 : 0,
+                  ),
+                  child: Text(
+                    month.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.body.medium.c(
+                      month.isChosen
+                          ? t.primaryForeground
+                          : month.isCurrent
+                          ? t.primaryText
+                          : t.foreground,
+                    ),
+                  ),
+                ),
+              ),
+              if (month.eventCount > 0)
+                Flexible(
+                  child: Text(
+                    RawWidgetsLocalizations.of(context)
+                        .eventCountLabel(month.eventCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.caption.c(t.mutedForeground),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

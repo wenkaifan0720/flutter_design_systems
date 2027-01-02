@@ -227,6 +227,10 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   int _before = 0;
   final List<GlobalKey<NavigatorState>> _own = [];
 
+  // The page's, which is at another place in the tree on a phone: it keeps its
+  // state when the window gets wider or narrower.
+  final GlobalKey _page = GlobalKey();
+
   // The places' navigators.
   List<GlobalKey<NavigatorState>> get _navigators {
     if (widget.navigatorKeys case final keys?) return keys;
@@ -377,7 +381,11 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                         ? Stack(
                             fit: StackFit.expand,
                             children: [
-                              _besideList(open, beside, widget.body!),
+                              _besideList(
+                                open,
+                                beside,
+                                KeyedSubtree(key: _page, child: widget.body!),
+                              ),
                               _smallBar(layers, open: open, beside: beside),
                             ],
                           )
@@ -391,7 +399,12 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                               backdrop: widget.backdrop,
                               place: widget.selectedIndex,
                               child: HyperFootVeil(
-                                child: RawAboveKeyboard(child: widget.body!),
+                                child: RawAboveKeyboard(
+                                  child: KeyedSubtree(
+                                    key: _page,
+                                    child: widget.body!,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

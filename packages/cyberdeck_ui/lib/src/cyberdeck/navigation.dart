@@ -1561,12 +1561,12 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
           )
         : column;
     if (widget.showHudFrame) {
-      final framedContent = frameVPad > 0
-          ? Padding(
-              padding: EdgeInsets.symmetric(vertical: frameVPad),
-              child: content,
-            )
-          : content;
+      // There at all widths, so that the page keeps its state when the frame
+      // goes, as on a tablet that is turned.
+      final framedContent = Padding(
+        padding: EdgeInsets.symmetric(vertical: frameVPad),
+        child: content,
+      );
       final scopedContent = CyberdeckScreenBusScope(
         busOffset: margin - busInset,
         busColor: c.fillEdge,

@@ -1,3 +1,10 @@
+## 5.17.0
+
+### Fixed
+
+- A page in a `RetroDesktopScaffold` that scrolls keeps what is typed in it when its window gets wider or narrower, as
+  when a tablet is turned. It began anew. A `RetroDesktopDesktop` with windows of your own still begins anew.
+
 ## 5.16.0
 
 ### Added

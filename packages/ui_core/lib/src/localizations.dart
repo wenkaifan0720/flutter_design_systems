@@ -748,6 +748,12 @@ abstract class RawWidgetsLocalizations {
   String formatNarrowWeekday(int weekday) =>
       const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
 
+  /// The abbreviated name of a day of the week, beside a date or over a day
+  /// ("Mon"). In a calendar's narrow columns use [formatShortWeekday]. [weekday]
+  /// is [DateTime.monday] to [DateTime.sunday].
+  String formatMediumWeekday(int weekday) =>
+      DefaultRawWidgetsLocalizations._weekdays[weekday - 1].substring(0, 3);
+
   /// The full name of [weekday], where [DateTime.monday] is 1: "Monday".
   String formatWeekday(int weekday) =>
       DefaultRawWidgetsLocalizations._weekdays[weekday - 1];
@@ -1709,6 +1715,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String formatNarrowWeekday(int weekday) =>
       _translated?.formatNarrowWeekday(weekday) ?? _narrowWeekdays[weekday - 1];
+
+  @override
+  String formatMediumWeekday(int weekday) =>
+      _translated?.formatMediumWeekday(weekday) ??
+      _weekdays[weekday - 1].substring(0, 3);
 
   @override
   String formatWeekday(int weekday) =>
@@ -3559,6 +3570,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _data.narrowWeekdays[weekday % 7];
+
+  @override
+  String formatMediumWeekday(int weekday) =>
+      _data.standaloneShortWeekdays[weekday % 7];
 
   @override
   String formatWeekday(int weekday) => _data.standaloneWeekdays[weekday % 7];

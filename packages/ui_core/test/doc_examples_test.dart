@@ -2364,6 +2364,17 @@ final Map<String, DocExample> _examples = {
     extent: 16,
     child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
   ),
+  'RawScheduleEventText': (context) => RawSchedule(
+    events: [DateTime(2027, 1, 5, 9)],
+    slotOf: (start) =>
+        RawScheduleSlot(start, start.add(const Duration(hours: 1))),
+    labelOf: (start) => 'Review',
+    eventBuilder: (context, event) => RawScheduleEventText(
+      event,
+      style: const TextStyle(fontSize: 12, height: 16 / 12),
+      timeStyle: const TextStyle(fontSize: 12, height: 16 / 12),
+    ),
+  ),
   'RawContentsHeading': (context) => const RawContentsHeading(
     label: 'From a file',
     level: 2,

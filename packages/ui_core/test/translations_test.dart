@@ -792,6 +792,22 @@ void main() {
     );
     // Arabic's short names are whole words; a month's columns take one letter.
     expect(l(const Locale('ar')).formatShortWeekday(DateTime.saturday), 'س');
+    expect(
+      l(const Locale('ar')).formatMediumWeekday(DateTime.saturday),
+      'السبت',
+    );
+    expect(
+      [
+        for (final locale in const [
+          Locale('en'),
+          Locale('de'),
+          Locale('fr'),
+          Locale('ja'),
+        ])
+          l(locale).formatMediumWeekday(DateTime.tuesday),
+      ],
+      ['Tue', 'Di', 'mar.', '火'],
+    );
     // Every locale names all seven days, distinctly where its names allow.
     for (final locale in RawWidgetsLocalizations.supportedLocales) {
       final days = [

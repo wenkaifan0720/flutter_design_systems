@@ -94,6 +94,7 @@ export 'fluent2_design/components/rating/rating.dart';
 export 'fluent2_design/components/routes.dart';
 export 'fluent2_design/components/ruler/ruler_picker.dart';
 export 'fluent2_design/components/scatter/scatter.dart';
+export 'fluent2_design/components/schedule.dart';
 export 'fluent2_design/components/screen.dart';
 export 'fluent2_design/components/segmented/segmented.dart';
 export 'fluent2_design/components/sheet.dart' hide fluent2SheetRoute;

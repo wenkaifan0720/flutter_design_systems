@@ -1,3 +1,10 @@
+## 1.7.0
+
+### Fixed
+
+- A page in a `HyperScaffold` keeps what is typed in it when its window goes from a phone's width to a wider one or back, as when a tablet is
+  turned. It began anew.
+
 ## 1.6.0
 
 ### Added

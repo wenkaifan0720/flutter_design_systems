@@ -5,6 +5,7 @@
     "slotOf",
     "labelOf",
     "eventBuilder",
+    "selected",
     "onEventPressed",
     "onCreate",
     "onMove",

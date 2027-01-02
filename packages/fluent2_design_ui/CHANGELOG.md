@@ -7,11 +7,18 @@
 - **`Fluent2MoneyField` takes an amount of money**, a `RawMoney`, with its currency before or after it as the reader's language has it. With
   several `currencies` the sign is a button that opens them. `min` and `max` are the smallest and the largest amount.
 - `Fluent2PhoneFormField` and `Fluent2MoneyFormField` are both in a `Fluent2Form`, which checks them. They need ui_core 3.30.0.
+- **`Fluent2Schedule` shows events by days and hours**, as the calendar of Outlook does: a day, a week, a month, an agenda, or people
+  beside each other. The events are of any type of your app. On a phone three days stand in place of the week, and a month has dots
+  with the events of a day below. The title opens a calendar to go to a day, a menu has the views, and `onCreate` makes an event from
+  free time. `Fluent2ScheduleEvent` draws one in a tone or a colour of your own, with stripes while it isn't certain. Add
+  `RawScheduleView.year()` to `views` for a year.
 
 ### Fixed
 
 - A data grid without rows opens no menu to copy nothing.
 - A data grid whose server finds nothing says "No results". It said "No data".
+- A `Fluent2Scaffold` keeps what is in its page when the window gets wider or narrower than 1024, as when a tablet is turned. Typed text
+  that the app didn't keep itself was lost.
 
 ## 5.16.0
 

@@ -274,6 +274,7 @@ class _RunsPageState extends State<RunsPage> {
 | Rows of a page | `ExpressiveListSection`: each row its own container, two apart | rows with a divider between them |
 | Tools for what is on the page | `ExpressiveFloatingToolbar` | a second app bar |
 | Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `ExpressiveDataGrid` | `ExpressiveDataTable` with a field in every cell |
+| Meetings, bookings or shifts, by days and hours | `ExpressiveSchedule` | an `ExpressiveCalendar` with a list under it |
 | Commands on one thing, on a phone | `showExpressiveBottomSheet` with rows in it | a dialog with a list |
 
 ## Rules

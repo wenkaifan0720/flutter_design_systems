@@ -9,6 +9,11 @@
 - `testDataGrid` takes `totalsRule`, for a design system whose line above the totals is heavier than 1.
 - `testDataGrid` takes `rowsAreLines`, for a design system whose rows are lines of text without rules between them. It finds the grid's own words in
   capitals and in lower case too.
+- `page_state.dart` with `testPageKeepsState` checks that a page keeps what is typed in it when its window gets wider or narrower, as when a tablet
+  is turned.
+- `schedule.dart` with `testSchedule` checks a calendar of events drawn with `RawSchedule`: what opens a day and what has no room, an event of 15
+  minutes, events that are moved, made longer and made anew, one that is selected, a server that is slow or fails, and the room in a window, on a
+  tablet and on a phone, with large text and from right to left. It needs ui_core 3.30.0.
 
 ## 2.18.0
 

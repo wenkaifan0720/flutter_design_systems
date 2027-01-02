@@ -9,6 +9,12 @@
   that opens them.
 - `ExpressivePhoneFormField` and `ExpressiveMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
 - `ExpressiveSearchField` takes `onEditingComplete`, called before `onSubmitted` in place of leaving the field.
+- **`ExpressiveSchedule` shows events by days and hours**, as Google Calendar does: a day, a week, a month, an agenda, or people beside
+  each other. The events are of any type of your app. For a finger each hour is a tile, and for a mouse there are lines as on the web. On
+  a phone three days stand in place of the week, and a month has dots with the events of a day below. The title opens a calendar to go
+  to a day. With `onCreate` people draw a new event over free time, and with `onMove` they drag one to another time or make it longer.
+  `ExpressiveScheduleEvent` draws one in a tone or a colour of your own, paler when it is over and as an outline while it isn't
+  certain.
 
 ### Fixed
 

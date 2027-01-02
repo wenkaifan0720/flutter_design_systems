@@ -803,6 +803,21 @@ final Map<String, Widget Function()> everyPart = {
       onMove: any,
     ),
   ),
+  'schedule': () => SizedBox(
+    height: 600,
+    child: AntSchedule<int>(
+      controller: _forThisTest(
+        RawScheduleController(date: DateTime(2027, 1, 5)),
+      ),
+      events: const [9],
+      slotOf: (hour) => RawScheduleSlot(
+        DateTime(2027, 1, 5, hour),
+        DateTime(2027, 1, 5, hour + 1),
+      ),
+      labelOf: (_) => 'Review',
+      onEventPressed: any,
+    ),
+  ),
   for (final arrows in const [true, false])
     arrows ? 'carousel with arrows' : 'carousel': () => AntCarousel(
       itemCount: 3,

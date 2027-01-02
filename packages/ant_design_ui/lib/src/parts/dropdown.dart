@@ -176,29 +176,48 @@ class _AntDropdownState extends State<AntDropdown> {
         ),
       );
     }
-    return RawPopover(
+    return antMenuAt(
       controller: _controller,
-      motion: antPopoverMotion,
-      arrowKeyNavigation: true,
+      items: widget.items,
+      alignEnd: widget.alignEnd,
       semanticLabel: widget.semanticLabel,
-      placement: RawPopoverPlacement(
-        align: widget.alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-        gap: 4,
-        margin: 8,
-        matchAnchorWidth: false,
-        maxWidth: antDropdownWidth,
-      ),
+      style: widget.style,
       anchorBuilder: _button,
-      overlayBuilder: (context, info) => AntDropdownList(
-        items: widget.items,
-        info: info,
-        close: info.closeFor,
-        style: widget.style,
-        minWidth: info.anchorRect.width,
-      ),
     );
   }
 }
+
+/// A menu with [items] below what [anchorBuilder] builds, opened with
+/// [controller].
+Widget antMenuAt({
+  required MenuController controller,
+  required List<AntDropdownItem> items,
+  required Widget Function(BuildContext context, RawOverlayAnchor anchor)
+  anchorBuilder,
+  bool alignEnd = false,
+  String? semanticLabel,
+  AntStyle? style,
+}) => RawPopover(
+  controller: controller,
+  motion: antPopoverMotion,
+  arrowKeyNavigation: true,
+  semanticLabel: semanticLabel,
+  placement: RawPopoverPlacement(
+    align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
+    gap: 4,
+    margin: 8,
+    matchAnchorWidth: false,
+    maxWidth: antDropdownWidth,
+  ),
+  anchorBuilder: anchorBuilder,
+  overlayBuilder: (context, info) => AntDropdownList(
+    items: items,
+    info: info,
+    close: info.closeFor,
+    style: style,
+    minWidth: info.anchorRect.width,
+  ),
+);
 
 /// The largest width of a menu.
 const double antDropdownWidth = 360;

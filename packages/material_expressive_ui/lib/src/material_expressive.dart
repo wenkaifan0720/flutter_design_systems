@@ -88,6 +88,7 @@ export 'material_expressive/components/panes.dart';
 export 'material_expressive/components/phone_field.dart';
 export 'material_expressive/components/pickers.dart';
 export 'material_expressive/components/progress.dart';
+export 'material_expressive/components/schedule.dart';
 export 'material_expressive/components/screen.dart';
 export 'material_expressive/components/select.dart';
 export 'material_expressive/components/selection.dart';

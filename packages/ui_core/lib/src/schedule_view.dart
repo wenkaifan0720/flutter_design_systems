@@ -27,10 +27,13 @@ enum RawScheduleViewKind {
 
   /// A day, with people or rooms beside each other.
   resources,
+
+  /// The months of a year.
+  year,
 }
 
-/// What a schedule shows: days, a week, a month, a list, or people beside each
-/// other.
+/// What a schedule shows: days, a week, a month, a year, a list, or people
+/// beside each other.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -51,6 +54,10 @@ class RawScheduleView {
   /// events of the chosen day are listed under them. The month folds to one week
   /// as that list is scrolled.
   const RawScheduleView.month() : this._(RawScheduleViewKind.month, null);
+
+  /// The twelve months of a year, each with how many events it has. A press on one
+  /// calls `RawSchedule.onMonthPressed`.
+  const RawScheduleView.year() : this._(RawScheduleViewKind.year, null);
 
   /// A list of the events by days, without the days that have none.
   const RawScheduleView.agenda() : this._(RawScheduleViewKind.agenda, null);
@@ -86,7 +93,7 @@ class RawScheduleView {
   final String? _label;
 
   /// What a switch between views calls it: "Day", "3 days", "Week", "Month",
-  /// "Agenda".
+  /// "Year", "Agenda".
   String labelOf(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     return _label ??
@@ -98,6 +105,7 @@ class RawScheduleView {
           RawScheduleViewKind.resources => words.dateFieldDayLabel,
           RawScheduleViewKind.week => words.weekLabel,
           RawScheduleViewKind.month => words.dateFieldMonthLabel,
+          RawScheduleViewKind.year => words.dateFieldYearLabel,
           RawScheduleViewKind.agenda => words.agendaLabel,
         };
   }
@@ -197,12 +205,15 @@ class RawScheduleSizes {
   /// Sizes in logical pixels.
   const RawScheduleSizes({
     this.hour = 48,
-    this.event = 20,
+    this.event = 24,
     this.target = 0,
     this.eventWidth = 44,
     this.column = 120,
     this.monthDay = 96,
     this.monthHead = 28,
+    this.yearMonth = 88,
+    this.listHead = 0,
+    this.listGap = 0,
     this.besideEvents = 8,
     this.lines = 3,
     this.hoursPadding = const EdgeInsetsDirectional.only(end: 8),
@@ -234,6 +245,20 @@ class RawScheduleSizes {
   /// How much room a day of a month keeps above its events for its number.
   final double monthHead;
 
+  /// How wide a month of a year is at least. Three stand beside each other, or two
+  /// or one where they have no room.
+  final double yearMonth;
+
+  /// How wide the head of a day in a list is beside its events, before large text
+  /// makes it wider. With 0 it is over them.
+  ///
+  /// Beside them it has a weekday and a number, as over the hours. A day without
+  /// events gives it the whole width, to say so.
+  final double listHead;
+
+  /// The room between the days of a list, and over the list of a narrow month.
+  final double listGap;
+
   /// The room beside the events of a day in which one can still click on the free
   /// time under them.
   final double besideEvents;
@@ -245,8 +270,8 @@ class RawScheduleSizes {
   final EdgeInsetsGeometry hoursPadding;
 
   /// How wide the scroll bar is where your `ScrollBehavior` puts one beside the
-  /// hours, as on old desktops, and not over them. The heads of the days then end
-  /// where the days do.
+  /// hours or the month, as on old desktops, and not over them. The heads of the
+  /// days then end where the days do.
   final double scrollBar;
 
   @override
@@ -259,6 +284,9 @@ class RawScheduleSizes {
       other.column == column &&
       other.monthDay == monthDay &&
       other.monthHead == monthHead &&
+      other.yearMonth == yearMonth &&
+      other.listHead == listHead &&
+      other.listGap == listGap &&
       other.besideEvents == besideEvents &&
       other.lines == lines &&
       other.hoursPadding == hoursPadding &&
@@ -273,6 +301,9 @@ class RawScheduleSizes {
     column,
     monthDay,
     monthHead,
+    yearMonth,
+    listHead,
+    listGap,
     besideEvents,
     lines,
     hoursPadding,
@@ -311,8 +342,10 @@ class RawScheduleEventDetails<T> {
     required this.slot,
     required this.form,
     this.height,
+    this.isBar = false,
     this.startsBefore = false,
     this.endsAfter = false,
+    this.isPast = false,
     this.isPreview = false,
     this.handles = const {},
     this.states = const {},
@@ -340,8 +373,16 @@ class RawScheduleEventDetails<T> {
   /// How high it is; null in a list.
   final double? height;
 
+  /// Whether it is all day or on several days, as a bar over them. Otherwise it
+  /// is at a time of its day, which a [RawScheduleEventForm.line] can show too.
+  final bool isBar;
+
   /// Whether it goes on before what is seen of it, or after it.
   final bool startsBefore, endsAfter;
+
+  /// Whether it is over, by the clock of the line of now. Some calendars draw it
+  /// paler then.
+  final bool isPast;
 
   /// Whether this is where it would go, while it is moved or made longer. Draw it
   /// as something in the hand, over what is there.
@@ -351,8 +392,9 @@ class RawScheduleEventDetails<T> {
   /// the schedule makes them work.
   final Set<RawDragEdge> handles;
 
-  /// Whether it is hovered, pressed or focused, or [WidgetState.dragged] in its
-  /// old place while it is moved.
+  /// Whether it is hovered, pressed or focused, [WidgetState.selected] as the
+  /// schedule's `selected` event, or [WidgetState.dragged] in its old place while
+  /// it is moved.
   final Set<WidgetState> states;
 
   /// Whether it lasts nothing.
@@ -442,6 +484,45 @@ class RawScheduleDayDetails {
   final Set<WidgetState> states;
 }
 
+/// A month of a year, for the builder that draws it.
+///
+/// {@category Forms & fields}
+@immutable
+class RawScheduleMonthDetails {
+  /// Creates the details of [month].
+  const RawScheduleMonthDetails({
+    required this.month,
+    required this.label,
+    required this.semanticLabel,
+    this.isCurrent = false,
+    this.isChosen = false,
+    this.eventCount = 0,
+    this.states = const {},
+  });
+
+  /// Its first day.
+  final DateTime month;
+
+  /// Its name: "January".
+  final String label;
+
+  /// What a screen reader says: "January 2027, 12 events".
+  final String semanticLabel;
+
+  /// Whether today is in it.
+  final bool isCurrent;
+
+  /// Whether the day of the controller is in it, such as the one whose month was
+  /// shown before.
+  final bool isChosen;
+
+  /// How many events it has. One over two months is in both.
+  final int eventCount;
+
+  /// Whether it is hovered, pressed or focused.
+  final Set<WidgetState> states;
+}
+
 /// The background of a day, behind its events.
 ///
 /// {@category Forms & fields}
@@ -508,6 +589,8 @@ class RawScheduleHeaderDetails {
     required this.next,
     required this.showToday,
     required this.isLoading,
+    this.error,
+    this.retry,
     this.isFolded = false,
   });
 
@@ -523,6 +606,15 @@ class RawScheduleHeaderDetails {
   /// Whether events are still on their way, as said by
   /// `RawSchedule.onDaysChanged`.
   final bool isLoading;
+
+  /// Why the events of the days in sight couldn't be loaded: what the last call of
+  /// `RawSchedule.onDaysChanged` ended with. Null unless it failed. Say so with
+  /// `RawWidgetsLocalizations.searchFailedMessage` in a live region, where a screen
+  /// reader on Android hears it.
+  final Object? error;
+
+  /// Loads them again; null unless it failed.
+  final VoidCallback? retry;
 
   /// Whether a narrow month is folded to one week, over the list of its day.
   /// [previous] and [next] turn by weeks then.

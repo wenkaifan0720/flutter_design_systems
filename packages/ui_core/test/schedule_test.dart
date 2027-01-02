@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -47,9 +48,11 @@ Widget _schedule({
   RawScheduleController? controller,
   RawScheduleView view = const RawScheduleView.week(),
   List<Booking>? events,
+  Booking? selected,
   ValueChanged<Booking>? onEventPressed,
   ValueChanged<RawScheduleSlot>? onCreate,
   ValueChanged<DateTime>? onDayPressed,
+  ValueChanged<DateTime>? onMonthPressed,
   void Function(BuildContext, List<RawScheduleEventDetails<Booking>>)?
   onMorePressed,
   FutureOr<void> Function(RawDateRange)? onDaysChanged,
@@ -66,9 +69,11 @@ Widget _schedule({
   events: events ?? _week,
   slotOf: _slotOf,
   labelOf: (b) => b.title,
+  selected: selected,
   onEventPressed: onEventPressed,
   onCreate: onCreate,
   onDayPressed: onDayPressed,
+  onMonthPressed: onMonthPressed,
   onMorePressed: onMorePressed,
   onDaysChanged: onDaysChanged,
   zone: zone,
@@ -102,6 +107,12 @@ Widget _schedule({
             ),
             Text(header.title),
             if (header.isLoading) const Text(' loading'),
+            if (header.error case final error?) Text(' $error'),
+            if (header.retry case final retry?)
+              RawButton(
+                onPressed: retry,
+                builder: (_, _, _) => const Text('again '),
+              ),
           ],
         ),
   freeBuilder: (context, free) => DecoratedBox(
@@ -393,7 +404,7 @@ void main() {
       final box = find
           .ancestor(of: _event('Reminder'), matching: find.byType(DecoratedBox))
           .first;
-      expect(tester.getSize(box).height, closeTo(19, 1));
+      expect(tester.getSize(box).height, closeTo(23, 1));
     });
 
     testWidgets('the line of now goes on with the clock', (tester) async {
@@ -412,6 +423,34 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       await tester.pump();
       expect(tester.getCenter(line).dx, greaterThan(before));
+    });
+
+    testWidgets('an event is over by that clock', (tester) async {
+      var now = _at(5, 10, 20);
+      await _pump(
+        tester,
+        RawSchedule<Booking>(
+          events: _week,
+          slotOf: _slotOf,
+          labelOf: (b) => b.title,
+          now: () => now,
+          eventBuilder: (context, event) =>
+              Text('${event.label} ${event.isPast ? 'past' : 'to come'}'),
+        ),
+      );
+      expect(find.text('Call to come'), findsOne);
+      expect(find.text('Fair to come'), findsOne);
+      now = _at(5, 10, 30);
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('Call past'), findsOne);
+      expect(find.text('Interview to come'), findsOne);
+      // Whole days are over when their last one is.
+      now = _at(8, 0, 1);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text('Fair past'), findsOne);
+      expect(find.text('Reminder past'), findsOne);
+      expect(find.text('Holiday to come'), findsOne);
     });
   });
 
@@ -514,10 +553,10 @@ void main() {
       await tester.tap(find.text('on '));
       await tester.pump();
       expect(find.text('January 2027'), findsOne);
-      expect(find.text('Su 17'), findsOne);
+      expect(find.text('Sun 17'), findsOne);
       await tester.tap(find.text('today '));
       await tester.pump();
-      expect(find.text('Su 3'), findsOne);
+      expect(find.text('Sun 3'), findsOne);
     });
 
     testWidgets('the title has both months of a week', (tester) async {
@@ -544,7 +583,7 @@ void main() {
       // The head of a day says which it is.
       await shows('January 2027', const RawScheduleView.day(), _at(5));
       await shows(
-        'Tu, Jan 5, 2027',
+        'Tue, Jan 5, 2027',
         const RawScheduleView.resources([
           RawScheduleResource('ines', label: 'Inês Duarte'),
         ]),
@@ -952,6 +991,159 @@ void main() {
     });
   });
 
+  group('a year', () {
+    const year = RawScheduleView.year();
+    double of(WidgetTester tester, String month) =>
+        tester.getTopLeft(find.text(month)).dy;
+
+    testWidgets('has twelve months with their events, three in a row', (
+      tester,
+    ) async {
+      final loaded = <RawDateRange>[], shown = <DateTime>[];
+      final controller = _keep(RawScheduleController());
+      await _pump(
+        tester,
+        _schedule(
+          controller: controller,
+          view: year,
+          events: [
+            ..._week,
+            Booking('Over two months', _at(30, 9), DateTime(2027, 2, 2, 12)),
+            Booking(
+              'Last year',
+              DateTime(2026, 12, 31),
+              DateTime(2026, 12, 31, 9),
+            ),
+          ],
+          onDaysChanged: loaded.add,
+          onMonthPressed: shown.add,
+        ),
+      );
+      expect(find.text('2027'), findsOne);
+      expect(find.text('${_week.length + 1} events'), findsOne);
+      expect(find.text('1 event'), findsOne);
+      expect(of(tester, 'March'), of(tester, 'January'));
+      expect(of(tester, 'April'), greaterThan(of(tester, 'January')));
+      expect(loaded, [RawDateRange(DateTime(2027), DateTime(2027, 12, 31))]);
+      // The month of today opens on today, another one on its first day.
+      await tester.tap(find.text('March'));
+      await tester.tap(find.text('January'));
+      expect(shown, [DateTime(2027, 3), _at(5)]);
+      await tester.tap(find.text('on '));
+      await tester.pump();
+      expect(find.text('2028'), findsOne);
+      expect(controller.date, DateTime(2028, 1, 5));
+      expect(loaded.last, RawDateRange(DateTime(2028), DateTime(2028, 12, 31)));
+    });
+
+    testWidgets('the arrow keys go by months, and on into the next year', (
+      tester,
+    ) async {
+      final controller = _keep(RawScheduleController());
+      final shown = <DateTime>[];
+      await _pump(
+        tester,
+        _schedule(
+          controller: controller,
+          view: year,
+          onMonthPressed: shown.add,
+          hasHeader: false,
+        ),
+      );
+      await _press(tester, _tab);
+      Future<void> goes(LogicalKeyboardKey key, DateTime month) async {
+        await _press(tester, key);
+        await tester.pump();
+        expect(
+          (controller.date.year, controller.date.month),
+          (month.year, month.month),
+          reason: '$key',
+        );
+        final holder = FocusManager.instance.primaryFocus!.context!;
+        expect(
+          find.descendant(
+            of: find.byElementPredicate((e) => e == holder),
+            matching: find.text(
+              RawWidgetsLocalizations.of(holder).formatMonth(month),
+            ),
+          ),
+          findsOne,
+          reason: '$key',
+        );
+      }
+
+      await goes(LogicalKeyboardKey.arrowRight, DateTime(2027, 2));
+      await goes(LogicalKeyboardKey.arrowDown, DateTime(2027, 5));
+      await goes(LogicalKeyboardKey.home, DateTime(2027, 4));
+      await goes(LogicalKeyboardKey.end, DateTime(2027, 6));
+      await goes(LogicalKeyboardKey.pageUp, DateTime(2026, 6));
+      await goes(LogicalKeyboardKey.pageDown, DateTime(2027, 6));
+      await goes(LogicalKeyboardKey.arrowUp, DateTime(2027, 3));
+      await goes(LogicalKeyboardKey.arrowUp, DateTime(2026, 12));
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(shown, [DateTime(2026, 12)]);
+    });
+
+    testWidgets('a screen reader hears each month with its events', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _schedule(view: year, events: [_week.first], onMonthPressed: _nothing),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('January 2027, 1 event')),
+        isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+      );
+      expect(find.bySemanticsLabel('February 2027, No events'), findsOne);
+      semantics.dispose();
+    });
+
+    testWidgets('has two or one beside each other where there is no room', (
+      tester,
+    ) async {
+      Future<(bool, bool)> beside(Size size, double scale) async {
+        await _pump(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: _schedule(
+              key: ValueKey((size, scale)),
+              view: year,
+              hasHeader: false,
+            ),
+          ),
+          size: size,
+        );
+        final at = of(tester, 'January');
+        return (of(tester, 'February') == at, of(tester, 'March') == at);
+      }
+
+      expect(await beside(const Size(390, 760), 1), (true, true));
+      expect(await beside(const Size(390, 760), 2), (true, false));
+      expect(await beside(const Size(170, 760), 2), (false, false));
+      // It is scrolled where it doesn't fit.
+      await tester.scrollUntilVisible(
+        find.text('December'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a swipe turns to the next year', (tester) async {
+      final controller = _keep(RawScheduleController());
+      await _pump(tester, _schedule(controller: controller, view: year));
+      await tester.fling(find.text('May'), const Offset(-500, 0), 2000);
+      await tester.pumpAndSettle();
+      expect(find.text('2028'), findsOne);
+    });
+  });
+
   group('a month', () {
     testWidgets('has lines over days, and opens a day', (tester) async {
       final days = <DateTime>[];
@@ -962,7 +1154,6 @@ void main() {
           onEventPressed: _nothing,
           onDayPressed: days.add,
         ),
-        size: const Size(1100, 600),
       );
       await tester.tap(find.textContaining('more'));
       expect(days, [_at(5)]);
@@ -1079,6 +1270,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.date.isBefore(_at(205)), isTrue);
       expect(find.textContaining('Item 99 '), findsOne);
+    });
+
+    testWidgets('a day stands beside its events, and a month over its days', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        RawSchedule<Booking>(
+          controller: _keep(RawScheduleController(date: _at(5))),
+          view: const RawScheduleView.agenda(),
+          events: [
+            Booking('Lunch', _at(5, 12), _at(5, 13)),
+            Booking('Dinner', _at(5, 19), _at(5, 21)),
+            Booking('Trip', _at(40, 9), _at(40, 10)),
+          ],
+          slotOf: _slotOf,
+          labelOf: (b) => b.title,
+          now: () => _at(6, 9),
+          sizes: const RawScheduleSizes(listHead: 60),
+          listHeadBuilder: (context, day) => Text(
+            '${day.label} ${day.numberLabel}${day.eventCount == 0 ? ' free' : ''}',
+          ),
+          listMonthBuilder: (context, month) =>
+              SizedBox(height: 30, child: Text('In ${month.label}')),
+          eventBuilder: (context, event) =>
+              SizedBox(height: 40, child: Text(event.label)),
+        ),
+        size: const Size(390, 700),
+      );
+      final head = tester.getRect(find.text('Tue 5'));
+      expect(head.top, tester.getRect(_event('Lunch')).top);
+      expect(tester.getRect(_event('Lunch')).left, 60);
+      expect(tester.getRect(_event('Dinner')).left, 60);
+      // Today has no event, and the whole width to say so.
+      final today = find.ancestor(
+        of: find.text('Wed 6 free'),
+        matching: find.byType(ExcludeSemantics),
+      );
+      expect(tester.getSize(today.first).width, 390);
+      expect(
+        tester.getRect(find.text('In February')).top,
+        lessThan(tester.getRect(find.text('Tue 9')).top),
+      );
+      expect(find.text('In January'), findsOne);
     });
 
     testWidgets('the arrows go to rows that are not built yet', (tester) async {
@@ -1203,6 +1438,121 @@ void main() {
       expect(labels[day + 2], startsWith('Friday'));
       semantics.dispose();
     });
+  });
+
+  group('the events of a server', () {
+    testWidgets('that failed are asked for again', (tester) async {
+      final asked = <RawDateRange>[];
+      var answer = Completer<void>();
+      Future<void> load(RawDateRange days) {
+        asked.add(days);
+        return (answer = Completer<void>()).future;
+      }
+
+      await _pump(tester, _schedule(onDaysChanged: load));
+      await tester.pump();
+      expect(find.text(' loading'), findsOne);
+      answer.completeError('offline');
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text(' loading'), findsNothing);
+      expect(find.text(' offline'), findsOne);
+
+      await tester.tap(find.text('again '));
+      await tester.pump();
+      expect(asked, [asked.first, asked.first]);
+      expect(find.text(' loading'), findsOne);
+      expect(find.text(' offline'), findsNothing);
+      answer.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(' loading'), findsNothing);
+      expect(find.text('again '), findsNothing);
+    });
+
+    testWidgets('of days that are out of sight say nothing', (tester) async {
+      final answers = <Completer<void>>[];
+      await _pump(
+        tester,
+        _schedule(
+          onDaysChanged: (_) {
+            answers.add(Completer());
+            return answers.last.future;
+          },
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('on '));
+      await tester.pumpAndSettle();
+      expect(answers, hasLength(2));
+      answers.last.complete();
+      answers.first.completeError('offline');
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(' offline'), findsNothing);
+      expect(find.text(' loading'), findsNothing);
+    });
+
+    testWidgets('a fault in the code is reported, and all of them without a '
+        'header', (tester) async {
+      final fault = StateError('no account');
+      await _pump(tester, _schedule(onDaysChanged: (_) => Future.error(fault)));
+      await tester.pump();
+      expect(tester.takeException(), fault);
+
+      await _pump(
+        tester,
+        _schedule(
+          key: UniqueKey(),
+          onDaysChanged: (_) => Future.error('offline'),
+          hasHeader: false,
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), 'offline');
+    });
+  });
+
+  testWidgets('the selected event is told to its builder and to a screen '
+      'reader, and a press calls the app each time', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final pressed = <String>[];
+    for (final view in const [
+      RawScheduleView.week(),
+      RawScheduleView.month(),
+      RawScheduleView.agenda(),
+    ]) {
+      for (final canPress in [true, false]) {
+        await _pump(
+          tester,
+          _schedule(
+            view: view,
+            selected: _week.first,
+            onEventPressed: canPress ? (b) => pressed.add(b.title) : null,
+          ),
+        );
+        final said = [
+          for (final node in tester.semantics.simulatedAccessibilityTraversal())
+            if (node.flagsCollection.isSelected == Tristate.isTrue)
+              _plain(node.label),
+        ];
+        expect(said, ['Workshop, 9:00 AM to 11:30 AM'], reason: '${view.kind}');
+      }
+      await _pump(
+        tester,
+        _schedule(
+          view: view,
+          selected: _week.first,
+          onEventPressed: (b) => pressed.add(b.title),
+        ),
+      );
+      pressed.clear();
+      await tester.tap(_event('Workshop').first);
+      await tester.tap(_event('Workshop').first);
+      expect(pressed, ['Workshop', 'Workshop'], reason: '${view.kind}');
+    }
+    semantics.dispose();
   });
 
   testWidgets('the clocks change: an hour is left out of the background', (

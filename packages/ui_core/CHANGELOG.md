@@ -19,6 +19,27 @@
 - `RawDataGridMenu` has the menus of a `RawDataGrid`: Cut, Copy, Paste and Clear over the cells, and the columns to hide and show over a heading. You
   only draw them. `cellItems` and `columnItems` have what is in them, for a menu of another kind.
 - `RawDataGrid.emptyBuilder` draws what stands under the headings without rows.
+- **The details of an event can stay open beside a `RawSchedule`**: `selected` is that event. A screen reader says so, and its details have
+  `WidgetState.selected`, to draw it apart.
+- `RawScheduleHeaderDetails.error` and `retry` are there when the future of `RawSchedule.onDaysChanged` ended with an error: say so in the
+  header, with a button that loads the days again. The error was lost, and the days looked empty.
+- `RawScheduleEventText` writes the name of an event and its time, as much of them as has room, in any height and width.
+  `RawScheduleEventDetails.isBar` tells an event of whole days from one at a time of its day.
+- **A `RawSchedule` shows a year**, with `RawScheduleView.year()`: its months, each with how many events it has. `onMonthPressed` says
+  which one was pressed, and `yearMonthBuilder` draws one. `RawScheduleViewKind` has a new value, `year`, for a `switch` over it.
+- `RawScheduleEventDetails.isPast` is true for an event that is over, for calendars that draw it paler.
+- The list of a `RawSchedule` can have each day beside its events, with `RawScheduleSizes.listHead`, and the names of the months over their
+  days, with `listMonthBuilder`.
+- `RawScheduleSizes.listGap` is the room between the days of a list, and over the list of a narrow month.
+- `RawWidgetsLocalizations.formatMediumWeekday` is the short name of a weekday that people read by itself, such as "Tue".
+  `formatShortWeekday` is the two letters over a calendar, "Tu".
+
+### Changed
+
+- `RawScheduleSizes.scrollBar` holds for the month of a `RawSchedule` too: the heads of the days end where the days do.
+- The days of a `RawSchedule` are headed "Tue 5" and not "Tu 5", and the day of several people "Tue, Jan 5, 2027", with the short weekday of
+  the language.
+- `RawScheduleSizes.event` is 24 unless you set it, so that the shortest event is easy to hit with a mouse. It was 20.
 
 ### Fixed
 

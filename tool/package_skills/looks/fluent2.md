@@ -199,6 +199,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | Items of one kind, one under the other | `Fluent2ListItem`s in the `rows:` of a `Fluent2ListSection` | a `Fluent2Card` for each item |
 | The same facts of several records | `Fluent2DataGrid` on a computer, `Fluent2ListItem`s on a phone | a table that scrolls sideways on a phone |
 | Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `Fluent2TableView` | `Fluent2DataGrid` with a field in every cell |
+| Meetings, bookings or shifts, by days and hours | `Fluent2Schedule` | a `Fluent2Calendar` with a list under it |
 | A person | `Fluent2Avatar` with `color: Fluent2AvatarColor.colorful`; `Fluent2AvatarGroup` for several | the name alone |
 | What kind of thing a row is | `Fluent2IconTile` as `leading:` of the `Fluent2ListItem` | a coloured row |
 | How something stands (holiday, late) | `Fluent2LabelBadge` with a `color:` and `appearance: Fluent2BadgeAppearance.tint` | coloured text |

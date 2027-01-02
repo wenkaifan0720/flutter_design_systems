@@ -5,6 +5,8 @@
 - `MinimalPhoneField` takes your own list of countries. `countries` are those one can choose, such as Austria and Germany: a number from
   elsewhere stays as it is and is an error. `topCountries` stand first in the list, above a line. It needs ui_core 3.30.0.
 - `readOnly` of `MinimalPhoneField`, `MinimalMoneyField` and their form fields: the text can be selected and copied but not changed.
+- `selected` of a `MinimalSchedule` is the event whose details are open beside it, in its full colour. When `onDaysChanged` fails, the
+  schedule says so and has a button to try again. With `RawScheduleView.year()` in `views` it shows a year too.
 
 ### Fixed
 
@@ -12,6 +14,7 @@
 - On a phone the sheet of a `MinimalPhoneField` with few countries is only as high as they are.
 - A data grid without rows opens no menu to copy nothing.
 - A data grid whose server finds nothing says "No results". It said "No data".
+- A short event of a `MinimalSchedule` and the lines of its month are 24 high for a mouse, where they were 22 and easy to miss.
 
 ## 5.14.0
 

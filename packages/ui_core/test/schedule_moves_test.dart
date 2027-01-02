@@ -417,7 +417,7 @@ void main() {
       final page = await _open(tester, const _Page());
       // It is drawn higher than it lasts.
       final box = tester.getRect(_event('Short'));
-      expect(box.height, 20);
+      expect(box.height, 24);
       var pointer = await _take(tester, box.bottomCenter - const Offset(0, 2));
       await _by(tester, pointer, const Offset(0, 8));
       await _by(tester, pointer, const Offset(0, -8));
@@ -738,8 +738,8 @@ void main() {
     testWidgets('a short event is pressed a little beside it', (tester) async {
       final page = await _open(tester, const _Page(target: 40));
       final box = tester.getRect(_event('Short'));
-      await tester.tapAt(box.topCenter - const Offset(0, 9));
-      await tester.tapAt(box.bottomCenter + const Offset(0, 9));
+      await tester.tapAt(box.topCenter - const Offset(0, 7));
+      await tester.tapAt(box.bottomCenter + const Offset(0, 7));
       expect(page.pressed, ['Short', 'Short']);
       await tester.tapAt(box.bottomCenter + const Offset(0, 14));
       expect(page.pressed, hasLength(2));

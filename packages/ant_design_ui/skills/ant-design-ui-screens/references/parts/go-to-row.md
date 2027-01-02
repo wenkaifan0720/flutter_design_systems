@@ -7,6 +7,7 @@ A list that scrolls to a row by its index: `rows.show(560)`. The rows may have a
 **Use instead:**
 
 - [`AntFollowEnd`](follow-end.md) for a list that stays at its newest row by itself.
+- [`AntSchedule`](schedule.md) for a calendar that goes to a day.
 
 ## How it is made
 

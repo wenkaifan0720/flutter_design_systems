@@ -8,6 +8,7 @@ A time range picker takes a start and an end within a day.
 
 - [`Fluent2TimePicker`](time-picker.md) for a single time.
 - [`Fluent2DateTimePicker`](date-time-picker.md) for a start and an end on certain days: two of them.
+- [`Fluent2Schedule`](schedule.md) to put events beside each other.
 
 ## How it is made
 

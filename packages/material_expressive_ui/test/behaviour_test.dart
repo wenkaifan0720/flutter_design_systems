@@ -988,6 +988,21 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  'ExpressiveSchedule': _Part(
+    (hit) => SizedBox(
+      height: 480,
+      child: ExpressiveSchedule<String>(
+        events: const ['Interview'],
+        slotOf: (_) =>
+            RawScheduleSlot(DateTime(2027, 1, 5, 9), DateTime(2027, 1, 5, 10)),
+        labelOf: (event) => event,
+        onEventPressed: _on(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveThumbnail': _Part(
     (hit) => SizedBox.square(
       dimension: 96,

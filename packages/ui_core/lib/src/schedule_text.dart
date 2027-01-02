@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'schedule_view.dart';
+
 /// Keeps the text of an event in sight while the hours of a `RawSchedule` scroll
 /// on under it.
 ///
@@ -146,5 +148,149 @@ class _RenderScheduleText extends RenderShiftedBox {
       super.paint,
       oldLayer: _clip.layer,
     );
+  }
+}
+
+/// The name of an event of a `RawSchedule` and its time, as much of them as has
+/// room.
+///
+/// Put it into the event's box, beside its mark, and let it fill the box. Among
+/// the hours the name has up to three lines with the time under it, and a short
+/// event has both in one line. In a line of whole days or of a month it is one
+/// line, with the time of an event that has one. A time without room is left out
+/// and not cut off. The name stays in sight while the hours scroll on.
+///
+/// ```dart
+/// RawSchedule(
+///   events: [DateTime(2027, 1, 5, 9)],
+///   slotOf: (start) =>
+///       RawScheduleSlot(start, start.add(const Duration(hours: 1))),
+///   labelOf: (start) => 'Review',
+///   eventBuilder: (context, event) => RawScheduleEventText(
+///     event,
+///     style: const TextStyle(fontSize: 12, height: 16 / 12),
+///     timeStyle: const TextStyle(fontSize: 12, height: 16 / 12),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawScheduleEventText extends StatelessWidget {
+  /// The words of [event].
+  const RawScheduleEventText(
+    this.event, {
+    super.key,
+    required this.style,
+    required this.timeStyle,
+    this.padding = 4,
+  });
+
+  /// What the schedule gives its event builder.
+  final RawScheduleEventDetails<Object?> event;
+
+  /// The style of the name, with its `fontSize` and `height`.
+  final TextStyle style;
+
+  /// The style of the time.
+  final TextStyle timeStyle;
+
+  /// The room above and below the words. An event that is too short for it has
+  /// less.
+  final double padding;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final letter = MediaQuery.textScalerOf(context).scale(
+        style.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 14,
+      );
+      // Too narrow for a letter, the event is only its colour.
+      if (box.maxWidth < letter) return const SizedBox.shrink();
+      if (event.form != RawScheduleEventForm.block) {
+        return _inOneLine(context, box.maxWidth, [
+          if (!event.isBar) event.startLabel,
+        ]);
+      }
+      final line = letter * (style.height ?? 1.25);
+      final room = ((box.maxHeight - line) / 2).clamp(0.0, padding);
+      final lines = math.max(1, (box.maxHeight - 2 * room) ~/ line);
+      return RawScheduleText(
+        extent: room + line,
+        child: Padding(
+          padding: EdgeInsets.only(top: room),
+          child: _inLines(context, box.maxWidth, lines),
+        ),
+      );
+    },
+  );
+
+  Widget _inLines(BuildContext context, double width, int lines) {
+    final times = [event.timeLabel, event.startLabel];
+    if (lines == 1) return _inOneLine(context, width, times);
+    final time = times
+        .where((text) => _measure(context, text, timeStyle).width <= width)
+        .firstOrNull;
+    // A word without room in a line would break.
+    final wraps = _measure(context, event.label, style).word <= width;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          event.label,
+          style: style,
+          maxLines: wraps ? math.min(3, lines - 1) : 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (time != null) Text(time, style: timeStyle),
+      ],
+    );
+  }
+
+  // The name, and after it the first of [times] that has room.
+  Widget _inOneLine(BuildContext context, double width, List<String> times) {
+    final left = width - _measure(context, event.label, style).width;
+    final time = times
+        .map((text) => '  $text')
+        .where((text) => _measure(context, text, timeStyle).width <= left)
+        .firstOrNull;
+    return Text.rich(
+      TextSpan(
+        text: event.label,
+        style: style,
+        children: [if (time != null) TextSpan(text: time, style: timeStyle)],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  // How wide [text] is in one line, and its longest word.
+  static ({double width, double word}) _measure(
+    BuildContext context,
+    String text,
+    TextStyle style,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final measured = (width: painter.width, word: painter.minIntrinsicWidth);
+    painter.dispose();
+    return measured;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('event', event.label))
+      ..add(DiagnosticsProperty<TextStyle>('style', style))
+      ..add(DiagnosticsProperty<TextStyle>('timeStyle', timeStyle))
+      ..add(DoubleProperty('padding', padding, defaultValue: 4));
   }
 }

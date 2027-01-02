@@ -37,6 +37,7 @@ import 'kit_gallery/demos/work.dart';
 import 'kit_gallery/demos/popover.dart';
 import 'kit_gallery/demos/stats.dart';
 import 'kit_gallery/demos/week.dart';
+import 'kit_gallery/demos/schedule.dart';
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/actions.dart';
 import 'kit_gallery/demos/entries.dart';
@@ -109,6 +110,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'popover', title: 'Tooltip & popover', build: kitPopoverDemo),
   (id: 'stats', title: 'Stats & tiles', build: kitStatsDemo),
   (id: 'week', title: 'Week strip', build: kitWeekDemo),
+  (id: 'schedule', title: 'Schedule', build: kitScheduleDemo),
   (id: 'charts', title: 'Charts', build: kitChartsDemo),
   (id: 'actions', title: 'Shortcuts', build: kitActionsDemo),
   (id: 'entries', title: 'Passwords, ranges & times', build: kitEntriesDemo),
