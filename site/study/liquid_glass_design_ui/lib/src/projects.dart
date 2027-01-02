@@ -275,15 +275,26 @@ class _InColumnsState extends State<_InColumns> {
       Padding(
         // Its rows keep a card's room beside their words themselves.
         padding: EdgeInsets.symmetric(vertical: _inset(context).top),
-        child: GlassTable(
-          background: false,
-          sortColumnIndex: _by,
-          sortAscending: _up,
-          columns: [
-            for (final (i, title) in widget.titles.indexed)
-              GlassTableColumn(label: _ColumnTitle(title, sorted: i == _by), onSort: widget.rows.every((row) => row.by[i] != null) ? _sort : null),
-          ],
-          rows: _rows,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final share = box.maxWidth / widget.titles.length;
+            // Beside its sign a name needs more room than the rest where a window is narrow.
+            final names = math.min(share * 1.4, MediaQuery.textScalerOf(context).scale(210));
+            return GlassTable(
+              background: false,
+              sortColumnIndex: _by,
+              sortAscending: _up,
+              columns: [
+                for (final (i, title) in widget.titles.indexed)
+                  GlassTableColumn(
+                    label: _ColumnTitle(title, sorted: i == _by),
+                    width: i == 0 && names > share ? names : null,
+                    onSort: widget.rows.every((row) => row.by[i] != null) ? _sort : null,
+                  ),
+              ],
+              rows: _rows,
+            );
+          },
         ),
       ),
     ],

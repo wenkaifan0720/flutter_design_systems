@@ -226,7 +226,7 @@ void main() {
     expect(title, findsOneWidget);
     expect(words(tester), contains(w.editProject));
     // The sign stays where it is: pressed again it does the other thing.
-    Offset sign() => tester.getCenter(find.byIcon(CupertinoIcons.sidebar_right));
+    Offset sign() => tester.getCenter(find.byWidgetPredicate((widget) => widget is Icon && widget.icon?.codePoint == CupertinoIcons.sidebar_right.codePoint));
     final at = sign();
     await press(tester, w.aboutIt);
     expect(title, findsNothing);

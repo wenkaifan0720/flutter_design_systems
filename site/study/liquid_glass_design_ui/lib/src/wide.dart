@@ -116,7 +116,7 @@ class _Sidebar extends StatelessWidget {
               ),
               GlassMenuItem(
                 label: w.takeTour,
-                icon: const Icon(CupertinoIcons.question_circle),
+                icon: const Icon(_questionSign),
                 onPressed: host.takeTour,
               ),
             ],
@@ -317,7 +317,7 @@ class _SidedState extends State<_Sided> {
                           if (widget.act case final act? when open)
                             act.item(context),
                           _SignKey(
-                            CupertinoIcons.sidebar_right,
+                            _inspectorSign,
                             label: widget.title,
                             onPressed: context.workspace.inspect,
                           ).item(context),

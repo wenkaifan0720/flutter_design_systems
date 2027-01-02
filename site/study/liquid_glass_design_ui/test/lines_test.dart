@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
@@ -69,5 +70,20 @@ void main() {
       tester.getCenter(find.byIcon(CupertinoIcons.back).first).dx,
       greaterThan(tester.getCenter(find.byIcon(CupertinoIcons.forward).first).dx),
     );
+  });
+
+  testWidgets('in Arabic every chat says when it was on the line of its name', (tester) async {
+    await studio.open(tester, 'page=chats&lang=ar', width: 402);
+    final heights = [for (final row in find.byType(GlassListRow).evaluate()) row.size!.height]..sort();
+    expect(heights.length, greaterThan(4));
+    // A line more would make it some 20 higher.
+    expect(heights.last - heights.first, lessThan(4));
+  });
+
+  testWidgets('in Arabic the projects have their whole names in a narrow window', (tester) async {
+    await studio.open(tester, 'page=projects&lang=ar', width: 1024);
+    for (final name in tester.renderObjectList<RenderParagraph>(find.descendant(of: find.byType(GlassTable), matching: find.byType(RichText)))) {
+      expect(name.didExceedMaxLines, isFalse, reason: name.text.toPlainText());
+    }
   });
 }

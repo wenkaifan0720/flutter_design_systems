@@ -1,5 +1,19 @@
 part of '../stint_liquid_glass_design.dart';
 
+// Cupertino's icons don't turn for Arabic by themselves, and these two are the other way round there.
+const _questionSign = IconData(
+  0xf78f,
+  fontFamily: CupertinoIcons.iconFont,
+  fontPackage: CupertinoIcons.iconFontPackage,
+  matchTextDirection: true,
+);
+const _inspectorSign = IconData(
+  0xf7d7,
+  fontFamily: CupertinoIcons.iconFont,
+  fontPackage: CupertinoIcons.iconFontPackage,
+  matchTextDirection: true,
+);
+
 /// The signs of what can be done, of the places and of files, as Apple draws them.
 const _signs = {
   StudioSign.add: CupertinoIcons.plus,
@@ -19,7 +33,7 @@ const _signs = {
   StudioSign.play: CupertinoIcons.play_fill,
   StudioSign.pause: CupertinoIcons.pause_fill,
   StudioSign.printer: CupertinoIcons.printer_fill,
-  StudioSign.tour: CupertinoIcons.question_circle,
+  StudioSign.tour: _questionSign,
   StudioSign.chat: CupertinoIcons.chat_bubble,
   StudioSign.project: CupertinoIcons.folder_badge_plus,
   StudioSign.task: CupertinoIcons.checkmark_circle,
