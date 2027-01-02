@@ -17,7 +17,10 @@
   "opener": "hours|time",
   "previewHeight": 540,
   "phonePreviewHeight": 680,
-  "lookPreviewHeights": { "ledger": { "previewHeight": 720 } },
+  "lookPreviewHeights": {
+    "ledger": { "previewHeight": 720 },
+    "neumorphism": { "phonePreviewHeight": 800 }
+  },
   "examples": {
     "set-opening-hours": "Set opening hours"
   }
