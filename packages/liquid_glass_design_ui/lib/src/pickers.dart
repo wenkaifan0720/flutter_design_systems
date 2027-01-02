@@ -1808,8 +1808,11 @@ class _Wheels extends StatelessWidget {
     );
     TextStyle style(Color color) => _words(size * magnification, color);
     String local(String digits) =>
-        [for (final c in digits.characters) loc.formatDecimal(int.parse(c))]
-            .join();
+        // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+        [
+          for (final c in digits.characters.toList())
+            loc.formatDecimal(int.parse(c)),
+        ].join();
     // What is typed, and the wheel's own row for a number that isn't.
     final fresh = typed.digits.isEmpty,
         hours = fresh || typed.only == .minute
@@ -2281,7 +2284,9 @@ class _TypedWheelsState extends State<_TypedWheels> {
               inputFormatters: [
                 TextInputFormatter.withFunction((_, next) {
                   final text = _typed(
-                    [for (final c in next.text.characters) ?digit[c]].join(),
+                    // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+                    [for (final c in next.text.characters.toList()) ?digit[c]]
+                        .join(),
                   ).digits;
                   return TextEditingValue(
                     text: text,
