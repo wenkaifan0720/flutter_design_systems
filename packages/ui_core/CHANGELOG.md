@@ -35,6 +35,8 @@
 - **Lists and menus take the keyboard on a Mac as those of macOS do.** In a menu and a `RawSelect` a typed letter goes to the first item that starts with it, each time. In a
   list the same letter goes on to the next row after a pause, as before, and not while it is typed quickly. In a `RawTree` the right arrow does
   nothing on an open node; it went to its first row.
+- **Labels are laid out once, not twice.** `RawCapCenter` laid a text out a second time to find its capital letters. In a data grid whose cells
+  have it, that was a seventh of the work of fast scrolling.
 - An item dragged to the end of a list on a Mac scrolls it as a Mac does: from 22 points before the end on, slowly at first and then faster.
 
 ### Fixed
