@@ -63,6 +63,8 @@
 - A tap on a row of a `RawPicker` just after another keeps that row. While the wheel was still coming to rest it could go back to the first one.
 - On a narrow phone the band of a range no longer covers the edge of its first day or of today. Today and the selected
   days lie over the ones beside them.
+- On a Mac a screen reader hears `RawPlayerControls` when it fills the window, and still finds the page after a tooltip, a slider's value or a
+  `RawTour` has moved to another place in it while it shows.
 
 ## 3.28.0
 

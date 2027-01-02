@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'internal/announce.dart';
+import 'internal/overlay_order.dart';
 import 'internal/screen_part.dart';
 import 'internal/way_left.dart';
 import 'localizations.dart';
@@ -703,7 +704,8 @@ class _RawTourState extends State<RawTour> with TickerProviderStateMixin {
         },
         child: OverlayPortal(
           controller: _portal,
-          overlayChildBuilder: _overlay,
+          overlayChildBuilder: (context) =>
+              HeardWhenMoved(child: _overlay(context)),
           // The screen behind the card is hidden from a screen reader while
           // the tour shows, as behind a dialog.
           child: ExcludeSemantics(
