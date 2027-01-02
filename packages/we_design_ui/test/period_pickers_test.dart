@@ -54,7 +54,7 @@ void main() {
     confirm: 'OK',
   );
 
-  testWidgets('two months under a narrow field keep their width', (
+  testWidgets('as wide as its field, the calendar of a range shows one month', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -80,10 +80,10 @@ void main() {
     );
     await tester.tap(find.byType(WeDateRangePicker));
     await tester.pumpAndSettle();
-    expect(find.text('18'), findsNWidgets(2));
+    expect(find.text('18'), findsOneWidget);
     expect(
-      tester.getCenter(find.text('19').first).dx -
-          tester.getCenter(find.text('18').first).dx,
+      tester.getCenter(find.text('19')).dx -
+          tester.getCenter(find.text('18')).dx,
       greaterThanOrEqualTo(36),
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));

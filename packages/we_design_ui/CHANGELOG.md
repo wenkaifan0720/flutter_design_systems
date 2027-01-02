@@ -20,7 +20,8 @@
 
 - On a Mac, VoiceOver reads the value of `WeStepProgress` and `WeTimeline` after the name, such as "Payment, done". It read the
   name alone.
-- `WeDateRangePicker` shows two months in their own width under a narrow field. The days ran into each other.
+- `WeDateRangePicker` shows one month where its calendar is as wide as the field. It showed two, and the days ran into
+  each other.
 
 ## 1.5.0
 
