@@ -286,8 +286,10 @@ class _GlassRowsState extends State<GlassRows>
           onPointerDown: _down,
           onPointerMove: _move,
           onPointerUp: _up,
-          onPointerCancel: (event) =>
-              event.pointer == _pointer ? _leave() : null,
+          onPointerCancel: (event) {
+            if (!mounted || event.pointer != _pointer) return;
+            _covered == null ? _leave() : _opened?.leave();
+          },
           // Only what really hovers, on a desktop: on the web a finger that has lifted is said to hover where it lifted. On an iPad, as on an
           // iPhone, a row lights only under a press.
           onPointerHover: (event) =>

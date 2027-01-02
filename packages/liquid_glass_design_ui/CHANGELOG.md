@@ -9,7 +9,7 @@
   Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
 - **Changed: an alert always gets its answer.** Where none of the answers is a Cancel, Escape now leaves the alert open, on every device with keys, as on
   a Mac. It closed the alert, and `showGlassAlert` ended with null. Give the answer that Escape should choose `cancel: true`. Android's back still
-  closes such an alert, with null.
+  closes such an alert, with null, and so does Escape where no answer can be given, as all are disabled.
 - **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
   It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
 - **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
