@@ -14,47 +14,48 @@ on:
 permissions:
   contents: read
 
+# Proof only, this once. Is an Intel Mac slow and without an answer by itself, or through what ui_core tells it? The same app twice, the second
+# time with all of that switched off.
 jobs:
-  app:
+  intel:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { on: macos-15, flutter: 3.47.0 }
-          - { on: macos-26, flutter: 3.47.0 }
-          - { on: macos-26, flutter: 3.50.3 }
-          # macOS 27.
-          - { on: xcode-27, flutter: 3.47.0 }
-          # Yes and no are of another type on Intel's processors.
-          - { on: macos-15-intel, flutter: 3.47.0 }
-    name: ${{ matrix.on }}, Flutter ${{ matrix.flutter }}
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 30
+        tells: ['yes', 'no']
+    name: macos-15-intel, ui_core tells ${{ matrix.tells }}
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Flutter
         run: |
-          git clone --quiet --depth 1 --branch "${{ matrix.flutter }}" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Nothing is told
+        if: matrix.tells == 'no'
+        run: |
+          reader=packages/ui_core/lib/src/internal/mac_reader.dart
+          sed -i '' 's/get system => _elements ?? native.macElements();/get system => null;/' "$reader"
+          [ "$(grep -c 'get system => null;' "$reader")" = 1 ]
       - name: The app
+        env:
+          MAC_APP_SECONDS: 1200
         run: tool/mac_app/run.sh "$RUNNER_TEMP/mac_app"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: mac_app_${{ matrix.on }}_${{ matrix.flutter }}
+          name: mac_app_intel_tells_${{ matrix.tells }}
           path: |
             ${{ runner.temp }}/mac_app/*.txt
             ${{ runner.temp }}/mac_app/*.ips
           retention-days: 7
 
-  # Proof only. An app that crashes has to be seen: one that does so by itself, and one with a question that no object knows, as ui_core
-  # would ask it if it didn't ask the object first. With that, the same question has to do nothing.
   crash:
     name: a crash is seen
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,25 +69,7 @@ jobs:
           MAC_APP_CRASH: semantics on
         run: |
           tool/mac_app/run.sh "$RUNNER_TEMP/itself" || echo "ended with $?"
-          grep 'FAULT: it crashed' "$RUNNER_TEMP/itself/log.txt"
-      - name: A question nobody knows, asked first
-        if: always()
-        run: |
-          native=packages/ui_core/lib/src/internal/mac_elements_native.dart
-          sed -i '' "s/'accessibilityFocusedUIElement'/'whatNobodyKnows'/" "$native"
-          [ "$(grep -c whatNobodyKnows "$native")" = 1 ]
-          tool/mac_app/run.sh "$RUNNER_TEMP/first" || echo "ended with $?"
-          [ "$(grep -c 'FAULT: it crashed' "$RUNNER_TEMP/first/log.txt")" = 0 ]
-          grep 'STEP semantics off, ' "$RUNNER_TEMP/first/log.txt"
-      - name: A question nobody knows, not asked first
-        if: always()
-        run: |
-          messages=packages/ui_core/lib/src/internal/apple_messages.dart
-          sed -i '' "s/return known.isKnownTo(object) ?/return message == 'whatNobodyKnows' || known.isKnownTo(object) ?/" "$messages"
-          [ "$(grep -c whatNobodyKnows "$messages")" = 1 ]
-          tool/mac_app/run.sh "$RUNNER_TEMP/not_first" || echo "ended with $?"
-          grep 'FAULT: it crashed' "$RUNNER_TEMP/not_first/log.txt"
-          cat "$RUNNER_TEMP/not_first/out.txt"
+          grep 'FAULT: it crashed, by signal 6' "$RUNNER_TEMP/itself/log.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -94,8 +77,4 @@ jobs:
           path: |
             ${{ runner.temp }}/itself/*.txt
             ${{ runner.temp }}/itself/*.ips
-            ${{ runner.temp }}/first/*.txt
-            ${{ runner.temp }}/first/*.ips
-            ${{ runner.temp }}/not_first/*.txt
-            ${{ runner.temp }}/not_first/*.ips
           retention-days: 7
