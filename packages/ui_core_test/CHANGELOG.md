@@ -15,11 +15,6 @@
   test. It needs ui_core 3.29.0.
 - `reader_tree.dart` with `ReaderTreeBinding` stands over a whole test and fails it where a screen reader on a Mac would lose the page, as it did
   after a `RawPopover` had faded out before ui_core 3.28.0. For a binding of your own there is the mixin `ReaderTree`.
-- `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
-  a press gives, the way from the days to the years, one ink for the days of a chosen week, the keyboard, and the room on
-  a phone with large text. Its `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core
-  3.29.0. For a calendar like that of Windows, whose arrows choose at once and whose month opens a menu, set
-  `hasWiderPages` and `opensByTab` to false.
 
 ### Changed
 
