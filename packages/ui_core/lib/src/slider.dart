@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'drag_escape.dart';
 import 'internal/drags.dart' show controlDragDevices;
 import 'internal/flutter_portal.dart';
+import 'internal/overlay_order.dart';
 import 'internal/slider_track.dart';
 import 'range_slider.dart' show RawRangeSlider;
 import 'value_handle.dart';
@@ -868,8 +869,9 @@ class _RawSliderState extends State<RawSlider> {
     return FlutterPortal(
       child: OverlayPortal(
         controller: _bubble,
-        overlayChildBuilder: (context) =>
-            Align(alignment: Alignment.topLeft, child: follower(context)),
+        overlayChildBuilder: (context) => HeardWhenMoved(
+          child: Align(alignment: Alignment.topLeft, child: follower(context)),
+        ),
         child: slider,
       ),
     );
