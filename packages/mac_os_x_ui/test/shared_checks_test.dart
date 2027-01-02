@@ -307,6 +307,8 @@ void main() {
       'a text field': (words, mark) =>
           MacOsXTextField(controller: words, trailing: mark),
     },
+    // Linux rounds the height of these letters up by a third of a pixel at twice their size.
+    within: .7,
   );
   testFieldHeight(
     loadFonts: macOsXLoadFonts,
