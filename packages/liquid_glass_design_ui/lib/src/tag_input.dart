@@ -9,7 +9,8 @@ import 'package:ui_core/ui_core.dart'
     show RawComboboxField, RawTagDetails, RawTagInput, rawReduceMotionOf;
 
 import 'field_error.dart';
-import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
+import 'fields.dart'
+    show GlassTextField, GlassTextFieldStyle, PartOfField, fieldStyleOf;
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'return_presses.dart';
@@ -295,7 +296,8 @@ class _Entry extends StatelessWidget {
             remove();
             return KeyEventResult.handled;
           },
-          child: entry,
+          // The entry has a node that says the error of the field round it; the text field joins it.
+          child: PartOfField(child: entry),
         );
       },
     );

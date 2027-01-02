@@ -3,12 +3,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawScrollPadding;
 
 import 'bar.dart' show UnderBar;
 import 'page.dart';
 import 'scroll_edge.dart' show GlassScrollEdge;
+import 'sizes.dart' show macSizesAt;
 import 'slab.dart' show wayUp;
 
 // Measured on an iPhone (iOS 27.2) in a slow drag, with heads of one and of two lines, under a bar alone and with a search under it, and at the
@@ -217,26 +220,45 @@ class HeadLayer extends ContainerLayer {
   void _draw(ui.SceneBuilder builder) => addChildrenToScene(builder);
 }
 
+// A Mac's own list (SwiftUI's `.plain`, macOS 27.3): its heads stand at its top without a bar too, over a line, and the next one goes in under
+// the one that stands and takes its place at once.
+/// The line under a head that stands at the top of a list without a bar; null but with a Mac's sizes, where alone one does.
+typedef HeadRule = ({Color color, double high});
+
+/// That of a list at [context], of the strength that a bar's edge ends with.
+HeadRule? headRule(BuildContext context, double dark) => macSizesAt(context)
+    ? (
+        color: Color.lerp(
+          const Color(0x1A000000),
+          const Color(0x12FFFFFF),
+          dark,
+        )!,
+        high: 1 / MediaQuery.devicePixelRatioOf(context),
+      )
+    : null;
+
 // What a section's head stands still under: the bar round it, how much that covers once a large title has gone, and what it covers now, less
 // as it goes. Until the title has gone the head goes along with it.
 typedef _Stops = ({
   UnderBar? bar,
   double scrolled,
   ValueListenable<EdgeInsets>? now,
+  HeadRule? rule,
 });
 
-_Stops _stopsAt(BuildContext context) {
+_Stops _stopsAt(BuildContext context, HeadRule? rule) {
   final covered = RawScrollPadding.maybeOf(context);
   return (
     bar: UnderBar.of(context),
     scrolled: covered?.scrolled.top ?? 0,
     now: covered?.current,
+    rule: rule,
   );
 }
 
 // A section with a head that stands still under the bar until the section's end pushes it on.
 mixin _Sticks on RenderObject {
-  _Stops _stops = (bar: null, scrolled: 0, now: null);
+  _Stops _stops = (bar: null, scrolled: 0, now: null, rule: null);
   set stops(_Stops value) {
     if (value == _stops) return;
     if (attached) {
@@ -244,7 +266,57 @@ mixin _Sticks on RenderObject {
       value.now?.addListener(markNeedsPaint);
     }
     _stops = value;
+    if (attached) _hearKeys();
     markNeedsPaint();
+  }
+
+  // A bar brings what the keys go to out from under it, and from under the head that stands there; where none is, the head does.
+  FocusManager? _keys;
+  void _hearKeys() {
+    _keys?.removeListener(_keysMoved);
+    _keys = _stops.rule == null || _stops.bar != null
+        ? null
+        : (FocusManager.instance..addListener(_keysMoved));
+  }
+
+  void _keysMoved() {
+    final part = FocusManager.instance.primaryFocus?.context;
+    if (part == null || HardwareKeyboard.instance.logicalKeysPressed.isEmpty) {
+      return;
+    }
+    // The list has scrolled as far as it goes for the part by itself.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!attached || !part.mounted) return;
+      final box = part.findRenderObject();
+      if (box is! RenderBox || _around(box) != this) return;
+      final page = Scrollable.maybeOf(part, axis: Axis.vertical)?.position,
+          hidden = _over(box);
+      if (page == null ||
+          hidden <= 0 ||
+          box.size.height + _high > page.viewportDimension) {
+        return;
+      }
+      page.jumpTo(math.max(page.pixels - hidden, page.minScrollExtent));
+    });
+  }
+
+  static _Sticks? _around(RenderObject part) {
+    RenderObject? up = part.parent;
+    while (up != null && up is! _Sticks) {
+      up = up.parent;
+    }
+    return up as _Sticks?;
+  }
+
+  // How much of [part], and of a little room over it, the head covers.
+  double _over(RenderBox part) {
+    final line = _line;
+    if (line == null) return 0;
+    final top = part.localToGlobal(Offset.zero, ancestor: this).dy,
+        room = top - _natural - _high;
+    // In the head itself.
+    if (room < -.5) return 0;
+    return math.max(0, line + _high + room.clamp(0, 8) - top);
   }
 
   RenderBox get _head;
@@ -258,10 +330,12 @@ mixin _Sticks on RenderObject {
 
   double get _high => _head.size.height;
 
-  // Where the bar ends there; null without one.
+  // Where the bar ends there, or with a Mac's sizes the list begins; null where neither holds a head.
   double? get _line {
-    final (:bar, :scrolled, :now) = _stops;
-    final page = bar?.page;
+    final (:bar, :scrolled, :now, :rule) = _stops;
+    final page =
+        bar?.page ??
+        (rule == null ? null : RenderAbstractViewport.maybeOf(this));
     if (page == null) return null;
     final stop = math.min(scrolled, now?.value.top ?? scrolled);
     return stop -
@@ -275,13 +349,49 @@ mixin _Sticks on RenderObject {
   // Where the head is.
   double get _at {
     final natural = _natural, line = _line;
-    return _held(natural, line) ? math.min(line!, _end - _high) : natural;
+    if (!_held(natural, line)) return natural;
+    return _stops.rule != null && _end > line!
+        ? line
+        : math.min(line!, _end - _high);
   }
+
+  // From where down the section shows with no bar over it: under its own head while that stands, or under the one before it.
+  double? get _from {
+    if (_stops.rule == null || _stops.bar != null) return null;
+    final line = _line;
+    if (line == null) return null;
+    final foot = line + (_held(_natural, line) ? _high : _before);
+    return foot > _natural ? foot : null;
+  }
+
+  // Paints the rows, and where a head stands over them only what is under it.
+  void _paintRows(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    PaintingContextCallback paint,
+  ) {
+    final from = _from;
+    _clip.layer = from == null
+        ? null
+        : context.pushClipRect(
+            needsCompositing,
+            offset,
+            Rect.fromLTRB(0, from, size.width, math.max(from, size.height)),
+            paint,
+            oldLayer: _clip.layer,
+          );
+    if (from == null) paint(context, offset);
+  }
+
+  final _clip = LayerHandle<ClipRectLayer>(),
+      _headClip = LayerHandle<ClipRectLayer>();
 
   // Whether the head lies at [y], over rows that take no touch there.
   bool _covers(double y) {
     final at = _at;
-    return _held(_natural, _line) && y >= at && y < at + _high;
+    return _held(_natural, _line) && y >= at && y < at + _high ||
+        y < (_from ?? double.negativeInfinity);
   }
 
   final _layer = LayerHandle<HeadLayer>();
@@ -293,9 +403,9 @@ mixin _Sticks on RenderObject {
     final y = _at, natural = _natural, line = _line, at = offset + Offset(0, y);
     final layer = _layer.layer ??= HeadLayer();
     layer.rect = at & _head.size;
-    if (_held(natural, line)) {
+    if (_stops.bar case final bar? when _held(natural, line)) {
       layer._tell(
-        _stops.bar!.heads,
+        bar.heads,
         foot:
             offset.dy +
             math.max(math.min(line!, _end) + _high, natural + _before),
@@ -308,22 +418,52 @@ mixin _Sticks on RenderObject {
     } else {
       layer._tell(_stops.bar?.heads);
     }
-    context.pushLayer(
-      layer,
-      (context, at) => context.paintChild(_head, at),
-      at,
-    );
+    final rule = _stops.bar == null ? _stops.rule : null,
+        held = _held(natural, line);
+    // The next one has taken its place.
+    if (rule != null && held && _end <= line!) return;
+    context.pushLayer(layer, (context, at) {
+      final from = _from;
+      if (rule != null && !held && from != null) {
+        // It goes in under the one that stands.
+        final cut = Rect.fromLTRB(0, from - y, _head.size.width, _high);
+        if (cut.height <= 0) return;
+        _headClip.layer = context.pushClipRect(
+          needsCompositing,
+          at,
+          cut,
+          (context, at) => context.paintChild(_head, at),
+          oldLayer: _headClip.layer,
+        );
+        return;
+      }
+      context.paintChild(_head, at);
+      if (rule != null && held) {
+        context.canvas.drawRect(
+          Rect.fromLTWH(
+            at.dx,
+            at.dy + _high - rule.high,
+            _head.size.width,
+            rule.high,
+          ),
+          Paint()..color = rule.color,
+        );
+      }
+    }, at);
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _stops.now?.addListener(markNeedsPaint);
+    _hearKeys();
   }
 
   @override
   void detach() {
     _stops.now?.removeListener(markNeedsPaint);
+    _keys?.removeListener(_keysMoved);
+    _keys = null;
     super.detach();
   }
 
@@ -331,9 +471,14 @@ mixin _Sticks on RenderObject {
   void dispose() {
     _layer.layer?._tell(null);
     _layer.layer = null;
+    _clip.layer = null;
+    _headClip.layer = null;
     super.dispose();
   }
 }
+
+/// How far the page has to come down for [part], a row in a plain list, to be clear of the head that stands over it; 0 where it is.
+double coveredByHead(RenderBox part) => _Sticks._around(part)?._over(part) ?? 0;
 
 enum _Part { head, body }
 
@@ -342,7 +487,15 @@ enum _Part { head, body }
 class HeadedSection
     extends SlottedMultiChildRenderObjectWidget<_Part, RenderObject> {
   /// Creates it.
-  const HeadedSection({super.key, required this.head, required this.body});
+  const HeadedSection({
+    super.key,
+    this.rule,
+    required this.head,
+    required this.body,
+  });
+
+  /// The line under the head where it stands without a bar.
+  final HeadRule? rule;
 
   /// The words over the section.
   final Widget head;
@@ -358,13 +511,13 @@ class HeadedSection
 
   @override
   RenderHeadedSection createRenderObject(BuildContext context) =>
-      RenderHeadedSection()..stops = _stopsAt(context);
+      RenderHeadedSection()..stops = _stopsAt(context, rule);
 
   @override
   void updateRenderObject(
     BuildContext context,
     RenderHeadedSection renderObject,
-  ) => renderObject.stops = _stopsAt(context);
+  ) => renderObject.stops = _stopsAt(context, rule);
 }
 
 /// The render object of a [HeadedSection].
@@ -419,7 +572,12 @@ class RenderHeadedSection extends RenderSliver
   @override
   void paint(PaintingContext context, Offset offset) {
     if (!geometry!.visible) return;
-    context.paintChild(_body, offset);
+    _paintRows(
+      context,
+      offset,
+      Size(constraints.crossAxisExtent, geometry!.paintExtent),
+      (context, offset) => context.paintChild(_body, offset),
+    );
     _paintHead(context, offset);
   }
 
@@ -461,13 +619,13 @@ class HeadedBox extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   /// Creates it.
   const HeadedBox({
     super.key,
-    this.sticks = true,
+    this.rule,
     required this.head,
     required this.body,
   });
 
-  /// Whether the bar holds the head.
-  final bool sticks;
+  /// The line under the head where it stands without a bar.
+  final HeadRule? rule;
 
   /// The words over the section.
   final Widget head;
@@ -481,16 +639,13 @@ class HeadedBox extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   @override
   Widget childForSlot(_Part slot) => slot == _Part.head ? head : body;
 
-  _Stops _stops(BuildContext context) =>
-      sticks ? _stopsAt(context) : (bar: null, scrolled: 0, now: null);
-
   @override
   RenderHeadedBox createRenderObject(BuildContext context) =>
-      RenderHeadedBox()..stops = _stops(context);
+      RenderHeadedBox()..stops = _stopsAt(context, rule);
 
   @override
   void updateRenderObject(BuildContext context, RenderHeadedBox renderObject) =>
-      renderObject.stops = _stops(context);
+      renderObject.stops = _stopsAt(context, rule);
 }
 
 /// The render object of a [HeadedBox].
@@ -556,7 +711,12 @@ class RenderHeadedBox extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    context.paintChild(_body, offset + Offset(0, _high));
+    _paintRows(
+      context,
+      offset,
+      size,
+      (context, offset) => context.paintChild(_body, offset + Offset(0, _high)),
+    );
     _paintHead(context, offset);
   }
 

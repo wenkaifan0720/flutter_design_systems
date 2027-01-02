@@ -43,7 +43,8 @@ import 'run.dart';
 import 'sizes.dart';
 import 'squircle.dart';
 import 'plain_rows.dart';
-import 'stuck_heads.dart' show HeadRoom, HeadedBox, HeadedSection;
+import 'stuck_heads.dart'
+    show HeadRoom, HeadRule, HeadedBox, HeadedSection, headRule;
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -639,6 +640,7 @@ class GlassListSection extends StatelessWidget {
             rows: rows,
             under: under,
             rule: _FirstRule(edge: edge),
+            line: headRule(context, dark),
           );
         }
         return Padding(
@@ -719,8 +721,9 @@ enum GlassListStyle {
   /// Rows from one side of the page to the other on a white ground, black in the dark, as in iOS's Mail and Contacts.
   ///
   /// Under the bar of a [GlassBarRoom] the header of the section that shows there stays, until the next one pushes it out; the bar's edge
-  /// reaches round it. A header that folds its section goes along with the rows, as all do with a Mac's sizes ([GlassDevice.desktop]) and
-  /// without a [GlassBarRoom]. Of two such lists side by side under one bar, the bar's edge is as deep as the higher header over both.
+  /// reaches round it. With a Mac's sizes ([GlassDevice.desktop]) it stays without a bar too, at the top of the list over a hairline, and the
+  /// next one goes in under it, as on a Mac. A header that folds its section goes along with the rows, as all do elsewhere without a
+  /// [GlassBarRoom]. Of two such lists side by side under one bar, the bar's edge is as deep as the higher header over both.
   ///
   /// A chosen row ([GlassListRow.selected]) is grey on a phone and in the accent on an iPad.
   plain,
@@ -734,6 +737,7 @@ Widget _plainSection(
   required Widget rows,
   required Widget? under,
   required Widget rule,
+  required HeadRule? line,
 }) {
   final body = Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -746,7 +750,7 @@ Widget _plainSection(
   );
   final section = header == null
       ? body
-      : HeadedBox(sticks: !macSizesAt(context), head: header, body: body);
+      : HeadedBox(rule: line, head: header, body: body);
   return margin == null ? section : Padding(padding: margin, child: section);
 }
 
@@ -909,7 +913,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
   }
 
   Widget _buildPlain(BuildContext context) {
-    final edge = PlainRows.insetOf(context), sticks = !macSizesAt(context);
+    final edge = PlainRows.insetOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -930,11 +934,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
             section: this,
             color: ground,
             step: null,
-            above: head == null
-                ? _FirstRule(edge: edge)
-                : sticks
-                ? const HeadRoom()
-                : head,
+            above: head == null ? _FirstRule(edge: edge) : const HeadRoom(),
             under: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -950,9 +950,13 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
             ),
           ),
         );
-        final section = head == null || !sticks
+        final section = head == null
             ? rows
-            : HeadedSection(head: head, body: rows);
+            : HeadedSection(
+                rule: headRule(context, dark),
+                head: head,
+                body: rows,
+              );
         return margin == null
             ? section
             : SliverPadding(padding: margin!, sliver: section);
@@ -1138,6 +1142,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
             rows: rows,
             under: under,
             rule: _FirstRule(edge: edge),
+            line: headRule(context, dark),
           );
         }
         return Padding(
