@@ -5,12 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'bars.dart' show menuOnly;
+import 'glass_words.dart';
 import 'joins.dart';
 import 'search.dart';
 
-/// Where glass runs together, parts, or turns into something else, a page for each: buttons that come out of a button, what a button opens,
-/// the bars from one page to the next, the search at the foot of a page, the tab bar, and what a finger does to a switch, a slider and
-/// chosen words. The list has the glass's style, light or dark, and how much slower than life everything runs.
+/// Where glass runs together, parts, or turns into something else. Each has a page of its own, from buttons, words and signs to bars,
+/// search and the controls under a finger. The list has the glass's style, light or dark, and how much slower than life everything runs.
 class MergingPage extends StatefulWidget {
   /// The list, light or dark at first as asked, in [style] where that is one of [joinStyles].
   const MergingPage({super.key, this.brightness, this.style, this.onClose});
@@ -126,6 +126,19 @@ final _themes = <_Theme>[
         brightness: look.dark ? Brightness.dark : Brightness.light,
         style: joinStyles[look.style],
         slower: look.slower,
+        onClose: () => Navigator.pop(context),
+      );
+    },
+  ),
+  (
+    name: 'words',
+    title: 'Glass words',
+    about: 'Stop the clock and tap a word to see it flow into the next.',
+    page: (context) {
+      final look = _Look.of(context);
+      return GlassWordsPage(
+        brightness: look.dark ? Brightness.dark : Brightness.light,
+        style: joinStyles[look.style],
         onClose: () => Navigator.pop(context),
       );
     },

@@ -87,6 +87,8 @@ While something works, a `GlassSpinner` takes the place of the icon, the words s
   picture it lies 12 from the edges, on a computer 8.
 - **A scrubber or a dial**: `GlassSlider` or `GlassRulerPicker` on a pane.
 - **A card over a photograph or a map**: a `Glass` without `touch:`.
+- **A clock or a sign over a photograph** can itself be glass. Use `GlassText` for large, bold figures and `GlassSilhouette`
+  for a drawing. Put them in one `GlassGroup` so that they turn light or dark together. Keep small words plain.
 
 You are free in the shape, the size, the tint, in how many panes flow together (`GlassGroup`, and `union:` of a `Glass`) and,
 with `GlassSettings`, in how much the glass bends and frosts (`GlassOptics`). A pane has one radius for all corners.

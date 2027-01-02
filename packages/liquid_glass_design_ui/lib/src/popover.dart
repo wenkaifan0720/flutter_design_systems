@@ -37,6 +37,7 @@ import 'sizes.dart';
 import 'source.dart';
 import 'stays_under.dart';
 import 'tone.dart' show GlassWords;
+import 'too_soon.dart';
 import 'traversal.dart';
 import 'unfold.dart';
 
@@ -92,6 +93,9 @@ class PopoverMotion extends ChangeNotifier {
 
   /// Whether it is open and has come to rest.
   bool get resting => _open && !_ticker.isActive;
+
+  /// Whether what lies on it can be read, half of it there.
+  bool get readable => _open && fade >= .5;
 
   /// Comes or goes.
   void go({required bool open, required Moves moves}) {
@@ -634,77 +638,88 @@ class _GlassPopoverState extends State<GlassPopover>
 
   Widget _stageIn(BuildContext context, RawPopoverInfo info) => IgnorePointer(
     ignoring: !widget.open,
-    child: LeaveTold(
-      onLeave: macSizesAt(context) ? null : _leave,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's as well. On a page that lies in
-          // a [GlassSheet], as an app's does, [RawPopover] doesn't hear of that one: all of the page counts as the sheet's.
-          if (macSizesAt(context)) ...[
-            if (!covered)
-              Positioned.fill(
-                child: Listener(
-                  behavior: HitTestBehavior.translucent,
-                  onPointerDown: (_) => _leave(),
+    child: TooSoon(
+      when: () => !(_flows ? _flow!.readable : _motion.readable),
+      child: LeaveTold(
+        onLeave: macSizesAt(context) ? null : _leave,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's as well. On a page that lies in
+            // a [GlassSheet], as an app's does, [RawPopover] doesn't hear of that one: all of the page counts as the sheet's.
+            if (macSizesAt(context)) ...[
+              if (!covered)
+                Positioned.fill(
+                  child: Listener(
+                    behavior: HitTestBehavior.translucent,
+                    onPointerDown: (_) => _leave(),
+                  ),
+                ),
+              Positioned.fromRect(
+                rect: info.anchorRect.shift(-overlayOrigin(context)),
+                child: BesideOpen(
+                  open: widget.open,
+                  pulls: false,
+                  onLeave: _leave,
                 ),
               ),
+            ] else
+              Positioned.fill(
+                child: BesideOpen(
+                  open: widget.open,
+                  waits: settlesIn(context),
+                  onLeave: () => widget.onOpenChanged?.call(false),
+                ),
+              ),
+            // The glass is laid out where the safe area of what it points at starts.
             Positioned.fromRect(
-              rect: info.anchorRect.shift(-overlayOrigin(context)),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTap: _leave,
+              rect: roomFrom(
+                _inset,
+                overlayOrigin(context),
+                info.maxSize,
+                _half,
               ),
-            ),
-          ] else
-            Positioned.fill(
-              child: BesideOpen(
-                onLeave: () => widget.onOpenChanged?.call(false),
-              ),
-            ),
-          // The glass is laid out where the safe area of what it points at starts.
-          Positioned.fromRect(
-            rect: roomFrom(_inset, overlayOrigin(context), info.maxSize, _half),
-            child: _flows
-                ? GoesWith(
-                    motion: _flow!,
-                    piece: () => widget.open ? null : _source,
-                    from: () => _flow!.from.topLeft,
-                    child: _poured(context),
-                  )
-                : PopoverPlace(
-                    motion: _motion,
-                    tail: _tail,
-                    at: info.anchorRect.shift(-_inset),
-                    margin: EdgeInsets.all(widget.margin),
-                    place: widget.place,
-                    folds: widget.folds,
-                    typing: MediaQuery.viewInsetsOf(context).bottom > 0,
-                    child: ListenableBuilder(
-                      listenable: _motion,
-                      builder: (context, glass) {
-                        final fold = widget.folds ? _motion.fold : null;
-                        return GlassShared(
-                          share: fold?.share,
-                          shadow: fold?.shadow ?? 1,
-                          child: glass!,
-                        );
-                      },
-                      child: GlassPanel(
-                        thin: 1,
-                        child: Glass(
-                          kind: widget.kind,
-                          shape: alone(widget.shape) ?? popoverShapeAt(context),
-                          brightness: widget.brightness,
-                          tail: _tail,
-                          child: _held,
+              child: _flows
+                  ? GoesWith(
+                      motion: _flow!,
+                      piece: () => widget.open ? null : _source,
+                      from: () => _flow!.from.topLeft,
+                      child: _poured(context),
+                    )
+                  : PopoverPlace(
+                      motion: _motion,
+                      tail: _tail,
+                      at: info.anchorRect.shift(-_inset),
+                      margin: EdgeInsets.all(widget.margin),
+                      place: widget.place,
+                      folds: widget.folds,
+                      typing: MediaQuery.viewInsetsOf(context).bottom > 0,
+                      child: ListenableBuilder(
+                        listenable: _motion,
+                        builder: (context, glass) {
+                          final fold = widget.folds ? _motion.fold : null;
+                          return GlassShared(
+                            share: fold?.share,
+                            shadow: fold?.shadow ?? 1,
+                            child: glass!,
+                          );
+                        },
+                        child: GlassPanel(
+                          thin: 1,
+                          child: Glass(
+                            kind: widget.kind,
+                            shape:
+                                alone(widget.shape) ?? popoverShapeAt(context),
+                            brightness: widget.brightness,
+                            tail: _tail,
+                            child: _held,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -746,6 +761,7 @@ class _GlassPopoverState extends State<GlassPopover>
                                   widthFactor: 1,
                                   heightFactor: 1,
                                   child: ReturnPresses(
+                                    name: widget.semanticLabel,
                                     child: Builder(builder: widget.content),
                                   ),
                                 ),

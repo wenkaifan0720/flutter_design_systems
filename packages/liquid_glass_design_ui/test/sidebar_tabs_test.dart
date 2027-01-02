@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
+import 'package:liquid_glass_design_ui/src/press_reach.dart' show RowTap;
 import 'package:liquid_glass_design_ui/src/unfold.dart' show UnfoldWords;
 
 // A tab view's sidebar, against a SwiftUI TabView with .sidebarAdaptable on the iPadOS 27.2 simulator, an iPad Pro 13-inch
@@ -114,9 +115,8 @@ void main() {
     );
   }
 
-  Finder row(String name) => find
-      .ancestor(of: find.text(name), matching: find.byType(GestureDetector))
-      .first;
+  Finder row(String name) =>
+      find.ancestor(of: find.text(name), matching: find.byType(RowTap)).first;
   bool accent(String name) => find
       .ancestor(of: find.text(name), matching: find.byType(BackdropFilter))
       .evaluate()

@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart'
         RawTabGroup,
         RawTabGroupTab;
 
+import 'badge_said.dart';
 import 'change.dart';
 import 'dim.dart' show greyShare;
 import 'faint.dart';
@@ -433,7 +434,7 @@ class _GlassChoiceState extends State<GlassChoice>
 
   // Only tabs on a bar have badges.
   Widget _lensRow({required bool under, required Widget child}) =>
-      widget._tabbed && !widget._own
+      widget._tabbed
       ? _LensRow(badges: under ? null : _badges, child: child)
       : child;
 
@@ -745,22 +746,28 @@ class _GlassChoiceState extends State<GlassChoice>
       builder: (context, share, child) =>
           Strength(strength: share, child: child),
       child: RepaintBoundary(
-        child: widget._own
-            // As wide as the wider one of its two looks.
-            ? Stack(
-                alignment: Alignment.center,
-                children: [
-                  Visibility(
-                    visible: false,
-                    maintainState: true,
-                    maintainAnimation: true,
-                    maintainSize: true,
-                    child: widget.itemBuilder(context, i, i != _going),
-                  ),
-                  widget.itemBuilder(context, i, i == _going),
-                ],
-              )
-            : widget.itemBuilder(context, i, false),
+        child: NameFirst(
+          child: widget._own
+              // As wide as the wider one of its two looks.
+              ? Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Visibility(
+                      visible: false,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      // Its badge stands over the lens once, for the look that shows.
+                      child: _lensRow(
+                        under: true,
+                        child: widget.itemBuilder(context, i, i != _going),
+                      ),
+                    ),
+                    widget.itemBuilder(context, i, i == _going),
+                  ],
+                )
+              : widget.itemBuilder(context, i, false),
+        ),
       ),
     ),
   );
@@ -845,9 +852,8 @@ class _GlassChoiceState extends State<GlassChoice>
                 ),
               ),
             ),
-            if (widget._tabbed && !widget._own)
+            if (widget._tabbed) ...[
               Positioned.fill(child: _BadgesOver(_badges, _motion)),
-            if (widget._tabbed)
               Positioned.fill(
                 child: IgnorePointer(
                   child: ValueListenableBuilder(
@@ -863,6 +869,7 @@ class _GlassChoiceState extends State<GlassChoice>
                   ),
                 ),
               ),
+            ],
           ],
         ),
       ),

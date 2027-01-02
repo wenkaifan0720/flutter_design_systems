@@ -1,4 +1,90 @@
-## 1.10.0
+## 1.11.0
+
+- **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep
+  the others still. With Reduce Motion the new time is there at once.
+- **`GlassSilhouette` makes glass of a symbol, a logo or a drawing.** Give it a new `value` as the drawing changes and play can flow into pause.
+  In one `GlassGroup` the signs and words turn light or dark together.
+- **Changed: in the middle of an iPad a `GlassSheet` without `heights` is opaque**, as Apple's is, also one only as high as what lies on it. With `heights` it
+  stays glass up to the full height, and along the foot of a phone and with a Mac's sizes nothing changes.
+- **New: `opaque` on `GlassSheet` and `showGlassSheet`**: true is opaque at every height, false is glass at every one.
+- **Changed: a `GlassInspector` lies over its page where that would keep less than 320 points beside it**, as on an upright iPad with its sidebar shown. The page
+  stays as it is and gets darker, a small title that the inspector would cut goes meanwhile, and a tap on the page calls `onOpenChanged` with false. Before, the page was squeezed to 234 points. With a Mac's sizes the page
+  makes room as before.
+- **Fixed: a page with a `GlassInspector` has Show Sidebar in its bar** once the sidebar of its `GlassSplitView` is hidden, as any other page. On an iPad nothing
+  brought the sidebar back.
+- **Fixed: `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError"** in `pickers.dart`.
+- **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
+  the page's words, and a tap on them does nothing. Upright the one for the most is on top.
+- **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
+- **A `GlassTabBar.strip` shows the badge of a tab**, as an iPad's: a `GlassBadge` round the tab's `icon` stands at the end of its name there, and a screen reader
+  says it after the name. The strip left it out with the icon, so that nobody saw or heard how many there were. No tab gets wider for it.
+- **Changed: a full swipe of a `GlassSwipeRow` takes a little more than half of the row**, .54 of its width, as on an iPhone and an iPad. It took three quarters,
+  which on an iPad's wide row was 600 points. Where several actions take most of that room, it runs from 40 points past them on. With a Mac's sizes it
+  stays at three quarters.
+- **Changed: with a Mac's sizes Return gives an alert's suggested answer**, wherever the keyboard is in it. Return chooses the answer marked
+  `isDefaultAction` even when it is red. `GlassConfirmationDialog` used to ignore that mark. If you set both `isDestructiveAction` and
+  `isDefaultAction` on Delete, remove `isDefaultAction` to keep Return from deleting. With no mark, the first answer that is neither red nor
+  Cancel is filled with the accent and Return chooses it. With only red answers and Cancel and no mark, Return does nothing. Tab goes from
+  answer to answer now and the arrows don't. Space presses the one the keyboard is on.
+- **A chosen row has a ring in the accent, too, while a right click has its menu open**, as on a Mac. Only a row that wasn't chosen had it. Round a row
+  that is filled with the accent it is thinner and stands a little off the fill.
+- **A `GlassToolbarSearch` at the end of a Mac's bar gives way in a narrow window**, as on a Mac: to the title, which keeps 160 points, and to the other
+  buttons, down to 160 points. Where there is less it is a round button, and a click opens it to a field; empty, a click elsewhere or Escape closes
+  that. It kept its width, and the title was cut short. Put it last in `trailing`.
+- **Changed: two fingers on a trackpad pull a list only a little past its end with a Mac's sizes**, as on a Mac: 14 points for 200, instead of 90, which is
+  an iPhone's. Let go, it is back twice as soon.
+- **Pull to refresh is a Mac's with a Mac's sizes** (macOS 27 has it too): over a `GlassRefreshControl` the list comes along with two fingers for 69
+  points, then only a little, and refreshes at 105. A mouse can't pull, nor can a trackpad in a browser: give the page a button or a menu row with
+  Command-R that calls `GlassRefreshControlState.refresh`.
+- **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
+- **Escape gives up what a `GlassDraggable` carries**, as on a Mac: it goes back to its place and `onDraggableCanceled` is called. Escape did nothing, and the
+  target under the pointer still got it.
+- **Changed: menus with a Mac's sizes do what a Mac's do under a mouse and the keys**, as measured beside AppKit's own. A submenu comes a quarter of a
+  second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
+  go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
+  Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
+- **Changed: an alert always gets its answer.** Where none of the answers is a Cancel, Escape now leaves the alert open, on every device with keys, as on
+  a Mac. It closed the alert, and `showGlassAlert` ended with null. Give the answer that Escape should choose `cancel: true`. Android's back still
+  closes such an alert, with null, and so does Escape where no answer can be given, as all are disabled.
+- **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
+  It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
+- **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
+  beside the row, and letting go on one of its rows chooses that. It opened only once the finger lifted, and another tap chose.
+- **With very large text a finger on a tab or a button of a bar shows it large in the middle of the screen**, as on an iPhone: its picture and its name on a grey
+  square, from the first accessibility size of text on. It goes along with the finger to the next tab, and letting go chooses as always. A button that opens a
+  menu does so as the finger lifts there. Nothing changes at other sizes of text, for a mouse or for a screen reader.
+- **At the accessibility sizes of text a `GlassListRow` with a picture has more room for its words**, as Apple's rows: the picture stands beside the title's first line,
+  and a subtitle, a value and a control that goes under the title start at the card's edge under both. All of it stood beside the picture, which was in the middle of
+  the row. A title's word that would break beside the picture goes under it.
+- **A `GlassCalendar` is as wide as Apple's in every room**: 399 points at most, in the middle of a wider one, where it took all of it, as on an iPad; names of stretches
+  stand beside it there. On an iPhone its weeks are as far apart as its days beside each other, so that it is some 20 points less high there. With a Mac's sizes nothing changes. There is
+  nothing to set for a wider one, as Apple's has nothing: a calendar across the whole page is built from `ui_core`'s `RawCalendarDatePicker`.
+- **A second quick tap no longer runs a row that nobody has seen.** Tapped twice, a menu's button opened the menu and could choose what was just coming under the finger,
+  or close it again. Until what opens can be read a tap does nothing now, in a menu, a submenu, a `GlassContextMenu`, a `GlassMenuPicker`, a bar's ··· and a `GlassPopover`, and
+  the second tap of a double tap doesn't close a menu. A finger that stays down and goes on to a row chooses it as before. With a Mac's sizes
+  a menu is there at once, and a second click on its button closes it, as a Mac's. iOS's own menus run the row at once; ours wait on purpose.
+- **An alert, a `GlassConfirmationDialog` and a `GlassPopover` take no tap until they have come**, .46 s after they begin to, as long as an iPhone's and an iPad's alert: no
+  answer is given and a tap beside them closes nothing. A double tap opened an alert and cancelled it at once. With a Mac's sizes it is the time of a
+  double tap, .3 s.
+- **On an iPad a `GlassContextMenu` opens sooner**, as Apple's: a finger held for .35 s opens it, where that took .42 s as on an iPhone, and what is held lifts about
+  .15 s earlier. Let go between the two it was a tap.
+- **`GlassEditMenu` is 500 points wide at most on an iPad**, as Apple's; the rest is behind its chevron. It went on to the edges of the screen.
+- **A page goes back under a finger from where it is empty, too**: a page with little on it was heard only on its words and at the screen's edge. So does a
+  `GlassPageRoute` with a `from` that isn't there, or under Reduce Motion.
+- **A place of a sidebar and a row of a middle column are chosen by a finger that goes along on them**, as a list's rows: lifted on the same row it counts, past its edge it
+  doesn't. After 18 points of way it was lost.
+- **A menu with a Mac's sizes that is taller than the window goes on by itself** with the pointer at its upper or lower edge, where an arrow shows that
+  there is more, as a Mac's. It had a scroll bar, and the wheel alone turned it.
+- **A double click on the edge of a Mac's sidebar makes it as wide as its longest row**, as a Mac's does, between the least and the largest width. It
+  gave back the width the app had set; a sidebar that is no `GlassSidebar` still gets that one.
+- **Page Up and Page Down take a slider with a Mac's sizes to its ends**, as AppKit's. They went by a tenth.
+- **VoiceOver on a Mac reads how far a `GlassProgressBar` and a `GlassGauge` are, where one is in `GlassStepProgress` and `GlassPageDots`, and the number
+  of a `GlassBadge`**, after the name: "Copying, 40%". It read the name alone. A `GlassCheckbox` that is mixed says so.
+- **A badge or a dot on a place of a `GlassSidebar` is read by a screen reader**, after the name, as on a tab, a button and a row: "Today, 3 questions". It was drawn
+  there and never read.
+- **A `GlassSplitView` keeps what is typed in its page as its window goes under 600 points wide and back**, such as an app beside another on an iPad: the
+  text in a field with its caret, what is open there, and where the page and the list beside it were scrolled to. Both began anew, with tabs, with two columns
+  and with three.
 
 ## 1.9.0
 

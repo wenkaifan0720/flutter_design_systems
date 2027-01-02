@@ -53,9 +53,10 @@ void main() {
     double text = 1,
     bool still = false,
     Widget? child,
+    Size size = const Size(440, 956),
   }) async {
     t.view
-      ..physicalSize = const Size(440, 956)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -130,6 +131,31 @@ void main() {
         expect(find.bySemanticsLabel('Next page'), findsOneWidget);
       },
     );
+
+    // Apple's, on an iPad upright and on its side: 13 entries of 35.5 points each on it and no fourteenth, 497.5 wide (iPadOS 27.2).
+    testWidgets('is 500 wide at most on an iPad', (t) async {
+      for (final size in [const Size(834, 1210), const Size(1210, 834)]) {
+        await show(t, anchors: line(size.width / 2), size: size);
+        // Cut, Copy, Paste and Replace…; Look Up would make it 557.
+        expect(bar(t).width, lessThanOrEqualTo(500));
+        expect(bar(t).center.dx, moreOrLessEquals(size.width / 2));
+        expect(find.text('Replace…'), findsOneWidget);
+        expect(find.text('Look Up'), findsNothing);
+        expect(find.bySemanticsLabel('Next page'), findsOneWidget);
+        await more(t);
+        expect(inPanel('Look Up'), findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+      }
+      // What fits has no chevron.
+      await show(
+        t,
+        anchors: line(417),
+        items: word().take(4).toList(),
+        size: const Size(834, 1210),
+      );
+      expect(find.text('Replace…'), findsOneWidget);
+      expect(find.bySemanticsLabel('Next page'), findsNothing);
+    });
 
     testWidgets(
       'keeps 20 from the side of the screen (Apple: 21 for a word at 171)',

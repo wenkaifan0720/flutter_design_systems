@@ -150,7 +150,7 @@ void main() {
   });
 
   testWidgets(
-    'pulled past its rest the edge action stretches after the card and the others fade; let go, it goes back',
+    'pulled past its rest the edge action stretches after the card and the others fade; pulled back and let go, the row stays open',
     (t) async {
       await show(t);
       final g = await t.startGesture(const Offset(220, 344));
@@ -171,6 +171,11 @@ void main() {
           (e.widget as Opacity).opacity,
       ];
       expect(faded.where((o) => (o - .5).abs() < .01).length, 2);
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(10, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await t.pump(const Duration(milliseconds: 400));
       await g.up();
       await t.pumpAndSettle();
       lefts(t, [230, 300, 370]);
@@ -179,7 +184,7 @@ void main() {
   );
 
   testWidgets(
-    'a swipe across three quarters of the row runs the action at its edge; a destructive one leaves at once',
+    'a swipe across most of the row runs the action at its edge; a destructive one leaves at once',
     (t) async {
       await show(t);
       final g = await t.startGesture(const Offset(400, 344));

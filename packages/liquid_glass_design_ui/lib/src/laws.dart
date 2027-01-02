@@ -1116,6 +1116,26 @@ class GlassLaws {
   static double split(double side, double a, double b) =>
       a == b ? 0 : side * (a / (a + b) - .5);
 
+  /// What `silhouette.frag` takes of this glass, whose strokes are as wide as [thinnest], with [amount] of tint (see GlassScope.tintAmount): its
+  /// lens, what it takes up of the page, its tone, its rim and its tint. Lengths in points.
+  ///
+  /// Strokes are all rim. So the larger a shape is, [large] from 0 to 1, the wider and brighter the light along its rim is and the darker its
+  /// shadow, and towards the clear end it leaves out some of its own tone, which is there for words that lie on glass (our own rule).
+  List<double> shape(double amount, {required double large}) {
+    final clear = kind == GlassKind.clear, m = rim;
+    return [
+      depth, width, out, 1 + .5 * large, //
+      ...clear
+          ? List.filled(4, 1 - math.max(amount, 0.0))
+          : [..._surroundings(amount).$1.take(2), ..._rimTakes(amount)],
+      ..._amounted(tone, _toneShare(amount)),
+      ...m,
+      clear ? 0 : (.07 + .05 * large) * (optics?.shadow ?? 1) * light,
+      clear || contrast || amount >= 0 ? 0 : -.33 * amount,
+      ...dye,
+    ];
+  }
+
   /// How many numbers [write] gives each shader before those that only some of them take.
   static const values = 31 * 4;
 

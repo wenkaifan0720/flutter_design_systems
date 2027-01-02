@@ -394,6 +394,8 @@ class _Ground extends CustomPainter {
 /// ```dart
 /// void main() => runApp(const GlassApp(home: Today()));
 /// ```
+///
+/// In a browser a swipe sideways over a page can go back in the history; `overscroll-behavior: none` in `web/index.html` stops that.
 class GlassApp extends StatefulWidget {
   /// An app of [home] or [routes].
   const GlassApp({
@@ -810,6 +812,32 @@ class _Flick extends IOSScrollViewFlingVelocityTracker {
   };
 }
 
+/// A Mac's list on its way back from past its end: quickest at first, half of the way in .05 s, and there in .3 to .4 (SwiftUI's, macOS 27.3). Not
+/// exported.
+class MacReturn extends Simulation {
+  /// The way from [from] to [to].
+  MacReturn(this.from, this.to);
+
+  /// Where the list is let go.
+  final double from;
+
+  /// Where it rests.
+  final double to;
+
+  static const _rate = 13.8;
+
+  double _left(double time) => (from - to) * math.exp(-_rate * time);
+
+  @override
+  double x(double time) => isDone(time) ? to : to + _left(time);
+
+  @override
+  double dx(double time) => isDone(time) ? 0 : -_rate * _left(time);
+
+  @override
+  bool isDone(double time) => _left(time).abs() < .25;
+}
+
 /// How far iOS's list under a large title, [length] high, lies past its top once a finger has moved it by [finger].
 double iosPull(double finger, double length) =>
     GlassBouncingScrollPhysics._past(finger, length, true);
@@ -824,7 +852,8 @@ double iosPull(double finger, double length) =>
 ///
 ///     37.8 (1 - e^(-f / 46.4)) + .626 d (1 - e^(-f / (1.185 d)))
 ///
-/// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. Going
+/// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. With a Mac's
+/// sizes two fingers pull it past its edge by .07 of their way, and down over a [GlassRefreshControl] by all of it for the first 69 points. Going
 /// back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
 /// [BouncingScrollPhysics]'s; under a finger that rests and goes on, it goes on at once, where those wait for 3.5 points. Which list lies
 /// under a large title it learns through [GlassScrollBehavior], which a [GlassApp] gives, so a list given these physics of its own learns
@@ -869,6 +898,14 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   static const _quick = 37.8, _quickFinger = 46.4;
   // A deep part that grows with the list: how far it goes at most, and the finger's scale for it, as shares of the list's length.
   static const _deep = .626, _deepFinger = 1.185, _phone = 956.0;
+
+  // Past the edge of a Mac's list two fingers have .07 of their way: 14 points for 200, and 28 for 400. Where they pull a refresh down it comes along
+  // for 69 first (SwiftUI's, macOS 27.3). A finger on a touch screen pulls it as an iPhone's, whatever the sizes.
+  static const _mac = .07, _macAlong = 69.0;
+  bool get _onMac => switch (_list) {
+    final list? when list.mounted && !MouseHeard.finger => macSizesAt(list),
+    _ => false,
+  };
 
   // The length on screen of [position]'s list.
   static double _length(ScrollMetrics position) {
@@ -957,13 +994,17 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
-  ) => _Pull.letGo(
-    _list,
-    position,
-    velocity,
-    _flutters.createBallisticSimulation,
-    gives: true,
-  );
+  ) => _Pull.letGo(_list, position, velocity, _ballistic, gives: true);
+
+  Simulation? _ballistic(ScrollMetrics position, double velocity) =>
+      position.outOfRange && _onMac
+      ? MacReturn(
+          position.pixels,
+          position.pixels < position.minScrollExtent
+              ? position.minScrollExtent
+              : position.maxScrollExtent,
+        )
+      : _flutters.createBallisticSimulation(position, velocity);
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
@@ -975,7 +1016,20 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         step = offset.abs(),
         sign = offset.sign,
         d = _length(position);
-    final large = largeTitle || _markOn(_largeTitles, _list) != null;
+    final large = largeTitle || _markOn(_largeTitles, _list) != null,
+        mac = _onMac,
+        pulled = switch (_list) {
+          final list? => _refreshed[list] ?? false,
+          _ => false,
+        };
+    // How far along it comes past its top or past its foot, before it gives.
+    double along(bool top) => top && pulled ? _macAlong : 0;
+    double pastBy(double finger, bool top) => mac
+        ? math.min(finger, along(top)) + _mac * math.max(finger - along(top), 0)
+        : _past(finger, d, large);
+    double fingerAt(double past, bool top) => mac
+        ? math.min(past, along(top)) + math.max(past - along(top), 0) / _mac
+        : _fingerFor(past, d, large);
     // Until its large title is gone a page moves one to one, however short it is.
     final end = math.max(
       position.maxScrollExtent + furtherOf(_list),
@@ -988,20 +1042,21 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         ? position.pixels - end
         : position.minScrollExtent - position.pixels;
     if (behind > 0) {
-      // Back from past the other edge: along the same curve, and one to one once there.
-      final finger = _fingerFor(behind, d, large);
+      // Back along the same curve. One step can take a short list past both ends.
+      final finger = fingerAt(behind, !toStart);
+      if (step <= finger) {
+        return sign * (behind - pastBy(finger - step, !toStart));
+      }
+      final left = step - finger, room = end - position.minScrollExtent;
       return sign *
-          (step <= finger
-              ? behind - _past(finger - step, d, large)
-              : behind + step - finger);
+          (behind +
+              (left <= room ? left : room + pastBy(left - room, toStart)));
     }
     final room = math.max(-ahead, 0.0);
     if (step <= room) return offset;
     final past = math.max(ahead, 0.0);
     return sign *
-        (room +
-            _past(_fingerFor(past, d, large) + step - room, d, large) -
-            past);
+        (room + pastBy(fingerAt(past, toStart) + step - room, toStart) - past);
   }
 }
 
@@ -1330,6 +1385,13 @@ class _PullPhysics extends ScrollPhysics implements GoesFurther {
 // The controllers of what scrolls as a page, each with how many parts mark it, and of those large titles ride on, each with the titles.
 final _pages = Expando<int>('pages'),
     _largeTitles = Expando<List<LargeTitle>>('large titles');
+
+// The lists a refresh is pulled down over, each by its [Scrollable].
+final _refreshed = Expando<bool>('pulled to refresh');
+
+/// Marks [scrollable], a [Scrollable]'s own context, as what a refresh is pulled down over ([on]), or takes such a mark away. Not exported.
+void markRefreshed(BuildContext scrollable, bool on) =>
+    _refreshed[scrollable] = on ? true : null;
 
 // The controllers of bars that found their lists by themselves, each by its list.
 final _standsFor = Expando<ScrollController>('stands for');
@@ -1870,6 +1932,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
           devices = ScrollConfiguration.of(context).dragDevices,
           settings = MediaQuery.maybeGestureSettingsOf(context);
       return Listener(
+        // Where the page is empty too.
+        behavior: HitTestBehavior.translucent,
         onPointerDown: (e) {
           if (!_held && !_hand.active) _finger = _down = e.position;
         },
@@ -1880,6 +1944,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
         },
         onPointerPanZoomUpdate: (e) => _finger = e.position + e.pan,
         child: RawGestureDetector(
+          behavior: HitTestBehavior.translucent,
           gestures: {
             _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
               () => _BackSwipe(
@@ -1919,6 +1984,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
     builder: (context) {
       final width = MediaQuery.sizeOf(context).width;
       return Listener(
+        // Where the page is empty too.
+        behavior: HitTestBehavior.translucent,
         onPointerDown: (e) {
           if (!_held) _finger = _down = e.position;
         },
@@ -1927,10 +1994,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
           if (!_held) _finger = _down = e.position;
         },
         child: RawGestureDetector(
+          behavior: HitTestBehavior.translucent,
           gestures: {
             _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
               () => _BackSwipe(
-                () => _canSwipe,
+                // One that grew out of something gets smaller instead.
+                () => _canSwipe && !_zoom.zooms,
                 supportedDevices: ScrollConfiguration.of(context).dragDevices,
                 debugOwner: this,
               ),
@@ -1956,7 +2025,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
   Widget _swipeable(Widget page, double side) {
     if (from != null) page = _anywhere(page, side);
     if (fullscreenDialog) return page;
-    if (from == null) page = _pulledBack(page, side);
+    page = _pulledBack(page, side);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -2077,6 +2146,7 @@ class _PageMovesState extends State<_PageMoves> {
   @override
   Widget build(BuildContext context) {
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
+        desk = macSizesAt(context),
             // How far the page beneath goes, of its width.
             beneath =
             .3,
@@ -2175,6 +2245,10 @@ class _PageMovesState extends State<_PageMoves> {
                   );
                 },
                 child: MovingPage(
+                  returning: () =>
+                      desk &&
+                      into.isCompleted &&
+                      back.status == AnimationStatus.reverse,
                   away: (size) {
                     final way = side * (1 - into.value - beneath * back.value);
                     return way == 0 ? null : Offset(way * size.width, 0);

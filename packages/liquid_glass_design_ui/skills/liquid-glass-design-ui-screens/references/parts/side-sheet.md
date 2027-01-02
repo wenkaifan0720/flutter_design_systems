@@ -14,7 +14,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 `GlassInspector(…)`
 
 - `required bool open`: Whether it shows.
-- `ValueChanged<bool>? onOpenChanged`: Called when it is sent away: Escape, or a sheet pulled down.
+- `ValueChanged<bool>? onOpenChanged`: Called when it is sent away: Escape, a tap beside it where it lies over the page, or a sheet pulled down.
 - `required Widget inspector`: What it shows.
 - `required Widget child`: The page beside it.
 - `Brightness? brightness`: Light or dark; null follows the platform.

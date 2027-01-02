@@ -23,7 +23,8 @@ texts: false
 ## Intro
 
 Liquid Glass is a page of plain cards with controls of glass floating over it: bars, menus and buttons bend and blur what
-passes under them and move with the finger. The content is still and opaque; only what controls it is glass.
+passes under them and move with the finger. The content is still and opaque; only what controls it is glass, and now and then a
+large clock or a sign over a photograph.
 
 ## Set up
 
@@ -50,7 +51,8 @@ void main() => runApp(
 `GlassApp` is the whole app: light and dark after the device, the opaque colour under every page, page motion, toasts, the
 words of every part. Put no other app widget around it. A brand's colour is `accent: GlassAccent.from(…)`.
 
-In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
+In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`. A swipe sideways
+over a page can go back in the history there; `overscroll-behavior: none` in `web/index.html` stops that.
 
 Icons are `Icon(LucideIcons.map)`, from the import above, by their names on lucide.dev written as one word (`trash2`,
 `wifiOff`); any icon package will do. The examples of the parts take theirs from `cupertino_ui`: put a Lucide icon in
@@ -326,7 +328,8 @@ class _WalksPageState extends State<WalksPage> {
 Each rule has a way to check it.
 
 1. **Glass is for what controls, plain is for what is read.** Bars, buttons over the page, menus and sheets are glass; rows,
-   cards, text and pictures are opaque. *Check: scroll; what moves with the page is not glass.*
+   cards, text and pictures are opaque. Only a few large words or a sign over a picture can be glass. *Check: scroll; what moves
+   with the page is not glass, but for those.*
 2. **No glass on glass.** Buttons in a bar, a menu or a sheet lie on its glass. *Check: no `Glass` stands in another.*
 3. **Something has to be under it.** Glass shows the page: colour, rows, a picture run on under the bars to the edges of the
    screen. *Check: scroll until something passes under each bar; the page doesn't stop at the bar.*
@@ -384,6 +387,8 @@ textStyle: const TextStyle(fontFamily: 'Roboto'),
 ### Glass
 - Glass: One pane, for a control of your own that floats over the page.
 - GlassGroup: Lets panes near each other flow together.
+- GlassText: Large, bold words or a clock of glass over a picture. Tabular figures in the text `style` keep the digits in place.
+- GlassSilhouette: A symbol, logo or drawing of glass. Change `value` with the drawing to let play flow into pause.
 - GlassStyle: How all glass of an app looks and moves.
 - GlassAccent: The app's own accent, for light and dark.
 - GlassSettings: Another style, or no glass at all, for a part of the app.

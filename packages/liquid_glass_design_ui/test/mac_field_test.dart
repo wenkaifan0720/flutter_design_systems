@@ -33,7 +33,7 @@ void main() {
                   color: const Color(0xFFFFFFFF),
                   child: Align(
                     alignment: Alignment.topLeft,
-                    child: SizedBox(width: 300, child: child),
+                    child: SizedBox(width: 400, child: child),
                   ),
                 ),
               ),

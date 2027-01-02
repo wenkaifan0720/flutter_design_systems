@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart'
         RawMeter,
         RawMeterPart,
         RawPartWords,
+        RawValueSemantics,
         RawWidgetsLocalizations;
 
 import 'built_in_words.dart';
@@ -186,7 +187,7 @@ class _GlassProgressBarState extends State<GlassProgressBar>
     final scaler = MediaQuery.textScalerOf(context), sizes = Sizes.of(context);
     return TonesChange(
       brightness: widget.brightness,
-      builder: (context, dark, strong) => Semantics(
+      builder: (context, dark, strong) => RawValueSemantics(
         container: true,
         label: widget.semanticLabel,
         value: widget.valueLabel == null
@@ -722,7 +723,7 @@ class _GlassGaugeState extends State<GlassGauge>
             way,
           ),
         };
-        return Semantics(
+        return RawValueSemantics(
           container: true,
           label: widget.semanticLabel,
           value: widget.valueLabel == null
@@ -1810,7 +1811,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
         builder: (context, states, _) => _face(context),
       );
     }
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: w.name,
       value: place,
