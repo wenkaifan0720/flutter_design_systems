@@ -168,6 +168,13 @@ Future<void> _run() async {
   _say('macOS $system, ${Platform.version}');
   await _wait(1500);
 
+  // Started from a script, it isn't in front by itself.
+  await _step('in front', () async {
+    await _ask<void>('front');
+    await _wait(1500);
+    final state = await _ask<Map<Object?, Object?>>('state');
+    _expect('its window has the keyboard', state?['key'] == 'mac_app', state);
+  });
   await _step('a menu, before anybody asks for the elements', () async {
     await _ask<void>('menu', 1500);
     await _wait(2500);
@@ -186,12 +193,14 @@ Future<void> _run() async {
     await _wait();
     _city.requestFocus();
     await _wait();
-    final elements = await _elements();
-    _expect(
-      'Name holds fig',
-      elements.any((one) => one['label'] == 'Name' && one['value'] == 'fig'),
-      elements,
-    );
+    var elements = await _elements();
+    bool holds() =>
+        elements.any((one) => one['label'] == 'Name' && one['value'] == 'fig');
+    for (var i = 0; i < 15 && !holds(); i++) {
+      await _wait(200);
+      elements = await _elements();
+    }
+    _expect('Name holds fig', holds(), elements);
   });
   await _step('a password', () async {
     _password.requestFocus();

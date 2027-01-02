@@ -95,7 +95,7 @@ class MainFlutterWindow: NSWindow {
   private func typed() -> String {
     guard let editor = firstResponder as? NSTextView, let field = editor.delegate as? NSControl, let cell = field.cell
     else { return "none" }
-    return brief(cell)
+    return "\(brief(cell)), an element: \(editor.isAccessibilityElement())"
   }
 
   // Writes down what the app answers while something else has the loop.
