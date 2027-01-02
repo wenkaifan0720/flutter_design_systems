@@ -45,7 +45,9 @@ class WeChooser extends StatefulWidget {
   /// Builds the field.
   final WeChooserFieldBuilder fieldBuilder;
 
-  /// Builds the content. Call `close` to close the popover or the sheet.
+  /// Builds the content. Call `close` to close the popover or the sheet. Its
+  /// context tells with [WeSpread.of] whether it is as wide as the sheet or the
+  /// field.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
   /// Whether the content is as wide as the sheet, or as a field that isn't much
@@ -76,7 +78,10 @@ class _WeChooserState extends State<WeChooser> {
       title: Text(widget.title),
       semanticLabel: name,
       builder: (context) {
-        final child = widget.builder(context, Navigator.of(context).pop);
+        final child = Builder(
+          builder: (context) =>
+              widget.builder(context, Navigator.of(context).pop),
+        );
         return widget.spreads
             ? WeSpread(child: child)
             : Center(heightFactor: 1, child: child);
@@ -103,7 +108,9 @@ class _WeChooserState extends State<WeChooser> {
           widget.spreads &&
           (weIsPhone(context) || field <= _most) &&
           wide >= _least(context);
-      final child = widget.builder(context, info.close);
+      final child = Builder(
+        builder: (context) => widget.builder(context, info.close),
+      );
       return ConstrainedBox(
         constraints: BoxConstraints.loose(info.maxSize)
             .tighten(width: spread ? wide : null),
