@@ -21,7 +21,7 @@ class _ChooseInkState extends State<ChooseInk> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Fluent2ColorPicker(controller: color),
+          Fluent2ColorPicker(controller: color, showRgb: true),
           const SizedBox(height: 12),
           ListenableBuilder(
             listenable: color,
