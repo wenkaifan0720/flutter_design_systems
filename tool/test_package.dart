@@ -9,7 +9,8 @@
 //
 // The files stay as they are: `flutter test` in the package runs the same tests, each file by itself. Those for a browser
 // alone, `@TestOn('browser')`, are left out here, as there; --browser runs them, and only them, in Chrome, and fails, too,
-// when one of them ran no test. A folder without tests is passed over.
+// when one of them ran no test. Those for another system than this one, such as `@TestOn('mac-os')`, are left out as well. A
+// folder without tests is passed over.
 //
 // Files share a program where the folder's dart_test.yaml names the tag `alone`: there they are written for it. Elsewhere
 // each file has one of its own. A file tagged `@Tags(['alone'])` keeps its own, too: it has to come first, as one that
@@ -161,11 +162,22 @@ class _Folder {
   List<File> files({bool browser = false}) => [
     for (final file in _files)
       if ((only?.contains(named(file)) ?? true) &&
-          _names(file.uri, _forBrowser) == browser)
+          _names(file.uri, _forBrowser) == browser &&
+          !_forOther.any((system) => _names(file.uri, system)))
         file,
   ];
 
   static final _forBrowser = RegExp(r"^@TestOn\('browser'\)", multiLine: true);
+
+  // The entry that a file is written into doesn't have the file's own @TestOn.
+  static final _forOther = [
+    for (final (system, here) in [
+      ('mac-os', Platform.isMacOS),
+      ('windows', Platform.isWindows),
+      ('linux', Platform.isLinux),
+    ])
+      if (!here) RegExp("^@TestOn\\('$system'\\)", multiLine: true),
+  ];
 
   final _alone = <String, bool>{};
 
