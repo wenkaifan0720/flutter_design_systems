@@ -1,0 +1,49 @@
+name: proof-page-stays
+
+# In every design system, whether a screen reader on a Mac still finds the page after what opens has closed. Only on its own branch.
+on:
+  push:
+    branches: [proof/page-stays-found]
+
+permissions:
+  contents: read
+
+jobs:
+  stays:
+    name: Share ${{ matrix.share }} of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: The site on the packages of this commit
+        working-directory: site
+        run: |
+          bash tool/unreleased.sh
+          flutter pub get
+          dart tool/generate.dart --routes all
+      - name: Open and close
+        working-directory: site/examples
+        run: |
+          set -o pipefail
+          flutter test --no-pub --concurrency=1 --reporter expanded --total-shards 8 --shard-index $(( ${{ matrix.share }} - 1 )) \
+            test/page_stays_found_test.dart > "$RUNNER_TEMP/all.txt" 2>&1 || red=$?
+          echo "== asked: $(grep -c '^OPENED ' "$RUNNER_TEMP/all.txt" || true)"
+          echo '== lost the page:'
+          grep -F '[E]' "$RUNNER_TEMP/all.txt" || true
+          echo '== what moved:'
+          grep -F 'Moved under' "$RUNNER_TEMP/all.txt" | sort | uniq -c || true
+          echo '== opened nothing:'
+          grep '^OPENED 0 ' "$RUNNER_TEMP/all.txt" || true
+          tail -3 "$RUNNER_TEMP/all.txt"
+          exit "${red:-0}"
