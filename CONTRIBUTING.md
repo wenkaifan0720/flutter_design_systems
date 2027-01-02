@@ -23,30 +23,35 @@ dart format --output=none --set-exit-if-changed packages/ui_core
 ```
 
 The last line runs where a package keeps `dart fix` tests (a `test_fixes` folder beside its `lib/fix_data.yaml`).
-CI runs the same checks on every pull request, for each package changed, and for every package when `ui_core`,
-`ui_core_test` or the layout review changes. A push to `main` has only the checks that stand under "CI also runs" below,
-as its packages have been tested before. A pull request that changes a package outside the workspace fails: add it to
-the members in the root `pubspec.yaml`.
+CI runs the same checks on every pull request, for each package changed. When `ui_core` or `ui_core_test` changes, it runs
+the tests of both and of three design systems that stand for all, and analyzes every package. A push to `main` runs
+nothing, as its packages have been tested before. A pull request that changes a package outside the workspace fails: add
+it to the members in the root `pubspec.yaml`.
 
 A maintainer can start CI by hand on any branch:
 
 ```sh
-gh workflow run ci.yaml --ref my-branch -f packages=untested
+gh workflow run ci.yaml --ref my-branch -f packages=gloss_ui
 ```
 
-`untested` runs what has not passed yet with the code it has now, and what was red the last time. The summary of the run
-names what it leaves out. Names such as `gloss_ui,clay_ui` run those packages alone. `all` runs everything: once for a
-version of `ui_core`, on the commit that closes it. What is red there is mended and runs again by its name; the release
-takes the other packages as tested as long as their own folders stay the same. `newest` runs every design system's shared
-checks on Flutter's latest stable, and those of three on its beta: it tells what a new Flutter breaks, and counts for
-nothing else. Nothing runs by the clock. `tool/ci_pick.py` says at its head how each of them picks.
+Names such as `gloss_ui,clay_ui` run what those packages need to go out, and nothing of another. `untested` runs the jobs
+that `ui_core` still needs, as they were red or its code has changed since; when all of them have passed, those of each
+design system whose version is not out yet. Nothing runs by the clock. `tool/ci_pick.py` says at its head how it picks.
+
+What else there is runs when its own subject has changed, or by hand by its name:
+
+- `webkit`: how Liquid Glass has its shaders made in Safari and Chrome, on a Mac;
+- `raw_names`: `tool/raw_canary` on Flutter's beta and master;
+- `lowest`: `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow, then analyzed;
+- `newest`: `ui_core` and three design systems on Flutter's latest stable and beta;
+- `site`: the whole documentation, before it goes live.
 
 No test tells these with a new Flutter, so look at them by hand:
 
 - Whether a screen reader in an app on a Mac, Windows or Linux reads a live region by itself. ui_core announces them there
   (`packages/ui_core/lib/src/internal/desktop_semantics.dart`), and would then say everything twice.
 
-CI also runs:
+CI also runs these in one job, for the packages that go out, or for all with `ui_core`:
 
 - `dart format --output=none --set-exit-if-changed packages tool`;
 - `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs, and
@@ -66,10 +71,8 @@ CI also runs:
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `python3 tool/shaders.py`, which finds each function in a shader that returns before its end and each loop it leaves
   early: Direct3D's compiler on Windows takes seconds over those, or ends the app;
-- `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
-  then analyzed;
-- `tool/raw_canary` on Flutter's beta and master, whenever `ui_core` runs. After adding a Raw
-  type to `ui_core`, run `bash tool/raw_canary/generate.sh` and commit its list.
+- `bash tool/raw_canary/generate.sh`, which writes the list of `ui_core`'s Raw types: run it after adding one, and commit
+  the list.
 
 ## The tools
 

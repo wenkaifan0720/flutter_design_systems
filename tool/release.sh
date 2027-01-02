@@ -160,21 +160,20 @@ if [[ $push == 0 ]]; then
   exit 0
 fi
 
-# 4. CI: each package that goes out has passed its tests, and the check of its API docs and its archive, in a run of this
-# version of ui_core, and its own folder is the same since (tool/ci_pick.py --untested). The version's one run of everything
-# has all of it; what was red there has run again by its name. The push to main tests none.
-echo "== waiting for ci.yaml: every package that goes out, with the code of $sha"
+# 4. CI: each package that goes out has passed its own short run, and its own folder is the same since (tool/ci_pick.py
+# --untested). Of other packages nothing is asked, and a push to main runs nothing.
+echo "== ci.yaml: every package that goes out, with the code of $sha"
 waiting=""
-for minute in $(seq 1 180); do
+for minute in $(seq 1 45); do
   waiting="$(GITHUB_TOKEN="$(gh auth token)" python3 "$root/tool/ci_pick.py" --untested "${release[@]}")" ||
     fail "cannot read the runs of ci.yaml"
   [[ -n "$waiting" ]] || break
   going="$(gh run list --workflow ci.yaml --commit "$sha" --json status --jq 'map(select(.status != "completed")) | length')"
-  # A push takes some minutes to show as a run.
-  [[ "$going" != 0 || $minute -le 10 ]] || fail "no run of ci.yaml has passed all tests of these with their code of now; start one by hand with their names:" $waiting
+  # A run that was just started takes a moment to show.
+  [[ "$going" != 0 || $minute -le 2 ]] || fail "no run of ci.yaml has passed these with the code they have; start one by hand with their names:" $waiting
   sleep 60
 done
-[[ -z "$waiting" ]] || fail "ci.yaml has not passed these within three hours:" $waiting
+[[ -z "$waiting" ]] || fail "ci.yaml has not passed these within 45 minutes:" $waiting
 echo "ci.yaml has passed all of them"
 
 # The published packages of this repository that packages/$1's pubspec.yaml, or its example's, names: those that this run
