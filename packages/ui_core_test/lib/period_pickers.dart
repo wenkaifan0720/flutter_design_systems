@@ -470,15 +470,12 @@ Future<void> _show(
 }
 
 // The colour and the weight of [text].
-(Color?, FontWeight?, List<FontVariation>?) _inkOf(
-  WidgetTester tester,
-  String text,
-) {
+String _inkOf(WidgetTester tester, String text) {
   final style = tester
       .renderObject<RenderParagraph>(find.text(text, findRichText: true).last)
       .text
       .style;
-  return (style?.color, style?.fontWeight, style?.fontVariations);
+  return '${style?.color} ${style?.fontWeight} ${style?.fontVariations}';
 }
 
 // Opens the picker with [opener], or with the last button on the page.

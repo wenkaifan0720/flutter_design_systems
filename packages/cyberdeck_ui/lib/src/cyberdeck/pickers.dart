@@ -132,8 +132,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
   @override
   void initState() {
     super.initState();
+    _listen();
+  }
+
+  void _listen() {
     _told = _controller.selectedRange;
     _controller.addListener(_onController);
+    // Once the calendar stands, a week begins where the language has it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _told = _controller.selectedRange;
+    });
   }
 
   @override
@@ -146,8 +154,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
         _own?.dispose();
         _own = null;
       }
-      _told = _controller.selectedRange;
-      _controller.addListener(_onController);
+      _listen();
     }
   }
 

@@ -30,7 +30,10 @@ void main() {
       currentDate: tested.currentDate,
       firstWeekday: tested.firstWeekday,
       value: tested.value,
-      onChanged: (range) => tested.onChanged(range!),
+      // It gives the start first.
+      onChanged: (range) {
+        if (range!.isComplete) tested.onChanged(range);
+      },
     ),
   );
 
