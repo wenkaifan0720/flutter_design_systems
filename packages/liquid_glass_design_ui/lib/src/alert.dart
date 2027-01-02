@@ -1393,7 +1393,10 @@ Future<Object?> showGlassAlert(
           animation: details.animation,
           child: _Shown(
             animation: details.animation,
-            child: AskedJustNow(child: alert(details.close)),
+            child: AskedJustNow(
+              waits: settlesIn(context),
+              child: alert(details.close),
+            ),
           ),
         ),
       ),
@@ -1662,6 +1665,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                     ),
                     child: AskedJustNow(
                       open: open,
+                      waits: settlesIn(context),
                       child: _Answers(
                         child: Column(
                           spacing: measures.between,

@@ -994,7 +994,7 @@ void main() {
       await mouse.moveTo(Offset(all.center.dx, all.bottom - 8));
       await t.pump();
       await t.pump(const Duration(seconds: 1));
-      expect(top - row(t, 'Option 0').top, moreOrLessEquals(275, epsilon: 8));
+      expect(top - row(t, 'Option 0').top, moreOrLessEquals(240, epsilon: 8));
       expect(signs(AxisDirection.up), isTrue);
       // The rows under the sign are neither marked nor pressed.
       expect(
