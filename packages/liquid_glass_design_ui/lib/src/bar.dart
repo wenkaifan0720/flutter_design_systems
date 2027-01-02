@@ -3243,6 +3243,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     BuildContext context,
     List<Widget> children, {
     bool end = false,
+    double keep = 0,
   }) => Row(
     mainAxisSize: MainAxisSize.min,
     spacing: _betweenIn(context),
@@ -3253,7 +3254,21 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
           // Not a bare number, which an app may use itself.
           key: ValueKey(('group', end ? children.length - i : i)),
           flex: _folds(child) ? 1 : 0,
-          child: BesideGlass(child: child),
+          child: BesideGlass(
+            child: keep > 0 && _folds(child)
+                ? LayoutBuilder(
+                    builder: (context, room) => ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          room.maxWidth - keep,
+                          Sizes.of(context).key,
+                        ),
+                      ),
+                      child: child,
+                    ),
+                  )
+                : child,
+          ),
         ),
     ],
   );
@@ -3262,11 +3277,19 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   List<Widget> _macTrailing(BuildContext context) {
     final all = [...widget.trailing, ?widget.search];
     if (all.lastOrNull case final GlassToolbarSearch search) {
+      all.removeLast();
+      // Only the groups that can put buttons in a menu give up room for the search.
+      final groups = all.where(_folds).length;
       return [
         SearchAtEnd(
-          before: all.length == 1
+          before: all.isEmpty
               ? null
-              : _line(context, all.sublist(0, all.length - 1), end: true),
+              : (keep) => _line(
+                  context,
+                  all,
+                  end: true,
+                  keep: groups == 0 ? 0 : keep / groups,
+                ),
           search: search,
           between: _betweenIn(context),
           titled: widget.title != null,
@@ -3289,6 +3312,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             ? _macTrailing(context)
             : _shared(bar.trailing, _searchRoom),
         title = bar.title,
+        searchAtEnd = title != null && trailing.lastOrNull is SearchAtEnd,
         subtitle = bar.subtitle,
         beyond = SplitBarScope.beyondOf(context),
         toggle = SplitBarScope.toggleOf(context);
@@ -3553,6 +3577,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                               taken: taken,
                               between: _betweenIn(context),
                               folds: trailing.any(_folds),
+                              searchAtEnd: searchAtEnd,
                               field: _searchRoom,
                               first: pad ? 10 : 0,
                               alone: !pad && !desk,
@@ -3594,7 +3619,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                     shown: shown,
                                     child: BesideGlass(
                                       child: _TitleFit(
-                                        folding: _folding,
+                                        // A Mac's search leaves room for the title even beside a menu.
+                                        folding: searchAtEnd ? null : _folding,
                                         least: _TitleRow.least - _TitleRow.gap,
                                         child: middle,
                                       ),
@@ -4237,7 +4263,7 @@ class _TitleFit extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  final _Folding folding;
+  final _Folding? folding;
   final double least;
 
   @override
@@ -4254,12 +4280,12 @@ class _TitleFit extends SingleChildRenderObjectWidget {
 class _RenderTitleFit extends RenderProxyBox {
   _RenderTitleFit(this._folding, this._least);
 
-  _Folding _folding;
-  set folding(_Folding value) {
+  _Folding? _folding;
+  set folding(_Folding? value) {
     if (value == _folding) return;
     if (attached) {
-      _folding.removeListener(markNeedsPaint);
-      value.addListener(markNeedsPaint);
+      _folding?.removeListener(markNeedsPaint);
+      value?.addListener(markNeedsPaint);
     }
     _folding = value;
     markNeedsPaint();
@@ -4275,17 +4301,17 @@ class _RenderTitleFit extends RenderProxyBox {
   // Too little room for the title.
   bool _cut = false;
 
-  bool get _gone => _cut || _folding.any;
+  bool get _gone => _cut || (_folding?.any ?? false);
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _folding.addListener(markNeedsPaint);
+    _folding?.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
-    _folding.removeListener(markNeedsPaint);
+    _folding?.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -4315,6 +4341,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
     this.taken = 0,
     this.between = _between,
     this.folds = true,
+    this.searchAtEnd = false,
     this.field,
     this.first = 0,
     this.alone = true,
@@ -4337,6 +4364,9 @@ class _TitleRow extends MultiChildLayoutDelegate {
 
   // Whether buttons at the end may go into a menu.
   final bool folds;
+
+  // A Mac's search leaves room for the title from where its words start.
+  final bool searchAtEnd;
 
   // How much a search among the buttons at the end takes.
   final SearchRoom? field;
@@ -4372,7 +4402,6 @@ class _TitleRow extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     final rtl = way == TextDirection.rtl,
         search = hasChild(#search) ? _field + beside : 0.0;
-    double start = 0, end = 0;
     Size side(Object id, [double off = 0]) => hasChild(id)
         ? layoutChild(
             id,
@@ -4384,9 +4413,18 @@ class _TitleRow extends MultiChildLayoutDelegate {
     // Buttons at the end that may go into a menu have the room those at the start leave, and the title at least [gap]: they go there where
     // they don't fit, as on iOS, where the title gives way to them. Others are as wide as they want.
     final lead = side(#leading, taken),
+        start = math.max(
+          lead.width == 0
+              ? (taken == 0 ? first : taken)
+              : taken + lead.width + beside,
+          this.from ?? 0,
+        ),
+        after = opens ? beside : gap,
         trail = side(
           #trailing,
-          folds
+          searchAtEnd
+              ? start + (hasChild(#large) ? beside : after)
+              : folds
               ? (lead.width == 0 ? taken : taken + lead.width + between) +
                     (search == 0 ? gap : beside + search)
               : 0,
@@ -4409,14 +4447,8 @@ class _TitleRow extends MultiChildLayoutDelegate {
         ),
       );
     }
-    start = math.max(
-      lead.width == 0
-          ? (taken == 0 ? first : taken)
-          : taken + lead.width + beside,
-      this.from ?? 0,
-    );
-    end = math.max(
-      trail.width == 0 ? 0 : trail.width + (opens ? beside : gap),
+    final end = math.max(
+      trail.width == 0 ? 0 : trail.width + after,
       keep == 0 ? 0 : keep + gap,
     );
     final clear = math.max(
@@ -4521,6 +4553,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
       old.taken != taken ||
       old.between != between ||
       old.folds != folds ||
+      old.searchAtEnd != searchAtEnd ||
       old.field != field ||
       old.first != first ||
       old.alone != alone ||

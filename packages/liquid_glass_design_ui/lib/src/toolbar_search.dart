@@ -492,6 +492,9 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
     ),
   );
 
+  // The field keeps its keyboard as a change of width puts it in a different row.
+  final _editor = GlobalKey();
+
   // The field, `high` at rest; where it `folds` it is a button until it is open.
   Widget _field(
     BuildContext context,
@@ -543,16 +546,16 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
                     ),
                   ),
                 ),
-          arrange: !folds
-              ? (context, lens, words) => Row(
-                  children: [
-                    BarSign(index: 0, child: lens),
-                    Expanded(
-                      child: BarSign(index: 1, wide: true, child: words),
-                    ),
-                  ],
-                )
-              : (context, lens, words) => _unfolded(way, high, lens, words),
+          arrange: (context, lens, words) {
+            final field = KeyedSubtree(key: _editor, child: words);
+            if (folds) return _unfolded(way, high, lens, field);
+            return Row(
+              children: [
+                BarSign(index: 0, child: lens),
+                Expanded(child: BarSign(index: 1, wide: true, child: field)),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -1241,8 +1244,8 @@ class SearchAtEnd extends StatelessWidget {
     required this.room,
   });
 
-  /// The bar's other buttons at its end.
-  final Widget? before;
+  /// The bar's other buttons at its end, told what to leave besides the search button.
+  final Widget Function(double keep)? before;
 
   /// The search.
   final GlassToolbarSearch search;
@@ -1261,14 +1264,18 @@ class SearchAtEnd extends StatelessWidget {
   static const _title = 160.0;
 
   @override
-  Widget build(BuildContext context) => _AtEnd(
-    between: between,
-    least: Sizes.of(context).key,
-    children: [
-      ?before,
-      _Spot(room: room, title: titled ? _title : 0, child: search),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final button = Sizes.of(context).key,
+        field = math.min(_InPlaceState._leastField, search.width);
+    return _AtEnd(
+      between: between,
+      least: button,
+      children: [
+        ?before?.call(titled ? _title : math.max(field - button, 0)),
+        _Spot(room: room, title: titled ? _title : 0, child: search),
+      ],
+    );
+  }
 }
 
 // The search last, in the room that what is before it leaves. That has all the room but a button's.
@@ -1501,7 +1508,10 @@ class _InPlaceState extends State<_InPlace>
       listenable: _stretch,
       builder: (context, child) => _Room(
         high: high,
-        least: 120 + _stretch.slid,
+        // Where even the open field has less room, a Mac's lens and clear mark fit in 60 points.
+        least: widget.title != null && _open && !_stretch.opens
+            ? 60
+            : 120 + _stretch.slid,
         child: Padding(
           padding: EdgeInsetsDirectional.only(start: _stretch.slid),
           child: child,
@@ -1632,11 +1642,6 @@ class _InPlaceState extends State<_InPlace>
       );
     }
     final wide = math.min(_search.width, folds ? most : room);
-    _stretch
-      ..button = folds
-      ..cell = folds ? high : wide
-      // A Mac's field is as wide used as not.
-      ..used = wide + (desk ? 0 : _Stretch._more);
     // It keeps apart from the glass beside it.
     return GlassGroup(
       spacing: 0,
@@ -1644,6 +1649,12 @@ class _InPlaceState extends State<_InPlace>
         way: _stretch,
         room: widget.room,
         high: high,
+        widths: (
+          button: folds,
+          cell: folds ? high : wide,
+          // A Mac's field is as wide used as not.
+          used: wide + (desk ? 0 : _Stretch._more),
+        ),
         children: [
           if (folds && _open && widget.beside != null)
             GlassLed(presence: _parted, child: _group),
@@ -1749,22 +1760,26 @@ class _Together extends MultiChildRenderObjectWidget {
     required this.way,
     required this.room,
     required this.high,
+    required this.widths,
     required super.children,
   });
 
   final _Stretch way;
   final SearchRoom? room;
   final double high;
+  final ({bool button, double cell, double used}) widths;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTogether(way, room, high, Directionality.of(context));
+      _RenderTogether(way, room, high, Directionality.of(context))
+        ..widths = widths;
 
   @override
   void updateRenderObject(BuildContext context, _RenderTogether renderObject) =>
       renderObject
         ..room = room
         ..high = high
+        ..widths = widths
         ..rtl = Directionality.of(context) == TextDirection.rtl;
 }
 
@@ -1778,6 +1793,17 @@ class _RenderTogether extends RenderBox
     : _rtl = direction == TextDirection.rtl;
 
   final _Stretch _way;
+
+  set widths(({bool button, double cell, double used}) value) {
+    if (value == (button: _way.button, cell: _way.cell, used: _way.used)) {
+      return;
+    }
+    _way
+      ..button = value.button
+      ..cell = value.cell
+      ..used = value.used;
+    markNeedsLayout();
+  }
 
   SearchRoom? _room;
   set room(SearchRoom? value) {
