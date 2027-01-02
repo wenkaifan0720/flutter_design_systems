@@ -28,8 +28,6 @@
   ring, and a day that can't be selected has a line through it.
 - With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
   Windows, and not at once.
-- The texts of `Fluent2TitleBar` and `Fluent2TabView` are in plainer words, in all languages: "Restore" and "New tab", which were
-  "Restore down" and "Add new tab".
 
 ### Fixed
 
@@ -85,6 +83,7 @@
   that is on is filled with the accent color.
 - A button or toggle in a toolbar that shows only its icon has its label in a tooltip.
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- The buttons of a `Fluent2TitleBar` are in plainer words, in all languages: "Restore", which was "Restore down".
 - On Windows a `Fluent2Tree` has the sizes of Windows 11: 16 further in for each level, and a line at the start of the
   selected item in place of bold text. In the phone's design its rows are 48 tall.
 - On Windows a password shows while you hold the button of a `Fluent2PasswordField`, or Alt+F8, and hides again as you let
