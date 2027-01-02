@@ -673,43 +673,45 @@ class _Day extends StatelessWidget {
     // plain paint cut square at each day's sides, so day after day it joins
     // into one band.
     final night = theme.isDark;
-    Widget band() => HologramLightPaint(
-      painter: (canvas, day, pen) {
-        // Its sides on whole pixels, so that a week's band is one piece.
-        canvas
-          ..save()
-          ..clipRect(
-            Rect.fromLTRB(day.left, day.top - 1, day.right, day.bottom + 1),
-            doAntiAlias: false,
+    Widget band() => RawCalendarBand(
+      child: HologramLightPaint(
+        painter: (canvas, day, pen) {
+          // Its sides on whole pixels, so that a week's band is one piece.
+          canvas
+            ..save()
+            ..clipRect(
+              Rect.fromLTRB(day.left, day.top - 1, day.right, day.bottom + 1),
+              doAntiAlias: false,
+            );
+          final rect = Rect.fromLTRB(
+            day.left - 1,
+            day.top,
+            day.right + 1,
+            day.bottom,
           );
-        final rect = Rect.fromLTRB(
-          day.left - 1,
-          day.top,
-          day.right + 1,
-          day.bottom,
-        );
-        pen.plane(
-          canvas,
-          Path()..addRect(rect),
-          c.light,
-          emitterY: rect.bottom,
-          farY: rect.top,
-          fill: night ? 0.08 : 0.4,
-        );
-        for (final y in [rect.top + 0.5, rect.bottom - 0.5]) {
-          pen.line(
+          pen.plane(
             canvas,
-            Path()
-              ..moveTo(rect.left, y)
-              ..lineTo(rect.right, y),
+            Path()..addRect(rect),
             c.light,
-            width: 1,
-            strength: night ? 0.55 : 0.7,
-            cap: StrokeCap.butt,
+            emitterY: rect.bottom,
+            farY: rect.top,
+            fill: night ? 0.08 : 0.4,
           );
-        }
-        canvas.restore();
-      },
+          for (final y in [rect.top + 0.5, rect.bottom - 0.5]) {
+            pen.line(
+              canvas,
+              Path()
+                ..moveTo(rect.left, y)
+                ..lineTo(rect.right, y),
+              c.light,
+              width: 1,
+              strength: night ? 0.55 : 0.7,
+              cap: StrokeCap.butt,
+            );
+          }
+          canvas.restore();
+        },
+      ),
     );
     Widget piece({required bool start}) => PositionedDirectional(
       start: start ? cell / 2 : 0,

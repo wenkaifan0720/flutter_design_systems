@@ -19,6 +19,7 @@
 
 - On a Mac, VoiceOver reads the value of `HologramStat` and `HologramMeter` after the name, such as "Storage, 70%". It read the
   name alone.
+- The band behind a range of days has no lines between the days on a narrow phone.
 
 ## 5.13.0
 
