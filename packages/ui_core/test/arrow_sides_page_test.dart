@@ -120,6 +120,23 @@ void main() {
     await t.pump();
     expect(await t.sendKeyEvent(_left), isFalse);
     expect(text.selection.extentOffset, 3);
+    // Flutter moves the end of the selection as well, and in Firefox nothing was
+    // selected.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    for (final key in [
+      _left,
+      _right,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.home,
+      LogicalKeyboardKey.end,
+      LogicalKeyboardKey.pageUp,
+      LogicalKeyboardKey.pageDown,
+    ]) {
+      expect(await t.sendKeyEvent(key), isFalse, reason: key.keyLabel);
+      expect(text.selection, const TextSelection.collapsed(offset: 3));
+    }
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
   });
 
   testWidgets('what stands round the field hears of a key first', (t) async {

@@ -65,6 +65,7 @@
   days lie over the ones beside them.
 - On a Mac a screen reader hears `RawPlayerControls` when it fills the window, and still finds the page after a tooltip, a slider's value or a
   `RawTour` has moved to another place in it while it shows.
+- In Firefox Shift with an arrow key, Home or End selects words in a text field.
 
 ## 3.28.0
 
