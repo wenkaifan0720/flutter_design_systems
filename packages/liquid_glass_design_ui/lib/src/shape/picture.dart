@@ -22,7 +22,11 @@ Future<Figure> figureOf(
   double unit, {
   Set<Object?>? wanted,
 }) async {
-  final scale = _sharp / unit;
+  // A long line is traced less sharply, so that it fits into one picture.
+  final scale = math.min(
+    _sharp / unit,
+    (PictureReader._side - 16) / box.longestSide,
+  );
   final width = (box.width * scale).ceil() + 4;
   final height = (box.height * scale).ceil() + 4;
   final cover = await PictureReader.coverOf(
@@ -36,12 +40,13 @@ Future<Figure> figureOf(
     height,
     wanted: wanted,
   );
+  if (cover.isEmpty) return Figure.untraced;
   return Turns.take(
     () => Figure.traced(
       cover,
       width,
       height,
-      scale: _sharp,
+      scale: scale * unit,
       left: 2 - box.left * scale,
       top: 2 - box.top * scale,
     ),
@@ -56,7 +61,7 @@ class _Asked {
   final void Function(Canvas canvas) draw;
   final int width, height;
   final found = Completer<Uint8List>();
-  int left = 0, top = 0;
+  int left = 0;
 }
 
 /// Spreads what takes long over the frames, so that none of them waits for it.
@@ -112,6 +117,18 @@ class PictureSkipped implements Exception {
 /// at the same time is read in one picture, one after the other, and looked at
 /// whether all of it is there.
 abstract final class PictureReader {
+  // A ten-to-one drawing at full detail, at most 2 MiB to read back.
+  static const _side = 2048, _pixels = 512 * 1024;
+  // Ordinary letters share a smaller read so the page can draw again soon.
+  static const _together = 160000;
+  // A mark in the last corner tells that all of it has been read.
+  static const _mark = 4;
+
+  static bool _fits(int width, int height) =>
+      width + _mark <= _side &&
+      height + _mark <= _side &&
+      (width + _mark) * (height + _mark) <= _pixels;
+
   /// Whether the page and its pictures share a surface.
   static bool get onWeb => kIsWeb || debugOnWeb;
 
@@ -130,9 +147,6 @@ abstract final class PictureReader {
   static final _asked = <_Asked>[];
   static List<_Asked>? _batch;
   static Future<void>? _reading;
-
-  // A drawing up to twenty times as wide as it is high can still flow.
-  static const _longest = 4096;
 
   // Room for both ends of a change between lines of sixty different letters.
   static const _mostWaiting = 128;
@@ -156,13 +170,14 @@ abstract final class PictureReader {
     _batch?.removeWhere(drop);
   }
 
-  /// How much each pixel of what [draw] draws is covered, from 0 to 255.
+  /// How much each pixel of what [draw] draws is covered, from 0 to 255. Empty if the picture is too large.
   static Future<Uint8List> coverOf(
     void Function(Canvas canvas) draw,
     int width,
     int height, {
     Set<Object?>? wanted,
   }) {
+    if (!_fits(width, height)) return Future.value(Uint8List(0));
     if (onWeb && _asked.length >= _mostWaiting) {
       return Future.error(const PictureSkipped());
     }
@@ -203,16 +218,23 @@ abstract final class PictureReader {
 
   // A few at a time: reading holds up the page.
   static Future<void> _readSome() async {
-    var pixels = 0;
+    var pixels = 0, wide = 0, high = 0;
     final now = _asked.takeWhile((one) {
-      final isFirst = pixels == 0;
-      pixels += one.width * one.height;
-      return isFirst || pixels < 160000;
+      final width = wide + one.width, height = math.max(high, one.height);
+      final more = one.width * one.height;
+      if (pixels > 0 && (pixels + more >= _together || !_fits(width, height))) {
+        return false;
+      }
+      one.left = wide;
+      wide = width;
+      high = height;
+      pixels += more;
+      return true;
     }).toList();
     _asked.removeRange(0, now.length);
     if (onWeb) _batch = now;
     try {
-      await _readAll(now);
+      await _readAll(now, wide + _mark, high + _mark);
     } on Object catch (fault, stack) {
       for (final one in now) {
         if (!one.found.isCompleted) one.found.completeError(fault, stack);
@@ -231,28 +253,13 @@ abstract final class PictureReader {
     await Future<void>.delayed(Duration.zero);
   }
 
-  static Future<void> _readAll(List<_Asked> all) async {
-    const most = 2048;
-    var x = 0, y = 0, high = 0, wide = 0;
-    for (final one in all) {
-      if (x > 0 && x + one.width > most) (x, y, high) = (0, y + high, 0);
-      one
-        ..left = x
-        ..top = y;
-      x += one.width;
-      wide = math.max(wide, x);
-      high = math.max(high, one.height);
-    }
-    // A mark in the last corner tells that all of it has been read.
-    const mark = 4;
-    final width = wide + mark, height = y + high + mark;
-    if (width > _longest || height > _longest) throw const PictureSkipped();
+  static Future<void> _readAll(List<_Asked> all, int width, int height) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     for (final one in all) {
       canvas
         ..save()
-        ..translate(one.left.toDouble(), one.top.toDouble())
+        ..translate(one.left.toDouble(), 0)
         ..clipRect(
           Rect.fromLTWH(0, 0, one.width.toDouble(), one.height.toDouble()),
         );
@@ -260,8 +267,8 @@ abstract final class PictureReader {
       canvas.restore();
     }
     canvas.drawRect(
-      Offset(width - mark + 0.0, height - mark + 0.0) &
-          const Size.square(mark + 0.0),
+      Offset(width - _mark + 0.0, height - _mark + 0.0) &
+          const Size.square(_mark + 0.0),
       Paint()..color = const Color(0xFFFFFFFF),
     );
     final drawn = recorder.endRecording();
@@ -279,7 +286,7 @@ abstract final class PictureReader {
         rgba = (await (debugRead?.call(image) ?? image.toByteData()))!;
         final isWhole =
             rgba.getUint8(4 * (width * height - 1) + 3) > 200 &&
-            rgba.getUint8(4 * (width * (height - mark - 1) + width - 1) + 3) ==
+            rgba.getUint8(4 * (width * (height - _mark - 1) + width - 1) + 3) ==
                 0;
         if (isWhole || !onWeb || all.isEmpty) break;
         await _drawn();
@@ -293,7 +300,7 @@ abstract final class PictureReader {
       final cover = Uint8List(one.width * one.height);
       var i = 0;
       for (var y = 0; y < one.height; y++) {
-        var at = 4 * ((one.top + y) * width + one.left) + 3;
+        var at = 4 * (y * width + one.left) + 3;
         for (var x = 0; x < one.width; x++, at += 4) {
           cover[i++] = rgba.getUint8(at);
         }

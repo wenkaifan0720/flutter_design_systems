@@ -331,14 +331,18 @@ class _Depths {
     return image;
   }
 
-  // Few graphics processors have larger pictures.
-  static const _most = 4096;
+  // A long line across a phone, at most 16 MiB for each picture.
+  static const _side = 4096, _pixels = 2048 * 2048;
 
-  static double _sharp(ShapeContent of, double dpr) {
-    final Size(:width, :height) = of.size;
-    final longest = math.max(width, height) + 2 * of.pad;
-    return math.min(dpr, _most / longest);
+  static double _fit(Size size, double sharp) {
+    // Going out to whole pixels at both edges can add two to either side.
+    final bySide = (_side - 2) / size.longestSide;
+    final byArea = math.sqrt((_pixels - 4 * _side) / size.width / size.height);
+    return math.min(sharp, math.min(bySide, byArea));
   }
+
+  static double _sharp(ShapeContent of, double dpr, [Rect? area]) =>
+      _fit((area ?? Offset.zero & of.size).inflate(of.pad).size, dpr);
 
   // Where the shape's top left is in a picture of [area] of it. Text is drawn with its baseline on a whole pixel, so it is on one here as well: what
   // flows has no pixel to keep to, and would end beside it.
@@ -484,7 +488,7 @@ class _Depths {
     Rect area,
     _Places places,
   ) {
-    final sharp = _sharp(of, dpr), box = _box(of, area, sharp);
+    final sharp = _sharp(of, dpr, area), box = _box(of, area, sharp);
     final own = Offset.zero & of.size;
     final at = _at(of, area, sharp), at0 = _at(of, own, sharp);
     final groups = _keep((of, 'apart'), sharp, () => _apart(of, sharp));
@@ -636,6 +640,10 @@ mixin GlassShapeBox on RenderBox {
   final _layer = LayerHandle<_ShapeLayer>();
   final _depths = _Depths();
 
+  /// The shaders that hold the pictures of this shape.
+  @visibleForTesting
+  Iterable<ui.FragmentShader> get shaders => _layer.layer?._shaders ?? const [];
+
   // The room that a change has taken up so far, so that the pictures keep their size from frame to frame.
   Rect? _room;
 
@@ -659,10 +667,15 @@ mixin GlassShapeBox on RenderBox {
       ? markNeedsLayout()
       : markNeedsPaint();
 
-  @override
-  void dispose() {
+  void _clear() {
+    _room = null;
     _layer.layer = null;
     _depths.dispose();
+  }
+
+  @override
+  void dispose() {
+    _clear();
     super.dispose();
   }
 
@@ -677,7 +690,7 @@ mixin GlassShapeBox on RenderBox {
   /// Draws it at [offset].
   void paintShape(PaintingContext context, Offset offset) {
     final content = motion.now;
-    if (content == null || content.size.isEmpty) return;
+    if (content == null || content.size.isEmpty) return _clear();
     if (glass.fill case final fill?) return _paintPlain(context, offset, fill);
     assert(debugCheckHasGlassPage(this));
     final laws = _lawsOf(glass.look, content);
@@ -832,9 +845,7 @@ mixin GlassShapeBox on RenderBox {
 
   // The shape in one colour.
   void _paintPlain(PaintingContext context, Offset offset, Color fill) {
-    _room = null;
-    _layer.layer = null;
-    _depths.sweep();
+    _clear();
     final content = motion.now!, canvas = context.canvas;
     void part(ShapeContent of, int i, Offset off) {
       canvas
@@ -1053,6 +1064,7 @@ class _ShapeLayer extends PaneLayer implements Pane {
     if (!box(builder.page)
             .overlaps(Offset.zero & builder.page.size * builder.page.dpr) ||
         !builder.sees(this)) {
+      _trim(0);
       return _drop(); // out of view
     }
     if (!GlassPrograms.ready) return;
@@ -1071,6 +1083,13 @@ class _ShapeLayer extends PaneLayer implements Pane {
     _picture = _draw(shot, to);
   }
 
+  // Each shader keeps the last pictures it drew.
+  void _trim(int count) {
+    while (_shaders.length > count) {
+      _shaders.removeLast().dispose();
+    }
+  }
+
   ui.Picture _draw(PageShot shot, List<double> to) {
     final all = [
       for (final (laws, share) in [
@@ -1080,6 +1099,7 @@ class _ShapeLayer extends PaneLayer implements Pane {
         for (final one in _drawings)
           if (share * one.strength > 0) (laws, one, share * one.strength),
     ];
+    _trim(all.length);
     final recorder = ui.PictureRecorder(), c = Canvas(recorder);
     // One goes over into the other without a dip between them.
     final isMixed = all.length > 1 || all.any((one) => one.$3 < 1);
@@ -1147,9 +1167,7 @@ class _ShapeLayer extends PaneLayer implements Pane {
   @override
   void dispose() {
     _drop();
-    for (final shader in _shaders) {
-      shader.dispose();
-    }
+    _trim(0);
     super.dispose();
   }
 }
@@ -1230,7 +1248,12 @@ class _RenderSilhouette extends RenderProxyBox with GlassShapeBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (size.isEmpty) return;
+    if (size.isEmpty) {
+      _hidden.layer = null;
+      _next = null;
+      motion.show(null);
+      return _clear();
+    }
     final hidden = _hidden.layer ??= _HiddenLayer(() {
       if (attached) markNeedsPaint();
     });
@@ -1239,9 +1262,12 @@ class _RenderSilhouette extends RenderProxyBox with GlassShapeBox {
     if (next != null || motion.isAtRest) {
       final now = motion.now;
       // So sharp that its outline can be found in it as well.
-      final sharp = math.max(
-        glass.dpr,
-        math.min(192 / size.shortestSide, 2048 / size.longestSide),
+      final sharp = _Depths._fit(
+        size,
+        math.max(
+          glass.dpr,
+          math.min(192 / size.shortestSide, 2048 / size.longestSide),
+        ),
       );
       final content = _ChildContent(
         hidden.picture(size, sharp),
@@ -1282,10 +1308,24 @@ class _HiddenLayer extends OffsetLayer {
 
   ui.Image picture(Size size, double sharp) {
     _taken = _all();
+    final builder = ui.SceneBuilder();
+    final scale = builder.pushTransform(
+      Matrix4.diagonal3Values(sharp, sharp, 1).storage,
+    );
     _isSeen = true;
-    final image = toImageSync(Offset.zero & size, pixelRatio: sharp);
-    _isSeen = false;
-    return image;
+    ui.Scene? scene;
+    try {
+      scene = buildScene(builder);
+      return sceneImage(
+        scene,
+        (size.width * sharp).ceil(),
+        (size.height * sharp).ceil(),
+      );
+    } finally {
+      _isSeen = false;
+      scene?.dispose();
+      scale.dispose();
+    }
   }
 
   // What is in it, and where.

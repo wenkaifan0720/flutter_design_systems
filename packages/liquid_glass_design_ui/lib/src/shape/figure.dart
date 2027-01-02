@@ -61,6 +61,12 @@ class Figure {
   /// Its pieces.
   Figure(this.pieces);
 
+  /// How many outlines flow as one shape: enough for a sentence in a silhouette. A drawing with more of them fades.
+  static const mostLines = 64;
+
+  /// A shape that has to fade. An empty drawing can still flow.
+  static final untraced = Figure(const []);
+
   /// The shape whose half-covered line goes round [cover], a picture of [width]
   /// by [height] pixels with [scale] of them to one unit, as seen from the pixel
   /// at [left] and [top].
@@ -76,6 +82,7 @@ class Figure {
     for (final line in trace(cover, width, height)) {
       // A speck of the picture is no piece.
       if (areaOf(line).abs() < 2) continue;
+      if (outer.length + holes.length >= mostLines) return untraced;
       final even = smoothed(line);
       for (var i = 0; i < even.length; i += 2) {
         even[i] = (even[i] - left) / scale;

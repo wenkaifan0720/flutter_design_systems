@@ -130,7 +130,7 @@ void main() {
   ) async {
     await readyForShapes(t);
     for (final (length, change) in [
-      (256, null),
+      (601, null),
       (10000, null),
       (10000, GlassShapeChange.flow),
     ]) {
@@ -161,6 +161,33 @@ void main() {
     }
   });
 
+  testWidgets(
+    'a paragraph flows where it is asked to, and most of it stands still',
+    (t) async {
+      await readyForShapes(t);
+      final rest = ' and a word more' * 20;
+      Widget page(String word) => stage(
+        SizedBox(
+          width: 700,
+          child: GlassText(
+            'It is $word today$rest',
+            style: const TextStyle(fontFamily: plex, fontSize: 24),
+            change: GlassShapeChange.flow,
+          ),
+        ),
+      );
+      await t.pumpWidget(page('warm'));
+      final motion = shapeOf(t).motion;
+      await t.pumpWidget(page('cool'), duration: _frame);
+      await _flow(t);
+      expect(motion.veils, isEmpty);
+      expect(motion.flow, isNotNull);
+      await t.pumpAndSettle(_frame);
+      expect(motion.now!.parts.join(), 'It is cool today$rest');
+      expect(motion.isAtRest, isTrue);
+    },
+  );
+
   testWidgets('a muted clock keeps only the fade and its latest time', (
     t,
   ) async {
@@ -187,79 +214,67 @@ void main() {
     expect(motion.kept, 1);
   });
 
-  for (final step in ['making', 'reading', 'skipping']) {
-    final skips = step == 'skipping';
-    testWidgets(
-      skips
-          ? 'a thin line fades without reading an oversized image'
-          : 'a drawing still changes when $step a wide image fails',
-      (t) async {
-        await readyForShapes(t);
-        Widget page(bool end) => stage(
-          GlassSettings(
-            glass: false,
-            child: _drawing(
-              end ? 1 : 0,
-              Size(300, skips ? 12 : 24),
-              22,
-              end ? 1 : -1,
-            ),
-          ),
-        );
-        await t.pumpWidget(page(false));
-        final before = await see(t, _frame);
-        final pictures = <ui.Picture>[], images = <ui.Image>[];
-        final picture = ui.Picture.onCreate, create = ui.Image.onCreate;
-        addTearDown(() {
-          ui.Image.onCreate = create;
-          ui.Picture.onCreate = picture;
-          PictureReader.debugRead = null;
-        });
-        ui.Picture? last;
-        ui.Picture.onCreate = (one) {
-          picture?.call(one);
-          last = one;
-        };
-        ui.Image.onCreate = (image) {
-          create?.call(image);
-          if (image.width <= 2048) return;
-          pictures.add(last!);
-          images.add(image);
-          if (step == 'making' && images.length == 1) {
-            image.dispose();
-            throw StateError('Image too wide');
-          }
-        };
-        // The first read fails while the second is still on its way.
-        final second = Completer<ByteData?>();
-        PictureReader.debugRead = (image) => image == images.first
-            ? Future.error(StateError('Image too wide'))
-            : second.future;
-        await t.pumpWidget(page(true), duration: _frame);
-        final motion = shapeOf(t).motion;
-        if (skips) {
-          expect(images, isEmpty);
-        } else {
-          expect(images, hasLength(2));
-          expect(pictures.first.debugDisposed, isTrue);
-          expect(images.first.debugDisposed, isTrue);
-          second.completeError(StateError('Image too wide'));
+  for (final step in ['making', 'reading']) {
+    testWidgets('a drawing still changes when $step its image fails', (
+      t,
+    ) async {
+      await readyForShapes(t);
+      Widget page(bool end) => stage(
+        GlassSettings(
+          glass: false,
+          child: _drawing(end ? 1 : 0, const Size(300, 24), 22, end ? 1 : -1),
+        ),
+      );
+      await t.pumpWidget(page(false));
+      final before = await see(t, _frame);
+      final pictures = <ui.Picture>[], images = <ui.Image>[];
+      final picture = ui.Picture.onCreate, create = ui.Image.onCreate;
+      addTearDown(() {
+        ui.Image.onCreate = create;
+        ui.Picture.onCreate = picture;
+        PictureReader.debugRead = null;
+      });
+      ui.Picture? last;
+      ui.Picture.onCreate = (one) {
+        picture?.call(one);
+        last = one;
+      };
+      ui.Image.onCreate = (image) {
+        create?.call(image);
+        // What it is traced from. The drawing itself is 2048 wide.
+        if (image.width != 2040) return;
+        pictures.add(last!);
+        images.add(image);
+        if (step == 'making' && images.length == 1) {
+          image.dispose();
+          throw StateError('Image too wide');
         }
-        expect(motion.veils, isNotEmpty);
-        await t.pumpAndSettle(_frame);
-        if (!skips) expect(images.last.debugDisposed, isTrue);
-        expect(motion.isAtRest, isTrue);
-        final after = await see(t, _frame);
-        expect(
-          after.colour(const Offset(299, 64)),
-          before.colour(const Offset(21, 64)),
-        );
-        expect(
-          after.colour(const Offset(21, 64)),
-          isNot(before.colour(const Offset(21, 64))),
-        );
-      },
-    );
+      };
+      // The first read fails while the second is still on its way.
+      final second = Completer<ByteData?>();
+      PictureReader.debugRead = (image) => image == images.first
+          ? Future.error(StateError('Image too wide'))
+          : second.future;
+      await t.pumpWidget(page(true), duration: _frame);
+      final motion = shapeOf(t).motion;
+      expect(images, hasLength(2));
+      expect(pictures.first.debugDisposed, isTrue);
+      expect(images.first.debugDisposed, isTrue);
+      second.completeError(StateError('Image too wide'));
+      expect(motion.veils, isNotEmpty);
+      await t.pumpAndSettle(_frame);
+      expect(images.last.debugDisposed, isTrue);
+      expect(motion.isAtRest, isTrue);
+      final after = await see(t, _frame);
+      expect(
+        after.colour(const Offset(299, 64)),
+        before.colour(const Offset(21, 64)),
+      );
+      expect(
+        after.colour(const Offset(21, 64)),
+        isNot(before.colour(const Offset(21, 64))),
+      );
+    });
   }
 
   testWidgets('a foreground and a background leave just the letters of glass', (

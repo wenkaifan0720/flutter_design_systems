@@ -234,8 +234,8 @@ class TextContent extends ShapeContent {
     return text.substring(0, end.clamp(0, text.length));
   }();
 
-  // Two long lines can still change letter by letter in at most 128 × 128 comparisons.
-  static const _mostLetters = 128;
+  // A long paragraph. Matching two of them letter by letter takes a few milliseconds, and ten times as many letters would take a hundred times that.
+  static const _mostLetters = 600;
 
   @override
   late final bool fadesAsOne =

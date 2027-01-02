@@ -99,7 +99,7 @@ class GlassText extends StatelessWidget {
   /// How another text comes out of this one.
   ///
   /// When null, letters flow into each other. Words whose letters are joined, as in Arabic, and texts of more than sixty letters fade: on their way
-  /// to others they couldn't be read. With Reduce Motion the new text is there at once.
+  /// to others they couldn't be read. A page of more than six hundred letters fades in any case. With Reduce Motion the new text is there at once.
   final GlassShapeChange? change;
 
   /// How long that takes. When null, a flow moves on springs and is done in about three quarters of a second, and a fade takes half of one.

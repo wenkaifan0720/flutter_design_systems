@@ -125,22 +125,21 @@ class ShapeMotion extends ChangeNotifier {
   ///
   /// It tells nobody: whoever shows something draws it.
   void show(
-    ShapeContent next, {
+    ShapeContent? next, {
     ShapeChange change = ShapeChange.none,
     Duration? duration,
     Curve? curve,
     double anchor = .5,
   }) {
+    final pending = _next;
+    if (pending != null) PictureReader.cancel(pending);
+    if (next == null) return _jump(null, anchor);
     _all.add(next);
     final now = _now;
     final waiting = _late != null && PictureReader.onWeb;
-    final pending = _next;
     _next = next;
-    if (pending != null) {
-      PictureReader.cancel(pending);
-      // A muted ticker may never come to sweep it up.
-      _sweep();
-    }
+    // A muted ticker may never come to sweep it up.
+    if (pending != null) _sweep();
     _later = _late = null;
     if (now == null ||
         change == ShapeChange.none ||
@@ -171,12 +170,12 @@ class ShapeMotion extends ChangeNotifier {
     _find(next, time, curve, anchor);
   }
 
-  void _jump(ShapeContent next, double anchor) {
+  void _jump(ShapeContent? next, double anchor) {
     _ticker.stop();
     _now = next;
     _next = _flow = _later = _late = null;
     _veils = const [];
-    _size = next.size;
+    _size = next?.size ?? Size.zero;
     _anchor = anchor;
     _wider = _higher = 0;
     _since = 1;
@@ -216,6 +215,9 @@ class ShapeMotion extends ChangeNotifier {
       }
       await Turns.room();
       if (!isWanted()) return;
+      if (!ShapeFlow.canPair(places, to, _flow)) {
+        return _fade(next, time ?? _fades, curve, anchor);
+      }
       if (_flow == null && places == null) {
         // The last tick drew the shape before this one.
         _jump(next, anchor);

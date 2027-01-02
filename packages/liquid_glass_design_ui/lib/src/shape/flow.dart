@@ -593,6 +593,31 @@ class ShapeFlow {
   /// How high the shapes are, as a font size is.
   final double unit;
 
+  /// Whether each part is simple enough to pair in one frame.
+  static bool canPair(List<Placed>? from, List<Placed> to, ShapeFlow? moving) {
+    bool tooMuch(Placed shape) => shape.figure == Figure.untraced;
+    if (to.any(tooMuch) || from != null && from.any(tooMuch)) return false;
+    // A change can catch pieces still on their way into each other.
+    if (moving == null) return true;
+    for (final room in moving._rooms) {
+      if (room.owner < 0) continue;
+      var lines = 0;
+      for (final body in room.bodies) {
+        lines += 1 + body.holes.length;
+        if (lines > Figure.mostLines) return false;
+      }
+    }
+    return true;
+  }
+
+  /// How many pairs of pieces were considered.
+  @visibleForTesting
+  static int candidates = 0;
+
+  /// How many parts still move or stand in the line.
+  @visibleForTesting
+  int get roomCount => _rooms.length;
+
   final _rooms = <_Room>[];
   double _waited = 10;
 
@@ -682,6 +707,7 @@ class ShapeFlow {
   /// Whether it is there, and stands still.
   bool get isSettled => _isSettled;
   bool _isSettled = true;
+  bool _interrupted = false;
 
   /// Shows [shapes] at once.
   void put(List<Placed> shapes) {
@@ -729,6 +755,7 @@ class ShapeFlow {
   /// null for one that goes. What goes closes where it is, what comes opens where
   /// it belongs, and the others make room.
   void aim(List<Placed> shapes, List<int?> becomes) {
+    _interrupted = !_isSettled;
     _isSettled = false;
     _waited = -.03;
     final stays = <int, _Room>{}, goes = <_Room>[];
@@ -960,6 +987,10 @@ class ShapeFlow {
             goal.$1,
           ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
+    assert(() {
+      candidates += ways.length;
+      return true;
+    }());
     final sent = <_Body>{}, taken = <Piece>{}, was = <Piece, _Body>{};
     for (final (_, body, piece) in ways) {
       if (sent.contains(body) || taken.contains(piece)) continue;
@@ -1068,7 +1099,13 @@ class ShapeFlow {
     if (count > 0) speed /= unit * count;
     _energy += (speed - _energy) * (1 - math.exp(-dt * 12));
     _isSettled = rest == 1 && isThere;
-    if (_isSettled) _rest();
+    if (_isSettled) {
+      _rest();
+    } else if (_interrupted) {
+      // In a single change even the last part of a departure sets the pace.
+      // A flow sent on again may never come to rest.
+      _rooms.removeWhere((room) => room.to[3] == 0 && room.share == 0);
+    }
   }
 
   void _rest() {
@@ -1222,19 +1259,28 @@ List<int?> pairParts(List<String> from, List<String> to) {
       _kindOf(from[same]) != _Kind.digit) {
     same++;
   }
+  // What stays at the end stays in any case, and a long text needs no more looking.
+  var n = from.length, m = to.length;
+  while (n > same && m > same && from[n - 1] == to[m - 1]) {
+    n--;
+    m--;
+  }
   return [
     for (var i = 0; i < same; i++) i,
-    for (final one in _pairRest(from.sublist(same), to.sublist(same)))
+    for (final one in _pairRest(from.sublist(same, n), to.sublist(same, m)))
       one == null ? null : one + same,
+    for (var i = n; i < from.length; i++) i - n + m,
   ];
 }
 
 List<int?> _pairRest(List<String> from, List<String> to) {
   final n = from.length, m = to.length, wide = m + 1;
   const gap = 1.1;
-  double cost(String a, String b) => a == b
+  final was = [for (final one in from) _kindOf(one)];
+  final will = [for (final one in to) _kindOf(one)];
+  double cost(int i, int j) => from[i] == to[j]
       ? 0
-      : _kindOf(a) == _kindOf(b)
+      : was[i] == will[j]
       ? 1
       : 2.4;
   // The least for the first parts of both, so what is one too many is taken from
@@ -1247,7 +1293,7 @@ List<int?> _pairRest(List<String> from, List<String> to) {
         continue;
       }
       sums[i * wide + j] = math.min(
-        sums[(i - 1) * wide + j - 1] + cost(from[i - 1], to[j - 1]),
+        sums[(i - 1) * wide + j - 1] + cost(i - 1, j - 1),
         math.min(sums[(i - 1) * wide + j], sums[i * wide + j - 1]) + gap,
       );
     }
@@ -1255,8 +1301,7 @@ List<int?> _pairRest(List<String> from, List<String> to) {
   final becomes = List<int?>.filled(n, null);
   for (var i = n, j = m; i > 0 && j > 0;) {
     final now = sums[i * wide + j];
-    if ((now - sums[(i - 1) * wide + j - 1] - cost(from[i - 1], to[j - 1]))
-            .abs() <
+    if ((now - sums[(i - 1) * wide + j - 1] - cost(i - 1, j - 1)).abs() <
         1e-9) {
       becomes[--i] = --j;
     } else if ((now - sums[(i - 1) * wide + j] - gap).abs() < 1e-9) {
