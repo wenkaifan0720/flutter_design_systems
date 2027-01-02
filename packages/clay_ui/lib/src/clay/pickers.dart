@@ -865,9 +865,9 @@ class _PickerField extends StatelessWidget {
         // Its height is a floor: a date on two lines makes the well taller.
         final box = layered.boxOf(BoxConstraints(minHeight: height));
         final ball = math.max(0.0, box.minHeight - 12);
-        // A long date at a large text size takes a second line rather than
-        // losing its month.
-        final lines = MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1;
+        // A long date takes a second line rather than losing its month or its
+        // year.
+        const lines = 2;
         final style = theme.textTheme.body
             .merge(layered.textStyle)
             .copyWith(

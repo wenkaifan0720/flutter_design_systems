@@ -22,6 +22,7 @@
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
+- A long date in a `ClayDatePicker` or a `ClayDateRangePicker` goes on in a second line. Its end was cut.
 
 ## 5.14.0
 
