@@ -65,6 +65,9 @@ typedef TimeRangePickerCase = ({
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
 /// in the page. Set [hasWheels] where a phone has wheels in place of the calendar.
+///
+/// Set [hasWiderPages] to false where the month's name doesn't lead to the months and the years, and [opensByTab] to
+/// false where the calendar has a key of its own and Tab passes its button, as in Windows. Test those ways yourself.
 void testPeriodPickers({
   required Widget Function(Widget child, TextDirection direction) app,
   required Widget Function(PeriodPickerCase tested) picker,
@@ -73,6 +76,8 @@ void testPeriodPickers({
   String? confirm,
   bool isInPage = false,
   bool hasWheels = false,
+  bool hasWiderPages = true,
+  bool opensByTab = true,
 }) {
   Future<void> show(
     WidgetTester tester,
@@ -153,6 +158,7 @@ void testPeriodPickers({
     semantics.dispose();
   }, variant: _computers);
 
+  if (hasWiderPages) {
   testWidgets("the month's name leads to the months and the years", (
     tester,
   ) async {
@@ -169,7 +175,9 @@ void testPeriodPickers({
     expect(told, [DateTime(2024, 3, 12)]);
     semantics.dispose();
   }, variant: _computers);
+  }
 
+  if (opensByTab) {
   testWidgets('the keyboard chooses a month', (tester) async {
     final semantics = tester.ensureSemantics();
     final told = <DateTime>[];
@@ -204,6 +212,7 @@ void testPeriodPickers({
     expect(told, [DateTime(2026, 10)]);
     semantics.dispose();
   }, variant: _computers);
+  }
 
   if (rangePicker != null) {
     for (final MapEntry(key: unit, value: (from, to, range)) in {
