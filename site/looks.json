@@ -2264,7 +2264,9 @@
     ],
     "parts": {
       "Glass": "liquid_glass_design_ui/Glass-class.html",
-      "GlassGroup": "liquid_glass_design_ui/GlassGroup-class.html"
+      "GlassGroup": "liquid_glass_design_ui/GlassGroup-class.html",
+      "GlassText": "liquid_glass_design_ui/GlassText-class.html",
+      "GlassSilhouette": "liquid_glass_design_ui/GlassSilhouette-class.html"
     },
     "recipeSources": {}
   },

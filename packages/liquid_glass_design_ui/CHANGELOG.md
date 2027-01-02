@@ -1,5 +1,9 @@
 ## 1.11.0
 
+- **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep
+  the others still. With Reduce Motion the new time is there at once.
+- **`GlassSilhouette` makes glass of a symbol, a logo or a drawing.** Give it a new `value` as the drawing changes and play can flow into pause.
+  In one `GlassGroup` the signs and words turn light or dark together.
 - **Changed: with a Mac's sizes Return always gives an alert's suggested answer**, as on a Mac, wherever the keyboard is in it. Where no answer is
   `isDefaultAction`, that is the first that is neither red nor Cancel, and it is filled with the accent; so in `GlassConfirmationDialog` too. Where there are
   only red ones and Cancel, Return does nothing. The arrows no longer go from answer to answer: Tab does, and Space presses the one it is on. Before,
