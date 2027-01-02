@@ -20,6 +20,8 @@
   points, then only a little, and refreshes at 105. A mouse can't pull, nor can a trackpad in a browser: give the page a button or a menu row with
   Command-R that calls `GlassRefreshControlState.refresh`.
 - **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
+- **Escape gives up what a `GlassDraggable` carries**, as on a Mac: it goes back to its place and `onDraggableCanceled` is called. Escape did nothing, and the
+  target under the pointer still got it.
 
 ## 1.10.0
 
