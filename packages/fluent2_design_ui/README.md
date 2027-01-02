@@ -95,6 +95,8 @@ MaterialApp(
 
 - [Fluent's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/): how to change its colours and shapes, and build
   an app with it.
+- [Coming from fluent_ui](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/coming-from-fluent-ui/): which
+  component of `fluent_ui` is which here.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
 

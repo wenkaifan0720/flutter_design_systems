@@ -46,6 +46,7 @@ const KINDS = Object.entries({
   'look-long': 'looks/material_expressive/',
   'look-pictures': 'looks/liquid_glass/',
   'look-reference': 'looks/material/',
+  guide: 'looks/fluent2/coming-from-fluent-ui/',
   looks: 'looks/',
   presets: 'presets/',
   preset: 'presets/minimal/bento/',
