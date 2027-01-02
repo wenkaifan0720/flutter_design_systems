@@ -4,8 +4,6 @@
 
 - `LacquerContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
   On a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `LacquerDatePicker`, `LacquerDateRangePicker` and `LacquerCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -15,7 +13,6 @@
 
 ### Changed
 
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
@@ -24,6 +21,21 @@
   name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The band behind a range of days has no darker lines between the days on a narrow phone.
+
+## 5.15.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A row that is lifted out of a `LacquerReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `LacquerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
@@ -36,7 +48,6 @@
   destinations ran out of it, where nobody could reach them.
 - On a phone held sideways it and a `LacquerNavigationRail` keep clear of the notch. It lay over the icons.
 - A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
-- The band behind a range of days has no darker lines between the days on a narrow phone.
 
 ## 5.14.0
 

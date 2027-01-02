@@ -9,8 +9,6 @@
   whatever the device is.
 - `ApplianceContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
   On a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `ApplianceDatePicker`, `ApplianceDateField` and `ApplianceDateRangePicker` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. So does `ApplianceCalendar` with the `unit` of its
   controller. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
@@ -20,7 +18,6 @@
 
 ### Changed
 
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
@@ -29,6 +26,22 @@
   "Storage, 70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
+- A screen reader hears the label of `ApplianceDateTimePicker` once. It heard it twice.
+
+## 5.14.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - The page of `AppliancePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
 - An `ApplianceTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
@@ -42,8 +55,6 @@
 - **An `ApplianceSideNavigation` scrolls in a low window, such as that of a phone held sideways.** The last
   destinations ran out of it, where nobody could reach them.
 - On a phone held sideways it and an `ApplianceNavigationRail` keep clear of the notch. It lay over the icons.
-- The buttons for AM and PM of an `ApplianceTimePicker` hold their words at the largest text. They ran over the edge.
-- A screen reader hears the label of `ApplianceDateTimePicker` once. It heard it twice.
 
 ## 5.13.0
 

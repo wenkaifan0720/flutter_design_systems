@@ -7,8 +7,6 @@
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
 - `HyperContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `HyperDatePicker`, `HyperDateRangePicker` and `HyperCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.
@@ -16,21 +14,31 @@
   choose them on wheels behind the clock button.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
 ### Fixed
 
 - With a `density` fields and the rows of a menu lose as much height as buttons do. With `RawDensity.compact` a field is
   46 high and was 52. Nothing gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `HyperStepProgress` and `HyperTimeline` after the name, such as "Payment, done". It read
   the name alone.
+- The band behind a range of days has no darker lines between the days on a narrow phone.
+
+## 1.5.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A `HyperTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
 - On a phone held sideways a `HyperNavigationRail` and the floating bar of a `HyperScaffold` keep clear of the notch.
   It lay over the icons.
-- The band behind a range of days has no darker lines between the days on a narrow phone.
 
 ## 1.4.0
 

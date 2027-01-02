@@ -10,8 +10,6 @@
   room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 - `LedgerContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
   a phone a button above the page opens the list.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `LedgerDateField`, `LedgerDateRangeField`, `LedgerDatePicker` and `LedgerDateRangePicker` take whole weeks, months, quarters
   or years with `calendarUnit`, such as the month of a statement or a tax quarter. `firstWeekday` sets the first day of
   the week, and `showWeekNumbers` shows the number of each week.
@@ -23,7 +21,6 @@
 
 - On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
@@ -34,6 +31,20 @@
   the menus of macOS. It went on to the next.
 - The bar and the footer of a `LedgerScreen` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text.
+
+## 5.13.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A screen reader reads a toggle button, such as Bold in a toolbar, as a button that is on or off. It read it as a
   switch.
 - The page of `LedgerPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
