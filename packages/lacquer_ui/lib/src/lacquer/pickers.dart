@@ -548,11 +548,13 @@ class _DayPlaque extends StatelessWidget {
                 bottom: 4,
                 start: bandFrom ? 20 : 0,
                 end: bandTo ? 20 : 0,
-                child: CustomPaint(
-                  painter: _BandPainter(
-                    fill: c.text.withValues(alpha: 0.06),
-                    line: look.sideColor ?? c.metal.withValues(alpha: 0.6),
-                    stroke: theme.stroke,
+                child: RawCalendarBand(
+                  child: CustomPaint(
+                    painter: _BandPainter(
+                      fill: c.text.withValues(alpha: 0.06),
+                      line: look.sideColor ?? c.metal.withValues(alpha: 0.6),
+                      stroke: theme.stroke,
+                    ),
                   ),
                 ),
               ),
