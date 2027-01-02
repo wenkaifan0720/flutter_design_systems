@@ -194,7 +194,7 @@ class RawScheduleEventText extends StatelessWidget {
   /// The style of the time.
   final TextStyle timeStyle;
 
-  /// The room above and below the words. An event that is too short for it has
+  /// The room above and below the text. An event that is too short for it has
   /// less.
   final double padding;
 
