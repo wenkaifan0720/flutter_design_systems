@@ -1,5 +1,8 @@
 // Weeks, months, quarters and years in the date pickers, and a range of times.
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core_test/period_pickers.dart';
 
 void main() {
@@ -45,4 +48,38 @@ void main() {
     ),
     confirm: 'OK',
   );
+
+  group('in its own letters', () {
+    setUpAll(() => loadFontManifest(package: 'frosted_ui'));
+    testWidgets('a range of weeks goes on in a second line', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              width: 220,
+              child: FrostedDateRangeField(
+                labelText: 'Weeks',
+                unit: RawCalendarUnit.week,
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2028),
+                value: RawDateRange(
+                  DateTime(2027, 1, 3),
+                  DateTime(2027, 1, 23),
+                ),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+          TextDirection.ltr,
+        ),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.textContaining('Week 2 of 2027'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(text.didExceedMaxLines, isFalse);
+    });
+  });
 }

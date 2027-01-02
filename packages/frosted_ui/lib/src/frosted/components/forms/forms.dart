@@ -3283,11 +3283,13 @@ Widget _frostedPickedField(
         enabled: onPressed != null,
         padding: const EdgeInsets.symmetric(
           horizontal: FrostedChromeMetrics.fieldInset,
+          vertical: FrostedSpacing.s4,
         ),
         child: Row(
           spacing: FrostedSpacing.s8,
           children: [
             Expanded(
+              // A long date takes a second line rather than losing its year.
               child: ExcludeSemantics(
                 child: ownHint != null
                     ? DefaultTextStyle.merge(
@@ -3295,16 +3297,14 @@ Widget _frostedPickedField(
                             .line(19.2)
                             .c(t.colorScheme.textTertiary)
                             .merge(layers.textStyle),
-                        maxLines: 1,
-                        softWrap: false,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         child: ownHint,
                       )
                     : frostedCapCentred(
                         Text(
                           shown ?? hintText,
-                          maxLines: 1,
-                          softWrap: false,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style:
                               (shown == null

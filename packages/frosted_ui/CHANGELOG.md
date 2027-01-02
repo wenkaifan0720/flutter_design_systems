@@ -28,6 +28,7 @@
   the menus of macOS. It went on to the next.
 - The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text.
+- A long date in a `FrostedDateField` or a `FrostedDateRangeField` goes on in a second line. Its end was cut.
 
 ## 5.16.0
 
