@@ -2,13 +2,19 @@
 /// arrives on a Mac and on Windows ([ReaderTreeBinding]).
 ///
 /// ```dart
-/// void main() {
-///   ReaderTreeBinding.ensureInitialized();
+/// ReaderTreeBinding.ensureInitialized();
 ///
-///   testWidgets('the menu opens and closes', (tester) async {
-///     // ... Fails by itself where a screen reader would lose the page.
-///   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-/// }
+/// testWidgets('a screen reader finds the page after the menu', (tester) async {
+///   await tester.pumpWidget(
+///     PlannerApp(
+///       home: PlannerMenu(label: 'Sort', items: [('Name', () {})]),
+///     ),
+///   );
+///   await tester.tap(find.text('Sort'));
+///   await tester.pumpAndSettle();
+///   await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+///   await tester.pumpAndSettle();
+/// }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 /// ```
 library;
 
@@ -22,9 +28,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// would lose the page.
 ///
 /// It happens where a [SemanticsProperties.traversalParentIdentifier] goes before
-/// what hangs from it: that moves, and Flutter doesn't send it again. It checks
-/// tests that run as on a Mac or on Windows, with one view. For a binding of
-/// your own, use [ReaderTree].
+/// what hangs from it: that moves, and Flutter doesn't send it again before
+/// 3.50.3. It checks tests that run as on a Mac or on Windows, with one view. For
+/// a binding of your own, use [ReaderTree].
 class ReaderTreeBinding extends AutomatedTestWidgetsFlutterBinding
     with ReaderTree {
   static ReaderTreeBinding? _instance;
