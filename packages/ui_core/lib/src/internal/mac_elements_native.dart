@@ -1,15 +1,14 @@
 /// A Mac's elements, asked with AppKit's own public calls. Not exported.
 library;
 
-import 'dart:convert';
 import 'dart:ffi';
 
 import 'package:flutter/foundation.dart';
 
 import 'mac_elements.dart';
+import 'apple_messages.dart';
 
-typedef _Id = Pointer<Void>;
-typedef _Text = Pointer<Uint8>;
+typedef _Id = AppleObject;
 
 /// The elements of the Mac the app runs on; null in any other place.
 ///
@@ -45,13 +44,11 @@ class _Elements implements MacElements {
   const _Elements();
 
   @override
-  bool get hasVoiceOver {
-    final workspace = _ask(_workspace, 'sharedWorkspace');
-    final runs = _selector('isVoiceOverEnabled');
-    return workspace == nullptr ||
-        !_knows(workspace, runs) ||
-        _isTrue(workspace, runs);
-  }
+  bool get hasVoiceOver => says(
+    ask(_workspace, 'sharedWorkspace'),
+    'isVoiceOverEnabled',
+    otherwise: true,
+  );
 
   @override
   List<Object> get pages => _pagesIn(_windows);
@@ -59,10 +56,10 @@ class _Elements implements MacElements {
   @override
   Object? get view {
     if (!_isMainThread || _isInMenu) return null;
-    var on = _ask(_ask(_nsApp, 'keyWindow'), 'firstResponder');
-    while (on != nullptr && !_isOf(on, _isKind, _foreign)) {
-      final next = _ask(on, 'nextResponder');
-      if (next != nullptr && _isOf(next, _isKind, _controller)) return on;
+    var on = ask(ask(_nsApp, 'keyWindow'), 'firstResponder');
+    while (on != nullptr && !isKind(on, _foreign)) {
+      final next = ask(on, 'nextResponder');
+      if (next != nullptr && isKind(next, _controller)) return on;
       on = next;
     }
     return null;
@@ -70,27 +67,26 @@ class _Elements implements MacElements {
 
   // A menu has a mode of its own for the loop that this is called from.
   static bool get _isInMenu {
-    final mode = _ask(_ask(_loop, 'currentRunLoop'), 'currentMode');
-    return mode != nullptr &&
-        _isOf(mode, _selector('isEqualToString:'), _inMenus);
+    final mode = ask(ask(_loop, 'currentRunLoop'), 'currentMode');
+    return saysOf(mode, 'isEqualToString:', _inMenus);
   }
 
-  static bool get _isMainThread => _isTrue(_thread, _selector('isMainThread'));
+  static bool get _isMainThread => says(_thread, 'isMainThread');
 
   // The one with the keyboard. Behind other apps none has it, and the system
   // answers for the foremost.
   static _Id get _window {
     for (final which in const ['keyWindow', 'mainWindow']) {
-      final window = _ask(_nsApp, which);
+      final window = ask(_nsApp, which);
       if (window != nullptr) return window;
     }
-    return _all(_ask(_nsApp, 'orderedWindows')).firstOrNull ?? nullptr;
+    return all(ask(_nsApp, 'orderedWindows')).firstOrNull ?? nullptr;
   }
 
   @override
   List<Object> pagesIn(Object view) => _pagesOf(view as _Id);
 
-  static List<_Id> _windows() => _all(_ask(_nsApp, 'windows'));
+  static List<_Id> _windows() => all(ask(_nsApp, 'windows'));
 
   static List<_Id> _pagesIn(List<_Id> Function() windows) => [
     for (final view in _viewsIn(windows)) ..._pagesOf(view),
@@ -98,8 +94,8 @@ class _Elements implements MacElements {
 
   // Flutter's elements are no views, and lie in its view.
   static List<_Id> _pagesOf(_Id view, [int depth = 0]) => [
-    for (final child in _all(_ask(view, 'accessibilityChildren')))
-      if (!_isOf(child, _isKind, _view))
+    for (final child in all(ask(view, 'accessibilityChildren')))
+      if (!isKind(child, _view))
         child
       else if (depth < 4)
         ..._pagesOf(child, depth + 1),
@@ -113,16 +109,16 @@ class _Elements implements MacElements {
     // Its view has the controller for the next responder. No other is asked:
     // the system's own panels are none of ours.
     void find(_Id view, int depth) {
-      final next = _ask(view, 'nextResponder');
-      if (next != nullptr && _isOf(next, _isKind, _controller)) {
+      final next = ask(view, 'nextResponder');
+      if (next != nullptr && isKind(next, _controller)) {
         views.add(view);
       } else if (depth < 12) {
-        _all(_ask(view, 'subviews')).forEach((part) => find(part, depth + 1));
+        all(ask(view, 'subviews')).forEach((part) => find(part, depth + 1));
       }
     }
 
     for (final window in windows()) {
-      final content = _ask(window, 'contentView');
+      final content = ask(window, 'contentView');
       if (content != nullptr) find(content, 0);
     }
     return views;
@@ -130,29 +126,29 @@ class _Elements implements MacElements {
 
   @override
   List<_Id> childrenOf(Object element) =>
-      _all(_ask(element as _Id, 'accessibilityChildren'));
+      all(ask(element as _Id, 'accessibilityChildren'));
 
   @override
   String nameOf(Object element) {
     for (final what in const ['accessibilityLabel', 'accessibilityTitle']) {
-      final name = _read(_ask(element as _Id, what));
+      final name = read(ask(element as _Id, what));
       if (name.isNotEmpty) return name;
     }
     // A text on the page is called by what it says.
-    return _read(_ask(element as _Id, 'accessibilityRole')) == 'AXStaticText'
-        ? _read(_ask(element, 'accessibilityValue'))
+    return read(ask(element as _Id, 'accessibilityRole')) == 'AXStaticText'
+        ? read(ask(element, 'accessibilityValue'))
         : '';
   }
 
   @override
   void name(Object element, String name) =>
-      _give(element as _Id, 'setAccessibilityLabel:', _write(name));
+      give(element as _Id, 'setAccessibilityLabel:', write(name));
 
   @override
   void fill(Object element, String text) {
     final field = element as _Id;
-    if (_read(_ask(field, 'stringValue')) == text) return;
-    _give(field, 'setStringValue:', _write(text));
+    if (read(ask(field, 'stringValue')) == text) return;
+    give(field, 'setStringValue:', write(text));
   }
 
   @override
@@ -171,55 +167,44 @@ class _Elements implements MacElements {
     if (!_isMainThread) return;
     final it = switch (element) {
       final _Id element => element,
-      _ when _isInMenu => _ask(
-        _ask(_nsApp, 'mainMenu'),
+      _ when _isInMenu => ask(
+        ask(_nsApp, 'mainMenu'),
         'accessibilityFocusedUIElement',
       ),
-      _ => _ask(_window, 'accessibilityFocusedUIElement'),
+      _ => ask(_window, 'accessibilityFocusedUIElement'),
     };
     // The app holds what it was given last, so nothing else is at that address.
     if (_given == it) return;
     _given = it;
-    _give(_nsApp, 'setAccessibilityApplicationFocusedUIElement:', it);
-    final notes = _notes;
-    if (notes != nullptr) {
-      _setTo(notes, _selector('setObject:forKey:'), _mark, _mark);
-    }
+    give(_nsApp, 'setAccessibilityApplicationFocusedUIElement:', it);
+    put(_notes, _mark, _mark);
   }
 
   static _Id? _given;
 
   @override
   bool get hasAnswered =>
-      _given != null ||
-      _notes != nullptr &&
-          _askOf(_notes, _selector('objectForKey:'), _mark) != nullptr;
+      _given != null || askOf(_notes, 'objectForKey:', _mark) != nullptr;
 
   // What belongs to a thread for as long as the app runs. Dart begins anew with a
   // hot restart, and knows nothing of what it told the app.
-  static _Id get _notes =>
-      _ask(_ask(_thread, 'mainThread'), 'threadDictionary');
-  static _Id get _mark => _write('ui_core.hasAnswered');
+  static _Id get _notes => ask(ask(_thread, 'mainThread'), 'threadDictionary');
+  static _Id get _mark => write('ui_core.hasAnswered');
 
   // All of an app's text fields have one view for what is typed, and each field's
   // cell knows it.
-  static _Id _editorOf(_Id field) {
-    final cell = _ask(field, 'cell');
-    final ask = _selector('fieldEditorForView:');
-    return cell == nullptr || !_knows(cell, ask)
-        ? nullptr
-        : _askOf(cell, ask, field);
-  }
+  static _Id _editorOf(_Id field) =>
+      askOf(ask(field, 'cell'), 'fieldEditorForView:', field);
 
-  static bool _isField(_Id view) => _isOf(view, _isKind, _field);
+  static bool _isField(_Id view) => isKind(view, _field);
 
   // By its role: AppKit gives a field's cell in the place of the field.
   @override
   bool isField(Object element) =>
-      _read(_ask(element as _Id, 'accessibilityRole')) == 'AXTextField';
+      read(ask(element as _Id, 'accessibilityRole')) == 'AXTextField';
 
   static List<_Id> _editorsIn(_Id view) => [
-    for (final field in _all(_ask(view, 'subviews')).where(_isField))
+    for (final field in all(ask(view, 'subviews')).where(_isField))
       if (_editorOf(field) case final editor when editor != nullptr) editor,
   ];
 
@@ -227,9 +212,9 @@ class _Elements implements MacElements {
   Object? get typedIn {
     for (final view in _viewsIn(_windows)) {
       for (final editor in _editorsIn(view).take(1)) {
-        final field = _ask(editor, 'delegate');
+        final field = ask(editor, 'delegate');
         if (field == nullptr || !_isField(field)) continue;
-        final cell = _ask(field, 'cell');
+        final cell = ask(field, 'cell');
         if (cell != nullptr) return cell;
       }
     }
@@ -239,11 +224,11 @@ class _Elements implements MacElements {
   @override
   bool takeKeyboard() {
     for (final view in _viewsIn(_windows)) {
-      final window = _ask(view, 'window');
+      final window = ask(view, 'window');
       if (window == nullptr) continue;
-      final has = _ask(window, 'firstResponder');
+      final has = ask(window, 'firstResponder');
       if (has == nullptr || !_editorsIn(view).contains(has)) continue;
-      return _isOf(window, _selector('makeFirstResponder:'), view);
+      return saysOf(window, 'makeFirstResponder:', view);
     }
     return false;
   }
@@ -261,14 +246,14 @@ class _Elements implements MacElements {
         editors = _editorsIn(view);
       }
       if (editors.isEmpty) continue;
-      _setTrue(editors.first, _selector('setAccessibilityElement:'), false);
+      giveBool(editors.first, 'setAccessibilityElement:', value: false);
       return true;
     }
     return false;
   }
 
   @override
-  String get secureField => _read(
+  String get secureField => read(
     _app.lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
       'NSAccessibilityRoleDescription',
     )(
@@ -278,134 +263,15 @@ class _Elements implements MacElements {
   );
 }
 
-// Objective-C's public runtime, as far as it is needed here.
+// Where the app is. It is there once AppKit has begun.
 final Pointer<_Id> _ofApp = _app.lookup('NSApp');
 _Id get _nsApp => _ofApp.value;
-final _Id _inMenus = _app.lookup<_Id>('NSEventTrackingRunLoopMode').value;
-final _Id _loop = _class('NSRunLoop');
-final _Id _thread = _class('NSThread');
-final _Id _view = _class('NSView');
-final _Id _field = _class('NSTextField');
-final _Id _controller = _class('FlutterViewController');
+final _Id _inMenus = appleConstant('NSEventTrackingRunLoopMode');
+final _Id _loop = appleClass('NSRunLoop');
+final _Id _thread = appleClass('NSThread');
+final _Id _view = appleClass('NSView');
+final _Id _field = appleClass('NSTextField');
+final _Id _controller = appleClass('FlutterViewController');
 // What another system's view on the page lies in.
-final _Id _foreign = _class('FlutterMutatorView');
-final _Id _string = _class('NSString');
-final _Id _workspace = _class('NSWorkspace');
-final _Id _isKind = _selector('isKindOfClass:');
-final _send = _app
-    .lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
-      'objc_msgSend',
-    );
-final _count = _app
-    .lookupFunction<Size Function(_Id, _Id), int Function(_Id, _Id)>(
-      'objc_msgSend',
-    );
-final _at = _app
-    .lookupFunction<_Id Function(_Id, _Id, Size), _Id Function(_Id, _Id, int)>(
-      'objc_msgSend',
-    );
-final _isOf = _app
-    .lookupFunction<Bool Function(_Id, _Id, _Id), bool Function(_Id, _Id, _Id)>(
-      'objc_msgSend',
-    );
-final _isTrue = _app
-    .lookupFunction<Bool Function(_Id, _Id), bool Function(_Id, _Id)>(
-      'objc_msgSend',
-    );
-final _set = _app
-    .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
-      'objc_msgSend',
-    );
-final _setTo = _app
-    .lookupFunction<
-      Void Function(_Id, _Id, _Id, _Id),
-      void Function(_Id, _Id, _Id, _Id)
-    >('objc_msgSend');
-final _askOf = _app
-    .lookupFunction<_Id Function(_Id, _Id, _Id), _Id Function(_Id, _Id, _Id)>(
-      'objc_msgSend',
-    );
-final _make = _app
-    .lookupFunction<
-      _Id Function(_Id, _Id, _Text),
-      _Id Function(_Id, _Id, _Text)
-    >('objc_msgSend');
-final _setTrue = _app
-    .lookupFunction<
-      Void Function(_Id, _Id, Bool),
-      void Function(_Id, _Id, bool)
-    >('objc_msgSend');
-
-bool _knows(_Id object, _Id method) =>
-    _isOf(object, _selector('respondsToSelector:'), method);
-
-// What [object] answers, or null where it doesn't know the question.
-_Id _ask(_Id object, String what) {
-  final method = _selector(what);
-  return _knows(object, method) ? _send(object, method) : nullptr;
-}
-
-void _give(_Id object, String method, _Id value) {
-  final known = _selector(method);
-  if (_knows(object, known)) _set(object, known, value);
-}
-
-List<_Id> _all(_Id array) => array == nullptr
-    ? const []
-    : [
-        for (
-          var i = 0, count = _count(array, _selector('count'));
-          i < count;
-          i++
-        )
-          _at(array, _selector('objectAtIndex:'), i),
-      ];
-
-_Id _write(String text) => _with(
-  text,
-  (text) => _make(_string, _selector('stringWithUTF8String:'), text),
-);
-
-String _read(_Id text) {
-  if (text == nullptr || !_isOf(text, _isKind, _string)) return '';
-  final bytes = _send(text, _selector('UTF8String')).cast<Uint8>();
-  if (bytes == nullptr) return '';
-  var length = 0;
-  while (bytes[length] != 0) {
-    length++;
-  }
-  return utf8.decode(bytes.asTypedList(length), allowMalformed: true);
-}
-
-final Map<String, _Id> _selectors = {};
-_Id _selector(String name) => _selectors[name] ??= _with(
-  name,
-  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
-    'sel_registerName',
-  ),
-);
-_Id _class(String name) => _with(
-  name,
-  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
-    'objc_getClass',
-  ),
-);
-
-final _malloc = _app.lookupFunction<_Text Function(Size), _Text Function(int)>(
-  'malloc',
-);
-final _free = _app.lookupFunction<Void Function(_Text), void Function(_Text)>(
-  'free',
-);
-T _with<T>(String words, T Function(_Text text) use) {
-  final bytes = utf8.encode(words);
-  final text = _malloc(bytes.length + 1);
-  text.asTypedList(bytes.length + 1)
-    ..setAll(0, bytes)
-    ..[bytes.length] = 0;
-  try {
-    return use(text);
-  } finally {
-    _free(text);
-  }
-}
+final _Id _foreign = appleClass('FlutterMutatorView');
+final _Id _workspace = appleClass('NSWorkspace');

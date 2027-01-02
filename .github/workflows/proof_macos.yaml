@@ -11,7 +11,7 @@ permissions:
 jobs:
   voice:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,33 +32,37 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      # Liquid Glass as it goes out, 1.11.0, beside this branch's own files.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: 64bd28bafa57fb63690bc808a6a4f46e2923776a
-          path: glass
       - name: Resolve the workspace
-        working-directory: glass
         run: flutter pub get
-      # Without the sandbox, in which it could neither read the questions nor write the answers.
-      - name: Build the page
-        working-directory: glass/packages/liquid_glass_design_ui/example
+      # Ordinary text fields without the sandbox, in which it could neither read the questions nor write the answers: with ui_core as it was
+      # published before VoiceOver was told anything, and as it is now.
+      - name: Build the plain fields twice
         run: |
-          flutter create --platforms=macos --project-name liquid_glass_design_ui_example .
-          /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" macos/Runner/Release.entitlements
-          cp "$GITHUB_WORKSPACE/.github/proof/opens/main.dart" lib/opens.dart
-          flutter build macos --release -t lib/opens.dart
-      # The first page after VoiceOver's start is read while it still settles: the one that matters least.
+          for which in before after; do
+            dir="$RUNNER_TEMP/$which"
+            flutter create --platforms=macos --project-name plain "$dir" > /dev/null
+            cp .github/proof/plain/*.dart "$dir/lib/"
+            /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" "$dir/macos/Runner/Release.entitlements"
+          done
+          (cd "$RUNNER_TEMP/before" && flutter pub add ui_core:3.27.0 && flutter build macos --release)
+          (cd "$RUNNER_TEMP/after" && flutter pub add ui_core --path="$GITHUB_WORKSPACE/packages/ui_core" && flutter build macos --release)
+      # Both are on here, and what moves costs something: as most people have them.
+      - name: Reduce Motion and Reduce Transparency off
+        run: |
+          defaults write com.apple.universalaccess reduceMotion -bool false
+          defaults write com.apple.universalaccess reduceTransparency -bool false
+          says() { osascript -l JavaScript -e "ObjC.import('AppKit'); const on = $.NSWorkspace.sharedWorkspace; [on.accessibilityDisplayShouldReduceMotion, on.accessibilityDisplayShouldReduceTransparency].join()"; }
+          for _ in $(seq 60); do [ "$(says)" = false,false ] && break; sleep 1; done
+          echo "reduced: $(says)"
+          [ "$(says)" = false,false ]
       - name: What VoiceOver says
-        timeout-minutes: 20
+        timeout-minutes: 18
         run: |
-          app=$(find glass/packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read \
-            opens_answered_mobile,opens_sheet_desktop,opens_answered_desktop,opens_popover_desktop,opens_unfold_desktop,opens_choice_desktop,opens_alert_desktop,opens_sheet_mobile,opens_popover_mobile,opens_unfold_mobile,opens_choice_mobile,opens_alert_mobile
+          built() { echo "$1=$RUNNER_TEMP/$1/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"; }
+          node .github/proof/voice.mjs - read three "$(built before)" "$(built after)"
       - name: Should the app have crashed
         if: always()
-        run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true
+        run: cp ~/Library/Logs/DiagnosticReports/plain*.ips read/ 2> /dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
