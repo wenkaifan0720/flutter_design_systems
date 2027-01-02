@@ -14,6 +14,8 @@
 - `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
   as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
   test. It needs ui_core 3.29.0.
+- `reader_tree.dart` with `ReaderTreeBinding` stands over a whole test and fails it where a screen reader on a Mac would lose the page, as it did
+  after a `RawPopover` had faded out before ui_core 3.28.0. For a binding of your own there is the mixin `ReaderTree`.
 
 ### Changed
 

@@ -7,6 +7,8 @@
   finger too, for a till or a screen on a wall. Set `device` on `StreamlineApp`, on a `StreamlineHost` or in
   `StreamlineThemeData`; `StreamlineDevice.adaptive(context)` asks the device. Without it nothing changes, and a
   `density` still sets the sizes whatever the device is.
+- `StreamlineContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
+  them. On a phone a button above the page opens the list.
 - `StreamlineDatePicker`, `StreamlineDateRangePicker` and `StreamlineCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.

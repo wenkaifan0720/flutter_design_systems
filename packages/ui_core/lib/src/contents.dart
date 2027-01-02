@@ -12,6 +12,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
+import 'cap_center.dart';
 import 'internal/browser_menu.dart';
 import 'internal/contents_headings.dart';
 import 'internal/heading_level.dart';
@@ -19,6 +20,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'sliver_list.dart';
+import 'typeface.dart';
 
 /// A heading in the contents of a page.
 ///
@@ -998,7 +1000,8 @@ class RawContentsMenu extends StatelessWidget {
 /// The text in the button of a [RawContentsMenu]: "On this page" and the name of
 /// the section that is read, in one line.
 ///
-/// In a short line the name of the section has half of it at least.
+/// In a short line the name of the section has half of it at least. In a font
+/// of a [RawTypefaceScope] both are centred by their capital letters.
 ///
 /// ```dart
 /// RawContentsTitle(
@@ -1031,6 +1034,19 @@ class RawContentsTitle extends StatelessWidget {
   /// The style of the section's name.
   final TextStyle? sectionStyle;
 
+  Widget _line(BuildContext context, String text, TextStyle? style) {
+    final line = Text(
+      text,
+      style: style,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    final family = DefaultTextStyle.of(context).style.merge(style).fontFamily;
+    return RawTypefaceScope.capHeightOf(context, family) == null
+        ? line
+        : RawCapCenter(child: line);
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -1051,21 +1067,13 @@ class RawContentsTitle extends StatelessWidget {
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: math.max(room / 2, left)),
-            child: Text(
+            child: _line(
+              context,
               RawWidgetsLocalizations.of(context).contentsLabel,
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              style,
             ),
           ),
-          Flexible(
-            child: Text(
-              contents.current.label,
-              style: sectionStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          Flexible(child: _line(context, contents.current.label, sectionStyle)),
         ],
       );
     },

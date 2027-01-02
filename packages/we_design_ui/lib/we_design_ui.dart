@@ -37,6 +37,7 @@ export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';
 export 'src/parts/app_bar.dart' show WeAppBar, WeBreadcrumb, WeCrumb;
+export 'src/parts/contents.dart';
 export 'src/parts/page.dart' show WeSliverPage, wePageWidth;
 export 'src/parts/page_order.dart' hide WePinned;
 export 'src/parts/sliver_app_bar.dart';

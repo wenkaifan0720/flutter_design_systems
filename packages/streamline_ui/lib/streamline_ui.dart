@@ -59,6 +59,7 @@ export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show StreamlineSeat;
 export 'src/parts/color_picker.dart';
 export 'src/parts/confirm.dart';
+export 'src/parts/contents.dart';
 export 'src/parts/date_fields.dart';
 export 'src/parts/dates.dart' hide CalendarFace;
 export 'src/parts/display.dart';

@@ -49,6 +49,7 @@ export 'terminal/components/arriving_text.dart';
 export 'terminal/components/board.dart';
 export 'terminal/components/button.dart';
 export 'terminal/components/charts.dart';
+export 'terminal/components/contents.dart';
 export 'terminal/components/data_views.dart';
 export 'terminal/components/stat_message.dart';
 export 'terminal/components/chips.dart';

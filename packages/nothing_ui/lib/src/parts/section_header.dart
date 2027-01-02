@@ -42,22 +42,25 @@ class NothingSectionHeader extends StatelessWidget {
     ], const {});
     final type = part.type;
     final end = trailing;
-    return Padding(
-      padding: part.padding(
-        EdgeInsets.fromLTRB(8, 9, 8, part.isCompact ? 9 : 16),
-      ),
-      child: RawBesideOrUnder(
-        spacing: 12,
-        underSpacing: 2,
-        end: end == null
-            ? null
-            : DefaultTextStyle(style: type.secondary, child: end),
-        child: Semantics(
-          container: true,
-          header: true,
-          child: DefaultTextStyle(
-            style: nothingSectionWords(part),
-            child: title,
+    return nothingHeading(
+      title,
+      Padding(
+        padding: part.padding(
+          EdgeInsets.fromLTRB(8, 9, 8, part.isCompact ? 9 : 16),
+        ),
+        child: RawBesideOrUnder(
+          spacing: 12,
+          underSpacing: 2,
+          end: end == null
+              ? null
+              : DefaultTextStyle(style: type.secondary, child: end),
+          child: Semantics(
+            container: true,
+            header: true,
+            child: DefaultTextStyle(
+              style: nothingSectionWords(part),
+              child: title,
+            ),
           ),
         ),
       ),
@@ -78,3 +81,14 @@ TextStyle nothingSectionWords(NothingPart part) => part.text(
   part.type.label.copyWith(height: part.type.secondary.height),
   part.ink(part.colors.inkMuted),
 );
+
+/// For the contents of a page: [header] with the text of its [title].
+Widget nothingHeading(Widget title, Widget header) {
+  final name = switch (title) {
+    final Text words => words.data ?? words.textSpan?.toPlainText(),
+    _ => null,
+  };
+  return name == null
+      ? header
+      : RawContentsHeading(label: name, includeSemantics: false, child: header);
+}

@@ -393,6 +393,24 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     semanticLabel: 'Pages',
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'RetroDesktopContents': (hit) => SizedBox(
+    height: 480,
+    child: RetroDesktopContents(
+      onChanged: hit == null ? null : (_) => hit(),
+      child: const SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RetroDesktopSectionHeader(Text('Before you cook')),
+            // So far that the next one is not in a picture of the screen.
+            SizedBox(height: 1200),
+            RetroDesktopSectionHeader(Text('Dough')),
+            SizedBox(height: 600),
+          ],
+        ),
+      ),
+    ),
+  ),
   'RetroDesktopBreadcrumbItem': (hit) => RetroDesktopBreadcrumb(
     items: [
       RetroDesktopBreadcrumbItem('Home', onPressed: hit),

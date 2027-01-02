@@ -7,7 +7,10 @@ import '../kit.dart';
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Navigation',
-  sections: const [_Bars()],
+  sections: const [
+    _Bars(),
+    KitSection(title: 'On this page', children: [_Contents()]),
+  ],
 );
 
 const _places = [
@@ -75,5 +78,50 @@ class _BarsState extends State<_Bars> {
         ],
       ),
     ],
+  );
+}
+
+const _guide = [
+  (
+    'What to bring',
+    'A soft pencil, a hard one and paper that takes a rubber well.',
+  ),
+  (
+    'Begin with boxes',
+    'Everything you see fits in a box. Draw those first, and lightly.',
+  ),
+  (
+    'Look longer than you draw',
+    'Two looks for each line. The hand follows, if you let it.',
+  ),
+  (
+    'Shade at the end',
+    'One side is darker, and it is the same side everywhere.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: SketchContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              SketchSectionHeader(Text(title)),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
   );
 }

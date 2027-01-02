@@ -21,6 +21,14 @@ A list that scrolls to a row by its index: `rows.show(560)`. The rows may have a
 
 ## Its pieces
 
+`RawContentsEntry(label, …)`: A heading in the contents of a page.
+
+- `String label`: What the contents call it.
+- `String? id`: Names it for `RawContentsController.show`, such as the end of a link.
+- `int level = 1`: How deep it is: 1 for a section of the page, 2 for a part of a section.
+
+Has to be true: `level >= 1`.
+
 `RawListController(…)`: Goes to a row of a `RawSliverList` by its index, and knows which rows are in sight.
 
 - `int initialIndex = 0`: The row that the list opens with.

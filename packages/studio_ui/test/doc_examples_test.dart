@@ -861,6 +861,33 @@ final Map<String, DocExample> _examples = {
     steps: [Text('Record'), Text('Edit'), Text('Publish')],
     currentStep: 1,
   ),
+  'StudioContents': (context) => const StudioContents(
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StudioSectionHeader(Text('Install')),
+          Text('Add the package.'),
+          StudioSectionHeader(Text('Configure')),
+          Text('Choose a theme.'),
+        ],
+      ),
+    ),
+  ),
+  'StudioContents, an article built as it is read': (context) => StudioContents(
+    child: CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          headings: const {
+            0: RawContentsEntry('Install'),
+            40: RawContentsEntry('Configure'),
+          },
+          itemCount: 90,
+          itemBuilder: (context, index) => Text('Paragraph $index'),
+        ),
+      ],
+    ),
+  ),
   'StudioPageDots': (context) {
     const page = 0;
     void goTo(int index) {}

@@ -62,6 +62,7 @@ void _size(WidgetTester tester, double width) {
 const _onCore = {
   'RetroDesktopMeter',
   'RetroDesktopBoard',
+  'RetroDesktopContents',
   'RetroDesktopSoundBars',
   'RetroDesktopCombobox',
   'RetroDesktopRangeSlider',

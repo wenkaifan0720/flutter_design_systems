@@ -91,7 +91,7 @@ void main() {
     'forms': (FormsSheet(), 51),
     'pickers': (PickersSheet(), 81),
     'lists': (ListsSheet(), 32),
-    'navigation': (NavigationSheet(), 29),
+    'navigation': (NavigationSheet(), 30),
     'feedback': (FeedbackSheet(), 5),
   };
   for (final MapEntry(key: name, value: (sheet, count)) in sheets.entries) {

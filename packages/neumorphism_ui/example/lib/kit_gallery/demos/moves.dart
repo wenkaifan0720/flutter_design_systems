@@ -14,9 +14,11 @@ Widget kitMovesDemo(Brightness brightness) => kitScreen(
     kitSection('Steps', children: [kitSpecimenStepProgress()]),
     kitSection('Pages of a list', children: [kitSpecimenPagination()]),
     kitSection('Where this is', children: [kitSpecimenBreadcrumbs()]),
+    kitSection('On this page', children: [const KitSpecimenContents()]),
     kitSection('A strip of cards', children: [kitSpecimenCarousel()]),
   ],
 );
+
 Widget kitSpecimenViewTabs() {
   var selected = 0;
   return StatefulBuilder(
@@ -82,3 +84,48 @@ Widget kitSpecimenCarousel() => NeumorphicCarouselView(
 /// slabs of other materials laid on the wall (muddy in dark mode).
 Widget kitSlide(String title, String line) =>
     NeumorphicCard(title: Text(title), children: [Text(line)]);
+
+const _guide = [
+  (
+    'Before you begin',
+    'Switch the room off at the fuse box and wait until the lamps are cold.',
+  ),
+  (
+    'Take the old switch out',
+    'Two screws hold it. Note which wire sits where, or take a picture of it.',
+  ),
+  (
+    'Put the new one in',
+    'The brown wire goes to the clamp with the arrow. Press the frame on until it clicks.',
+  ),
+  (
+    'Find it in the app',
+    'Hold its key for five seconds. It blinks twice and is in the list.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class KitSpecimenContents extends StatelessWidget {
+  const KitSpecimenContents({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: NeumorphicContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              NeumorphicSectionHeader(title: Text(title)),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}

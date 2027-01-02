@@ -729,29 +729,33 @@ class StreamlineSectionHeader extends StatelessWidget {
       title,
       Localizations.maybeLocaleOf(context),
     );
-    return Semantics(
-      header: true,
-      child: Padding(
-        // On the edge of the panel under it, as a field's label is.
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                shown,
-                semanticsLabel: shown == title ? null : title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.overline.copyWith(
-                  color: theme.colors.inkSoft,
+    return RawContentsHeading(
+      label: title,
+      includeSemantics: false,
+      child: Semantics(
+        header: true,
+        child: Padding(
+          // On the edge of the panel under it, as a field's label is.
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  shown,
+                  semanticsLabel: shown == title ? null : title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.overline.copyWith(
+                    color: theme.colors.inkSoft,
+                  ),
                 ),
               ),
-            ),
-            if (trailing case final t?) ...[
-              const Gap(12),
-              AppContent.orWords(t),
+              if (trailing case final t?) ...[
+                const Gap(12),
+                AppContent.orWords(t),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

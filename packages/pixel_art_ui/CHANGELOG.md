@@ -2,6 +2,8 @@
 
 ### Added
 
+- `PixelContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 - `PixelDatePicker`, `PixelDateRangePicker` and `PixelCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.

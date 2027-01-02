@@ -93,6 +93,11 @@ class _NavigationSheetState extends State<NavigationSheet> {
           ),
         ],
       ),
+      const SheetGroup(
+        title: 'On this page',
+        width: 720,
+        children: [_Contents()],
+      ),
       SheetGroup(
         title: 'Rail and sidebar',
         width: 380,
@@ -208,5 +213,47 @@ class _NavigationSheetState extends State<NavigationSheet> {
         ],
       ),
     ],
+  );
+}
+
+const _guide = [
+  (
+    'Set up the instrument',
+    'On a table that does not shake, away from the window.',
+  ),
+  (
+    'Load the sample',
+    'Hold it at its edges. A finger on its face shows as colour.',
+  ),
+  (
+    'Turn the plate',
+    'Slowly, until the bands stand still. Count them from the free end.',
+  ),
+  ('Write it down', 'The order, the load and the day. One line for each step.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: PolariscopeContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              PolariscopeSectionHeader(title),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
   );
 }

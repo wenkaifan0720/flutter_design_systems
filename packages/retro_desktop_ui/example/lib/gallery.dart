@@ -146,6 +146,7 @@ final List<ExamplePage> examplePages = [
       ('Folder tabs', () => [kitSpecimenFolderTabs()]),
       ('Breadcrumbs', () => [kitSpecimenBreadcrumbs()]),
       ('Pagination', () => [kitSpecimenPagination()]),
+      ('On this page', () => [const KitSpecimenContents()]),
       (
         'Pages and steps',
         () => [kitSpecimenPageDots(), kitSpecimenStepProgress()],
