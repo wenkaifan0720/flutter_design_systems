@@ -49,8 +49,15 @@ jobs:
             ${{ runner.temp }}/mac_app/*.ips
           retention-days: 7
 
-  # Proof only: the same app with ui_core as it was before, which a menu ended. It has to fail.
+  # Proof only: the same with ui_core as it was. 98e027b6bf asked a menu what it doesn't know, and 3.27.0 has nothing of this part: what its
+  # app answers is what the system and Flutter say by themselves.
   before:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { which: asked, ref: 98e027b6bf87705e7afbb723bb6d6ea61c4243e3 }
+          - { which: '3.27.0', ref: 0bd05c0856692bc260f84538d4171a60a017acb4 }
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -60,20 +67,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: 98e027b6bf87705e7afbb723bb6d6ea61c4243e3
+          ref: ${{ matrix.ref }}
           path: before
       - name: Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: The app, which has to fail
-        run: |
-          if tool/mac_app/run.sh "$RUNNER_TEMP/mac_app" before/packages/ui_core; then echo "it didn't fail"; exit 1; fi
-          grep -c "FAULT: it crashed" "$RUNNER_TEMP/mac_app/log.txt"
+        run: if tool/mac_app/run.sh "$RUNNER_TEMP/mac_app" before/packages/ui_core; then echo "it didn't fail"; exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: mac_app_before
+          name: mac_app_before_${{ matrix.which }}
           path: |
             ${{ runner.temp }}/mac_app/*.txt
             ${{ runner.temp }}/mac_app/*.ips
