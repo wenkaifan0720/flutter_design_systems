@@ -141,8 +141,15 @@ Widget _day(
     math.max(NeumorphicChromeMetrics.lineOf(context), line + 6 + 6 + 6),
     isDay || days != null ? 0.0 : NeumorphicPeriodHeight.of(context),
   );
-  // A day is as good as square, with the look's round corners. A longer one is round at both ends, as a range is.
-  final cap = isDay ? t.shapes.cap : height / 2 - _wellInset;
+  // A day is as good as square, with the look's round corners. A longer one is round at both ends, as a range is, unless
+  // the theme's round ends have a small radius.
+  final half = height / 2 - _wellInset;
+  final most = t.shapes.corners.fullMaxRadius ?? 24;
+  final cap = isDay
+      ? t.shapes.cap
+      : most < 24
+      ? math.min(most, half)
+      : half;
   final cell = t.shapes.corner(cap);
   return SizedBox(
     height: height,

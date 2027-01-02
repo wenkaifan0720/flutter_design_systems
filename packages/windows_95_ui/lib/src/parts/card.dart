@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../grid/grid.dart';
 import '../theme/style.dart';
@@ -61,7 +62,7 @@ class Win95Card extends StatelessWidget {
         look.pixelPadding(grid, Directionality.of(context)) ??
         (left: side, top: side, right: side, bottom: side);
     final end = trailing;
-    return Semantics(
+    final frame = Semantics(
       container: true,
       child: Win95Frame(
         title: end == null
@@ -100,9 +101,21 @@ class Win95Card extends StatelessWidget {
             grid.size(room.right),
             grid.size(room.bottom),
           ),
-          child: child,
+          child: end == null ? child : Win95Theme(data: theme, child: child),
         ),
       ),
+    );
+    if (end == null) return frame;
+    // The title bar ends in a colour on which [trailing] can be read.
+    final colors = theme.colors;
+    var last = colors.titleEnd;
+    for (var share = .95; share > 0; share -= .05) {
+      if (RawPalette.contrastRatio(colors.onTitle, last) >= 4.6) break;
+      last = Color.lerp(colors.title, colors.titleEnd, share)!;
+    }
+    return Win95Theme(
+      data: theme.copyWith(colors: colors.copyWith(titleEnd: last)),
+      child: frame,
     );
   }
 
