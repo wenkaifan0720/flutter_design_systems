@@ -63,7 +63,11 @@ export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart'
-    show NothingDateField, NothingTimeField, NothingTimeOfDay, NothingTimeRangePicker;
+    show
+        NothingDateField,
+        NothingTimeField,
+        NothingTimeOfDay,
+        NothingTimeRangePicker;
 export 'src/parts/date_picker.dart';
 export 'src/parts/day_panel.dart' show showNothingDatePicker;
 export 'src/parts/description_list.dart';

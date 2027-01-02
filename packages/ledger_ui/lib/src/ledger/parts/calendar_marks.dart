@@ -163,7 +163,7 @@ class _BandPaint extends CustomPainter {
 }
 
 /// A week, a month, a quarter or a year of a calendar. A chosen one is filled
-/// with ink, and the one of today has a line round it.
+/// with the text's colour, and the one of today has a line round it.
 class LedgerPeriodMark extends StatelessWidget {
   /// The mark of [day].
   const LedgerPeriodMark({

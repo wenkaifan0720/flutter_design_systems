@@ -780,7 +780,7 @@ class FrostedDatePicker extends StatefulWidget {
   /// the state `selected`, and for the size of the arrows.
   ///
   /// Doesn't use `iconColor` and `padding`. Also uses `overlayColor`. Weeks,
-  /// months, quarters and years keep their own look, and so do days beside the
+  /// months, quarters and years don't change with it, nor do days beside the
   /// numbers of their weeks.
   final FrostedStyle? style;
 
