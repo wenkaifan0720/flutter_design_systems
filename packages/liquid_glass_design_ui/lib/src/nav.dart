@@ -28,17 +28,18 @@ import 'package:flutter/services.dart'
         KeyEvent,
         KeyUpEvent,
         LogicalKeyboardKey;
+import 'package:flutter/rendering.dart' show RenderSliverMultiBoxAdaptor;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
-        RawHaptics,
-        RawMotion,
         RawFocusShown,
+        RawHaptics,
         RawKeepClearEdge,
         RawListSelection,
         RawListSelectionItem,
         RawLoop,
+        RawMotion,
         RawPageItem,
         RawPageWindow,
         RawPressAction,
@@ -49,11 +50,13 @@ import 'package:ui_core/ui_core.dart'
         RawSwipeActionsController,
         RawTapTargets,
         RawToasterKeepClear,
+        RawValueHandle,
+        RawValueSemantics,
         RawWidgetsLocalizations,
-        rawFocusInView,
-        RawValueHandle;
+        rawFocusInView;
 
-import 'app.dart' show GlassPageRoute, iosPull;
+import 'app.dart' show GlassPageRoute, MacReturn, iosPull, markRefreshed;
+import 'badge_said.dart';
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -79,6 +82,7 @@ import 'lists.dart'
 import 'on_glass.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart' show wideMenus;
+import 'press_reach.dart' show RowTap;
 import 'ring.dart';
 import 'row_exit.dart';
 import 'row_picture.dart';
@@ -316,7 +320,7 @@ class GlassSwipeAction {
 ///
 /// As the row leaves its rest it turns into a grey card with round corners, and each action pops in as the card uncovers it; let go once
 /// the action at the edge shows and the row stays open, its actions 10 points apart. Pulled on past them, the action at the edge stretches
-/// after the card and the others fade to half; pulled on past three quarters of the row, letting go runs it ([fullSwipe]). A tap on the
+/// after the card and the others fade to half; pulled on past a little more than half of the row, letting go runs it ([fullSwipe]). A tap on the
 /// open row closes it, as do scrolling and opening another row of the list; so does a tap on another row of the list, which does nothing
 /// else. In a `RawListSelectionItem` of ui_core whose list is edited there is no swipe.
 ///
@@ -354,7 +358,8 @@ class GlassSwipeRow extends StatefulWidget {
   /// The actions a swipe toward the start shows, the first at the edge.
   final List<GlassSwipeAction> endActions;
 
-  /// Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.
+  /// Whether a swipe across most of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`: from .54 of its width on, or from a little
+  /// past the actions where several take more than that. With a Mac's sizes ([GlassDevice]) from three quarters on.
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
@@ -684,6 +689,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     });
   }
 
+  // From which share of its width on a pulled row runs its first action: Apple's .54, let go at rest. Ours are 40 points past where its actions
+  // stand, up to three quarters, where there are many, and three quarters with a Mac's sizes, where it isn't measured.
+  double _full(_ActionsFit fit, {required bool mac}) {
+    final width = _row?.width ?? 0;
+    if (mac || width == 0) return .75;
+    return math.max(.54, math.min((fit.from(0) + _gap + 40) / width, .75));
+  }
+
   @override
   Widget build(BuildContext context) {
     final fit = _fit = _ActionsFit(context, _of(_side), _row),
@@ -725,7 +738,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         ],
         actionExtent: extent,
         fullSwipe: widget.fullSwipe,
-        fullSwipeFraction: .75,
+        fullSwipeFraction: _full(fit, mac: macSizesAt(context)),
         // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
         openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
         motion: _leaving ? _leave : _slide,
@@ -1529,7 +1542,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
         child: dots,
       );
     }
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: widget.semanticLabel,
       value: n == 0 ? null : words.positionLabel(widget.index + 1, n),
@@ -1707,6 +1720,18 @@ const _barFoot = 10.0,
     _refreshAt = .2,
     _refreshHold = 60.0,
     _fullSpoke = .576;
+// A Mac's, pulled by two fingers (SwiftUI's ScrollView, macOS 27.3): the spinner is 24 across, 32.5 under where the page begins, and its spokes darken
+// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down, and the shading comes over the spokes as
+// they turn: unlike an iPhone's the seven ahead of the darkest are lighter by turns, down to 25 %. Done, the list goes up in .28 s, slowly at both
+// ends, and the spinner becomes smaller and lighter by as much as it has gone.
+const _gapToSpinnerMac = 32.5,
+    _spinAcrossMac = 24.0,
+    _refreshAtMac = 105.0,
+    _refreshHoldMac = 65.0,
+    _fullSpokeMac = .55,
+    _trailMac = [.55, .51, .46, .42, .38, .33, .29, .25];
+const _upMac = Duration(milliseconds: 280);
+const _turnHalfMac = SpringDescription(mass: 1, stiffness: 11, damping: 7.6);
 const _spokeFrom = [.018, .061, .097, .116, .128, .135, .141, .146];
 
 // Let go, the list comes back to its hold quickest at first, settled in .5 s: a spring of no overshoot at ω0 17.
@@ -1744,8 +1769,10 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 /// )
 /// ```
 ///
-/// A screen reader gets a "Refresh" action on the list and hears when a refresh starts and ends. [GlassRefreshControlState.refresh] starts
-/// one from anywhere else.
+/// With a Mac's sizes two fingers on a trackpad pull it, as on a Mac. A mouse can't, nor can a trackpad in a browser, so give the page a button or a menu
+/// row with Command-R too: both call [GlassRefreshControlState.refresh], which starts one from anywhere.
+///
+/// A screen reader gets a "Refresh" action on the list and hears when a refresh starts and ends.
 class GlassRefreshControl extends StatefulWidget {
   /// Pull to refresh for [child].
   const GlassRefreshControl({
@@ -1764,7 +1791,7 @@ class GlassRefreshControl extends StatefulWidget {
   final Widget child;
 
   /// How far under the top of [child] the gap above the list opens. When null, where the bar's buttons end that a [GlassBarRoom] lays over
-  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top.
+  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top. For a reversed list, measured from the bottom.
   final double? edgeOffset;
 
   /// Light or dark, for the spinner; the platform's when null.
@@ -1827,7 +1854,9 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   // Where the list is; an app may show something else in its place while it refreshes, or another list.
   BuildContext? _list;
   _Holding? _held;
-  bool _refreshing = false, _drag = false;
+  bool _refreshing = false, _leaving = false, _drag = false;
+  // A refresh can finish while the same fingers are still pulling.
+  bool _triggered = false;
 
   /// Whether a refresh is under way.
   bool get refreshing => _refreshing;
@@ -1837,14 +1866,40 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   ScrollPosition? get _position =>
       _hasList ? Scrollable.maybeOf(_list!)?.position : null;
 
+  // The list two fingers pull further than others with a Mac's sizes, by its [Scrollable].
+  BuildContext? _marked;
+  void _mark(BuildContext? scrollable) {
+    if (identical(scrollable, _marked)) return;
+    if (_marked case final old?) markRefreshed(old, false);
+    if (scrollable != null) markRefreshed(scrollable, true);
+    _marked = scrollable;
+  }
+
+  bool _mac = false;
+  double get _holdAt => _mac ? _refreshHoldMac : _refreshHold;
+
+  // The hold is always past the start of the list. In a reversed list the gap opens upwards from the bottom.
+  bool _up = false;
+  double _along(double dy) => _up ? -dy : dy;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _mac = macSizesAt(context);
+  }
+
   // Takes the list at [list] as the one to pull. After another one it starts anew, as the finger that pulled the last has no hold of it, and
   // comes down too while that refreshes.
-  void _find(BuildContext list) {
+  void _find(BuildContext list, AxisDirection direction) {
+    final up = direction == AxisDirection.up;
+    if (_up != up) setState(() => _up = up);
     if (identical(list, _list)) return;
     final first = _list == null;
     _list = list;
+    _mark(Scrollable.maybeOf(list)?.context);
     if (first) return;
     _drag = false;
+    _triggered = false;
     _letGo = true;
     _travel = _letGoTravel = _letGoPull = 0;
     _opened.value = 0;
@@ -1858,6 +1913,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   @override
   void dispose() {
+    _mark(null);
     _spin.dispose();
     _turn.dispose();
     _shade.dispose();
@@ -1869,7 +1925,10 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   /// Starts a refresh, as a pull does; the list comes down to show the spinner. Completes when [GlassRefreshControl.onRefresh] does.
   Future<void> refresh() async {
     if (_refreshing || !mounted) return;
-    setState(() => _refreshing = true);
+    setState(() {
+      _refreshing = true;
+      _leaving = false;
+    });
     final calm = Moves.of(context) == Moves.none,
         words = RawWidgetsLocalizations.of(context),
         view = View.of(context),
@@ -1880,42 +1939,87 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     );
     _turn.value = 0;
     if (!calm) {
-      unawaited(_turn.animateWith(SpringSimulation(_turnHalf, 0, math.pi, 0)));
+      final spring = _mac ? _turnHalfMac : _turnHalf;
+      unawaited(_turn.animateWith(SpringSimulation(spring, 0, math.pi, 0)));
     }
     _shade.value = 0;
-    unawaited(calm ? _shade.forward(from: 1) : _shade.forward());
+    unawaited(switch ((calm, _mac)) {
+      (true, _) => _shade.forward(from: 1),
+      (_, true) => _shade.animateWith(SpringSimulation(_turnHalfMac, 0, 1, 0)),
+      _ => _shade.forward(),
+    });
     _spin.restart();
     if (_position case final position?
-        when position.pixels >= position.minScrollExtent - _refreshHold &&
-            !_drag) {
+        when position.pixels >= position.minScrollExtent - _holdAt && !_drag) {
       _hold(position);
     }
     try {
       await widget.onRefresh();
     } finally {
       if (mounted) {
-        // Done, the spinner goes at once (55.45) and the list back up.
-        _spin.stop();
-        _shade.value = 0;
+        // Done, the spinner goes at once (55.45) and the list back up; a Mac's goes with the list.
+        final held = _held?.on ?? false, position = _position;
         _travel = _letGoTravel = 0;
-        _opened.value = 0;
-        setState(() => _refreshing = false);
+        setState(() {
+          _refreshing = false;
+          _leaving =
+              _mac &&
+              held &&
+              position != null &&
+              position.pixels != position.minScrollExtent &&
+              Moves.of(context) != Moves.none;
+        });
+        if (!_leaving) {
+          // A refresh can finish before the list has moved at all.
+          if (_mac && held) _turn.stop();
+          _noSpinner();
+        }
         unawaited(
           SemanticsService.sendAnnouncement(view, words.refreshedMessage, way),
         );
-        final position = _position;
-        if (position is ScrollActivityDelegate && (_held?.on ?? false)) {
-          (position as ScrollActivityDelegate).goBallistic(0);
+        if (position is ScrollActivityDelegate && held) {
+          _leaving
+              ? _leave(position!)
+              : (position as ScrollActivityDelegate).goBallistic(0);
         }
       }
     }
+  }
+
+  // A Mac's list goes up and takes the spinner along.
+  void _leave(ScrollPosition position) {
+    late final _Holding up;
+    up = _Holding(
+      position as ScrollActivityDelegate,
+      vsync: this,
+      from: position.pixels,
+      to: position.minScrollExtent,
+      by: (move, to) =>
+          move.animateTo(to, duration: _upMac, curve: Curves.easeInOut),
+      // Also where a finger takes the list on its way.
+      arrived: () {
+        if (mounted && _leaving) {
+          setState(() => _leaving = false);
+          _noSpinner();
+        }
+        // A change of physics takes the motion to a new position.
+        if (up.on) up.delegate.goBallistic(0);
+      },
+    );
+    position.beginActivity(up);
+  }
+
+  void _noSpinner() {
+    _spin.stop();
+    _shade.value = 0;
+    _opened.value = 0;
   }
 
   // The list's own position comes down to the hold on a spring and stays there, whatever the list's physics would do.
   void _hold(ScrollPosition position) {
     if (position is! ScrollActivityDelegate || (_held?.on ?? false)) return;
     final delegate = position as ScrollActivityDelegate,
-        to = position.minScrollExtent - _refreshHold;
+        to = position.minScrollExtent - _holdAt;
     final from = Moves.of(context) == Moves.none ? to : position.pixels;
     void still() => position.beginActivity(
       _held = _Holding(delegate, vsync: this, from: to, to: to),
@@ -1927,6 +2031,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         vsync: this,
         from: from,
         to: to,
+        by: _mac ? (move, to) => move.animateWith(MacReturn(from, to)) : null,
         arrived: () => (_held?.on ?? false) ? still() : null,
       ),
     );
@@ -1935,7 +2040,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   // Finds the list once it is laid out, so that a refresh started from elsewhere can bring it down.
   bool _measured(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
-      _find(n.context);
+      _find(n.context, n.metrics.axisDirection);
     }
     return false;
   }
@@ -1943,7 +2048,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   void _touched(PointerDownEvent e) {
     if (_pointer != null || !mounted) return;
     _pointer = e.pointer;
-    _anchor = e.position.dy;
+    _anchor = _along(e.position.dy);
     _travel = 0;
   }
 
@@ -1954,14 +2059,20 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     if (e.pointer != _pointer || position == null || !position.hasPixels) {
       return;
     }
-    // Until the list is at its top the finger only scrolls it; from there on, its way down counts.
+    // Only the finger's way past the start of the list counts.
+    final at = _along(e.position.dy);
     _anchor = position.pixels > position.minScrollExtent + .5
-        ? e.position.dy
-        : math.min(_anchor, e.position.dy);
-    _travel = math.max(0, e.position.dy - _anchor);
-    if (_letGo) return;
+        ? at
+        : math.min(_anchor, at);
+    _travel = math.max(0, at - _anchor);
+    if (_letGo || _mac) return;
     _opened.value = _share(_travel);
-    if (!_refreshing && _drag && _opened.value >= _refreshAt) {
+    _tryRefresh();
+  }
+
+  void _tryRefresh() {
+    if (_drag && !_triggered && !_refreshing && _opened.value >= _refreshAt) {
+      _triggered = true;
       unawaited(refresh());
     }
   }
@@ -1972,18 +2083,21 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   bool _scrolled(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    if (n.context case final list?) _find(list);
+    if (n.context case final list?) _find(list, n.metrics.axisDirection);
     final position = n.context == null ? null : _position;
     final pull = math.max(0.0, n.metrics.minScrollExtent - n.metrics.pixels);
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _drag = true;
+      _triggered = false;
       _letGo = false;
     } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
       _drag = true;
       _letGo = false;
-      // Dragged with no finger down (a trackpad): its way past the top as the list has it.
+      // Dragged with no finger down (a trackpad): its way past the start as the list has it.
       if (_pointer == null) {
-        _travel = pull > 0 ? math.max(0, _travel + n.dragDetails!.delta.dy) : 0;
+        _travel = pull > 0
+            ? math.max(0, _travel + _along(n.dragDetails!.delta.dy))
+            : 0;
       }
     } else if (n is ScrollEndNotification && _drag) {
       _drag = false;
@@ -1992,18 +2106,17 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
       _letGoPull = pull;
     }
     _pull.value = pull;
-    _opened.value = _share(
-      !_letGo
-          ? _travel
-          : (_letGoPull > 0
-                ? _letGoTravel * math.min(pull / _letGoPull, 1)
-                : 0),
-    );
-    if (n is ScrollUpdateNotification &&
-        n.dragDetails != null &&
-        !_refreshing &&
-        _opened.value >= _refreshAt) {
-      unawaited(refresh());
+    _opened.value = _mac
+        ? _refreshAt * pull / _refreshAtMac
+        : _share(
+            !_letGo
+                ? _travel
+                : (_letGoPull > 0
+                      ? _letGoTravel * math.min(pull / _letGoPull, 1)
+                      : 0),
+          );
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      _tryRefresh();
     } else if (_refreshing &&
         position != null &&
         !(_held?.on ?? false) &&
@@ -2023,9 +2136,11 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     final bar = RawScrollPadding.maybeOf(context),
         edge =
             widget.edgeOffset ??
-            (bar == null
+            (_up
+                ? bar?.scrolled.bottom ?? MediaQuery.paddingOf(context).bottom
+                : bar == null
                 ? MediaQuery.paddingOf(context).top
-                : bar.scrolled.top - _barFoot),
+                : bar.scrolled.top - (_mac ? 0 : _barFoot)),
         words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,
@@ -2049,10 +2164,11 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
               children: [
                 widget.child,
                 Positioned(
-                  top: edge,
+                  top: _up ? null : edge,
+                  bottom: _up ? edge : null,
                   left: 0,
                   right: 0,
-                  height: _gapToSpinner + _spinAcross / 2 + _refreshHold,
+                  height: _gapToSpinner + _spinAcross / 2 + _holdAt,
                   child: IgnorePointer(
                     child: TonesChange(
                       brightness: widget.brightness,
@@ -2065,6 +2181,9 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             shade: _shade,
                             step: _spin,
                             refreshing: _refreshing,
+                            leaving: _leaving,
+                            mac: _mac,
+                            up: _up,
                             there: () => _hasList,
                             ink: Color.lerp(
                               const Color(0xFF000000),
@@ -2086,7 +2205,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   }
 }
 
-// Holds a list's position where a refresh shows: one comes there on a spring and calls [arrived], one stays. A finger, or the list's own
+// Holds a list's position where a refresh shows: one comes there on a spring, or by [by], and calls [arrived], one stays. A finger, or the list's own
 // physics once the refresh is done, take over.
 class _Holding extends ScrollActivity {
   _Holding(
@@ -2094,13 +2213,14 @@ class _Holding extends ScrollActivity {
     required TickerProvider vsync,
     required double from,
     required double to,
+    TickerFuture Function(AnimationController move, double to)? by,
     VoidCallback? arrived,
   }) : _moving = from != to {
     _move = AnimationController.unbounded(vsync: vsync, value: from)
       ..addListener(() => delegate.setPixels(_move.value));
     if (_moving) {
-      _move
-          .animateWith(SpringSimulation(_toHold, from, to, 0))
+      (by?.call(_move, to) ??
+              _move.animateWith(SpringSimulation(_toHold, from, to, 0)))
           .whenCompleteOrCancel(() => arrived?.call());
     }
   }
@@ -2140,20 +2260,24 @@ class _RefreshPainter extends CustomPainter {
     required this.shade,
     required this.step,
     required this.refreshing,
+    required this.leaving,
+    required this.mac,
+    required this.up,
     required this.there,
     required this.ink,
   }) : super(repaint: Listenable.merge([pull, opened, turn, shade, step]));
 
   final ValueListenable<double> pull, opened, turn, shade;
   final RawLoop step;
-  final bool refreshing;
+  final bool refreshing, leaving, mac, up;
 
   /// Whether there is a list: with none there is no gap over it.
   final bool Function() there;
   final Color ink;
 
   // How dark a spoke is once the list is [opened] by so much of its height.
-  static double _revealed(int spoke, double opened) {
+  double _revealed(int spoke, double opened) {
+    if (mac) return _fullSpokeMac * math.min(opened / _refreshAt, 1);
     final from = _spokeFrom[spoke],
         t = ((opened - from) / (_refreshAt - from)).clamp(0.0, 1.0);
     return _fullSpoke * t * t * (3 - 2 * t);
@@ -2164,28 +2288,39 @@ class _RefreshPainter extends CustomPainter {
     final gap = pull.value;
     if (gap <= 0 || !there()) return;
     // In the gap only.
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, gap));
-    // It stays put as the gap opens; while it refreshes it goes up with a list scrolled up past the hold.
+    canvas.clipRect(
+      Rect.fromLTWH(0, up ? size.height - gap : 0, size.width, gap),
+    );
+    // It stays put as the gap opens and goes with the list as it closes past the hold.
+    final fromEdge =
+        (mac ? _gapToSpinnerMac : _gapToSpinner) +
+        (refreshing
+            ? math.min(0.0, gap - (mac ? _refreshHoldMac : _refreshHold))
+            : 0);
     final centre = Offset(
       size.width / 2,
-      _gapToSpinner + (refreshing ? math.min(0.0, gap - _refreshHold) : 0),
+      up ? size.height - fromEdge : fromEdge,
     );
+    final left = leaving ? math.min(gap / _refreshHoldMac, 1.0) : 1.0,
+        scale = left * (mac ? _spinAcrossMac / _spinAcross : 1.0),
+        full = mac ? _fullSpokeMac : _fullSpoke;
     final paint = Paint()
-      ..strokeWidth = _spokeWide
+      ..strokeWidth = _spokeWide * scale
       ..strokeCap = StrokeCap.round;
     final head = step.step,
-        mix = Curves.easeInOut.transform(shade.value.clamp(0.0, 1.0));
+        mix = mac ? shade.value : Curves.easeInOut.transform(shade.value);
     for (var i = 0; i < 8; i++) {
-      final shown = refreshing || shade.value > 0
-          ? _fullSpoke + (_trail[(head - i) % 8] - _fullSpoke) * mix
-          : _revealed(i, opened.value);
+      final trail = mac ? _trailMac[(i - head) % 8] : _trail[(head - i) % 8],
+          shown = refreshing || shade.value > 0
+              ? (full + (trail - full) * mix) * left
+              : _revealed(i, opened.value);
       if (shown <= 0) continue;
       final angle = turn.value + i * math.pi / 4,
           way = Offset(math.sin(angle), -math.cos(angle));
       paint.color = ink.withValues(alpha: shown);
       canvas.drawLine(
-        centre + way * (_spokeIn + _spokeWide / 2),
-        centre + way * (_spinAcross / 2 - _spokeWide / 2),
+        centre + way * (_spokeIn + _spokeWide / 2) * scale,
+        centre + way * (_spinAcross / 2 - _spokeWide / 2) * scale,
         paint,
       );
     }
@@ -2193,7 +2328,11 @@ class _RefreshPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RefreshPainter old) =>
-      old.refreshing != refreshing || old.ink != ink;
+      old.refreshing != refreshing ||
+      old.leaving != leaving ||
+      old.mac != mac ||
+      old.up != up ||
+      old.ink != ink;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the iPad's columns
@@ -3587,11 +3726,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
           mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
           actions: {ActivateIntent: RawPressAction<ActivateIntent>(_choose)},
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: fades ? (_) => _hold(true) : null,
-            onTapUp: fades ? (_) => _hold(false) : null,
-            onTapCancel: fades ? () => _hold(false) : null,
+          child: RowTap(
+            onHeld: fades ? _hold : null,
             onTap: !on
                 ? null
                 : () {
@@ -3636,99 +3772,104 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                         heightFactor: 1,
                         child: _Fading(
                           faint: faint,
-                          child: Row(
-                            crossAxisAlignment: wraps
-                                ? CrossAxisAlignment.start
-                                : CrossAxisAlignment.center,
-                            children: [
-                              // The symbol has its middle on the first line's, whichever of the two is taller.
-                              SizedBox(
-                                width: _sideAt(grown, 24, 43.5, 59.5) * icon,
-                                height: line,
-                                child: OverflowBox(
-                                  minWidth: 0,
-                                  minHeight: 0,
-                                  maxHeight: double.infinity,
-                                  child: IconTheme.merge(
-                                    data: IconThemeData(
-                                      size:
-                                          _sideAt(grown, 24, 36.5, 40.3) * icon,
-                                      color: iconColor,
-                                    ),
-                                    child: ExcludeSemantics(
-                                      child: RowPicture(child: item.icon),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: _sideAt(
-                                  grown,
-                                  rows.gap,
-                                  rows.gap,
-                                  rows.gap + 8,
-                                ),
-                              ),
-                              Expanded(
-                                child: DefaultTextStyle.merge(
-                                  // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
-                                  // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
-                                  style: TextStyle(
-                                    fontSize: size,
-                                    fontWeight: rows.weigh(
-                                      context,
-                                      chosen ? rows.chosen : rows.weight,
-                                    ),
-                                    height: rows.line,
-                                    leadingDistribution:
-                                        TextLeadingDistribution.even,
-                                    color: color,
-                                    decoration: TextDecoration.none,
-                                  ),
-                                  // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
-                                  maxLines: wraps ? null : 1,
-                                  overflow: wraps
-                                      ? TextOverflow.clip
-                                      : TextOverflow.ellipsis,
-                                  child: _saidIn(
-                                    item.semanticLabel,
-                                    item.label,
-                                  ),
-                                ),
-                              ),
-                              // By the first line, as the symbol is.
-                              if (item.badge case final badge?)
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 8,
-                                  ),
-                                  child: SizedBox(
-                                    height: line,
-                                    child: Center(
-                                      widthFactor: 1,
-                                      child: DefaultTextStyle.merge(
-                                        style: TextStyle(
-                                          fontSize: rows.badge,
-                                          // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
-                                          fontWeight: rows.weigh(
-                                            context,
-                                            rows.badgeWeight,
-                                          ),
-                                          height: rows.badge == 10 ? 1.22 : 1.2,
-                                          leadingDistribution:
-                                              TextLeadingDistribution.even,
-                                          decoration: TextDecoration.none,
-                                        ).merge(badgeTone),
-                                        maxLines: 1,
-                                        child: _saidIn(
-                                          item.semanticLabel,
-                                          badge,
-                                        ),
+                          child: NameFirst(
+                            child: Row(
+                              crossAxisAlignment: wraps
+                                  ? CrossAxisAlignment.start
+                                  : CrossAxisAlignment.center,
+                              children: [
+                                // The symbol has its middle on the first line's, whichever of the two is taller.
+                                SizedBox(
+                                  width: _sideAt(grown, 24, 43.5, 59.5) * icon,
+                                  height: line,
+                                  child: OverflowBox(
+                                    minWidth: 0,
+                                    minHeight: 0,
+                                    maxHeight: double.infinity,
+                                    child: IconTheme.merge(
+                                      data: IconThemeData(
+                                        size:
+                                            _sideAt(grown, 24, 36.5, 40.3) *
+                                            icon,
+                                        color: iconColor,
+                                      ),
+                                      child: NameFirst.badgeOnly(
+                                        child: RowPicture(child: item.icon),
                                       ),
                                     ),
                                   ),
                                 ),
-                            ],
+                                SizedBox(
+                                  width: _sideAt(
+                                    grown,
+                                    rows.gap,
+                                    rows.gap,
+                                    rows.gap + 8,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: DefaultTextStyle.merge(
+                                    // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
+                                    // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
+                                    style: TextStyle(
+                                      fontSize: size,
+                                      fontWeight: rows.weigh(
+                                        context,
+                                        chosen ? rows.chosen : rows.weight,
+                                      ),
+                                      height: rows.line,
+                                      leadingDistribution:
+                                          TextLeadingDistribution.even,
+                                      color: color,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                    // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
+                                    maxLines: wraps ? null : 1,
+                                    overflow: wraps
+                                        ? TextOverflow.clip
+                                        : TextOverflow.ellipsis,
+                                    child: _saidIn(
+                                      item.semanticLabel,
+                                      item.label,
+                                    ),
+                                  ),
+                                ),
+                                // By the first line, as the symbol is.
+                                if (item.badge case final badge?)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 8,
+                                    ),
+                                    child: SizedBox(
+                                      height: line,
+                                      child: Center(
+                                        widthFactor: 1,
+                                        child: DefaultTextStyle.merge(
+                                          style: TextStyle(
+                                            fontSize: rows.badge,
+                                            // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
+                                            fontWeight: rows.weigh(
+                                              context,
+                                              rows.badgeWeight,
+                                            ),
+                                            height: rows.badge == 10
+                                                ? 1.22
+                                                : 1.2,
+                                            leadingDistribution:
+                                                TextLeadingDistribution.even,
+                                            decoration: TextDecoration.none,
+                                          ).merge(badgeTone),
+                                          maxLines: 1,
+                                          child: _saidIn(
+                                            item.semanticLabel,
+                                            badge,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -4206,8 +4347,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
               () => w.onChosen?.call(),
             ),
           },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: RowTap(
             onTap: w.onChosen,
             child: CustomPaint(
               foregroundPainter: w.ruled ? _ListRule(w.rule, rows.start) : null,
@@ -4729,8 +4869,9 @@ class GlassSplitView extends StatefulWidget {
   /// What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
   final String? backLabel;
 
-  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged, and again after a double click on the edge. A new
-  /// width takes the place of the dragged one, so an app can give back what [onSidebarWidthChanged] told it.
+  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged. A new width takes the place of the dragged one, so an
+  /// app can give back what [onSidebarWidthChanged] told it. A double click on the edge makes a [GlassSidebar] as wide as the longest of its
+  /// rows, and gives any other sidebar this width again.
   final double sidebarWidth;
 
   /// The least width the sidebar can be dragged to with a Mac's sizes. Past half of it the sidebar folds away.
@@ -4798,9 +4939,13 @@ class _GlassSplitViewState extends State<GlassSplitView>
   bool _placed = false;
   // Whether the columns have stood side by side: narrowed after that, the stack starts on the page.
   bool _wide = false;
-  // Whether the sidebar had room beside the page in the window as it was last seen.
+  // Whether the sidebar had room beside the page in the window as it was last seen, and whether the columns were a stack.
   bool? _roomy;
+  bool _wasStack = false;
   final _stack = GlobalKey<NavigatorState>();
+  // The list's and the page's own: they keep their state as the window goes under 600 points and back, where they stand in the stack, and a
+  // page beside tabs alone. One that the stack brings up anew gets a new key, as the one before may still be on its way out.
+  final _own = {for (final column in _Column.values) column: GlobalKey()};
 
   bool get _three => widget.content != null;
 
@@ -4863,6 +5008,32 @@ class _GlassSplitViewState extends State<GlassSplitView>
   double _deskSideOf(double window) {
     final (least, most) = _sideRange(window);
     return clampDouble(_dragged ?? widget.sidebarWidth, least, most);
+  }
+
+  // How wide the sidebar, now [wide], is with all the words of the rows its list has built; null where it is no [GlassSidebar].
+  double? _sideFits(double wide) {
+    double? fits;
+    void measure(RenderObject it) {
+      if (it is! RenderSliverMultiBoxAdaptor) return it.visitChildren(measure);
+      for (var row = it.firstChild; row != null; row = it.childAfter(row)) {
+        final own = row.getMaxIntrinsicWidth(double.infinity);
+        fits = math.max(fits ?? 0, own + wide - row.size.width);
+      }
+    }
+
+    void find(Element element) {
+      if (element.widget is GlassSidebar) {
+        measure(element.findRenderObject()!);
+      } else if (fits == null) {
+        element.visitChildElements(find);
+      }
+    }
+
+    void side(Element element) => identical(element.widget, widget.sidebar)
+        ? find(element)
+        : element.visitChildElements(side);
+    context.visitChildElements(side);
+    return fits;
   }
 
   void _widen(double to, double window) {
@@ -5239,6 +5410,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
       return;
     }
     if (_over) _go(true);
+    // Out of the stack the list is there at once and keeps its state; the sidebar comes in beside it.
+    if (_wasStack && size.width >= 600) _list.value = list ? 1 : 0;
+    _wasStack = size.width < 600;
     // On a desktop the sidebar slides out and back as a Mac's, as a tab view's does; the iPad's way keeps up with it at rest, and it with the
     // iPad's, for rows that turn.
     final slides = _deskRows(context), switched = slides != _slides;
@@ -5356,20 +5530,25 @@ class _GlassSplitViewState extends State<GlassSplitView>
     ),
   );
 
-  Route<void> _columnRoute(_Column column) => GlassPageRoute<void>(
-    builder: (context) => _StackedColumn(
-      column: column,
-      next: switch (column) {
-        _Column.side => () => _stack.currentState?.push(
-          _columnRoute(_three ? _Column.list : _Column.page),
-        ),
-        _Column.list => () => _stack.currentState?.push(
-          _columnRoute(_Column.page),
-        ),
-        _Column.page => null,
-      },
-    ),
-  );
+  Route<void> _columnRoute(_Column column) {
+    final own = _own[column];
+    return GlassPageRoute<void>(
+      builder: (context) => _StackedColumn(
+        column: column,
+        own: own!,
+        next: switch (column) {
+          _Column.side => () => _bringUp(_three ? _Column.list : _Column.page),
+          _Column.list => () => _bringUp(_Column.page),
+          _Column.page => null,
+        },
+      ),
+    );
+  }
+
+  void _bringUp(_Column column) {
+    _own[column] = GlobalKey();
+    _stack.currentState?.push(_columnRoute(column));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -5379,7 +5558,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     // a stack.
     if (media.size.width < 600) {
       return tabs
-          ? widget.detail
+          ? KeyedSubtree(key: _own[_Column.page], child: widget.detail)
           // The stack's pages hide what was painted before them from a screen reader: only what is in here.
           : Semantics(
               container: true,
@@ -5458,7 +5637,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
             },
             claim: _claimed,
             desk: desk,
-            child: widget.detail,
+            child: KeyedSubtree(key: _own[_Column.page], child: widget.detail),
           ),
         ),
       ),
@@ -5499,7 +5678,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
         showLabel: widget.showSidebarLabel,
         desktopRows: desk,
         toggle: toggle,
-        child: widget.content!,
+        child: KeyedSubtree(key: _own[_Column.list], child: widget.content!),
       ),
     );
     return StripScope(
@@ -5671,8 +5850,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
                         onDrag: (by) => _drag(by, media.size),
                         onUp: () => setState(() => _held = null),
                         onMoved: (to) => _widen(to, media.size.width),
-                        onReset: () =>
-                            _widen(widget.sidebarWidth, media.size.width),
+                        onFit: () => _widen(
+                          _sideFits(sideWide) ?? widget.sidebarWidth,
+                          media.size.width,
+                        ),
                       ),
                     ),
                   ),
@@ -5733,7 +5914,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
   }
 }
 
-// The edge of a desktop's sidebar: dragged, moved by the arrow keys, and a slider to a screen reader. A double click gives the width back.
+// The edge of a desktop's sidebar: dragged, moved by the arrow keys, and a slider to a screen reader. A double click fits it to its rows.
 class _SideEdge extends StatelessWidget {
   const _SideEdge({
     required this.wide,
@@ -5743,13 +5924,13 @@ class _SideEdge extends StatelessWidget {
     required this.onDrag,
     required this.onUp,
     required this.onMoved,
-    required this.onReset,
+    required this.onFit,
   });
 
   final double wide;
   final (double, double) range;
   final bool held;
-  final VoidCallback onDown, onUp, onReset;
+  final VoidCallback onDown, onUp, onFit;
   final ValueChanged<double> onDrag, onMoved;
 
   // Both ways, as a Mac's, also at the least width, where it still folds; at the largest only back.
@@ -5778,7 +5959,7 @@ class _SideEdge extends StatelessWidget {
           onDrag(rtl ? -details.delta.dx : details.delta.dx),
       onHorizontalDragEnd: (_) => onUp(),
       onHorizontalDragCancel: held ? onUp : null,
-      onDoubleTap: onReset,
+      onDoubleTap: onFit,
       child: RawValueHandle(
         value: wide,
         min: range.$1,
@@ -5888,6 +6069,7 @@ class GlassSplitPage extends StatelessWidget {
               rtl ? safe.copyWith(right: 0) : safe.copyWith(left: 0),
               SplitBarScope.over(
                 SplitBarScope.beyondOf(context),
+                under: SplitBarScope.underOf(context),
                 toggle: toggle == null ? null : toggle - start - _listWide,
                 child: detail,
               ),
@@ -6117,9 +6299,14 @@ class _Stacked extends InheritedWidget {
 // A column of a narrow split view's stack, built from the split view as it is now: the sidebar, the list on its plain ground, or the page,
 // the bars of the last two starting with Back.
 class _StackedColumn extends StatelessWidget {
-  const _StackedColumn({required this.column, required this.next});
+  const _StackedColumn({
+    required this.column,
+    required this.own,
+    required this.next,
+  });
 
   final _Column column;
+  final GlobalKey own; // the list's or the page's state
   final VoidCallback? next;
 
   @override
@@ -6132,9 +6319,12 @@ class _StackedColumn extends StatelessWidget {
       _Column.side => side,
       _Column.list => ColoredBox(
         color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-        child: view.content ?? const SizedBox.expand(),
+        child: KeyedSubtree(
+          key: own,
+          child: view.content ?? const SizedBox.expand(),
+        ),
       ),
-      _Column.page => view.detail,
+      _Column.page => KeyedSubtree(key: own, child: view.detail),
     };
     return _Stacked(
       column: column,
@@ -6300,7 +6490,9 @@ class _Plain extends StatelessWidget {
 /// Settings for what is chosen on a page, in a column of glass along the end of an iPad's screen, as iPadOS's inspector shows them; on a
 /// narrow screen they come up on a [GlassSheet].
 ///
-/// While [open], [child] makes room for it; it comes in from the end and goes back there. Needs a [GlassScope] and an [Overlay] above it.
+/// While [open], [child] makes room for it; it comes in from the end and goes back there. Where less than 320 points would be left of [child],
+/// as on an upright iPad beside a sidebar, it lies over its end instead, on a shade that a tap closes it by; [child] stays as it is. Needs a
+/// [GlassScope] and an [Overlay] above it.
 ///
 /// ```dart
 /// GlassInspector(
@@ -6325,7 +6517,7 @@ class GlassInspector extends StatefulWidget {
   /// Whether it shows.
   final bool open;
 
-  /// Called when it is sent away: Escape, or a sheet pulled down.
+  /// Called when it is sent away: Escape, a tap beside it where it lies over the page, or a sheet pulled down.
   final ValueChanged<bool>? onOpenChanged;
 
   /// What it shows.
@@ -6345,7 +6537,7 @@ class GlassInspector extends StatefulWidget {
 }
 
 class _GlassInspectorState extends State<GlassInspector>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _shown = AnimationController(
     vsync: this,
     duration: _columnsMove,
@@ -6356,6 +6548,28 @@ class _GlassInspectorState extends State<GlassInspector>
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeOutCubic.flipped,
   );
+  // Whether it lies over the page rather than beside it, and how far it has come to do so.
+  bool? _lies;
+  late final _over = AnimationController(vsync: this, duration: _columnsMove);
+  late final _overIn = CurvedAnimation(
+    parent: _over,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeOutCubic.flipped,
+  );
+
+  // Heard as it is laid out. Turned while it shows, as a sidebar comes or goes beside it, the page takes its room or gives it back in a
+  // column's time.
+  void _lie(bool over) {
+    if (over == _lies) return;
+    final now =
+        _lies == null || _shown.value == 0 || Moves.of(context) == Moves.none;
+    _lies = over;
+    if (now) {
+      _over.value = over ? 1 : 0;
+    } else {
+      over ? _over.forward() : _over.reverse();
+    }
+  }
 
   @override
   void didUpdateWidget(GlassInspector old) {
@@ -6372,13 +6586,17 @@ class _GlassInspectorState extends State<GlassInspector>
   void dispose() {
     _curve.dispose();
     _shown.dispose();
+    _overIn.dispose();
+    _over.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context),
-        rtl = Directionality.of(context) == TextDirection.rtl;
+        rtl = Directionality.of(context) == TextDirection.rtl,
+        dark = media.platformBrightness == Brightness.dark,
+        desk = macSizesAt(context);
     if (media.size.width < 600) {
       return GlassSheet(
         open: widget.open,
@@ -6389,98 +6607,154 @@ class _GlassInspectorState extends State<GlassInspector>
         child: widget.child,
       );
     }
-    return ListenableBuilder(
-      listenable: _curve,
-      builder: (context, _) {
-        final t = _curve.value, by = _inspectorWide * t;
-        final padding = media.padding.copyWith(
-          left: rtl ? media.padding.left + by : media.padding.left,
-          right: rtl ? media.padding.right : media.padding.right + by,
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Beside the page with a Mac's sizes, however narrow that gets: not seen on one.
+        _lie(
+          !desk &&
+              box.maxWidth - media.padding.horizontal - _inspectorWide <
+                  _pageLeast,
         );
-        return Stack(
-          children: [
-            // The page's bar goes on over the inspector, its buttons at the screen's end.
-            Positioned.fill(
-              child: MediaQuery(
-                data: media.copyWith(padding: padding),
-                child: SplitBarScope.over(
-                  by,
-                  toggle: SplitBarScope.toggleOf(context),
-                  child: widget.child,
+        return ListenableBuilder(
+          listenable: Listenable.merge([_curve, _overIn]),
+          builder: (context, _) {
+            final t = _curve.value,
+                over = _overIn.value * t,
+                by = _inspectorWide * (t - over);
+            final padding = media.padding.copyWith(
+              left: rtl ? media.padding.left + by : media.padding.left,
+              right: rtl ? media.padding.right : media.padding.right + by,
+            );
+            return Stack(
+              children: [
+                // The page's bar goes on over the inspector, its buttons at the screen's end.
+                Positioned.fill(
+                  child: MediaQuery(
+                    data: media.copyWith(padding: padding),
+                    child: SplitBarScope.over(
+                      by,
+                      under: over > 0
+                          ? (wide: _inspectorWide, share: over)
+                          : null,
+                      // The sidebar's Show Sidebar and a stack's Back are on the page's bar with it too.
+                      show: SplitBarScope.showOf(context),
+                      showLabel: SplitBarScope.showLabelOf(context),
+                      back: SplitBarScope.backOf(context),
+                      backLabel: SplitBarScope.backLabelOf(context),
+                      desktopRows: SplitBarScope.desktopRowsOf(context),
+                      toggle: SplitBarScope.toggleOf(context),
+                      child: widget.child,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            if (t > 0)
-              PositionedDirectional(
-                end: -_inspectorWide * (1 - t),
-                top: 0,
-                bottom: 0,
-                width: _inspectorWide,
-                child: RawToasterKeepClear(
-                  edge: RawKeepClearEdge.end,
-                  child: Semantics(
-                    label: widget.semanticLabel,
-                    container: true,
-                    explicitChildNodes: true,
-                    child: Shortcuts(
-                      shortcuts: const {
-                        SingleActivator(LogicalKeyboardKey.escape):
-                            DismissIntent(),
-                      },
-                      child: Actions(
-                        actions: {
-                          DismissIntent: CallbackAction<DismissIntent>(
-                            onInvoke: (_) => widget.onOpenChanged?.call(false),
-                          ),
-                        },
+                // The page gets darker with it, and waits; under its glass less, as under a sidebar's.
+                if (over > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: !widget.open,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: () => widget.onOpenChanged?.call(false),
                         child: Stack(
                           children: [
-                            PositionedDirectional(
-                              start: 0,
-                              top: -40,
-                              bottom: -40,
-                              end: -40,
-                              child: ColumnGlass(
-                                child: GlassPanel(
-                                  thin: 1,
-                                  child: Glass(
-                                    shape: const GlassShape.rounded(0),
-                                    brightness: widget.brightness,
-                                  ),
+                            for (final (start, end, share) in [
+                              (0.0, _inspectorWide * t, dark ? .48 : .2),
+                              (null, 0.0, dark ? .48 : .09),
+                            ])
+                              PositionedDirectional(
+                                start: start,
+                                end: end,
+                                width: start == null
+                                    ? _inspectorWide * t
+                                    : null,
+                                top: 0,
+                                bottom: 0,
+                                child: ColoredBox(
+                                  color: Color.fromRGBO(0, 0, 0, share * over),
                                 ),
                               ),
-                            ),
-                            Positioned.fill(
-                              child: TonesChange(
-                                brightness: widget.brightness,
-                                builder: (context, dark, strong) =>
-                                    _Shade(dark: dark, strong: strong),
-                              ),
-                            ),
-                            Positioned.fill(
-                              child: MediaQuery(
-                                data: media.copyWith(
-                                  padding: media.padding.copyWith(
-                                    left: rtl ? media.padding.left : 0,
-                                    right: rtl ? 0 : media.padding.right,
-                                  ),
-                                ),
-                                child: OnGlass(
-                                  child: ColumnGround(
-                                    brightness: widget.brightness,
-                                    child: BesideGlass(child: widget.inspector),
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
+                if (t > 0)
+                  PositionedDirectional(
+                    end: -_inspectorWide * (1 - t),
+                    top: 0,
+                    bottom: 0,
+                    width: _inspectorWide,
+                    child: RawToasterKeepClear(
+                      edge: RawKeepClearEdge.end,
+                      child: Semantics(
+                        label: widget.semanticLabel,
+                        container: true,
+                        explicitChildNodes: true,
+                        child: Shortcuts(
+                          shortcuts: const {
+                            SingleActivator(LogicalKeyboardKey.escape):
+                                DismissIntent(),
+                          },
+                          child: Actions(
+                            actions: {
+                              DismissIntent: CallbackAction<DismissIntent>(
+                                onInvoke: (_) =>
+                                    widget.onOpenChanged?.call(false),
+                              ),
+                            },
+                            child: Stack(
+                              children: [
+                                PositionedDirectional(
+                                  start: 0,
+                                  top: -40,
+                                  bottom: -40,
+                                  end: -40,
+                                  child: ColumnGlass(
+                                    child: GlassPanel(
+                                      thin: 1,
+                                      child: Glass(
+                                        shape: const GlassShape.rounded(0),
+                                        brightness: widget.brightness,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Positioned.fill(
+                                  child: TonesChange(
+                                    brightness: widget.brightness,
+                                    builder: (context, dark, strong) =>
+                                        _Shade(dark: dark, strong: strong),
+                                  ),
+                                ),
+                                Positioned.fill(
+                                  child: MediaQuery(
+                                    data: media.copyWith(
+                                      padding: media.padding.copyWith(
+                                        left: rtl ? media.padding.left : 0,
+                                        right: rtl ? 0 : media.padding.right,
+                                      ),
+                                    ),
+                                    child: OnGlass(
+                                      child: ColumnGround(
+                                        brightness: widget.brightness,
+                                        child: BesideGlass(
+                                          child: widget.inspector,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         );
       },
     );

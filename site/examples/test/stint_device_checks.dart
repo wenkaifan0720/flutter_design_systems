@@ -26,6 +26,7 @@ void main() {
         String page,
       ) async {
         debugDefaultTargetPlatformOverride = reader;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         tester.view.physicalSize = window;
         final launch = StintLaunch.fromUri(
           Uri.parse('https://stint.example/?page=$page&theme=day'),

@@ -32,6 +32,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `double? undimmedUpTo`: Up to which of `heights` the page keeps its light and answers: it can be scrolled and pressed beside the sheet, the keyboard and a screen reader reach it, and only a pull or the app closes the sheet, not a tap beside it.
 - `bool? dismissible`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
 - `bool? grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
+- `bool? opaque`: Whether it is opaque at every height, or glass at every one.
 - `bool grouped = false`: Whether the content is a grouped list of `GlassListSection`s, as in a form.
 - `required WidgetBuilder content`: The content of the sheet.
 - `required Widget child`: What is there before.

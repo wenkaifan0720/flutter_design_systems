@@ -16,7 +16,7 @@ import 'stay_route.dart';
 /// [from] is the key of what it grows out of: a [GlassButton], a [GlassButtonGroup] or a [GlassSource]. [heights] are the heights it can rest at,
 /// counted as in [GlassSheet.heights]; null makes it as high as what lies on it. [cardSize] is its size in the middle of a wide screen. [margin] is
 /// how far it stays away from the sides. [barrierColor] lies over the page under it; null takes a black. [grabber] is whether a grabber shows at its
-/// top; null shows one when it has several heights. [anchorPoint] chooses the half of a folding screen it stands in ([GlassSheet.anchorPoint]). [grouped] is whether what lies on it is an inset grouped list. [brightness] is light or dark
+/// top; null shows one when it has several heights. [opaque] makes it opaque or glass at every height ([GlassSheet.opaque]). [anchorPoint] chooses the half of a folding screen it stands in ([GlassSheet.anchorPoint]). [grouped] is whether what lies on it is an inset grouped list. [brightness] is light or dark
 /// glass; the platform's when null.
 ///
 /// ```dart
@@ -37,6 +37,7 @@ Future<T?> showGlassSheet<T>(
   Offset? anchorPoint,
   bool? dismissible,
   bool? grabber,
+  bool? opaque,
   bool grouped = false,
   String? semanticLabel,
   Brightness? brightness,
@@ -56,6 +57,7 @@ Future<T?> showGlassSheet<T>(
         anchorPoint: anchorPoint,
         dismissible: dismissible,
         grabber: grabber,
+        opaque: opaque,
         grouped: grouped,
         semanticLabel: semanticLabel,
         brightness: brightness,

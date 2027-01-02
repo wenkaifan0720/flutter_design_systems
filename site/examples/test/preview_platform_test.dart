@@ -324,6 +324,7 @@ void main() {
         String? palette,
       }) async {
         debugDefaultTargetPlatformOverride = reader;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         tester.view.physicalSize = Size(double.parse(query['width']!), 900);
         final platform = previewPlatform(query, android: android.contains(id));
         // A new app: a change of style would still be on its way.

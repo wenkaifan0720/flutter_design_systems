@@ -285,18 +285,27 @@ class _RenderGlassScope extends RenderProxyBox {
   // Running while the app's first frame waits for the shaders it is drawn with: three seconds at most.
   Timer? _waits;
 
+  // Whether it has waited: once is enough.
+  var _hasWaited = false;
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     GlassPrograms.news.addListener(markNeedsPaint);
     if (GlassPrograms.plain || GlassPrograms.complete) return;
     GlassPrograms.load();
+    _wait();
+  }
+
+  void _wait() {
     final binding = WidgetsBinding.instance;
-    if (!GlassPrograms.awaited ||
+    if (_hasWaited ||
+        !GlassPrograms.awaited ||
         GlassPrograms.late ||
         binding.firstFrameRasterized) {
       return;
     }
+    _hasWaited = true;
     binding.deferFirstFrame();
     _waits = Timer(GlassPrograms.patience, _show);
   }
@@ -311,6 +320,7 @@ class _RenderGlassScope extends RenderProxyBox {
   @override
   void detach() {
     _show();
+    _hasWaited = false;
     GlassPrograms.news.removeListener(markNeedsPaint);
     super.detach();
   }
@@ -323,9 +333,14 @@ class _RenderGlassScope extends RenderProxyBox {
       ..dpr = _dpr
       ..ownAmount = _amount;
     context.pushLayer(page, super.paint, offset);
+    // A page may have all its glass and not yet what a shape of glass is drawn with, which is asked for only as one paints.
+    if (ShapePrograms.isComing) _wait();
     // Only now is it known which they are. [GlassPrograms.news] brings it back here once they have come: that frame is the first to show.
     if (_waits != null && GlassPrograms.ready && !GlassPrograms.pageWaits) {
-      if (GlassPrograms.meet(page.programs.toSet())) _show();
+      if (GlassPrograms.meet(page.programs.toSet()) &&
+          !ShapePrograms.isComing) {
+        _show();
+      }
     }
   }
 

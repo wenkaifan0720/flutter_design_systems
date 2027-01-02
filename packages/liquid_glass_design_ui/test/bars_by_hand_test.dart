@@ -296,8 +296,9 @@ void main() {
       'twice on one': ['Week'],
       'Right, and once more at the end': ['Month', 'Day'],
       'Space asks': true,
-      'Return at once': 'true, []',
-      'Down and Return': 'false, [deleted]',
+      // The first answer that isn't red, wherever the keyboard is, as SwiftUI's; the arrows go to none.
+      'Return at once': 'false, [archived]',
+      'Down and Return': 'false, [archived]',
       'Tab and Space': 'false, [deleted]',
       'Escape': 'false, []',
       'Return in a sheet': ['done'],

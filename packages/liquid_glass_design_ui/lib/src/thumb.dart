@@ -4,6 +4,7 @@ import 'dart:ui' as ui show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1100,7 +1101,10 @@ class GlassSlider extends StatefulWidget {
     this.onChangeEnd,
     this.min = 0,
     this.max = 1,
+    this.minIcon,
+    this.maxIcon,
     this.step,
+    this.altStep,
     this.ticks,
     this.neutralValue,
     this.showThumb = true,
@@ -1114,6 +1118,7 @@ class GlassSlider extends StatefulWidget {
   }) : assert(min < max),
        assert(value >= min && value <= max),
        assert(step == null || step > 0),
+       assert(altStep == null || altStep > 0),
        assert(
          neutralValue == null || neutralValue >= min && neutralValue <= max,
        );
@@ -1130,6 +1135,15 @@ class GlassSlider extends StatefulWidget {
 
   /// The values at the two ends.
   final double min, max;
+
+  /// What stands before the line and after it, such as a quiet and a loud speaker; none when null. An [Icon] is as large as the page's words and in
+  /// their colour. They say which way the value goes: a tap on them does nothing, and a screen reader hears [semanticLabel] instead. The line is
+  /// shorter by them. Where it stands upright [maxIcon] is over it and [minIcon] under it.
+  final Widget? minIcon, maxIcon;
+
+  /// How far an arrow key goes on a Mac while Option is held, finer or larger than [step]: 1 where the step is 10, say. The knob then rests between
+  /// two steps. An arrow with Option does nothing when null, where only [ticks] without a name can be chosen, and in an app that isn't on a Mac.
+  final double? altStep;
 
   /// How far the values the knob can rest on are apart, from [min] on; it rests anywhere when null. It jumps from one to the next under a finger,
   /// and an arrow key or a screen reader goes by one; by a twentieth of the way when null. Where the last step falls short of [max], the line ends
@@ -1183,6 +1197,7 @@ class GlassSlider extends StatefulWidget {
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(DoubleProperty('altStep', altStep, defaultValue: null))
       ..add(IterableProperty('ticks', ticks, defaultValue: null))
       ..add(DoubleProperty('neutralValue', neutralValue, defaultValue: null))
       ..add(FlagProperty('showThumb', value: showThumb, ifFalse: 'no thumb'))
@@ -1199,6 +1214,8 @@ bool _fetches(BuildContext context) =>
 class _GlassSliderState extends State<GlassSlider>
     with TickerProviderStateMixin {
   late final _motion = LensMotion(this);
+  // Keep the finger on the line when a picture comes or goes beside it.
+  final _track = GlobalKey();
   late _Stops _stops = _places();
   late double _value = widget.value;
   double? _base, _from; // the knob is held: its share there, and the finger
@@ -1360,6 +1377,51 @@ class _GlassSliderState extends State<GlassSlider>
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
+  // Near an end a page key and an arrow can ask for the same value. Only the arrow stops at a named mark on the way.
+  double _key(double value) {
+    if (_form.mac && _stops.step == null && !_stops.only) {
+      final keys = HardwareKeyboard.instance;
+      if (value == widget.max &&
+              keys.isLogicalKeyPressed(LogicalKeyboardKey.pageUp) ||
+          value == widget.min &&
+              keys.isLogicalKeyPressed(LogicalKeyboardKey.pageDown)) {
+        return value;
+      }
+    }
+    return _stops.key(widget.value, value);
+  }
+
+  // An arrow with Option, on a Mac: by a step of its own, past the places the others go by.
+  KeyEventResult _altKey(FocusNode node, KeyEvent event) {
+    final by = widget.altStep, keys = HardwareKeyboard.instance;
+    if (by == null ||
+        _stops.only ||
+        !keys.isAltPressed ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isShiftPressed ||
+        RawPlatformScope.of(context) != TargetPlatform.macOS) {
+      return KeyEventResult.ignored;
+    }
+    final rtl = !_upright && Directionality.of(context) == TextDirection.rtl;
+    final way = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => 1,
+      LogicalKeyboardKey.arrowDown => -1,
+      LogicalKeyboardKey.arrowRight => rtl ? -1 : 1,
+      LogicalKeyboardKey.arrowLeft => rtl ? 1 : -1,
+      _ => 0,
+    };
+    if (way == 0) return KeyEventResult.ignored;
+    final was = widget.value,
+        next = (was + way * by).clamp(_stops.min, _stops.max);
+    if (next != was) {
+      widget.onChangeStart?.call(was);
+      widget.onChanged?.call(next);
+      widget.onChangeEnd?.call(next);
+    }
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null,
@@ -1467,7 +1529,9 @@ class _GlassSliderState extends State<GlassSlider>
         max: widget.max,
         axis: widget.axis,
         step: _stops.by,
-        clampValue: (value) => _stops.key(widget.value, value),
+        // AppKit's goes to an end, beside marks too.
+        pageStep: form.mac ? widget.max - widget.min : null,
+        clampValue: _key,
         onChanged: widget.onChanged,
         onChangeStart: widget.onChangeStart,
         onChangeEnd: widget.onChangeEnd,
@@ -1479,6 +1543,7 @@ class _GlassSliderState extends State<GlassSlider>
         ),
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
+        onKeyEvent: _altKey,
         mouseCursor: MouseCursor.defer,
         minimumSize: Size.zero,
         // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
@@ -1502,6 +1567,7 @@ class _GlassSliderState extends State<GlassSlider>
       ),
     );
     final line = Scaled(
+      key: _track,
       by: Sizes.of(context).track.slider,
       child: Grip(
         // Without a knob the line is taken from anywhere, where a click doesn't fetch it.
@@ -1511,15 +1577,93 @@ class _GlassSliderState extends State<GlassSlider>
         child: slider,
       ),
     );
+    _Ends ends(Widget child, double foot) => _Ends(
+      axis: widget.axis,
+      least: widget.minIcon,
+      most: widget.maxIcon,
+      off: !enabled,
+      foot: foot,
+      brightness: widget.brightness,
+      child: child,
+    );
     return _upright
-        ? line
+        ? ends(line, 0)
         : _Named(
             form: form,
             stops: _stops,
             off: !enabled,
             brightness: widget.brightness,
+            beside: ends,
             child: line,
           );
+  }
+}
+
+// A slider between the pictures at its ends, in the middle of its line: [foot] of its height are under that, for the names of its marks.
+class _Ends extends StatelessWidget {
+  const _Ends({
+    required this.axis,
+    required this.least,
+    required this.most,
+    required this.off,
+    required this.foot,
+    required this.brightness,
+    required this.child,
+  });
+  final Axis axis;
+  final Widget? least, most;
+  final bool off;
+  final double foot;
+  final Brightness? brightness;
+  final Widget child;
+
+  // Between a picture and the line (Apple's, iOS 27.2).
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final least = this.least, most = this.most;
+    if (least == null && most == null) return child;
+    final upright = axis == Axis.vertical;
+    Widget end(Widget picture) => Padding(
+      padding: EdgeInsets.only(bottom: foot),
+      child: ExcludeSemantics(
+        child: TonesChange(
+          brightness: brightness,
+          builder: (context, dark, strong) {
+            final ink = pageInk(context).at(dark, strong);
+            return Faint(
+              off: off,
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: Sizes.of(context).body,
+                  color: ink,
+                  applyTextScaling: true,
+                ),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontSize: Sizes.of(context).body,
+                    color: ink,
+                    decoration: TextDecoration.none,
+                  ),
+                  child: picture,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    final first = upright ? most : least, last = upright ? least : most;
+    return Flex(
+      direction: axis,
+      spacing: _gap,
+      children: [
+        if (first != null) end(first),
+        Expanded(child: child),
+        if (last != null) end(last),
+      ],
+    );
   }
 }
 
@@ -1547,18 +1691,28 @@ class _Named extends StatelessWidget {
     required this.stops,
     required this.off,
     required this.brightness,
+    this.beside = _alone,
     required this.child,
   });
   final _Form form;
   final _Stops stops;
   final bool off;
   final Brightness? brightness;
+
+  // Puts what stands at its ends beside it, given how high the names are.
+  final Widget Function(Widget child, double foot) beside;
   final Widget child;
+
+  static Widget _alone(Widget child, double foot) => child;
 
   @override
   Widget build(BuildContext context) {
-    if (!form.mac || stops.ticks.every((e) => e.label == null)) return child;
-    return Column(
+    if (!form.mac || stops.ticks.every((e) => e.label == null)) {
+      return beside(child, 0);
+    }
+    final scaler = MediaQuery.textScalerOf(context),
+        high = _Names.highAt(scaler);
+    final named = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1572,8 +1726,8 @@ class _Named extends StatelessWidget {
                 stops: stops,
                 style: DefaultTextStyle.of(context).style.merge(
                   TextStyle(
-                    fontSize: 10,
-                    height: 1.3,
+                    fontSize: _Names.size,
+                    height: _Names.line,
                     leadingDistribution: TextLeadingDistribution.even,
                     color: _macName
                         .at(dark, strong)
@@ -1581,11 +1735,11 @@ class _Named extends StatelessWidget {
                     decoration: TextDecoration.none,
                   ),
                 ),
-                scaler: MediaQuery.textScalerOf(context),
+                scaler: scaler,
                 direction: Directionality.of(context),
               );
               return SizedBox(
-                height: names.height,
+                height: high,
                 child: CustomPaint(painter: names),
               );
             },
@@ -1593,6 +1747,7 @@ class _Named extends StatelessWidget {
         ),
       ],
     );
+    return beside(named, high);
   }
 }
 
@@ -1621,11 +1776,9 @@ class _Names extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  double get height {
-    final words = _words(''), height = words.preferredLineHeight;
-    words.dispose();
-    return height - _up;
-  }
+  static const size = 10.0, line = 1.3;
+
+  static double highAt(TextScaler scaler) => scaler.scale(size) * line - _up;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2124,6 +2277,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         max: widget.max,
         clampValue: (value) => _stops.key(_at[i], value, lo, hi),
         step: _stops.by,
+        pageStep: _form.mac ? widget.max - widget.min : null,
         onChanged: !enabled
             ? null
             : (v) {

@@ -104,6 +104,14 @@ class GlassGroup extends SingleChildRenderObjectWidget {
       );
 }
 
+/// The [GlassGroup] that [glass] lies in, if any.
+RenderBox? glassGroupOf(RenderObject glass) {
+  for (var o = glass.parent; o != null; o = o.parent) {
+    if (o is _RenderGlassGroup) return o;
+  }
+  return null;
+}
+
 class _RenderGlassGroup extends RenderProxyBox {
   _RenderGlassGroup(
     this._spacing,

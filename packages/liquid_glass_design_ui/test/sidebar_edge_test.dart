@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/rendering.dart' show RendererBinding;
+import 'package:flutter/rendering.dart' show RenderParagraph, RendererBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,20 +30,21 @@ void main() {
     bool tabs = false,
     TextDirection way = TextDirection.ltr,
     Size size = size,
+    String last = 'Sent',
   }) async {
     await ready(t, size: size);
-    const sections = [
+    final sections = [
       GlassSidebarSection(
         items: [
-          GlassSidebarItem(
+          const GlassSidebarItem(
             value: 0,
             icon: SizedBox.square(dimension: 20),
             label: Text('Inbox'),
           ),
           GlassSidebarItem(
             value: 1,
-            icon: SizedBox.square(dimension: 20),
-            label: Text('Sent'),
+            icon: const SizedBox.square(dimension: 20),
+            label: Text(last),
           ),
         ],
       ),
@@ -229,18 +230,50 @@ void main() {
     expect(cursor(), SystemMouseCursors.basic);
   });
 
-  testWidgets('a double click gives it the width it began with', (t) async {
+  for (final tabs in [false, true]) {
+    testWidgets(
+      'a double click makes ${tabs ? 'a tab view\'s' : 'it'} as wide as its longest row',
+      (t) async {
+        const last = 'Last summer';
+        await show(t, tabs: tabs, last: last);
+        final words = t.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byType(GlassSplitView),
+            matching: find.text(last, findRichText: true),
+          ),
+        );
+        double needs() => words.getMaxIntrinsicWidth(double.infinity);
+        Future<void> twice(double x) async {
+          for (var i = 0; i < 2; i++) {
+            await t.tapAt(Offset(x, middle), kind: PointerDeviceKind.mouse);
+            await t.pump(const Duration(milliseconds: 60));
+          }
+          await t.pumpAndSettle();
+        }
+
+        for (final from in [170.0, 290.0]) {
+          final hand = await take(t, inset);
+          await to(t, hand, from);
+          await hand.up();
+          await t.pumpAndSettle();
+          expect(inset, from);
+          await twice(from);
+          expect(words.size.width, moreOrLessEquals(needs(), epsilon: .5));
+          expect(words.didExceedMaxLines, isFalse);
+          expect(told.last, inset);
+        }
+      },
+    );
+  }
+
+  testWidgets('short rows leave it its least width', (t) async {
     await show(t);
-    final hand = await take(t, 220);
-    await to(t, hand, 280);
-    await hand.up();
-    await t.pumpAndSettle();
     for (var i = 0; i < 2; i++) {
-      await t.tapAt(const Offset(280, middle), kind: PointerDeviceKind.mouse);
+      await t.tapAt(const Offset(220, middle), kind: PointerDeviceKind.mouse);
       await t.pump(const Duration(milliseconds: 60));
     }
     await t.pumpAndSettle();
-    expect(inset, 220);
+    expect(inset, 160);
   });
 
   testWidgets('right to left it goes the other way', (t) async {

@@ -130,17 +130,31 @@ class SheetMotion extends ChangeNotifier {
   // down with it gone over 340 ms; let go of on its way down, over 180). A finger that takes it across the middle turns it at once both
   // ways: down, the sheet's own white is there in the next picture and goes on its spring. Plain content shows that white all the way.
   final _ground = Fade(shown: false);
+
+  /// Whether it is opaque at every height, or glass at every one; when null, opaque at the full height alone. Told as it is built.
+  bool? get solid => _solid;
+  bool? _solid;
+  set solid(bool? value) {
+    if (value == _solid) return;
+    _solid = value;
+    _noteGround(inLayout: true);
+  }
+
   static const _groundOut = .34, _groundThrown = .18;
 
   /// How much of the grouped page colour shows, 0 to 1.
-  double get grounded => _ground.x;
+  double get grounded => switch (_solid) {
+    true => 1,
+    false => 0,
+    null => _ground.x,
+  };
 
   /// The grouped page colour, for what lies on the sheet: its cards and the values in them turn with it.
   // Measured on Apple's.
   final groundNote = SheetGround();
   bool _groundShown = false;
   void _noteGround({bool inLayout = false}) =>
-      groundNote.set(_ground.x, _groundShown, inLayout: inLayout);
+      groundNote.set(grounded, _solid ?? _groundShown, inLayout: inLayout);
 
   void _groundTo(
     bool large, {
@@ -466,6 +480,7 @@ class SheetMotion extends ChangeNotifier {
 
   /// How opaque it is, 0 to 1: all of it at the full height of the room.
   double get opaque {
+    if (_solid case final solid?) return solid ? 1 : 0;
     if (!_follow) return _fade.x;
     final way = _fadeY - _fadeEnd,
         k = way == 0 ? 1.0 : ((_fadeY - _y.x) / way).clamp(0.0, 1.0);
@@ -1036,6 +1051,7 @@ class GlassSheet extends StatefulWidget {
     this.undimmedUpTo,
     bool? dismissible,
     this.grabber,
+    this.opaque,
     this.grouped = false,
     required this.content,
     required this.child,
@@ -1074,6 +1090,7 @@ class GlassSheet extends StatefulWidget {
        dismissible = true,
        _asked = null,
        grabber = null,
+       opaque = null,
        grouped = false;
 
   /// Whether it is there. It comes and goes by itself when this changes.
@@ -1154,8 +1171,11 @@ class GlassSheet extends StatefulWidget {
   /// null, one shows when it has more than one of [heights], as Apple's does.
   final bool? grabber;
 
-  /// Whether what lies on it is an inset grouped list, [GlassListSection]s as a SwiftUI Form's: at the full height of the room, where it is
-  /// opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
+  /// Whether it is opaque at every height, or glass at every one. When null it is as Apple's: opaque at the full height of the room, and in the
+  /// middle of an iPad without [heights]; glass elsewhere.
+  final bool? opaque;
+
+  /// Whether what lies on it is an inset grouped list, [GlassListSection]s as a SwiftUI Form's: where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
   final bool grouped;
 
   /// How wide it is on a phone on its side, in the middle and from the top of the screen to its foot, as the sheet of iOS's colour picker. It
@@ -1775,7 +1795,10 @@ class _GlassSheetState extends State<GlassSheet>
     Widget content, {
     required bool shown,
   }) {
-    content = ReturnPresses(child: PageOrder(child: content));
+    content = ReturnPresses(
+      name: widget.semanticLabel,
+      child: PageOrder(child: content),
+    );
     Widget named(Widget sheet) =>
         OpenedPage(name: widget.semanticLabel, holds: !_clear, child: sheet);
     if (heights == null) return named(content);
@@ -2078,6 +2101,12 @@ class _GlassSheetState extends State<GlassSheet>
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
                                 : math.max(keys - margin, 0.0);
                             _motion
+                              // One without heights is opaque on an iPad's card.
+                              ..solid =
+                                  widget.opaque ??
+                                  (card && !desk && heights == null
+                                      ? true
+                                      : null)
                               ..across = side ?? part.width
                               ..aside = card || cover || desk ? 0 : margin
                               ..sinks = !cover && !desk
@@ -2527,11 +2556,13 @@ class _Opaque extends CustomPainter {
     this.dark, {
     required this.card,
     required this.grouped,
-  }) : super(repaint: motion);
+  }) : solid = motion.solid,
+       super(repaint: motion);
 
   final SheetMotion motion;
   final GlassShape shape;
   final bool dark, card, grouped;
+  final bool? solid;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2561,6 +2592,7 @@ class _Opaque extends CustomPainter {
       old.dark != dark ||
       old.card != card ||
       old.grouped != grouped ||
+      old.solid != solid ||
       old.motion != motion;
 }
 
@@ -2568,9 +2600,11 @@ class _Opaque extends CustomPainter {
 // nothing past 120. On a Mac it is darker, and stands beside what its glass casts.
 class _Lifted extends CustomPainter {
   _Lifted(this.motion, this.shape, {required this.there, required this.desk})
-    : super(repaint: motion);
+    : solid = motion.solid,
+      super(repaint: motion);
 
   final bool desk;
+  final bool? solid;
   double get _spread => desk ? 57 : 42;
   double get _blur => desk ? 29 : 34;
 
@@ -2603,6 +2637,7 @@ class _Lifted extends CustomPainter {
       old.shape != shape ||
       old.there != there ||
       old.desk != desk ||
+      old.solid != solid ||
       old.motion != motion;
 }
 

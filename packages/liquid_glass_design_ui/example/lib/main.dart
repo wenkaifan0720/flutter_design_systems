@@ -17,6 +17,7 @@ import 'people.dart';
 import 'previews.dart';
 import 'search.dart';
 import 'styles.dart';
+import 'glass_words.dart';
 import 'joins.dart';
 import 'merging.dart';
 import 'more.dart';
@@ -89,6 +90,7 @@ class _DemoState extends State<Demo> {
       _find = FindPage.addressed,
       _members = MembersPage.addressed,
       _previews = PreviewsPage.addressed,
+      _words = GlassWordsPage.addressed,
       _joins = JoinsPage.addressed,
       _merging = MergingPage.addressed,
       _eight = MorePage.addressed;
@@ -276,6 +278,11 @@ class _DemoState extends State<Demo> {
         onPressed: () => setState(() => _styles = true),
       ),
       GlassMenuItem(
+        label: 'Glass words',
+        icon: const _MenuIcon(_Mark.drop),
+        onPressed: () => setState(() => _words = true),
+      ),
+      GlassMenuItem(
         label: 'Glass that merges',
         icon: const _MenuIcon(_Mark.drop),
         onPressed: () => setState(() => _merging = true),
@@ -353,6 +360,13 @@ class _DemoState extends State<Demo> {
         return PreviewsPage(
           brightness: _brightness,
           onClose: () => setState(() => _previews = false),
+        );
+      }
+      if (_words) {
+        return GlassWordsPage(
+          brightness: _brightness,
+          style: _style,
+          onClose: () => setState(() => _words = false),
         );
       }
       if (_merging) {

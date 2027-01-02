@@ -1,5 +1,6 @@
 // What a screen reader hears as an error comes, as something opens over the page, and as the arrow keys go through a list.
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -99,6 +100,15 @@ void main() {
         Widget Function(bool open, ValueChanged<bool> set, Widget button) build,
       ) => _Open(build);
       var field = false;
+      // Return presses its button, so the keyboard rests in it and on none.
+      Widget answered(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: GlassButton(
+          isDefaultAction: true,
+          onPressed: () {},
+          child: const Text('Done'),
+        ),
+      );
       Widget inside(BuildContext context) => Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -117,6 +127,30 @@ void main() {
               onOpenChanged: set,
               semanticLabel: 'Delivery note',
               content: inside,
+              child: button,
+            ),
+          ),
+          'Delivery note',
+        ),
+        'a sheet with a button for Return': (
+          () => opens(
+            (open, set, button) => GlassSheet(
+              open: open,
+              onOpenChanged: set,
+              semanticLabel: 'Delivery note',
+              content: answered,
+              child: button,
+            ),
+          ),
+          'Delivery note',
+        ),
+        'a popover with a button for Return': (
+          () => opens(
+            (open, set, button) => GlassPopover(
+              open: open,
+              onOpenChanged: set,
+              semanticLabel: 'Delivery note',
+              content: answered,
               child: button,
             ),
           ),
@@ -197,6 +231,43 @@ void main() {
         ),
       };
       testOpensHeard(app: app, opens: parts);
+
+      // Opened by the screen reader's own press, no button in it has the keyboard.
+      for (final what in [
+        'a sheet with a button for Return',
+        'a popover with a button for Return',
+        'an alert',
+        'a choice of actions',
+      ]) {
+        final (build, name) = parts[what]!;
+        if (device == GlassDevice.mobile && what == 'a choice of actions') {
+          continue;
+        }
+        testWidgets(
+          "$what opened by a screen reader on a Mac has its name where the keyboard is",
+          (t) async {
+            final semantics = t.ensureSemantics();
+            await t.pumpWidget(app(Center(child: build())));
+            await t.pumpAndSettle();
+            t.semantics.tap(find.semantics.byLabel('Open'));
+            await t.pumpAndSettle();
+            final focused = [
+              for (final node
+                  in find.semantics
+                      .byPredicate(
+                        (node) =>
+                            node.getSemanticsData().flagsCollection.isFocused ==
+                            Tristate.isTrue,
+                      )
+                      .evaluate())
+                node.label,
+            ];
+            expect(focused, [name]);
+            semantics.dispose();
+          },
+          variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+        );
+      }
 
       for (final MapEntry(key: name, value: (build, _)) in parts.entries) {
         // It is there to be typed in.

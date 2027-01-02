@@ -328,6 +328,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   // every part, all laid out, and a setState here rebuilds every one of them, each frame of a drag.
 
   // Glass.
+  bool _star = true;
   final _pane = ValueNotifier<Offset?>(null),
       _drop = ValueNotifier<Offset?>(null);
 
@@ -1070,6 +1071,38 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                     ),
                   ),
               ],
+            ),
+          ),
+          _Tile(
+            'Text of glass',
+            'Figures of one width keep the clock still as the time changes.',
+            (photo) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: GlassText(
+                '9:41',
+                kind: k,
+                brightness: b,
+                style: const TextStyle(
+                  fontSize: 88,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          _Tile(
+            'Drawing of glass',
+            'Tap the star to turn it into a heart and back.',
+            (photo) => GlassButton.plain(
+              semanticLabel: _star ? 'Show a heart' : 'Show a star',
+              onPressed: () => setState(() => _star = !_star),
+              child: GlassSilhouette(
+                value: _star,
+                kind: k,
+                brightness: b,
+                stroke: 1.9 / 24,
+                child: _Icon(_star ? _Glyph.star : _Glyph.heart, size: 96),
+              ),
             ),
           ),
         ];

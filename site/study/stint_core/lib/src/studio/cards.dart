@@ -328,6 +328,10 @@ class _PrintCardState extends State<_PrintCard> {
           spacing: kit.down(12),
           children: [
             Row(
+              // Of large words the mark is beside the first line, as a list's.
+              crossAxisAlignment: largeText(context)
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
               children: [
                 // From the edge its words begin where the question's do. Set in
                 // under the question it has done so already.

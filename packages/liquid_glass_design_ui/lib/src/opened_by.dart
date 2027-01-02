@@ -2,13 +2,17 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Hears where the mouse is, while something holds it.
+/// Hears where the mouse is and whether a finger is down, while something holds it.
 ///
 /// On the web a click on a control comes as a tap of the screen reader's where the page has a tree for one: only the place of the mouse tells
 /// the two apart.
 abstract final class MouseHeard {
   static final _at = <int, Offset>{};
+  static final _fingers = <int>{};
   static int _holds = 0;
+
+  /// Whether a finger or a pen is on the screen. It still is as what it drags learns that it is let go.
+  static bool get finger => _fingers.isNotEmpty;
 
   /// Starts to hear it; [release] for each.
   static void hold() {
@@ -22,13 +26,22 @@ abstract final class MouseHeard {
     if (--_holds > 0) return;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_hear);
     _at.clear();
+    _fingers.clear();
   }
 
   static void _hear(PointerEvent e) {
-    if (e.kind != PointerDeviceKind.mouse) return;
-    e is PointerRemovedEvent
-        ? _at.remove(e.device)
-        : _at[e.device] = e.position;
+    switch ((e.kind, e)) {
+      case (PointerDeviceKind.mouse, PointerRemovedEvent()):
+        _at.remove(e.device);
+      case (PointerDeviceKind.mouse, _):
+        _at[e.device] = e.position;
+      case (PointerDeviceKind.trackpad, _):
+        break;
+      case (_, PointerDownEvent()):
+        _fingers.add(e.pointer);
+      case (_, PointerUpEvent() || PointerCancelEvent()):
+        _fingers.remove(e.pointer);
+    }
   }
 
   static bool _isOver(BuildContext context) {

@@ -47,6 +47,7 @@ void main() {
     ]) {
       testWidgets('$id: what is typed stays, on $device', (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         tester.view
           ..physicalSize = size
           ..devicePixelRatio = 1;

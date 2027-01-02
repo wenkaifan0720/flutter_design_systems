@@ -37,6 +37,7 @@ import 'submenu.dart';
 import 'tone.dart' show Toned;
 import 'tones.dart';
 import 'motion.dart' show GlassTouch;
+import 'too_soon.dart';
 import 'unfold.dart';
 import 'web_focus.dart';
 import 'window_active.dart' show CalmSigns;
@@ -278,7 +279,8 @@ class GlassMenu extends StatefulWidget {
   }
 }
 
-class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
+class _GlassMenuState extends State<GlassMenu>
+    with JustOpened, MenuPanels, ClosesOnResize {
   bool _open = false;
   bool _fromBar = false; // what it comes out of lies in a bar
   late List<GlassMenuItem> _items = widget.items; // as they were when it closed

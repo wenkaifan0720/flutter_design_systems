@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'edge_scroll.dart';
@@ -18,7 +19,7 @@ import 'squircle.dart';
 ///
 /// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Near the
 /// edge of a list the list moves on, the faster the nearer. Let go where nothing takes it, [child] goes back, or fades if its place has gone out of sight. A mouse carries it off at once,
-/// as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look and way back, and its parameters mean the same.
+/// and Escape gives it up on its way, as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look and way back, and its parameters mean the same.
 ///
 /// Inside a [GlassContextMenu] the hold opens the menu, and as the same finger goes on, the menu closes and [child] goes along.
 ///
@@ -89,7 +90,7 @@ class GlassDraggable<T extends Object> extends StatefulWidget {
   /// Called when a target has taken it.
   final VoidCallback? onDragCompleted;
 
-  /// Called when it was let go where nothing takes it, as it sets off back to its place.
+  /// Called when it was let go where nothing takes it, or given up with Escape, as it sets off back to its place.
   final DraggableCanceledCallback? onDraggableCanceled;
 
   /// What can be carried off.
@@ -134,7 +135,40 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
 
   void _setAway(bool away) {
     _away = away;
+    if (away) {
+      _deafen();
+      FocusManager.instance.addEarlyKeyEventHandler(_key);
+    } else if (_escape == null) {
+      _deafen();
+    }
     if (mounted) updateKeepAlive();
+  }
+
+  // The finger or the mouse that has it, and the Escape that made it go back, until that is let go: held longer, it isn't for what is round it.
+  int? _pointer;
+  LogicalKeyboardKey? _escape;
+
+  KeyEventResult _key(KeyEvent event) {
+    final key = event.logicalKey;
+    if (key == _escape) {
+      if (event is KeyUpEvent) _deafen();
+      return KeyEventResult.handled;
+    }
+    final pointer = _pointer;
+    if (!_away ||
+        pointer == null ||
+        event is! KeyDownEvent ||
+        key != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    _escape = key;
+    GestureBinding.instance.cancelPointer(pointer);
+    return KeyEventResult.handled;
+  }
+
+  void _deafen() {
+    _escape = null;
+    FocusManager.instance.removeEarlyKeyEventHandler(_key);
   }
 
   Drag? _starts(Offset at) => _start?.call(at);
@@ -159,11 +193,15 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
   }
 
   // In a menu's hold a finger is the menu's.
-  bool _takes(PointerDownEvent event) =>
-      widget.enabled && (_by == null || event.kind == PointerDeviceKind.mouse);
+  bool _takes(PointerDownEvent event) {
+    if (!_away) _pointer = event.pointer;
+    return widget.enabled &&
+        (_by == null || event.kind == PointerDeviceKind.mouse);
+  }
 
   @override
   void dispose() {
+    _deafen();
     _offer(null);
     _drop();
     _home.dispose();

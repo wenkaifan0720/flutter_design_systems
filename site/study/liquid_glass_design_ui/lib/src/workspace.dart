@@ -327,7 +327,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       fit: StackFit.expand,
       children: [
         page,
-        Positioned(top: top + 10, left: 0, right: 0, child: Center(child: stays(const _Strip(), shows: shows))),
+        // In one line with the buttons of the page's bar, which start 10 down where nothing is above them.
+        Positioned(top: math.max(top, 10), left: 0, right: 0, child: Center(child: stays(const _Strip(), shows: shows))),
         Positioned(left: 0, right: 0, bottom: _Pill._gap, child: Center(child: stays(_Pill(key: timerSpot), shows: shows && plays))),
       ],
     );

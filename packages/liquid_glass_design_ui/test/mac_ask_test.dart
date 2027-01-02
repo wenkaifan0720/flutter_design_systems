@@ -259,4 +259,60 @@ void main() {
       expect(find.text('Cancel'), findsNothing);
     },
   );
+
+  // SwiftUI's on a Mac: two arrows and Return did the first action, drawn in the accent.
+  testWidgets(
+    'Return does the first that is neither red nor Cancel, wherever the arrows and Tab have been',
+    (t) async {
+      actions = [act('Delete', destroys: true), act('Archive'), act('Copy')];
+      await show(t);
+      Future<void> press(LogicalKeyboardKey key, [int times = 1]) async {
+        for (var i = 0; i < times; i++) {
+          await t.sendKeyEvent(key);
+          await t.pumpAndSettle();
+        }
+      }
+
+      const white = Color(0xFFFFFFFF);
+      Color? words(String label) =>
+          t.widget<Text>(find.text(label)).style?.color;
+      await ask(t);
+      expect(words('Archive'), white);
+      expect(words('Copy'), isNot(white));
+      await press(LogicalKeyboardKey.arrowDown, 3);
+      await press(LogicalKeyboardKey.enter);
+      expect(log, ['open false', 'Archive']);
+      for (final (tabs, answer) in [(1, 'Delete'), (3, 'Copy')]) {
+        log.clear();
+        await ask(t);
+        await press(LogicalKeyboardKey.tab, tabs);
+        await press(LogicalKeyboardKey.arrowUp);
+        await press(LogicalKeyboardKey.space);
+        expect(log, ['open false', answer], reason: 'Space after $tabs');
+        log.clear();
+        await ask(t);
+        await press(LogicalKeyboardKey.tab, tabs);
+        await press(LogicalKeyboardKey.enter);
+        expect(log, ['open false', 'Archive'], reason: 'Return after $tabs');
+      }
+    },
+  );
+
+  testWidgets('Return does nothing where all but Cancel is red', (t) async {
+    actions = [act('Delete', destroys: true)];
+    await show(t);
+    await ask(t);
+    for (final key in [
+      LogicalKeyboardKey.enter,
+      LogicalKeyboardKey.tab,
+      LogicalKeyboardKey.enter,
+      LogicalKeyboardKey.tab,
+      LogicalKeyboardKey.enter,
+    ]) {
+      await t.sendKeyEvent(key);
+      await t.pumpAndSettle();
+    }
+    expect(log, isEmpty);
+    expect(alert, findsOneWidget);
+  });
 }

@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart' show PageOver, SidewaysBar;
+import 'badge_said.dart';
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_circle.dart' show CheckFace;
@@ -3398,7 +3399,7 @@ class _GlassListRowState extends State<GlassListRow>
             child: Semantics(
               label: widget.semanticLabel,
               selected: selected ? true : null,
-              child: RawSwipeActionsSemantics(child: row),
+              child: RawSwipeActionsSemantics(child: NameFirst(child: row)),
             ),
           )
         : RawButton(
@@ -3415,7 +3416,7 @@ class _GlassListRowState extends State<GlassListRow>
               onPointerDown: _down,
               onPointerUp: _up,
               onPointerCancel: _up,
-              child: row,
+              child: NameFirst(child: row),
             ),
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
@@ -3716,6 +3717,171 @@ class _RenderTitleValue extends RenderBox
   }
 }
 
+enum _FirstPart { picture, words }
+
+// A row's picture at the accessibility text sizes: in the middle of the title's first line, [line] high, with the title beside it. Where that
+// leaves a word of the title too little room it stands over the title, which then starts [inset] in, as what comes under the two does. In
+// Apple's the title's further lines go on under the picture too.
+class _OnFirstLine
+    extends SlottedMultiChildRenderObjectWidget<_FirstPart, RenderBox> {
+  const _OnFirstLine({
+    required this.line,
+    required this.inset,
+    required this.picture,
+    required this.words,
+  });
+
+  final double line, inset;
+  final Widget picture, words;
+
+  @override
+  Iterable<_FirstPart> get slots => _FirstPart.values;
+
+  @override
+  Widget childForSlot(_FirstPart slot) =>
+      slot == _FirstPart.picture ? picture : words;
+
+  @override
+  _RenderOnFirstLine createRenderObject(BuildContext context) =>
+      _RenderOnFirstLine()..update(line, inset, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderOnFirstLine renderObject,
+  ) => renderObject.update(line, inset, Directionality.of(context));
+}
+
+class _RenderOnFirstLine extends RenderBox
+    with SlottedContainerRenderObjectMixin<_FirstPart, RenderBox> {
+  double _line = 0, _inset = 0;
+  TextDirection _way = TextDirection.ltr;
+
+  void update(double line, double inset, TextDirection way) {
+    if (line == _line && inset == _inset && way == _way) return;
+    _line = line;
+    _inset = inset;
+    _way = way;
+    markNeedsLayout();
+  }
+
+  RenderBox get _picture => childForSlot(_FirstPart.picture)!;
+  RenderBox get _words => childForSlot(_FirstPart.words)!;
+
+  // A title that builds to the room beside the picture can't say how wide it wants to be beforehand.
+  bool _breaks(double room) {
+    if (room <= 0) return true;
+    RenderBox? words = _words;
+    while (words is RenderProxyBox) {
+      words = words.child;
+    }
+    return words is RenderParagraph &&
+        words.childCount == 0 &&
+        room < words.getMinIntrinsicWidth(double.infinity);
+  }
+
+  @override
+  Iterable<RenderBox> get children => [
+    ?childForSlot(_FirstPart.picture),
+    ?childForSlot(_FirstPart.words),
+  ];
+
+  Size _lay(
+    BoxConstraints constraints,
+    Size Function(RenderBox child, BoxConstraints constraints) lay,
+    void Function(RenderBox child, Offset at)? put,
+  ) {
+    final width = constraints.maxWidth,
+        picture = lay(_picture, BoxConstraints(maxWidth: width)),
+        over = width.isFinite && _breaks(width - picture.width),
+        start = over ? _inset : picture.width,
+        room = math.max(0.0, width - start),
+        words = lay(
+          _words,
+          BoxConstraints(minWidth: room.isFinite ? room : 0, maxWidth: room),
+        ),
+            // The taller of the picture and the line has the other in its middle.
+            down =
+            (picture.height - _line) / 2,
+        wordsDown = over
+            ? math.max(picture.height, _line)
+            : math.max(0.0, down),
+        pictureDown = math.max(0.0, -down),
+        size = constraints.constrain(
+          Size(
+            width.isFinite ? width : start + words.width,
+            math.max(pictureDown + picture.height, wordsDown + words.height),
+          ),
+        );
+    if (put != null) {
+      void place(RenderBox child, Size its, double start, double down) => put(
+        child,
+        Offset(
+          _way == TextDirection.ltr ? start : size.width - start - its.width,
+          down,
+        ),
+      );
+      place(_picture, picture, 0, pictureDown);
+      place(_words, words, start, wordsDown);
+    }
+    return size;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _picture.getMinIntrinsicWidth(height),
+    _inset + _words.getMinIntrinsicWidth(height),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _picture.getMaxIntrinsicWidth(height) +
+      _words.getMaxIntrinsicWidth(height);
+
+  double _height(double width) => _lay(
+    BoxConstraints(maxWidth: width),
+    (child, c) => child.getDryLayout(c),
+    null,
+  ).height;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _lay(constraints, (child, c) => child.getDryLayout(c), null);
+
+  @override
+  void performLayout() => size = _lay(
+    constraints,
+    (child, c) => (child..layout(c, parentUsesSize: true)).size,
+    (child, at) => (child.parentData! as BoxParentData).offset = at,
+  );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      children.any(
+        (child) => result.addWithPaintOffset(
+          offset: (child.parentData! as BoxParentData).offset,
+          position: position,
+          hitTest: (result, at) => child.hitTest(result, position: at),
+        ),
+      );
+}
+
 enum _RowPart { title, badge, control }
 
 // A row's words, and at their end a [badge] and a [control], each in the middle of the row's height. Where a wide control leaves the words so
@@ -3727,6 +3893,7 @@ class _RowLine
     required this.title,
     this.badge,
     this.control,
+    this.inset = 0,
     required this.foot,
     required this.gap,
     required this.slack,
@@ -3738,6 +3905,9 @@ class _RowLine
 
   final Widget title;
   final Widget? badge, control;
+
+  // Where what goes under the title starts.
+  final double inset;
 
   // The room under the title's last line; how far under that line the control stands, and how much of its height is empty over and under
   // what one sees of it.
@@ -3782,6 +3952,7 @@ class _RenderRowLine extends RenderBox
   static const _wide = 70.0;
 
   double _foot = 0, _gap = 0, _slack = 0, _head = 0, _lead = 0, _badgeGap = 0;
+  double _inset = 0;
   _IsUnder? _under;
   TextDirection _way = TextDirection.ltr;
 
@@ -3793,9 +3964,11 @@ class _RenderRowLine extends RenderBox
         from.lead == _lead &&
         from.badgeGap == _badgeGap &&
         from.under == _under &&
+        from.inset == _inset &&
         way == _way) {
       return;
     }
+    _inset = from.inset;
     _foot = from.foot;
     _gap = from.gap;
     _slack = from.slack;
@@ -3840,6 +4013,8 @@ class _RenderRowLine extends RenderBox
         }
         longest = math.max(longest, word);
       }
+      // What is in the picture before the title is none of its words, and they have the whole width under it.
+      if (node is _RenderOnFirstLine) return look(node._words);
       node.visitChildren(look);
     }
 
@@ -3865,15 +4040,21 @@ class _RenderRowLine extends RenderBox
         control != null &&
         controlSize.width > _wide &&
         _breaks(width, badgeSize.width + controlSize.width + _between);
-    if (under && controlSize.width > width) {
-      controlSize = lay(control, loose.copyWith(maxWidth: width));
+    if (under && controlSize.width > width - _inset) {
+      controlSize = lay(
+        control,
+        loose.copyWith(maxWidth: math.max(0, width - _inset)),
+      );
     }
     final ends = control == null || under ? 0.0 : controlSize.width + _between,
         badgeUnder = badge != null && _breaks(width, badgeSize.width + ends),
         beside = ends + (badgeUnder ? 0 : badgeSize.width),
         room = math.max(0.0, width - beside);
-    if (badgeUnder && badgeSize.width > room + _lead) {
-      badgeSize = lay(badge, loose.copyWith(maxWidth: room + _lead));
+    if (badgeUnder && badgeSize.width > room + _lead - _inset) {
+      badgeSize = lay(
+        badge,
+        loose.copyWith(maxWidth: math.max(0, room + _lead - _inset)),
+      );
     }
     final titleSize = lay(
       title,
@@ -3904,7 +4085,7 @@ class _RenderRowLine extends RenderBox
       if (badgeUnder) {
         final top = (height - words) / 2;
         place(title, titleSize, 0, top);
-        place(badge, badgeSize, -_lead, top + badgeDown);
+        place(badge, badgeSize, _inset - _lead, top + badgeDown);
       } else {
         place(title, titleSize, 0);
         if (badge != null) place(badge, badgeSize, size.width - beside);
@@ -3913,7 +4094,7 @@ class _RenderRowLine extends RenderBox
         place(
           control,
           controlSize,
-          under ? 0 : size.width - controlSize.width,
+          under ? _inset : size.width - controlSize.width,
           under ? down : null,
         );
       }
@@ -4297,7 +4478,10 @@ class _Row extends StatelessWidget {
           double over, {
           bool value = false,
         }) => Padding(
-          padding: EdgeInsets.only(top: over),
+          padding: EdgeInsetsDirectional.only(
+            start: leading != null && big ? gap : 0,
+            top: over,
+          ),
           child: DefaultTextStyle.merge(
             style: _lines(
               size,
@@ -4347,6 +4531,20 @@ class _Row extends StatelessWidget {
             },
             slack = plain ? math.max(0.0, (44 - 1.194 * s) / 2) : 0.0,
             isUnder = _IsUnder();
+        final picture = leading == null
+                ? null
+                : _Picture(
+                    column: desk ? 28 + 1.2 * (s - 13) : 40 + 1.2 * (s - 17),
+                    gap: gap,
+                    before: before,
+                    wordsAt: wordsAt,
+                    child: leading!,
+                  ),
+                // Then it stands on the title's first line, and all that comes under that starts at the card's inset.
+                onLine =
+                big && picture != null,
+            inset = onLine ? gap : 0.0,
+            underAt = onLine ? _WordsAt(place.indent + edge) : wordsAt;
         Widget content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
           constraints: BoxConstraints(
@@ -4363,14 +4561,7 @@ class _Row extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (leading case final leading?)
-                  _Picture(
-                    column: desk ? 28 + 1.2 * (s - 13) : 40 + 1.2 * (s - 17),
-                    gap: gap,
-                    before: before,
-                    wordsAt: wordsAt,
-                    child: leading,
-                  ),
+                if (!onLine) ?picture,
                 Expanded(
                   child: _RowLine(
                     foot: pads.bottom,
@@ -4380,22 +4571,31 @@ class _Row extends StatelessWidget {
                     lead: 8,
                     badgeGap: desk ? 2 : 3.16 + .064 * (s - 28),
                     under: mayBeWrong ? isUnder : null,
+                    inset: inset,
                     title: Builder(
                       builder: (context) {
+                        final called = DefaultTextStyle.merge(
+                          style: _lines(
+                            sizes.body,
+                            s,
+                            desk: desk,
+                          ).copyWith(color: words),
+                          child: _Own(title, said: said),
+                        );
                         final named = Padding(
                           padding: pads,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              DefaultTextStyle.merge(
-                                style: _lines(
-                                  sizes.body,
-                                  s,
-                                  desk: desk,
-                                ).copyWith(color: words),
-                                child: _Own(title, said: said),
-                              ),
+                              onLine
+                                  ? _OnFirstLine(
+                                      line: 1.194 * s,
+                                      inset: gap,
+                                      picture: picture,
+                                      words: called,
+                                    )
+                                  : called,
                               if (subtitle case final subtitle?)
                                 MediaQuery(
                                   data: MediaQuery.of(context)
@@ -4482,7 +4682,7 @@ class _Row extends StatelessWidget {
                 : RowError(error, brightness: errorIn ?? brightness),
             start: before,
             end: edge,
-            wordsAt: wordsAt,
+            wordsAt: underAt,
             under: isUnder,
           );
         }
@@ -4493,16 +4693,14 @@ class _Row extends StatelessWidget {
                 place.rule < 1
                     ? line.withValues(alpha: line.a * place.rule)
                     : line,
-                leading != null && big
-                    ? _WordsAt(place.indent + edge)
-                    : wordsAt,
+                underAt,
                 edge,
                 way,
                 next: place.next,
                 note: place.note,
                 own: true,
               );
-        final held = this.held;
+        final held = this.held, asked = MenuAsked._ofRow(context);
         return Ring(
           // In a list whose rows the arrow keys choose, the accent says it, as in a sidebar.
           shown: focused && !(lit && _byArrows(context)),
@@ -4519,11 +4717,13 @@ class _Row extends StatelessWidget {
                     place.shape(context),
                     chosen: chosen,
                     over: place.onCard && !place.first,
+                    within: asked && lit ? _AskedPainter.apart : 0,
                   ),
-            foregroundPainter: !selected && MenuAsked._ofRow(context)
+            foregroundPainter: asked
                 ? _AskedPainter(
                     accentRow(context, dark, strong),
                     place.shape(context),
+                    width: lit ? 1 : 2,
                   )
                 : null,
             child: content,
@@ -4534,8 +4734,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that, and isn't
-/// chosen, has a ring in the accent meanwhile, as the menu is for it and not for the chosen ones. Not exported.
+/// Around what a context menu belongs to: whether it is open by a right click on a Mac. A [GlassListRow] that is all of that has a ring in the
+/// accent meanwhile, chosen or not. Not exported.
 class MenuAsked extends InheritedWidget {
   /// Tells [child] whether the menu is open.
   const MenuAsked({super.key, required this.asked, required super.child});
@@ -4560,14 +4760,16 @@ class MenuAsked extends InheritedWidget {
   bool updateShouldNotify(MenuAsked old) => asked != old.asked;
 }
 
-// The ring of a row whose context menu is open, along its edge within it.
+// The ring of a row whose context menu is open, along its edge within it: 2 points wide as AppKit's, and 1 round a row that is chosen in the
+// accent, which begins 2 clear points further in.
 class _AskedPainter extends CustomPainter {
-  const _AskedPainter(this.color, this.shape);
+  const _AskedPainter(this.color, this.shape, {required this.width});
 
-  static const _wide = 2.0;
+  static const apart = 3.0;
 
   final Color color;
   final GlassShape shape;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -4580,7 +4782,7 @@ class _AskedPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2 * _wide
+          ..strokeWidth = 2 * width
           ..color = color,
       )
       ..restore();
@@ -4588,7 +4790,7 @@ class _AskedPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AskedPainter old) =>
-      color != old.color || shape != old.shape;
+      color != old.color || shape != old.shape || width != old.width;
 }
 
 /// Holds the [GlassListRow]s under it grey as far as [held] goes, beside a finger's own hold: the place whose page a narrow split view has
@@ -4729,7 +4931,7 @@ class _RenderPicture extends RenderShiftedBox {
 }
 
 // A held row's grey over the whole row, and [over] the separator above it; its own separator under that. A chosen row keeps the colour of its
-// choice, held or not.
+// choice, held or not, and leaves as much clear along its edge as [within].
 class _HeldPainter extends CustomPainter {
   _HeldPainter(
     this.held,
@@ -4738,6 +4940,7 @@ class _HeldPainter extends CustomPainter {
     this.shape, {
     required this.chosen,
     required this.over,
+    this.within = 0,
   }) : super(repaint: Listenable.merge([held, rule]));
 
   final Animation<double> held;
@@ -4748,9 +4951,26 @@ class _HeldPainter extends CustomPainter {
   final GlassShape shape;
   final Color? chosen;
   final bool over;
+  final double within;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (within == 0) return _fill(canvas, size);
+    final all = Offset.zero & size;
+    canvas.saveLayer(all, Paint());
+    _fill(canvas, size);
+    canvas
+      ..drawPath(
+        shape.path(all),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * within
+          ..blendMode = BlendMode.clear,
+      )
+      ..restore();
+  }
+
+  void _fill(Canvas canvas, Size size) {
     final t = clampDouble(held.value, 0, 1), chosen = this.chosen;
     if (chosen == null) rule?.paint(canvas, size);
     if (t == 0 && chosen == null) return;
@@ -4796,6 +5016,7 @@ class _HeldPainter extends CustomPainter {
       old.shape != shape ||
       old.chosen != chosen ||
       old.over != over ||
+      old.within != within ||
       (old.rule == null) != (rule == null) ||
       (rule != null && rule!.shouldRepaint(old.rule!));
 }
@@ -6851,19 +7072,21 @@ class GlassBadge extends StatelessWidget {
   /// What it marks.
   final Widget child;
 
+  String? _words(BuildContext context) => _dot
+      ? null
+      : switch (count) {
+          _ when label != null => label!,
+          null || 0 => null,
+          final count => RawWidgetsLocalizations.of(
+            context,
+          ).formatDecimal(count),
+        };
+
   @override
   Widget build(BuildContext context) {
     // In the row of a bar's ··· menu the icon stands alone, as on iOS.
     if (BadgesOff.on(context)) return child;
-    final words = _dot
-        ? null
-        : switch (count) {
-            _ when label != null => label!,
-            null || 0 => null,
-            final count => RawWidgetsLocalizations.of(
-              context,
-            ).formatDecimal(count),
-          };
+    final words = _words(context);
     // Without a badge the child stays where it is in the tree: a button keeps its focus, and a press goes on, as a count comes or goes.
     final shows = _dot || words != null;
     // Apple's capsules: 18.33 high, the words 5 in from each end, never narrower than high. A tab's (icon) starts 1.67 before its symbol's
@@ -6881,25 +7104,32 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
+    final heard = shows ? semanticLabel ?? words : null,
+            // On a Mac the count goes into the name. Say it on the badge itself so nothing comes or goes round the child.
+            onBadge =
+            NameFirst.of(context) ||
+            defaultTargetPlatform == TargetPlatform.macOS && !kIsWeb;
     final pill = shows
-        ? OverLens(
-            child: words == null
-                ? _BadgeDot(scale: s, brightness: brightness)
-                : _BadgePill(words: words, scale: s, brightness: brightness),
+        ? BadgeSaid(
+            words: onBadge ? heard : null,
+            child: OverLens(
+              child: words == null
+                  ? _BadgeDot(scale: s, brightness: brightness)
+                  : _BadgePill(words: words, scale: s, brightness: brightness),
+            ),
           )
         : null;
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final heard = shows ? semanticLabel ?? words : null;
     // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
     if (!grows && !desk) {
-      return Semantics(
-        value: heard,
+      return RawValueSemantics(
+        value: onBadge ? null : heard,
         child: _OnPlace(rtl: rtl, children: [child, ?pill]),
       );
     }
-    return Semantics(
-      value: heard,
+    return RawValueSemantics(
+      value: onBadge ? null : heard,
       child: Stack(
         clipBehavior: Clip.none,
         // As large as without a badge.
@@ -7099,6 +7329,41 @@ class _BadgeDot extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What [badge] shows without what it marks, [scale] times as large as on an iPhone: at the end of a tab's name in a strip, which leaves out
+/// its icon. Within a [NameFirst] it is heard after the name. It lies over the lens while it is [whole], not while its tab comes or goes with a page.
+@internal
+class BadgeAlone extends StatelessWidget {
+  /// Shows [badge] alone.
+  const BadgeAlone({
+    super.key,
+    required this.badge,
+    this.scale = 1,
+    this.whole = true,
+  });
+
+  /// The badge.
+  final GlassBadge badge;
+
+  /// How large it is.
+  final double scale;
+
+  /// Whether all of its tab is there.
+  final bool whole;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = badge._words(context);
+    if (!badge._dot && words == null) return const SizedBox.shrink();
+    final shown = words == null
+        ? _BadgeDot(scale: scale, brightness: badge.brightness)
+        : _BadgePill(words: words, scale: scale, brightness: badge.brightness);
+    return BadgeSaid(
+      words: badge.semanticLabel ?? words,
+      child: whole ? OverLens(child: shown) : shown,
+    );
+  }
 }
 
 class _BadgePill extends StatelessWidget {
