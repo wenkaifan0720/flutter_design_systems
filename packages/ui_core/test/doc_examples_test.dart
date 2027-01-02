@@ -767,10 +767,12 @@ final Map<String, DocExample> _examples = {
   },
   'RawPeriodWords': (context) =>
       Text(RawPeriodWords.of(context).quarterYearLabel(DateTime(2026, 11, 16))),
-  'RawCalendarBand': (context) => const SizedBox.square(
-    dimension: 44,
-    child: RawCalendarBand(child: ColoredBox(color: Color(0x29377AFF))),
-  ),
+  'RawCalendarBand': (context) {
+    const accent = Color(0xFF377AFF);
+    return RawCalendarBand(
+      child: ColoredBox(color: accent.withValues(alpha: 0.16)),
+    );
+  },
   'RawCalendarController': (context) => _own(
     RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030)),
   ),
