@@ -60,6 +60,19 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a phone field': (error) => SpectrumPhoneField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
+    'a money field': (error) => SpectrumMoneyField(
+      value: null,
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a number field': (error) => SpectrumNumberField(
       value: null,
       onChanged: (_) {},

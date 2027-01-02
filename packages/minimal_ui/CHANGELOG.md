@@ -1,3 +1,16 @@
+## 5.15.0
+
+### Added
+
+- `MinimalPhoneField` takes your own list of countries. `countries` are those one can choose, such as Austria and Germany: a number from
+  elsewhere stays as it is and is an error. `topCountries` stand first in the list, above a line. It needs ui_core 3.30.0.
+- `readOnly` of `MinimalPhoneField`, `MinimalMoneyField` and their form fields: the text can be selected and copied but not changed.
+
+### Fixed
+
+- In a low window the list of a `MinimalPhoneField` gets shorter and no longer covers the field.
+- On a phone the sheet of a `MinimalPhoneField` with few countries is only as high as they are.
+
 ## 5.14.0
 
 ### Added

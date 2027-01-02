@@ -62,6 +62,19 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a phone field': (error) => AntPhoneField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
+    'a money field': (error) => AntMoneyField(
+      value: null,
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a multi select': (error) => AntMultiSelect<String>(
       values: const ['Lima', 'Oslo'],
       onChanged: (_) {},

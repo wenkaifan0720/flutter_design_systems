@@ -3,6 +3,9 @@
 /// [RawInputDecorator] alone is for a control whose error the app sets itself.
 /// For a value that a form checks, put a [RawFormField] round the
 /// [RawInputDecorator], and a [RawForm] round all the fields.
+///
+/// @docImport 'money_field.dart';
+/// @docImport 'phone_field.dart';
 library;
 
 import 'dart:math' as math;
@@ -680,6 +683,45 @@ class RawFormField<T> extends FormField<T> {
   /// it.
   final FocusNode? focusNode;
 }
+
+/// What the builder of a [RawPhoneFormField] or a [RawMoneyFormField] gets. Give
+/// all of it to the field it builds.
+///
+/// {@category Forms & fields}
+@immutable
+class RawFormFieldDetails<T extends Object> {
+  /// Made by the form field.
+  const RawFormFieldDetails({
+    required this.value,
+    required this.onChanged,
+    required this.errorText,
+    required this.controller,
+    required this.focusNode,
+  });
+
+  /// The value; null while the field is empty or can't be read.
+  final T? value;
+
+  /// Takes the new value; null while the field is disabled.
+  final ValueChanged<T?>? onChanged;
+
+  /// What is wrong, once the form has checked it; null if nothing is.
+  final String? errorText;
+
+  /// The controller of the text, which the form field disposes.
+  final TextEditingController controller;
+
+  /// The focus node. The form focuses the first field that is wrong.
+  final FocusNode focusNode;
+}
+
+/// Builds the field of a [RawPhoneFormField] or a [RawMoneyFormField].
+///
+/// {@category Forms & fields}
+typedef RawFormFieldDetailsBuilder<T extends Object> = Widget Function(
+  BuildContext context,
+  RawFormFieldDetails<T> field,
+);
 
 class _Registered extends StatefulWidget {
   const _Registered({

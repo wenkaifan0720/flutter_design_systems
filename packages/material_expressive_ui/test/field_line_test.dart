@@ -55,6 +55,19 @@ void main() {
           ExpressiveSearchField(controller: _words('Hall')),
       'password field': () =>
           ExpressivePasswordField(controller: _words('Hall')),
+      'phone field': () => ExpressivePhoneField(
+        value: const RawPhoneNumber('+442079460018'),
+        onChanged: (_) {},
+      ),
+      'money field': () => ExpressiveMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        onChanged: (_) {},
+      ),
+      'money field for two currencies': () => ExpressiveMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        currencies: const ['EUR', 'USD'],
+        onChanged: (_) {},
+      ),
       'input group': () => ExpressiveInputGroup(controller: _words('Hall')),
       'input group with a button': () => ExpressiveInputGroup(
         controller: _words('Hall'),

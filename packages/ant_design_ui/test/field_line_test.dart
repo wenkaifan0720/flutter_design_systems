@@ -62,6 +62,17 @@ void main() {
         ),
       ),
       'number field': () => AntInputNumber(value: 2, onChanged: (_) {}),
+      'phone field': () => AntPhoneField(
+        value: const RawPhoneNumber('+442079460018'),
+        onChanged: (_) {},
+      ),
+      'money field': () =>
+          AntMoneyField(value: const RawMoney(8500, 'EUR'), onChanged: (_) {}),
+      'money field for two currencies': () => AntMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        currencies: const ['EUR', 'USD'],
+        onChanged: (_) {},
+      ),
       'date picker': () => AntDatePicker(
         value: DateTime(2026, 6, 18),
         onChanged: (_) {},

@@ -32,6 +32,7 @@ class RawCommand {
     required this.label,
     this.onPressed,
     this.group,
+    this.hasDivider = false,
     this.keywords = const [],
     this.shortcut,
     this.enabled = true,
@@ -56,6 +57,10 @@ class RawCommand {
 
   /// The heading it is listed under; null for none.
   final String? group;
+
+  /// Whether [RawCommandPalette.dividerBuilder] draws a line above it. There is
+  /// none while the user searches, as the best match stands first then.
+  final bool hasDivider;
 
   /// More words that find it.
   final List<String> keywords;
@@ -142,6 +147,7 @@ class RawCommandPalette extends StatefulWidget {
     required this.itemBuilder,
     this.onSelected,
     this.groupBuilder,
+    this.dividerBuilder,
     this.emptyBuilder,
     this.layoutBuilder,
     this.score = rawMatchScore,
@@ -182,6 +188,10 @@ class RawCommandPalette extends StatefulWidget {
 
   /// Builds the heading of a group; null uses a plain `Text`.
   final Widget Function(BuildContext context, String group)? groupBuilder;
+
+  /// Builds the line above a command with [RawCommand.hasDivider]; null draws
+  /// none.
+  final WidgetBuilder? dividerBuilder;
 
   /// Builds the message for no results; null shows nothing.
   final WidgetBuilder? emptyBuilder;
@@ -264,6 +274,9 @@ class RawCommandPalette extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(BuildContext context, String group)
         >.has('groupBuilder', groupBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<WidgetBuilder>.has('dividerBuilder', dividerBuilder),
       )
       ..add(ObjectFlagProperty<WidgetBuilder>.has('emptyBuilder', emptyBuilder))
       ..add(
@@ -612,6 +625,9 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
     String? group;
     for (var i = 0; i < _shown.length; i++) {
       final c = _shown[i];
+      if (i > 0 && c.hasDivider && _query.trim().isEmpty) {
+        if (widget.dividerBuilder case final line?) items.add(line(context));
+      }
       final heading = c.group;
       if (heading != null && (i == 0 || heading != group)) {
         items.add(

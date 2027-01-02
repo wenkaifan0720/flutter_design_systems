@@ -15,12 +15,15 @@ A phone field takes a phone number of any country and writes it as people there 
 
 - `required RawPhoneNumber? value`: The number; null for an empty field.
 - `String? initialCountry`: The ISO 3166 code of the country of an empty field, such as `GB`; the user's own when null.
+- `List<String>? countries`: The codes of the countries one can choose, such as `AT` and `DE`; null for all.
+- `List<String> topCountries = const []`: The codes of the countries that stand first in the list, in this order and above a line, after the chosen one.
 - `ValueChanged<RawPhoneNumber?>? onChanged`: Called with the number as it changes, or null when it is emptied; null disables the field.
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of its own.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
+- `bool readOnly = false`: Whether the number can be selected and copied but not changed.
 - `FocusNode? focusNode`: The focus node of the text; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The keyboard's action button.

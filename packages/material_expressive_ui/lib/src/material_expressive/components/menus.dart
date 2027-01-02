@@ -3678,6 +3678,7 @@ Widget expressiveChoiceRow(
   required bool isChosen,
   bool hasCheckbox = false,
   Widget? leading,
+  Widget? trailing,
 }) => _optionFace(
   context,
   states: {...states, if (isChosen && !hasCheckbox) WidgetState.selected},
@@ -3697,6 +3698,7 @@ Widget expressiveChoiceRow(
           ],
         )
       : leading,
+  trailing: trailing,
 );
 
 /// The line between the rows of such a menu.

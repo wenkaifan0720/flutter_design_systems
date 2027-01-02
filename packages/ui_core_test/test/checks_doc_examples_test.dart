@@ -46,6 +46,7 @@ import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/period_pickers.dart';
 import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/phone_money_fields.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/pull_mark.dart';
 import 'package:ui_core_test/reader_tree.dart';
@@ -73,6 +74,7 @@ import 'package:ui_core_test/typed_letters.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core_test/values_heard.dart';
 import 'package:ui_core_test/whole_numbers.dart';
+import 'package:ui_core/phone.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'doc_examples.dart';
@@ -937,6 +939,142 @@ void _statusBarTap() {
   );
 }
 
+/// A field for a phone number.
+class PlannerPhoneField extends StatelessWidget {
+  /// A field with the number [value].
+  const PlannerPhoneField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.errorText,
+    this.countries,
+    this.topCountries = const [],
+    this.readOnly = false,
+  });
+
+  /// Whether the number can only be read.
+  final bool readOnly;
+
+  /// The number.
+  final RawPhoneNumber? value;
+
+  /// The countries to choose from.
+  final List<String>? countries;
+
+  /// Those that come first.
+  final List<String> topCountries;
+
+  /// Called with another number.
+  final ValueChanged<RawPhoneNumber?>? onChanged;
+
+  /// Its label.
+  final String? labelText;
+
+  /// What is wrong in it.
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// A field for an amount.
+class PlannerMoneyField extends StatelessWidget {
+  /// A field with the amount [value].
+  const PlannerMoneyField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.currencies = const [],
+    this.min,
+    this.labelText,
+    this.errorText,
+    this.readOnly = false,
+  });
+
+  /// The amount.
+  final RawMoney? value;
+
+  /// The least amount.
+  final RawMoney? min;
+
+  /// Whether the amount can only be read.
+  final bool readOnly;
+
+  /// Called with another amount.
+  final ValueChanged<RawMoney?>? onChanged;
+
+  /// The currencies to select from.
+  final List<String> currencies;
+
+  /// Its label.
+  final String? labelText;
+
+  /// What is wrong in it.
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// A phone field in a form.
+class PlannerPhoneFormField extends StatelessWidget {
+  /// A field for the form above it.
+  const PlannerPhoneFormField({
+    super.key,
+    this.labelText,
+    this.initialCountry,
+    this.countries,
+    this.validator,
+    this.onSaved,
+  });
+
+  /// Its label.
+  final String? labelText;
+
+  /// The country of an empty one.
+  final String? initialCountry;
+
+  /// The countries to choose from.
+  final List<String>? countries;
+
+  /// Returns the error.
+  final FormFieldValidator<RawPhoneNumber>? validator;
+
+  /// Called with the number when the form is saved.
+  final FormFieldSetter<RawPhoneNumber>? onSaved;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// A money field in a form.
+class PlannerMoneyFormField extends StatelessWidget {
+  /// A field for the form above it.
+  const PlannerMoneyFormField({
+    super.key,
+    this.labelText,
+    this.currencies = const [],
+    this.min,
+    this.onSaved,
+  });
+
+  /// Its label.
+  final String? labelText;
+
+  /// The currencies to select from.
+  final List<String> currencies;
+
+  /// The lowest amount.
+  final RawMoney? min;
+
+  /// Called with the amount when the form is saved.
+  final FormFieldSetter<RawMoney>? onSaved;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A page with the list of its headings.
 class PlannerContents extends StatelessWidget {
   /// A list.
@@ -1286,6 +1424,45 @@ void _contents() {
     contents: (page) => PlannerContents(child: page),
     heading: PlannerSectionTitle.new,
     pagePadding: 16,
+  );
+}
+
+/// The phone_money_fields library's example.
+void _phoneMoneyFields() {
+  testPhoneAndMoneyFields(
+    app: (child, locale) => PlannerApp(locale: locale, home: child),
+    textField: () => const PlannerTextField(labelText: 'Name'),
+    phoneField: (field) => PlannerPhoneField(
+      labelText: 'Phone',
+      value: field.value,
+      onChanged: field.onChanged,
+      errorText: field.errorText,
+      countries: field.countries,
+      topCountries: field.topCountries,
+      readOnly: field.readOnly,
+    ),
+    moneyField: (field) => PlannerMoneyField(
+      labelText: 'Rate',
+      value: field.value,
+      currencies: field.currencies,
+      min: field.min,
+      onChanged: field.onChanged,
+      errorText: field.errorText,
+      readOnly: field.readOnly,
+    ),
+    phoneFormField: (countries, validator, onSaved) => PlannerPhoneFormField(
+      labelText: 'Phone',
+      initialCountry: 'GB',
+      countries: countries,
+      validator: validator,
+      onSaved: onSaved,
+    ),
+    moneyFormField: (min, onSaved) => PlannerMoneyFormField(
+      labelText: 'Rate',
+      currencies: const ['EUR'],
+      min: min,
+      onSaved: onSaved,
+    ),
   );
 }
 
@@ -2435,6 +2612,7 @@ class PlannerTextField extends StatelessWidget {
   const PlannerTextField({
     super.key,
     this.controller,
+    this.labelText,
     this.hintText,
     this.errorText,
     this.error,
@@ -2445,6 +2623,9 @@ class PlannerTextField extends StatelessWidget {
 
   /// What is typed in it.
   final TextEditingController? controller;
+
+  /// Its label.
+  final String? labelText;
 
   /// What an empty field shows.
   final String? hintText;
@@ -2645,6 +2826,7 @@ void main() {
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
     expect(_contents, isNotNull);
+    expect(_phoneMoneyFields, isNotNull);
     expect(_clickFocus, isNotNull);
     expect(_enterInField, isNotNull);
     expect(_escape, isNotNull);

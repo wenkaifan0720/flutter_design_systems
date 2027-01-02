@@ -220,6 +220,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'phoneTooLongLabel': (l) => l.phoneTooLongLabel,
   'phoneUnknownLabel': (l) => l.phoneUnknownLabel,
   'phoneUnreadableLabel': (l) => l.phoneUnreadableLabel,
+  'phoneWrongCountryLabel': (l) => l.phoneWrongCountryLabel,
   'countryLabel': (l) => l.countryLabel,
   'currencyLabel': (l) => l.currencyLabel,
   'increaseForLabel': (l) => l.increaseForLabel('Milk'),

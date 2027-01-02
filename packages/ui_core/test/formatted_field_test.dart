@@ -72,6 +72,7 @@ void main() {
     RawFieldFormat<String> format = card,
     String? value,
     bool enabled = true,
+    bool readOnly = false,
     bool focused = true,
   }) async {
     var now = value;
@@ -83,6 +84,7 @@ void main() {
             value: now,
             controller: text,
             focusNode: focus,
+            readOnly: readOnly,
             onChanged: enabled
                 ? (value) {
                     told.add(value);
@@ -300,5 +302,19 @@ void main() {
     expect(await type(t, '1227'), '12/27|');
     caret(3);
     expect(await erase(t), '1|2/7');
+  });
+
+  testWidgets('a read-only one takes the focus, also without onChanged', (
+    t,
+  ) async {
+    await show(t, value: '4111111111111111', enabled: false, readOnly: true);
+    expect(focus.hasFocus, isTrue);
+    expect(field.readOnly, isTrue);
+    expect(field.states, {WidgetState.focused});
+    focus.unfocus();
+    await t.pump();
+    await show(t, value: '4111111111111111', readOnly: true, focused: false);
+    expect(field.states, isEmpty);
+    expect(told, isEmpty);
   });
 }

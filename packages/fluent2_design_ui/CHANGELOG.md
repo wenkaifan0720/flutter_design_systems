@@ -1,3 +1,13 @@
+## 5.17.0
+
+### Added
+
+- **`Fluent2PhoneField` takes a phone number of any country.** It writes the number as its country does while people type, says whether it is
+  too short or too long, and opens a list of the countries with a search. `countries` and `topCountries` are your app's own list.
+- **`Fluent2MoneyField` takes an amount of money**, a `RawMoney`, with its currency before or after it as the reader's language has it. With
+  several `currencies` the sign is a button that opens them. `min` and `max` are the smallest and the largest amount.
+- `Fluent2PhoneFormField` and `Fluent2MoneyFormField` are both in a `Fluent2Form`, which checks them. They need ui_core 3.30.0.
+
 ## 5.16.0
 
 ### Added

@@ -1,3 +1,13 @@
+## 1.9.0
+
+### Added
+
+- `AntPhoneField` takes a phone number of any country, written as people there write it. The country is a select joined to the field, as in Ant
+  Design's form for a registration. It opens all countries with a search field, and on a phone they are in a popup. `countries` are those to choose
+  from, if not all, and `topCountries` come first.
+- `AntMoneyField` takes an amount with the sign of its currency, where the language has it. With several `currencies` the sign is a select.
+- `AntPhoneFormField` and `AntMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
+
 ## 1.8.0
 
 ### Added

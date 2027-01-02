@@ -577,15 +577,24 @@ class _LaidDown extends StatelessWidget {
 }
 
 class _SheetScroll extends InheritedWidget {
-  const _SheetScroll({required this.controller, required super.child});
+  const _SheetScroll({
+    required this.controller,
+    required this.childMayScroll,
+    required super.child,
+  });
 
   final ScrollController controller;
 
-  static ScrollController? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SheetScroll>()?.controller;
+  // Whether the sheet has a list that scrolls itself, in the room over the
+  // keyboard.
+  final bool childMayScroll;
+
+  static _SheetScroll? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetScroll>();
 
   @override
-  bool updateShouldNotify(_SheetScroll old) => controller != old.controller;
+  bool updateShouldNotify(_SheetScroll old) =>
+      controller != old.controller || childMayScroll != old.childMayScroll;
 }
 
 /// A panel that comes up from the bottom of the screen. Usually show one with
@@ -644,6 +653,7 @@ class CarbonSheet extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     const box = Size(400, 300);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final scroll = _SheetScroll.of(context);
     final foot = dialog ? RawCorner.large : RawCorner.none;
     final corners = RawCorners(
       topStart: RawCorner.large,
@@ -683,7 +693,8 @@ class CarbonSheet extends StatelessWidget {
                 child: Stack(
                   children: [
                     RawScrollingBody(
-                      controller: _SheetScroll.of(context),
+                      controller: scroll?.controller,
+                      childMayScroll: scroll?.childMayScroll ?? false,
                       minChildHeight: carbonFieldRoom(context),
                       top: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -867,6 +878,7 @@ RawBottomSheetRoute<T> carbonSheetRoute<T>({
   required WidgetBuilder builder,
   double? dialogFrom,
   bool barrierDismissible = true,
+  bool childMayScroll = false,
   String? semanticLabel,
 }) {
   final theme = CarbonTheme.of(context);
@@ -891,6 +903,7 @@ RawBottomSheetRoute<T> carbonSheetRoute<T>({
     builder: (context, details) => dressed(
       _SheetScroll(
         controller: details.scrollController,
+        childMayScroll: childMayScroll,
         // A press between its parts is none beside it.
         child: Listener(
           behavior: HitTestBehavior.opaque,

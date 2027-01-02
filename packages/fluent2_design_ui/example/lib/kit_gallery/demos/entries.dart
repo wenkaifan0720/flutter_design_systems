@@ -17,6 +17,7 @@ Widget kitEntriesDemo(Brightness brightness) => kitScreen(
       'Fixed words beside the field',
       children: [kitSpecimenInputGroup()],
     ),
+    kitSection('Phone and money', children: [kitSpecimenPhoneAndMoney()]),
     kitSection('A range', children: [kitSpecimenRangeSlider()]),
     kitSection('Files to attach', children: [kitSpecimenFileUpload()]),
     kitSection('A stay', children: [kitSpecimenDateRangePicker()]),
@@ -168,6 +169,44 @@ Widget kitSpecimenFilterEditor() {
           fields: fields,
           filter: filter,
           onChanged: (next) => set(() => filter = next),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget kitSpecimenPhoneAndMoney() {
+  RawPhoneNumber? phone = const RawPhoneNumber('+442079460018');
+  RawMoney? rate = const RawMoney(8500, 'EUR');
+  RawMoney? budget = const RawMoney(125000, 'EUR');
+  return StatefulBuilder(
+    builder: (context, set) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Fluent2Spacing.m,
+      children: [
+        Fluent2FormField(
+          labelText: 'Phone',
+          child: Fluent2PhoneField(
+            value: phone,
+            onChanged: (v) => set(() => phone = v),
+          ),
+        ),
+        Fluent2FormField(
+          labelText: 'Hourly rate',
+          child: Fluent2MoneyField(
+            value: rate,
+            currencies: const ['EUR', 'GBP', 'USD'],
+            onChanged: (v) => set(() => rate = v),
+          ),
+        ),
+        Fluent2FormField(
+          labelText: 'Budget',
+          helperText: 'Up to 1,000 euros.',
+          child: Fluent2MoneyField(
+            value: budget,
+            max: const RawMoney(100000, 'EUR'),
+            onChanged: (v) => set(() => budget = v),
+          ),
         ),
       ],
     ),

@@ -196,6 +196,27 @@ final _parts = <(String, Type, Widget Function(bool))>[
     ),
   ),
   (
+    'phone field',
+    Fluent2PhoneField,
+    (bad) => Fluent2PhoneField(
+      semanticLabel: 'Phone',
+      value: const RawPhoneNumber('+442079460018'),
+      invalid: bad,
+      onChanged: (_) {},
+    ),
+  ),
+  (
+    'money field',
+    Fluent2MoneyField,
+    (bad) => Fluent2MoneyField(
+      semanticLabel: 'Rate',
+      value: const RawMoney(8500, 'EUR'),
+      currencies: const ['EUR', 'GBP'],
+      invalid: bad,
+      onChanged: (_) {},
+    ),
+  ),
+  (
     'file upload',
     Fluent2FileUpload,
     (bad) => Fluent2FileUpload(

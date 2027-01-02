@@ -1923,6 +1923,7 @@ class ExpressiveSearchField extends StatefulWidget {
     this.clearable = true,
     this.onChanged,
     this.onSubmitted,
+    this.onEditingComplete,
     this.onCancel,
     this.autofocus = false,
     super.key,
@@ -1941,6 +1942,7 @@ class ExpressiveSearchField extends StatefulWidget {
     required this.onCancel,
     required this._bare,
   }) : leading = null,
+       onEditingComplete = null,
        clearable = true,
        autofocus = true,
        _inView = true;
@@ -1972,6 +1974,9 @@ class ExpressiveSearchField extends StatefulWidget {
   /// Called with the text when the user presses Enter, or the button for search
   /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
+
+  /// Called before [onSubmitted]. When null, the field loses the focus.
+  final VoidCallback? onEditingComplete;
 
   /// Called by a back button at the start, after the text is cleared. When
   /// null, it has no such button.
@@ -2024,6 +2029,12 @@ class ExpressiveSearchField extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<String>?>.has(
           'onSubmitted',
           onSubmitted,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<VoidCallback?>.has(
+          'onEditingComplete',
+          onEditingComplete,
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCancel', onCancel))
@@ -2157,6 +2168,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                       autofocus: widget.autofocus,
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
+                      onEditingComplete: widget.onEditingComplete,
                       selectionControls: ExpressiveTextSelectionControls.of(
                         RawPlatformScope.of(context),
                       ),

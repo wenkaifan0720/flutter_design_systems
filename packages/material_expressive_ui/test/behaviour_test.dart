@@ -17,6 +17,8 @@ import 'package:material_expressive_ui/src/material_expressive/internal/flutter/
 import 'package:material_expressive_ui/src/material_expressive/parts/owned.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart'
     show ExpressiveBareField;
+import 'package:material_expressive_ui/src/material_expressive/internal/value_field.dart'
+    show ExpressiveFieldOpener;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
 
@@ -597,6 +599,53 @@ final _parts = <String, _Part>{
         RawTimeOfDay(hour: 9, minute: 0),
         RawTimeOfDay(hour: 17, minute: 30),
       ),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressiveFieldOpener': _Part(
+    (hit) => ExpressiveFieldOpener(
+      'GB +44',
+      semanticLabel: 'Country, United Kingdom, +44',
+      rounded: false,
+      isOpen: false,
+      onPressed: hit,
+    ),
+    pressable: false,
+  ),
+  'ExpressivePhoneField': _Part(
+    (hit) => ExpressivePhoneField(
+      labelText: 'Phone',
+      value: const RawPhoneNumber('+442079460018'),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressivePhoneFormField': _Part(
+    (hit) => ExpressivePhoneFormField(
+      labelText: 'Phone',
+      enabled: hit != null,
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressiveMoneyField': _Part(
+    (hit) => ExpressiveMoneyField(
+      labelText: 'Rate',
+      value: const RawMoney(8500, 'EUR'),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressiveMoneyFormField': _Part(
+    (hit) => ExpressiveMoneyFormField(
+      labelText: 'Rate',
+      enabled: hit != null,
+      currencies: const ['EUR'],
       onChanged: _on(hit),
     ),
     keys: false,

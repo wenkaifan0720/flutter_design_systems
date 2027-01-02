@@ -46,6 +46,19 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a phone field': (error) => CarbonPhoneField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
+    'a money field': (error) => CarbonMoneyField(
+      value: null,
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a select': (error) => CarbonSelect<String>(
       items: const [
         CarbonSelectItem(value: 'Lima', label: 'Lima'),

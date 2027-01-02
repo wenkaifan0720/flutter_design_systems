@@ -14,8 +14,17 @@ mixin TypedField<W extends StatefulWidget> on State<W> {
   /// The focus node the app gave, or null.
   FocusNode? get givenFocusNode;
 
-  /// Whether it can be changed.
-  bool get enabled;
+  /// Whether the app lets the user change it.
+  bool get isChangeable;
+
+  /// Whether it can only be read and copied.
+  bool get readOnly;
+
+  /// Whether it can have the focus.
+  bool get enabled => readOnly || isChangeable;
+
+  /// Whether the user can change it.
+  bool get isEditable => isChangeable && !readOnly;
 
   /// Whether it takes the focus when it first appears.
   bool get autofocus;

@@ -1,13 +1,16 @@
 /// A field for an amount of money.
+///
+/// @docImport 'form_field.dart';
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'form_field.dart' show RawInputDecorator;
+import 'form_field.dart' show RawFormFieldDetailsBuilder, RawInputDecorator;
 import 'internal/decimal.dart';
 import 'internal/typed_field.dart';
+import 'internal/typed_form_field.dart';
 import 'internal/typed_money.dart';
 import 'internal/typed_text.dart';
 import 'localizations.dart';
@@ -33,6 +36,8 @@ class RawMoneyFieldDetails {
     required this.signFirst,
     required this.onCurrencyChanged,
     required this.errorText,
+    this.readOnly = false,
+    this.currencyLabel = '',
     required this.states,
   });
 
@@ -59,6 +64,10 @@ class RawMoneyFieldDetails {
   /// place of [sign].
   final String currencyName;
 
+  /// What a screen reader says for the button, such as "Currency, Euro", or the
+  /// name alone where [onCurrencyChanged] is null.
+  final String currencyLabel;
+
   /// The sign of [currency] in the app's language, such as "€" or "CHF". Show it
   /// beside the text, not in it.
   final String sign;
@@ -69,13 +78,17 @@ class RawMoneyFieldDetails {
   final bool signFirst;
 
   /// Changes the currency, for a list beside the field; null if there is no
-  /// other one, or if the field is disabled. The number stays.
+  /// other one, or if the field is disabled or read-only. The number stays.
   final ValueChanged<String>? onCurrencyChanged;
 
   /// What is wrong in the app's language, to show below the field: the amount is
   /// too low or too high, or can't be read, once the focus has left the field, or
   /// a pasted text isn't an amount. Null if nothing is.
   final String? errorText;
+
+  /// Whether the text field has to be read-only, with the currency as
+  /// words and not as a button.
+  final bool readOnly;
 
   /// The field's states: [WidgetState.focused], [WidgetState.disabled], and
   /// [WidgetState.error] with an [errorText] or while a [RawInputDecorator] round
@@ -129,6 +142,7 @@ class RawMoneyField extends StatefulWidget {
     this.max,
     this.controller,
     this.focusNode,
+    this.readOnly = false,
     this.autofocus = false,
   });
 
@@ -161,6 +175,11 @@ class RawMoneyField extends StatefulWidget {
 
   /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
+
+  /// Whether the amount can be read, selected and copied, but not changed.
+  ///
+  /// The field takes the focus then, also without an [onChanged].
+  final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
@@ -227,6 +246,14 @@ class RawMoneyField extends StatefulWidget {
       )
       ..add(
         FlagProperty(
+          'readOnly',
+          value: readOnly,
+          ifTrue: 'read only',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
           'autofocus',
           value: autofocus,
           ifTrue: 'autofocus',
@@ -257,7 +284,9 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
   @override
   FocusNode? get givenFocusNode => widget.focusNode;
   @override
-  bool get enabled => widget.onChanged != null;
+  bool get isChangeable => widget.onChanged != null;
+  @override
+  bool get readOnly => widget.readOnly;
   @override
   bool get autofocus => widget.autofocus;
 
@@ -327,7 +356,7 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
     if (!_unclear) _show();
     setState(() {
       _refused = false;
-      _checked = _error != null;
+      _checked = !readOnly && _error != null;
     });
   }
 
@@ -380,7 +409,13 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
 
   @override
   Widget build(BuildContext context) {
-    final sign = currencySignOf(_words, _currency);
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    final (:sign, :first) = currencySignOf(_words, _currency);
+    final name =
+        RawCurrencyNames.of(context).names[_currency] ??
+        RawCurrencyNames.english.names[_currency] ??
+        _currency;
+    final hasList = isEditable && widget.currencies.length > 1;
     final errorText = _refused
         ? _words.amountUnreadableLabel
         : _checked
@@ -399,22 +434,189 @@ class _RawMoneyFieldState extends State<RawMoneyField> with TypedField {
           ),
           inputFormatters: [_formatter],
           currency: _currency,
-          currencyName:
-              RawCurrencyNames.of(context).names[_currency] ??
-              RawCurrencyNames.english.names[_currency] ??
-              _currency,
-          sign: sign.sign,
-          signFirst:
-              sign.first && Directionality.of(context) == TextDirection.ltr,
-          onCurrencyChanged: enabled && widget.currencies.length > 1
-              ? _chooseCurrency
-              : null,
+          currencyName: name,
+          currencyLabel: hasList ? '${_words.currencyLabel}, $name' : name,
+          // Between right-to-left words "US$" would be drawn as "$US".
+          sign: !isLtr && sign.contains(_latinLetter)
+              ? '\u2066$sign\u2069'
+              : sign,
+          signFirst: first && isLtr,
+          onCurrencyChanged: hasList ? _chooseCurrency : null,
           errorText: errorText,
+          readOnly: readOnly,
           states: statesOf(
             isError: errorText != null || RawInputDecorator.isErrorOf(context),
           ),
         ),
       ),
     );
+  }
+}
+
+final RegExp _latinLetter = RegExp('[A-Za-z]');
+
+/// A [RawMoneyField] for a [RawForm], which checks it when it is submitted.
+///
+/// An amount below [min] or above [max] is wrong, after what [validator] says, and so
+/// is a text that can't be read.
+///
+/// ```dart
+/// RawMoneyFormField(
+///   min: const RawMoney(1000, 'EUR'),
+///   onSaved: (amount) {},
+///   builder: (context, form) => RawMoneyField(
+///     value: form.value,
+///     currencies: const ['EUR'],
+///     min: const RawMoney(1000, 'EUR'),
+///     onChanged: form.onChanged,
+///     controller: form.controller,
+///     focusNode: form.focusNode,
+///     fieldBuilder: (context, field) => RawInputDecorator(
+///       labelText: 'Hourly rate',
+///       errorText: form.errorText ?? field.errorText,
+///       builder: (context, parts) =>
+///           Column(children: [?parts.label, parts.control, ?parts.error]),
+///       child: EditableText(
+///         controller: field.controller,
+///         focusNode: field.focusNode,
+///         inputFormatters: field.inputFormatters,
+///         style: const TextStyle(),
+///         cursorColor: const Color(0xFF000000),
+///         backgroundCursorColor: const Color(0xFF808080),
+///       ),
+///     ),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawMoneyFormField extends StatelessWidget {
+  /// A form field that [builder] draws.
+  const RawMoneyFormField({
+    super.key,
+    this.initialValue,
+    this.min,
+    this.max,
+    this.validator,
+    this.onSaved,
+    this.onChanged,
+    this.autovalidateMode = AutovalidateMode.disabled,
+    this.enabled = true,
+    this.focusNode,
+    required this.builder,
+  });
+
+  /// The first amount; null for an empty field.
+  final RawMoney? initialValue;
+
+  /// The smallest amount. Give the field the same one.
+  final RawMoney? min;
+
+  /// The largest amount. Give the field the same one.
+  final RawMoney? max;
+
+  /// Returns what is wrong, or null when the amount is right.
+  final FormFieldValidator<RawMoney>? validator;
+
+  /// Called with the amount when the form is submitted and every field is right.
+  final FormFieldSetter<RawMoney>? onSaved;
+
+  /// Called as the amount changes.
+  final ValueChanged<RawMoney?>? onChanged;
+
+  /// When it is checked before the form is submitted. After a failed submit it
+  /// always is, while it changes.
+  final AutovalidateMode autovalidateMode;
+
+  /// Whether it can be changed.
+  final bool enabled;
+
+  /// The focus node, which you dispose; null creates one.
+  final FocusNode? focusNode;
+
+  /// Builds the [RawMoneyField] with what it gets.
+  final RawFormFieldDetailsBuilder<RawMoney> builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    return TypedFormField<RawMoney>(
+      initialValue: initialValue,
+      check: (value, text) {
+        final own = RawMoneyField.errorOf(
+          value,
+          words,
+          min: min,
+          max: max,
+          text: text,
+        );
+        // A text that can't be read comes before what the app says of an empty
+        // field.
+        return value == null
+            ? own ?? validator?.call(null)
+            : validator?.call(value) ?? own;
+      },
+      onSaved: onSaved,
+      onChanged: onChanged,
+      autovalidateMode: autovalidateMode,
+      enabled: enabled,
+      focusNode: focusNode,
+      builder: builder,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawMoney>(
+          'initialValue',
+          initialValue,
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawMoney>('min', min, defaultValue: null))
+      ..add(DiagnosticsProperty<RawMoney>('max', max, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<RawMoney>>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<RawMoney>>.has('onSaved', onSaved),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawMoney?>>.has('onChanged', onChanged),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: AutovalidateMode.disabled,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'enabled',
+          value: enabled,
+          ifFalse: 'enabled: false',
+          defaultValue: true,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawFormFieldDetailsBuilder<RawMoney>>.has(
+          'builder',
+          builder,
+        ),
+      );
   }
 }

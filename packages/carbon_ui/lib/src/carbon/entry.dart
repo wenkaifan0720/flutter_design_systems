@@ -14,6 +14,7 @@ import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/field_box.dart';
 import 'parts/list_keys.dart';
+import 'parts/hanging_list.dart';
 import 'parts/menu.dart';
 import 'parts/styled.dart';
 import 'layer.dart';
@@ -1049,7 +1050,6 @@ class CarbonSelect<T> extends StatelessWidget {
     final chosen = items.where((i) => i.value == value).firstOrNull;
     final change = onChanged;
     final menu = [menuStyle, theme.menuStyle];
-    final panel = RawStyleOf(menu, const {});
     return CarbonField(
       labelText: labelText,
       label: label,
@@ -1096,53 +1096,12 @@ class CarbonSelect<T> extends StatelessWidget {
               semanticLabel: labelText == null ? semanticLabel : null,
             ),
           ),
-          overlayBuilder: (context, info) => CarbonPanelReveal(
-            animation: info.animation,
-            below: info.side != RawPopoverSide.above,
-            child: CarbonPanel(
-              style: panel,
-              maxHeight: carbonMenuHeight(panel, info.maxSize.height),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in items)
-                    RawButton(
-                      onPressed: !item.enabled
-                          ? null
-                          : () {
-                              info.close();
-                              change?.call(item.value);
-                            },
-                      autofocus: item.value == value,
-                      selected: item.value == value,
-                      semanticSelected: item.value == value,
-                      semanticLabel: item.label,
-                      excludeSemantics: true,
-                      mouseCursor: carbonCursor(menu),
-                      builder: (_, states, _) => Builder(
-                        builder: (context) => CarbonMenuRow(
-                          styles: menu,
-                          label: item.label,
-                          enabled: item.enabled,
-                          content: item.child,
-                          selected: item.value == value,
-                          // Carbon's outline stands on the value as the list
-                          // opens, with a press too, and goes with the keys;
-                          // the pointer's row fills by itself.
-                          focused: chosen == null
-                              ? states.contains(WidgetState.focused)
-                              : Focus.of(context).hasPrimaryFocus,
-                          isOption: true,
-                          highlighted:
-                              states.contains(WidgetState.hovered) ||
-                              states.contains(WidgetState.pressed),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          overlayBuilder: (context, info) => CarbonSelectList(
+            info: info,
+            items: items,
+            value: value,
+            onChanged: change,
+            styles: menu,
           ),
         ),
       ),

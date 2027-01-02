@@ -19,6 +19,7 @@ import 'field.dart';
 import 'input.dart';
 import 'multi_select.dart';
 import 'opening.dart';
+import 'options.dart';
 import 'picker.dart';
 import 'popup.dart';
 import 'route_theme.dart';
@@ -1302,48 +1303,20 @@ class _Rows extends StatelessWidget {
           ),
   );
 
-  // A row of Ant Design Mobile's CheckList.
   Widget _phoneRow(
     BuildContext context,
     RawFilterRow row,
     Set<WidgetState> states,
   ) {
     final part = AntPart(context, const [], states);
-    final c = part.colors;
-    return AntPressable(
-      child: antPale(
-        part,
-        part.surface(
-          AntFace(
-            fill: c.border.withValues(alpha: part.isPressed ? null : 0),
-            focusGap: -3,
-          ),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12),
-            child: Container(
-              padding: const EdgeInsetsDirectional.only(
-                top: 12,
-                bottom: 12,
-                end: 12,
-              ),
-              decoration: BoxDecoration(
-                border: identical(row, rows.first)
-                    ? null
-                    : Border(top: BorderSide(color: c.border)),
-              ),
-              child: Row(
-                spacing: 12,
-                children: [
-                  ?row.leading,
-                  Expanded(child: Text(row.label, style: part.type.large)),
-                  if (row.isChosen)
-                    AntIcon(AntMarks.check, size: 20, color: c.primary.base),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return antCheckRow(
+      part,
+      label: row.label,
+      leading: row.leading,
+      isChosen: row.isChosen,
+      line: identical(row, rows.first)
+          ? null
+          : Border(top: BorderSide(color: part.colors.border)),
     );
   }
 }

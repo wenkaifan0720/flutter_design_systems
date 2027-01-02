@@ -24,6 +24,7 @@ class MinimalCountryList extends StatelessWidget {
   const MinimalCountryList({
     super.key,
     required this.countries,
+    required this.topCount,
     required this.value,
     required this.onSelected,
     required this.maxHeight,
@@ -32,6 +33,9 @@ class MinimalCountryList extends StatelessWidget {
   /// The countries, in their order.
   final List<RawPhoneCountry> countries;
 
+  /// How many of them stand above a line; 0 for no line.
+  final int topCount;
+
   /// The chosen one.
   final RawPhoneCountry value;
 
@@ -39,30 +43,12 @@ class MinimalCountryList extends StatelessWidget {
   final ValueChanged<RawPhoneCountry> onSelected;
 
   /// The tallest it gets.
-  ///
-  /// In a sheet it is as tall with few results, as the search field would move
-  /// down with the sheet's top.
   final double maxHeight;
-
-  // Letters that stand in the name one after the other, and digits that the
-  // code begins with.
-  static int? _score(String text, String query) {
-    final score = rawMatchScore(text, query);
-    if (score == null || query.trim().isEmpty) return score;
-    final digits = RegExp(r'^\+?[0-9]').hasMatch(query.trim());
-    return score > (digits ? 300 : 100) ? score : null;
-  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final words = RawWidgetsLocalizations.of(context);
     final quiet = t.mono.c(t.mutedForeground);
-    // The names begin on one line, and the codes end on one.
-    double wide(double em) =>
-        MediaQuery.textScalerOf(context)
-            .scale((quiet.fontSize ?? t.body.fontSize!) * em)
-            .ceilToDouble();
     final foot = MinimalSheetFoot.maybeOf(context);
     final search =
         minimalGrownHeight(
@@ -70,28 +56,18 @@ class MinimalCountryList extends StatelessWidget {
           t.density.height(MinimalChromeMetrics.control),
         ) +
         MinimalSpacing.s4;
-    final palette = RawCommandPalette(
+    final palette = RawCountryList(
+      countries: countries,
+      topCount: topCount,
+      value: value,
+      onSelected: onSelected,
       mouseCursor: SystemMouseCursors.basic,
       focusedByKeysOnly: true,
       maxHeight: math.max(1, maxHeight - search),
+      // The top of a sheet would move down with fewer rows. A card keeps its own.
+      keepsHeight: foot != null,
       listPadding: EdgeInsets.only(bottom: foot ?? 0),
-      score: _score,
-      semanticLabel: words.countryLabel,
       resultsMessage: MinimalLocalizations.of(context).results,
-      commands: [
-        for (final country in countries)
-          RawCommand(
-            label: country.name,
-            keywords: [
-              RawCountryNames.english.names[country.code] ?? '',
-              country.code,
-              country.callingCode,
-              country.callingCode.substring(1),
-            ],
-            data: country,
-          ),
-      ],
-      onSelected: (command) => onSelected(command.data! as RawPhoneCountry),
       fieldBuilder: (context, field) => Padding(
         padding: const EdgeInsets.only(bottom: MinimalSpacing.s4),
         child: MinimalSearchField(
@@ -102,61 +78,39 @@ class MinimalCountryList extends StatelessWidget {
           clearable: true,
         ),
       ),
+      dividerBuilder: minimalMenuLine,
       emptyBuilder: (context) => minimalPanelLine(
         context,
         const SizedBox.shrink(),
         MinimalLocalizations.of(context).results(0),
       ),
-      itemBuilder: (context, command, states) {
-        final country = command.data! as RawPhoneCountry;
-        return Semantics(
-          label: '${country.name}, ${country.callingCode}',
-          selected: country == value,
-          child: ExcludeSemantics(
-            child: MinimalKitRow(
-              states: states,
-              ring: true,
-              leading: SizedBox(
-                width: wide(1.5),
-                child: Text(country.code, style: quiet, maxLines: 1),
-              ),
-              label: Text(country.name),
-              // The check has its place in every row, so that the codes end on
-              // one line.
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: MinimalSpacing.s8,
-                children: [
-                  Text(
-                    country.callingCode,
-                    style: quiet,
-                    maxLines: 1,
-                    textDirection: TextDirection.ltr,
-                  ),
-                  SizedBox.square(
-                    dimension: MinimalIconSize.i16,
-                    child: country == value
-                        ? MinimalGlyph(
-                            RawGlyph.check,
-                            size: MinimalIconSize.i16,
-                            color: t.foreground,
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+      rowBuilder: (context, country, states) => MinimalKitRow(
+        states: states,
+        ring: true,
+        leading: RawCountryCode(country, style: quiet),
+        label: Text(country.name),
+        // The check has its place in every row, so that the codes end on one
+        // line.
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: MinimalSpacing.s8,
+          children: [
+            RawCallingCode(country, style: quiet),
+            SizedBox.square(
+              dimension: MinimalIconSize.i16,
+              child: states.contains(WidgetState.selected)
+                  ? MinimalGlyph(
+                      RawGlyph.check,
+                      size: MinimalIconSize.i16,
+                      color: t.foreground,
+                    )
+                  : null,
             ),
-          ),
-        );
-      },
-    );
-    if (foot == null) return palette;
-    return MinimalToSheetFoot(
-      by: foot,
-      child: SizedBox(
-        height: math.max(maxHeight, search),
-        child: Align(alignment: Alignment.topCenter, child: palette),
+          ],
+        ),
       ),
     );
+    if (foot == null) return palette;
+    return MinimalToSheetFoot(by: foot, child: palette);
   }
 }

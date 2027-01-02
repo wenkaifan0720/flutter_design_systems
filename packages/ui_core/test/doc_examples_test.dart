@@ -2549,6 +2549,56 @@ final Map<String, DocExample> _examples = {
       backgroundCursorColor: const Color(0xFF808080),
     ),
   ),
+  'RawPhoneFormField': (context) => RawPhoneFormField(
+    validator: (number) => number == null ? 'Enter a phone number' : null,
+    onSaved: (number) {},
+    builder: (context, form) => RawPhoneField(
+      value: form.value,
+      onChanged: form.onChanged,
+      controller: form.controller,
+      focusNode: form.focusNode,
+      fieldBuilder: (context, field) => RawInputDecorator(
+        labelText: 'Phone',
+        errorText: form.errorText ?? field.errorText,
+        builder: (context, parts) =>
+            Column(children: [?parts.label, parts.control, ?parts.error]),
+        child: EditableText(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          inputFormatters: field.inputFormatters,
+          style: const TextStyle(),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF808080),
+        ),
+      ),
+    ),
+  ),
+  'RawCountryList': (context) => RawPhoneField(
+    value: null,
+    onChanged: (number) {},
+    fieldBuilder: (context, field) => RawCountryList(
+      countries: field.countries,
+      topCount: field.topCount,
+      value: field.country,
+      onSelected: (country) => field.onCountryChanged?.call(country.code),
+      fieldBuilder: (context, search) => EditableText(
+        controller: search.controller,
+        focusNode: search.focusNode,
+        onEditingComplete: search.submit,
+        style: const TextStyle(),
+        cursorColor: const Color(0xFF000000),
+        backgroundCursorColor: const Color(0xFF808080),
+      ),
+      rowBuilder: (context, country, states) => Row(
+        spacing: 8,
+        children: [
+          RawCountryCode(country),
+          Expanded(child: Text(country.name)),
+          RawCallingCode(country),
+        ],
+      ),
+    ),
+  ),
   'RawCountryNamesDelegate': (context) => WidgetsApp(
     color: const Color(0xFF000000),
     localizationsDelegates: const [
@@ -2571,6 +2621,32 @@ final Map<String, DocExample> _examples = {
       style: const TextStyle(),
       cursorColor: const Color(0xFF000000),
       backgroundCursorColor: const Color(0xFF808080),
+    ),
+  ),
+  'RawMoneyFormField': (context) => RawMoneyFormField(
+    min: const RawMoney(1000, 'EUR'),
+    onSaved: (amount) {},
+    builder: (context, form) => RawMoneyField(
+      value: form.value,
+      currencies: const ['EUR'],
+      min: const RawMoney(1000, 'EUR'),
+      onChanged: form.onChanged,
+      controller: form.controller,
+      focusNode: form.focusNode,
+      fieldBuilder: (context, field) => RawInputDecorator(
+        labelText: 'Hourly rate',
+        errorText: form.errorText ?? field.errorText,
+        builder: (context, parts) =>
+            Column(children: [?parts.label, parts.control, ?parts.error]),
+        child: EditableText(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          inputFormatters: field.inputFormatters,
+          style: const TextStyle(),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF808080),
+        ),
+      ),
     ),
   ),
   'RawNumberField': (context) => RawNumberField(

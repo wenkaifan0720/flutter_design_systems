@@ -1,3 +1,15 @@
+## 5.13.0
+
+### Added
+
+- `ExpressivePhoneField` takes a phone number of any country, written as people there write it. The country is a button at the start of the field,
+  which opens all countries with a search field, and on a phone in a sheet. `countries` are those to choose from, if not all, and
+  `topCountries` come first.
+- `ExpressiveMoneyField` takes an amount with the sign of its currency, where the language has it. With several `currencies` the sign is a button
+  that opens them.
+- `ExpressivePhoneFormField` and `ExpressiveMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
+- `ExpressiveSearchField` takes `onEditingComplete`, called before `onSubmitted` in place of leaving the field.
+
 ## 5.12.0
 
 ### Added

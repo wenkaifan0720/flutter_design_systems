@@ -34,3 +34,50 @@ class ExpressiveFieldNodeHost extends InheritedWidget {
     );
   }
 }
+
+/// Puts a button before or after the text of the text field in it, on the line of
+/// the text.
+class ExpressiveFieldSide extends InheritedWidget {
+  /// Gives the field in [child] a [button].
+  const ExpressiveFieldSide({
+    required this.button,
+    this.isStart = true,
+    this.textDirection,
+    required super.child,
+    super.key,
+  });
+
+  /// The button, which reaches to the edge of the field; null for none.
+  final Widget? button;
+
+  /// Whether it is before the text.
+  final bool isStart;
+
+  /// The direction of the text and of what is beside it; that of the app when
+  /// null. The label and the help text keep that of the app.
+  final TextDirection? textDirection;
+
+  /// The one above a field; null when there is none.
+  static ExpressiveFieldSide? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ExpressiveFieldSide>();
+
+  @override
+  bool updateShouldNotify(ExpressiveFieldSide oldWidget) =>
+      button != oldWidget.button ||
+      isStart != oldWidget.isStart ||
+      textDirection != oldWidget.textDirection;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('isStart', value: isStart, ifFalse: 'at the end'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      );
+  }
+}

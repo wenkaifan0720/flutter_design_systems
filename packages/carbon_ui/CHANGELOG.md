@@ -1,3 +1,14 @@
+## 5.16.0
+
+### Added
+
+- `CarbonPhoneField` takes a phone number of any country, written as people there write it. The country is a button at the start of the field,
+  which opens all countries with a search field, and on a phone in a sheet. `countries` are those to choose from, if not all, and
+  `topCountries` come first.
+- `CarbonMoneyField` takes an amount with the sign of its currency, where the language has it. With several `currencies` the sign is a button
+  that opens them.
+- `CarbonPhoneFormField` and `CarbonMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
+
 ## 5.15.0
 
 ### Added

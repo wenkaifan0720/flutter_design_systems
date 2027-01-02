@@ -7,5 +7,10 @@
   "examples": {
     "set-hourly-rate": "Set an hourly rate"
   },
-  "phonePreviewHeight": 260
+  "phonePreviewHeight": 260,
+  "lookPreviewHeights": {
+    "ant": {
+      "phonePreviewHeight": 400
+    }
+  }
 }

@@ -5,11 +5,21 @@
   "opens": "click",
   "opener": "country",
   "scrollsIn": [
+    "ant",
+    "carbon",
+    "fluent2",
     "mac_os_9",
+    "material_expressive",
     "minimal",
+    "spectrum",
     "windows_95"
   ],
   "previewHeight": 480,
+  "lookPreviewHeights": {
+    "fluent2": {
+      "previewHeight": 520
+    }
+  },
   "examples": {
     "add-phone-number": "Add a phone number"
   },

@@ -37,6 +37,7 @@ A wizard is a form in steps. Each step has its own fields, and the steps stand a
 - `String? helperText`: The help text under it.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
 - `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the amount can be selected and copied but not changed.
 - `FocusNode? focusNode`: The focus node of the text; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The keyboard's action button.

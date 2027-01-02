@@ -34,6 +34,7 @@ void main() {
     RawMoney? max,
     Locale locale = const Locale('en'),
     bool enabled = true,
+    bool readOnly = false,
     bool focused = true,
   }) async {
     var now = value;
@@ -52,6 +53,7 @@ void main() {
               max: max,
               controller: text,
               focusNode: focus,
+              readOnly: readOnly,
               onChanged: enabled
                   ? (money) {
                       told.add(money);
@@ -561,6 +563,7 @@ void main() {
     await t.pump();
     expect((field.sign, field.signFirst), ('£', true));
     expect(field.currencyName, 'British Pound');
+    expect(field.currencyLabel, 'Currency, British Pound');
     expect(told.last, const RawMoney(8550, 'GBP'));
     field.onCurrencyChanged!('KWD');
     await t.pump();
@@ -573,11 +576,21 @@ void main() {
     await show(t, locale: const Locale('de'), focused: false);
     expect((field.sign, field.signFirst), ('€', false));
     expect(field.onCurrencyChanged, isNull);
+    // There is no other to choose.
+    expect(field.currencyLabel, 'Euro');
     // Between right-to-left words the sign is on the left, at the end.
     for (final language in ['ar', 'fa', 'he', 'ur']) {
       await show(t, locale: Locale(language), focused: false);
       expect((field.sign, field.signFirst), ('€', false), reason: language);
     }
+    // One with letters keeps its order there, so that it isn't "$US".
+    await show(
+      t,
+      locale: const Locale('ar'),
+      currencies: const ['USD'],
+      focused: false,
+    );
+    expect(field.sign, '\u2066US\$\u2069');
   });
 
   testWidgets('too low and too high are said once the focus has left', (
@@ -613,6 +626,36 @@ void main() {
     expect(field.states, {WidgetState.disabled});
     expect(focus.hasFocus, isFalse);
     await show(t, value: const RawMoney(8500, 'EUR'), focused: false);
+    expect(told, isEmpty);
+  });
+
+  testWidgets('a read-only one takes the focus, also without onChanged', (
+    t,
+  ) async {
+    await show(
+      t,
+      value: const RawMoney(8500, 'EUR'),
+      currencies: const ['EUR', 'GBP'],
+      min: const RawMoney(10000, 'EUR'),
+      enabled: false,
+      readOnly: true,
+    );
+    expect(focus.hasFocus, isTrue);
+    expect(field.readOnly, isTrue);
+    expect(field.states, {WidgetState.focused});
+    expect(field.onCurrencyChanged, isNull);
+    // The user can't mend it.
+    focus.unfocus();
+    await t.pump();
+    await t.pump();
+    expect(field.errorText, isNull);
+    await show(
+      t,
+      value: const RawMoney(8500, 'EUR'),
+      readOnly: true,
+      focused: false,
+    );
+    expect(field.states, isEmpty);
     expect(told, isEmpty);
   });
 }

@@ -1,3 +1,11 @@
+## 2.19.0
+
+### Added
+
+- `phone_money_fields.dart` with `testPhoneAndMoneyFields` checks a phone field and a money field: how a country and a currency are chosen in a
+  window and on a phone, what a screen reader hears, Arabic, large text and forms, and that both are as high as a text field. It needs
+  ui_core 3.30.0.
+
 ## 2.18.0
 
 ### Added

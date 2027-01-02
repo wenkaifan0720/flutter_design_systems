@@ -4,6 +4,8 @@
     "labelText",
     "value",
     "initialCountry",
+    "countries",
+    "topCountries",
     "helperText",
     "errorText",
     "onChanged"

@@ -100,6 +100,19 @@ void _test(CarbonThemeData Function() theme) {
       'password field': () => CarbonPasswordField(controller: _words('Hall')),
       'input group': () => CarbonInputGroup(controller: _words('Hall')),
       'number field': () => CarbonNumberField(value: 2, onChanged: (_) {}),
+      'phone field': () => CarbonPhoneField(
+        value: const RawPhoneNumber('+442079460018'),
+        onChanged: (_) {},
+      ),
+      'money field': () => CarbonMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        onChanged: (_) {},
+      ),
+      'money field for two currencies': () => CarbonMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        currencies: const ['EUR', 'USD'],
+        onChanged: (_) {},
+      ),
       'date picker': () => CarbonDatePicker(
         value: DateTime(2026, 6, 18),
         onChanged: (_) {},

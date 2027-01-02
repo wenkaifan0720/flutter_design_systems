@@ -69,6 +69,19 @@ void main() {
           SpectrumSearchField(controller: _words('Hall')),
       'password field': () => SpectrumPasswordField(controller: _words('Hall')),
       'number field': () => SpectrumNumberField(value: 2, onChanged: (_) {}),
+      'phone field': () => SpectrumPhoneField(
+        value: const RawPhoneNumber('+442079460018'),
+        onChanged: (_) {},
+      ),
+      'money field': () => SpectrumMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        onChanged: (_) {},
+      ),
+      'money field for two currencies': () => SpectrumMoneyField(
+        value: const RawMoney(8500, 'EUR'),
+        currencies: const ['EUR', 'USD'],
+        onChanged: (_) {},
+      ),
       'date field': () =>
           SpectrumDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
       'date picker': () => SpectrumDatePicker(

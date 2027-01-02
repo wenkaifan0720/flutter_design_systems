@@ -214,6 +214,25 @@ final _parts = <_Part>[
     ),
   ),
   _Part(
+    'phone field',
+    Fluent2PhoneField,
+    () => Fluent2PhoneField(
+      semanticLabel: 'Phone',
+      value: const RawPhoneNumber('+442079460018'),
+      onChanged: (_) {},
+    ),
+  ),
+  _Part(
+    'money field',
+    Fluent2MoneyField,
+    () => Fluent2MoneyField(
+      semanticLabel: 'Rate',
+      value: const RawMoney(8500, 'EUR'),
+      currencies: const ['EUR', 'GBP'],
+      onChanged: (_) {},
+    ),
+  ),
+  _Part(
     'date range picker',
     Fluent2DateRangePicker,
     () => Fluent2DateRangePicker(controller: _range(), months: 1),

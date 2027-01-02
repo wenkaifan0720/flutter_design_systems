@@ -400,6 +400,30 @@ final behaviourParts = <String, LawPart>{
   'Fluent2Pagination': LawPart(
     (hit) => Fluent2Pagination(page: 2, pages: 5, onChanged: lawOn(hit)),
   ),
+  'Fluent2MoneyField': lawText(
+    (hit) => Fluent2MoneyField(
+      semanticLabel: 'Rate',
+      value: const RawMoney(8500, 'EUR'),
+      onChanged: lawOn(hit),
+    ),
+  ),
+  'Fluent2MoneyFormField': lawText(
+    (hit) => Fluent2MoneyFormField(
+      currencies: const ['EUR'],
+      labelText: 'Rate',
+      onChanged: lawOn(hit),
+    ),
+  ),
+  'Fluent2PhoneField': lawText(
+    (hit) => Fluent2PhoneField(
+      semanticLabel: 'Phone',
+      value: null,
+      onChanged: lawOn(hit),
+    ),
+  ),
+  'Fluent2PhoneFormField': lawText(
+    (hit) => Fluent2PhoneFormField(labelText: 'Phone', onChanged: lawOn(hit)),
+  ),
   'Fluent2PasswordField': lawText(
     (hit) =>
         Fluent2PasswordField(semanticLabel: 'Password', onChanged: lawOn(hit)),

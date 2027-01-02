@@ -36,6 +36,18 @@ final _fields = <String, Widget Function()>{
   'input': () => const AntInput(labelText: 'Name'),
   'search': () => const AntSearch(hintText: 'Search tasks'),
   'password': () => const AntPassword(labelText: 'Password'),
+  'phone': () => AntPhoneField(
+    labelText: 'Phone',
+    value: null,
+    initialCountry: 'GB',
+    onChanged: (_) {},
+  ),
+  'money': () => AntMoneyField(
+    labelText: 'Rate',
+    value: null,
+    currencies: const ['EUR', 'USD'],
+    onChanged: (_) {},
+  ),
   'auto complete': () => AntAutoComplete<String>(
     labelText: 'City',
     options: const ['Lisbon', 'Porto'],

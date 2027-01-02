@@ -507,10 +507,7 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
           ),
         );
       },
-      dividerBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
-        child: Container(height: t.hairline, color: t.border),
-      ),
+      dividerBuilder: minimalMenuLine,
       surfaceBuilder: (context, info, items) => minimalKitPresence(
         context,
         info,

@@ -24,6 +24,7 @@ A money field takes an amount in a currency, such as €1,250.00.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, in place of its own for an amount below `min` or above `max`.
 - `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
+- `bool readOnly = false`: Whether the amount can be selected and copied but not changed.
 - `TextEditingController? controller`: The controller of the text, which you dispose; null creates one.
 - `FocusNode? focusNode`: The focus node of the text; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

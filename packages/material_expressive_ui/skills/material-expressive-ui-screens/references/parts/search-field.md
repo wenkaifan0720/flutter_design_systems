@@ -21,6 +21,7 @@ A search field narrows a list to what matches the words typed into it.
 - `bool clearable = true`: Whether it has a button that clears the text.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for search on an on-screen keyboard.
+- `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
 - `VoidCallback? onCancel`: Called by a back button at the start, after the text is cleared.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

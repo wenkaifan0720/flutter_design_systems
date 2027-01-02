@@ -138,6 +138,120 @@ class AntSelect<T extends Object> extends StatelessWidget {
   /// The style of the list, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
+  @override
+  Widget build(BuildContext context) {
+    final own = AntFormScope.sizeOf(context, size);
+    final box = AntFormScope.variantOf(context, variant);
+    final name = labelText ?? semanticLabel;
+    return antField(
+      size: own,
+      labelText: name,
+      showsLabel: labelText != null,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: onChanged != null,
+      focusNode: focusNode,
+      arrow: true,
+      child: AntSelectBox<T>(
+        options: options,
+        value: value,
+        onChanged: onChanged,
+        semanticLabel: name,
+        title: labelText,
+        hintText: hintText,
+        prefix: prefix,
+        size: own,
+        variant: box,
+        layers: antFieldLayers(style, AntTheme.of(context).selectStyle, box),
+        popupMatchesWidth: popupMatchesWidth,
+        focusNode: focusNode,
+        statesController: statesController,
+        popupStyle: popupStyle,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('options', options.length))
+      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+/// The box of a select, without the label and the texts of a field.
+class AntSelectBox<T extends Object> extends StatelessWidget {
+  /// A box that opens [options].
+  const AntSelectBox({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+    required this.title,
+    required this.size,
+    required this.variant,
+    required this.layers,
+    this.hintText,
+    this.shown,
+    this.prefix,
+    this.popupMatchesWidth = true,
+    this.focusNode,
+    this.statesController,
+    this.popupStyle,
+  });
+
+  /// The options, in order.
+  final List<AntSelectOption<T>> options;
+
+  /// The selected value; null for none.
+  final T? value;
+
+  /// Called with the new value; null disables it.
+  final ValueChanged<T>? onChanged;
+
+  /// The name for a screen reader.
+  final String? semanticLabel;
+
+  /// The title over the wheel on a phone.
+  final String? title;
+
+  /// The size.
+  final AntSize size;
+
+  /// How the box looks.
+  final AntFieldVariant variant;
+
+  /// The styles; the first one wins.
+  final AntLayers layers;
+
+  /// Shown while nothing is selected.
+  final String? hintText;
+
+  /// What the box shows instead of the label of the option, such as the sign of
+  /// a currency. The box is then only as wide as it needs.
+  final String? shown;
+
+  /// What is before the selected option.
+  final Widget? prefix;
+
+  /// Whether the list is as wide as the box.
+  final bool popupMatchesWidth;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
+
+  /// The states it shows; null creates a controller.
+  final WidgetStatesController? statesController;
+
+  /// The style of the list, over [AntThemeData.dropdownStyle].
+  final AntStyle? popupStyle;
+
   AntSelectOption<T>? _of(T? value) {
     for (final option in options) {
       if (option.value == value) return option;
@@ -147,27 +261,18 @@ class AntSelect<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final own = AntFormScope.sizeOf(context, size);
-    final box = AntFormScope.variantOf(context, variant);
-    final theme = AntTheme.of(context);
-    final layers = antFieldLayers(style, theme.selectStyle, box);
-    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final icons = options.any((option) => option.icon != null);
-    final name = labelText ?? semanticLabel;
-    final select = RawSelect<T>(
+    return RawSelect<T>(
       options: [for (final option in options) option.value],
       value: value,
       onChanged: onChanged,
       focusNode: focusNode,
-      semanticLabel: name,
+      semanticLabel: semanticLabel,
       pointerOpenPlace: RawSelectOpenPlace.chosen,
       displayStringForOption: (option) => _of(option)?.label ?? '$option',
       isOptionEnabled: (option) => _of(option)?.enabled ?? false,
-      presentation: theme.isMobile
-          ? RawSelectRoute<T>(
-              (context, menu) => _wheel(context, menu, name),
-              useRootNavigator: true,
-            )
+      presentation: AntTheme.of(context).isMobile
+          ? RawSelectRoute<T>(_wheel, useRootNavigator: true)
           : RawSelectPopover<T>(
               motion: antPopoverMotion,
               placement: RawPopoverPlacement(
@@ -201,23 +306,36 @@ class AntSelect<T extends Object> extends StatelessWidget {
         statesController: statesController,
         onPressed: onChanged == null ? null : field.toggle,
         expanded: field.isOpen,
+        semanticLabel: shown == null ? null : semanticLabel,
         semanticValue: field.label,
-        isError: wrong,
+        isError: RawInputDecorator.isErrorOf(context),
         mouseCursor: AntPart.cursor(layers, enabled: onChanged != null),
-        onStatesChanged: (states) => AntFieldGround.press(
-          context,
-          held: states.contains(WidgetState.pressed),
-        ),
-        builder: (context, states, _) => _face(
-          AntPart(context, layers, {
-            ...states.difference({
-              if (field.isOpen) ...{WidgetState.pressed, WidgetState.focused},
-            }),
-          }, size: own),
-          variant: box,
-          chosen: _of(field.value),
-          isOpen: field.isOpen,
-        ),
+        onStatesChanged: shown != null
+            ? null
+            : (states) => AntFieldGround.press(
+                context,
+                held: states.contains(WidgetState.pressed),
+              ),
+        builder: (context, states, _) {
+          final chosen = _of(field.value);
+          return antSelectFace(
+            AntPart(
+              context,
+              layers,
+              states.difference({
+                if (field.isOpen) ...{WidgetState.pressed, WidgetState.focused},
+              }),
+              size: size,
+            ),
+            variant: variant,
+            text: shown ?? chosen?.label ?? hintText ?? '',
+            isEmpty: shown == null && chosen == null,
+            isOpen: field.isOpen,
+            isCompact: shown != null,
+            prefix: prefix,
+            icon: chosen?.icon,
+          );
+        },
       ),
       optionBuilder: (context, value, states) {
         final option = _of(value);
@@ -233,28 +351,13 @@ class AntSelect<T extends Object> extends StatelessWidget {
         );
       },
     );
-    return antField(
-      size: own,
-      labelText: name,
-      showsLabel: labelText != null,
-      helperText: helperText,
-      errorText: errorText,
-      required: required,
-      enabled: onChanged != null,
-      focusNode: focusNode,
-      arrow: true,
-      child: select,
-    );
   }
 
-  Route<Object?> _wheel(
-    BuildContext context,
-    RawSelectMenu<T> menu,
-    String? name,
-  ) {
+  Route<Object?> _wheel(BuildContext context, RawSelectMenu<T> menu) {
+    final title = this.title;
     final at = options.indexWhere((option) => option.value == value);
     final column = AntPickerColumn(
-      semanticLabel: name,
+      semanticLabel: semanticLabel,
       itemCount: options.length,
       itemLabel: (i) => options[i].label,
       isItemEnabled: (i) => options[i].enabled,
@@ -263,116 +366,118 @@ class AntSelect<T extends Object> extends StatelessWidget {
       context,
       columnsAt: (_) => [column],
       selection: [at < 0 ? column.firstEnabled ?? 0 : at],
-      title: labelText == null ? null : Text(labelText!),
+      title: title == null ? null : Text(title),
       semanticLabel: menu.semanticLabel,
       onConfirm: (rows) => menu.choose(options[rows.first].value),
     );
   }
+}
 
-  Widget _face(
-    AntPart part, {
-    required AntFieldVariant variant,
-    required AntSelectOption<T>? chosen,
-    required bool isOpen,
-  }) {
-    final c = part.colors;
-    final phone = part.isMobile;
-    final words = phone ? part.type.large : part.words;
-    final Color ink;
-    if (chosen == null) {
-      ink = c.textQuaternary;
-    } else if (part.isDisabled && !phone) {
-      ink = c.textQuaternary;
-    } else {
-      // The choice fades while the list shows it.
-      ink = part.ink(isOpen && !phone ? c.textQuaternary : c.text);
-    }
-    final shown = Text(
-      chosen?.label ?? hintText ?? '',
-      // A phone's row grows with it.
-      maxLines: phone ? null : 1,
-      overflow: phone ? null : TextOverflow.ellipsis,
-    );
-    final before = prefix;
-    final icon = chosen?.icon;
-    final row = AntWords(
-      style: part.text(words, ink),
-      icon: part.iconInk(ink),
-      iconSize: part.look.iconSize ?? words.fontSize,
-      child: Row(
-        children: [
-          if (before != null) ...[
-            DefaultTextStyle.merge(
-              style: TextStyle(color: antAside(part)),
-              child: before,
-            ),
-            const SizedBox(width: 4),
-          ],
-          if (icon != null) ...[icon, SizedBox(width: part.metrics.xs)],
-          Expanded(child: shown),
-          if (!phone) ...[
-            SizedBox(width: part.metrics.xs),
-            AntIcon(
-              AntIcons.downOutlined,
-              size: part.type.small.fontSize,
-              color: part.iconInk(c.textQuaternary),
-            ),
-          ],
+/// What a select looks like: a box with [text] and an arrow on a desktop, and
+/// the text alone on a phone.
+///
+/// A [isCompact] one is beside the text of a field. It is as wide as its text,
+/// and has its arrow on a phone too. Without [hasArrow] it can't be opened.
+Widget antSelectFace(
+  AntPart part, {
+  required AntFieldVariant variant,
+  required String text,
+  required bool isOpen,
+  bool isEmpty = false,
+  bool isCompact = false,
+  bool hasArrow = true,
+  Widget? prefix,
+  Widget? icon,
+}) {
+  final c = part.colors;
+  final phone = part.isMobile;
+  final words = phone ? part.type.large : part.words;
+  final Color ink;
+  if (isEmpty) {
+    ink = c.textQuaternary;
+  } else if (part.isDisabled && !phone) {
+    ink = c.textQuaternary;
+  } else {
+    // The choice fades while the list shows it.
+    ink = part.ink(isOpen && !phone ? c.textQuaternary : c.text);
+  }
+  final shown = Text(
+    text,
+    // A phone's row grows with it.
+    maxLines: phone && !isCompact ? null : 1,
+    overflow: phone && !isCompact ? null : TextOverflow.ellipsis,
+  );
+  final row = AntWords(
+    style: part.text(words, ink),
+    icon: part.iconInk(ink),
+    iconSize: part.look.iconSize ?? words.fontSize,
+    child: Row(
+      mainAxisSize: isCompact ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        if (prefix != null) ...[
+          DefaultTextStyle.merge(
+            style: TextStyle(color: antAside(part)),
+            child: prefix,
+          ),
+          const SizedBox(width: 4),
         ],
-      ),
-    );
-    if (phone) {
-      return antPale(
-        part,
-        part.surface(
-          AntFace(
-            fill: c.container.withValues(alpha: 0),
-            radius: part.corners.sm,
-            focusGap: 3,
+        if (icon != null) ...[icon, SizedBox(width: part.metrics.xs)],
+        // Its button says what it stands for.
+        if (isCompact)
+          Flexible(child: ExcludeSemantics(child: shown))
+        else
+          Expanded(child: shown),
+        if (hasArrow && (isCompact || !phone)) ...[
+          SizedBox(width: phone ? 4 : part.metrics.xs),
+          AntIcon(
+            AntIcons.downOutlined,
+            size: phone ? 14 : part.type.small.fontSize,
+            color: part.iconInk(phone ? ink : c.textQuaternary),
           ),
-          child: Padding(padding: part.padding(EdgeInsets.zero), child: row),
-        ),
-      );
-    }
-    final active = isOpen || part.isFocused;
-    final line = words.fontSize! * words.height!;
-    final least = part.look.minimumSize;
-    return antUnderline(
+        ],
+      ],
+    ),
+  );
+  if (phone) {
+    return antPale(
       part,
-      variant: variant,
-      active: active,
-      child: AntSurface(
-        face: AntJoint.faceOf(
-          part,
-          antFieldFace(part, variant: variant, active: active),
+      part.surface(
+        AntFace(
+          fill: c.container.withValues(alpha: 0),
+          radius: part.corners.sm,
+          focusGap: 3,
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height,
-          ),
-          child: Padding(
-            padding: part.padding(
-              EdgeInsets.symmetric(
-                horizontal: antFieldEdge(part, variant),
-                vertical: (part.height - line).clamp(0, 99) / 2,
-              ),
-            ),
-            child: row,
-          ),
-        ),
+        child: Padding(padding: part.padding(EdgeInsets.zero), child: row),
       ),
     );
   }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(IntProperty('options', options.length))
-      ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
-      ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
-      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
-  }
+  final active = isOpen || part.isFocused;
+  final line = words.fontSize! * words.height!;
+  final least = part.look.minimumSize;
+  return antUnderline(
+    part,
+    variant: variant,
+    active: active,
+    child: AntSurface(
+      face: AntJoint.faceOf(
+        part,
+        antFieldFace(part, variant: variant, active: active),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: isCompact ? 0 : least?.width ?? 0,
+          minHeight: least?.height ?? part.height,
+        ),
+        child: Padding(
+          padding: part.padding(
+            EdgeInsets.symmetric(
+              horizontal: antFieldEdge(part, variant),
+              vertical: (part.height - line).clamp(0, 99) / 2,
+            ),
+          ),
+          child: row,
+        ),
+      ),
+    ),
+  );
 }

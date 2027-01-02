@@ -34,6 +34,7 @@ class MinimalMoneyField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.required = false,
+    this.readOnly = false,
     this.controller,
     this.focusNode,
     this.autofocus = false,
@@ -79,6 +80,9 @@ class MinimalMoneyField extends StatelessWidget {
   /// app checks the value.
   final bool required;
 
+  /// Whether the amount can be selected and copied but not changed.
+  final bool readOnly;
+
   /// The controller of the text, which you dispose; null creates one.
   final TextEditingController? controller;
 
@@ -105,6 +109,7 @@ class MinimalMoneyField extends StatelessWidget {
     min: min,
     max: max,
     onChanged: onChanged,
+    readOnly: readOnly,
     controller: controller,
     focusNode: focusNode,
     fieldBuilder: (context, field) {
@@ -118,7 +123,8 @@ class MinimalMoneyField extends StatelessWidget {
         controller: field.controller,
         focusNode: field.focusNode,
         autofocus: autofocus,
-        enabled: onChanged != null,
+        enabled: !field.states.contains(WidgetState.disabled),
+        readOnly: readOnly,
         keyboardType: field.keyboardType,
         textInputAction: textInputAction,
         inputFormatters: field.inputFormatters,
@@ -174,6 +180,7 @@ class MinimalMoneyField extends StatelessWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -211,7 +218,7 @@ class MinimalMoneyField extends StatelessWidget {
 /// ```dart
 /// MinimalMoneyFormField(labelText: 'Hourly rate', currencies: const ['EUR'], min: const RawMoney(1, 'EUR'), onSaved: (amount) => rate = amount)
 /// ```
-class MinimalMoneyFormField extends StatefulWidget {
+class MinimalMoneyFormField extends StatelessWidget {
   /// A field that belongs to its form.
   const MinimalMoneyFormField({
     super.key,
@@ -228,6 +235,7 @@ class MinimalMoneyFormField extends StatefulWidget {
     this.helperText,
     this.required = false,
     this.enabled = true,
+    this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.textInputAction,
@@ -275,6 +283,9 @@ class MinimalMoneyFormField extends StatefulWidget {
   /// app checks the value.
   final bool required;
 
+  /// Whether the amount can be selected and copied but not changed.
+  final bool readOnly;
+
   /// The focus node of the text; null creates one.
   final FocusNode? focusNode;
 
@@ -292,7 +303,35 @@ class MinimalMoneyFormField extends StatefulWidget {
   final MinimalStyle? style;
 
   @override
-  State<MinimalMoneyFormField> createState() => _MinimalMoneyFormFieldState();
+  Widget build(BuildContext context) => RawMoneyFormField(
+    initialValue: initialValue,
+    min: min,
+    max: max,
+    validator: validator,
+    onSaved: onSaved,
+    onChanged: onChanged,
+    autovalidateMode: autovalidateMode,
+    enabled: enabled,
+    focusNode: focusNode,
+    builder: (context, field) => MinimalMoneyField(
+      value: field.value,
+      currencies: currencies,
+      min: min,
+      max: max,
+      onChanged: field.onChanged,
+      readOnly: readOnly,
+      labelText: labelText,
+      hintText: hintText,
+      helperText: helperText,
+      errorText: field.errorText,
+      required: required,
+      controller: field.controller,
+      focusNode: field.focusNode,
+      autofocus: autofocus,
+      textInputAction: textInputAction,
+      style: style,
+    ),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -332,6 +371,7 @@ class MinimalMoneyFormField extends StatefulWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -351,69 +391,4 @@ class MinimalMoneyFormField extends StatefulWidget {
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
-}
-
-class _MinimalMoneyFormFieldState extends State<MinimalMoneyFormField> {
-  final TextEditingController _text = TextEditingController();
-  FocusNode? _own;
-
-  FocusNode get _focus =>
-      widget.focusNode ??
-      (_own ??= FocusNode(debugLabel: 'MinimalMoneyFormField'));
-
-  @override
-  void dispose() {
-    _text.dispose();
-    _own?.dispose();
-    super.dispose();
-  }
-
-  // A text that can't be read comes before what the app says of an empty field.
-  String? _check(RawMoney? value) {
-    final own = RawMoneyField.errorOf(
-      value,
-      RawWidgetsLocalizations.of(context),
-      min: widget.min,
-      max: widget.max,
-      text: _text.text,
-    );
-    return value == null
-        ? own ?? widget.validator?.call(null)
-        : widget.validator?.call(value) ?? own;
-  }
-
-  @override
-  Widget build(BuildContext context) => RawFormField<RawMoney>(
-    initialValue: widget.initialValue,
-    focusNode: _focus,
-    validator: _check,
-    onReset: () {
-      if (widget.initialValue == null) _text.clear();
-    },
-    onSaved: widget.onSaved,
-    autovalidateMode: widget.autovalidateMode,
-    enabled: widget.enabled,
-    builder: (field) => MinimalMoneyField(
-      value: field.value,
-      currencies: widget.currencies,
-      min: widget.min,
-      max: widget.max,
-      onChanged: widget.enabled
-          ? (value) {
-              field.didChange(value);
-              widget.onChanged?.call(value);
-            }
-          : null,
-      labelText: widget.labelText,
-      hintText: widget.hintText,
-      helperText: widget.helperText,
-      errorText: field.errorText,
-      controller: _text,
-      required: widget.required,
-      focusNode: _focus,
-      autofocus: widget.autofocus,
-      textInputAction: widget.textInputAction,
-      style: widget.style,
-    ),
-  );
 }

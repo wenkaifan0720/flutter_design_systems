@@ -385,9 +385,11 @@ class CarbonEditable extends StatelessWidget {
     this.hintText,
     this.hint,
     this.enabled = true,
+    this.readOnly = false,
     this.isError = false,
     this.keyboardType,
     this.inputFormatters,
+    this.autofillHints,
     this.textAlign = TextAlign.start,
     this.onEditingComplete,
     this.onSubmitted,
@@ -415,6 +417,9 @@ class CarbonEditable extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
+  /// Whether the text can be selected but not changed.
+  final bool readOnly;
+
   /// Whether the text is wrong, for a screen reader.
   final bool isError;
 
@@ -423,6 +428,9 @@ class CarbonEditable extends StatelessWidget {
 
   /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
+
+  /// What the system can fill in.
+  final Iterable<String>? autofillHints;
 
   /// How the text is aligned.
   final TextAlign textAlign;
@@ -492,10 +500,12 @@ class CarbonEditable extends StatelessWidget {
         cursorColor: c.textPrimary,
         cursorWidth: 1,
         enabled: enabled,
+        readOnly: readOnly,
         isError: isError,
         mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
+        autofillHints: autofillHints,
         onEditingComplete: onEditingComplete,
         onSubmitted: onSubmitted,
         onChanged: onChanged,

@@ -239,6 +239,7 @@ Widget spectrumField({
   bool showsLabel = true,
   bool group = false,
   bool fills = true,
+  bool isNotice = false,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -256,6 +257,7 @@ Widget spectrumField({
     showsLabel: showsLabel,
     group: group,
     fills: fills && !group,
+    isNotice: isNotice,
   ),
   child: child,
 );
@@ -267,6 +269,7 @@ Widget _frame(
   required bool showsLabel,
   required bool group,
   required bool fills,
+  required bool isNotice,
 }) {
   final part = SpectrumPart(context, const [], {
     if (!parts.enabled) WidgetState.disabled,
@@ -334,7 +337,12 @@ Widget _frame(
             ],
           );
   } else if (helper != null && !parts.isError) {
-    words = Text(helper, style: quiet);
+    words = Text(
+      helper,
+      style: isNotice && parts.enabled
+          ? quiet.copyWith(color: c.notice[900])
+          : quiet,
+    );
   } else {
     words = null;
   }

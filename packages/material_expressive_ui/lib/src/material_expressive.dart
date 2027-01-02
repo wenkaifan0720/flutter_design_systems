@@ -12,6 +12,7 @@ export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
 export 'package:ui_core/ui_core.dart' show RawListController, RawSliverList;
 export 'package:ui_core/ui_core.dart'
     show RawMotion, RawMotionMode, RawMotionScope, RawSpringMotion;
+export 'package:ui_core/ui_core.dart' show RawMoney;
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange, RawNamedPalette;
 export 'package:ui_core/ui_core.dart'
     show
@@ -78,11 +79,13 @@ export 'material_expressive/components/menus.dart'
         expressiveMenuPane,
         expressiveMenuRow,
         showExpressivePickerPopover;
+export 'material_expressive/components/money_field.dart';
 export 'material_expressive/components/nav.dart';
 export 'material_expressive/components/overlays.dart' hide expressiveSettleTime;
 export 'material_expressive/components/page.dart';
 export 'material_expressive/components/page_transitions.dart';
 export 'material_expressive/components/panes.dart';
+export 'material_expressive/components/phone_field.dart';
 export 'material_expressive/components/pickers.dart';
 export 'material_expressive/components/progress.dart';
 export 'material_expressive/components/screen.dart';

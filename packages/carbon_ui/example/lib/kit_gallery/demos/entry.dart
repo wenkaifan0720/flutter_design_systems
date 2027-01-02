@@ -2,11 +2,11 @@ import 'package:carbon_ui/carbon_ui.dart';
 
 import '../kit.dart';
 
-/// Search, password, select and number fields.
+/// Search, password, select, number, phone and money fields.
 Widget kitEntryDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Search, select and numbers',
-  sections: const [_Search(), _Select()],
+  sections: const [_Search(), _Select(), _Lent()],
 );
 
 class _Search extends StatelessWidget {
@@ -55,6 +55,37 @@ class _SelectState extends State<_Select> {
         min: 1,
         max: 9,
         onChanged: (v) => setState(() => _copies = v),
+      ),
+    ],
+  );
+}
+
+class _Lent extends StatefulWidget {
+  const _Lent();
+
+  @override
+  State<_Lent> createState() => _LentState();
+}
+
+class _LentState extends State<_Lent> {
+  RawPhoneNumber? _phone = const RawPhoneNumber('+442079460018');
+  RawMoney? _deposit = const RawMoney(1500, 'EUR');
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Phone number and amount',
+    note: 'The country and the currency are buttons in the field, and open their list.',
+    children: [
+      CarbonPhoneField(
+        labelText: 'Phone of the reader',
+        value: _phone,
+        onChanged: (v) => setState(() => _phone = v),
+      ),
+      CarbonMoneyField(
+        labelText: 'Deposit',
+        value: _deposit,
+        currencies: const ['EUR', 'GBP', 'USD'],
+        onChanged: (v) => setState(() => _deposit = v),
       ),
     ],
   );

@@ -177,6 +177,25 @@ final _parts = <_Part>[
     ),
   ),
   _Part(
+    'phone field',
+    CarbonPhoneField,
+    () => CarbonPhoneField(
+      semanticLabel: 'Phone',
+      value: const RawPhoneNumber('+442079460018'),
+      onChanged: (_) {},
+    ),
+  ),
+  _Part(
+    'money field',
+    CarbonMoneyField,
+    () => CarbonMoneyField(
+      semanticLabel: 'Rate',
+      value: const RawMoney(8500, 'EUR'),
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+    ),
+  ),
+  _Part(
     'one-time code',
     CarbonOtpField,
     () => CarbonOtpField(semanticLabel: 'Code', length: 4, onChanged: (_) {}),

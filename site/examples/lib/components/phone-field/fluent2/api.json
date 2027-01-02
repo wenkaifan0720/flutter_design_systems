@@ -1,3 +1,12 @@
 {
-  "gap": "only Minimal has it so far; a text field with the phone keyboard takes the number."
+  "widget": "Fluent2PhoneField",
+  "parameters": [
+    "value",
+    "initialCountry",
+    "countries",
+    "topCountries",
+    "validationMessage",
+    "appearance",
+    "onChanged"
+  ]
 }

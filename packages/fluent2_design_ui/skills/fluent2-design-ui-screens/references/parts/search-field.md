@@ -16,6 +16,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? value`: The text.
 - `ValueChanged<String>? onChanged`: Called with the new value; null disables it.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user submits it with the keyboard.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, in place of `onSubmitted`.
 - `VoidCallback? onClear`: Called when the clear button is pressed, after `onChanged` with an empty text.
 - `FutureOr<Iterable<Fluent2SearchSuggestion>> Function(String)? suggestions`: Finds the suggestions for the text: at once, or on a server.
 - `Duration? debounceDuration`: How long to wait after the last key before `suggestions` is called; null calls it on every change.
@@ -27,6 +28,8 @@ A search field narrows a list to what matches the words typed into it.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How strongly it stands out.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+
+Has to be true: `onEditingComplete == null || (onSubmitted == null && suggestions == null)`.
 
 ## Its pieces
 

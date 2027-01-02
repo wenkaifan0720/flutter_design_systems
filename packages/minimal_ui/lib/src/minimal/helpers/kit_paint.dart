@@ -19,6 +19,15 @@ import 'slots.dart';
 import '../theme.dart';
 import 'styled.dart';
 
+/// The line between two groups of a menu's rows.
+Widget minimalMenuLine(BuildContext context) {
+  final t = context.minimalTheme;
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+    child: Container(height: t.hairline, color: t.border),
+  );
+}
+
 /// What the states of a control mean for how it is drawn.
 extension MinimalKitStates on Set<WidgetState> {
   /// Whether it is pressed, and enabled.

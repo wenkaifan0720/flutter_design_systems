@@ -127,6 +127,18 @@ void main() {
       onChanged: _any,
       options: const [AntSelectOption(value: 0, label: 'By day')],
     ),
+    'phone': (variant) => AntPhoneField(
+      variant: variant,
+      value: null,
+      initialCountry: 'GB',
+      onChanged: (_) {},
+    ),
+    'money': (variant) => AntMoneyField(
+      variant: variant,
+      value: null,
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+    ),
     'select of several': (variant) => AntMultiSelect<String>(
       variant: variant,
       values: const ['By day'],

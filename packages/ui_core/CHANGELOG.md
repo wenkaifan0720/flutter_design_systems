@@ -1,3 +1,23 @@
+## 3.30.0
+
+### Added
+
+- `RawPhoneField` takes the app's own list of countries. `countries` are those one can choose, such as Austria and Germany: a number from
+  elsewhere stays as it is and is an error. `topCountries` stand first in the list, above a line.
+- `dividerBuilder` of a `RawCommandPalette` draws a line above each `RawCommand` with `hasDivider`.
+- `RawCountryList` in `package:ui_core/phone.dart` is the list that the button of a `RawPhoneField` opens: the countries with a search by name, by
+  code and by calling code. You draw the search field and the rows. It is as high as its rows need and keeps that height while the user
+  searches; with `keepsHeight: false` it gets shorter. `RawCountryCode` and `RawCallingCode` are the "GB" and the "+44" of a row.
+- `readOnly` of a `RawPhoneField`, a `RawMoneyField` and a `RawFormattedField`: the field takes the focus, and its text can be selected and
+  copied but not changed.
+- `countryLabel` of a `RawPhoneFieldDetails` and `currencyLabel` of a `RawMoneyFieldDetails` are what a screen reader says for the country and
+  the currency, such as "Country, United Kingdom, +44".
+- `RawPhoneFormField` and `RawMoneyFormField` are a `RawPhoneField` and a `RawMoneyField` in a `RawForm`, which checks them when it is submitted.
+
+### Fixed
+
+- The sign of a `RawMoneyField`'s currency is "US$" in Arabic and Hebrew too, not "$US".
+
 ## 3.29.1
 
 - `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError" in `arrow_sides.dart`.

@@ -94,6 +94,7 @@ final _notPlaced = <String>{
   '$Fluent2Account',
   'Fluent2FieldButton',
   'Fluent2FieldEditor',
+  'Fluent2FieldOpener',
   'Fluent2FieldPopover',
   'Fluent2KeyFocus',
   'Fluent2OptionRow',

@@ -24,6 +24,7 @@ Widget kitTextFieldsDemo(Brightness brightness) => kitScreen(
     _Areas(),
     _Codes(),
     _Files(),
+    _PhoneAndMoney(),
   ],
 );
 
@@ -506,3 +507,51 @@ Widget kitSpecimenFormFieldNotify() => ExpressiveFormField(
     child: ExpressiveSwitch(value: true, onChanged: (_) {}),
   ),
 );
+
+class _PhoneAndMoney extends StatefulWidget {
+  const _PhoneAndMoney();
+
+  @override
+  State<_PhoneAndMoney> createState() => _PhoneAndMoneyState();
+}
+
+class _PhoneAndMoneyState extends State<_PhoneAndMoney> {
+  RawPhoneNumber? _phone = const RawPhoneNumber('+442079460018');
+  RawMoney? _rate = const RawMoney(8500, 'EUR');
+  RawMoney? _budget = const RawMoney(123450, 'EUR');
+
+  @override
+  Widget build(BuildContext context) => kitSection(
+    'Phone and money',
+    children: [
+      ExpressivePhoneField(
+        labelText: 'Phone',
+        value: _phone,
+        onChanged: (next) => setState(() => _phone = next),
+      ),
+      ExpressiveMoneyField(
+        labelText: 'Hourly rate',
+        currencies: const ['EUR', 'GBP', 'USD'],
+        value: _rate,
+        onChanged: (next) => setState(() => _rate = next),
+      ),
+      ExpressiveMoneyField(
+        kind: ExpressiveTextFieldKind.outlined,
+        labelText: 'Budget',
+        value: _budget,
+        onChanged: (next) => setState(() => _budget = next),
+      ),
+      ExpressivePhoneFormField(
+        kind: ExpressiveTextFieldKind.outlined,
+        labelText: 'Phone at work',
+        initialCountry: 'DE',
+        validator: (number) => number == null ? 'Enter a phone number' : null,
+      ),
+      ExpressiveMoneyFormField(
+        labelText: 'Deposit',
+        currencies: const ['EUR'],
+        min: const RawMoney(100, 'EUR'),
+      ),
+    ],
+  );
+}

@@ -1544,6 +1544,46 @@ final Map<String, DocExample> _examples = {
       child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
     );
   },
+  'ExpressivePhoneField': (context) {
+    RawPhoneNumber? phone;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressivePhoneField(
+        labelText: 'Phone',
+        value: phone,
+        onChanged: (value) => setState(() => phone = value),
+      ),
+    );
+  },
+  'ExpressivePhoneFormField': (context) {
+    // ignore: unused_local_variable
+    RawPhoneNumber? phone;
+    return ExpressivePhoneFormField(
+      labelText: 'Phone',
+      validator: (number) => number == null ? 'Enter a phone number' : null,
+      onSaved: (number) => phone = number,
+    );
+  },
+  'ExpressiveMoneyField': (context) {
+    RawMoney? rate;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveMoneyField(
+        labelText: 'Hourly rate',
+        value: rate,
+        currencies: const ['EUR', 'USD'],
+        onChanged: (value) => setState(() => rate = value),
+      ),
+    );
+  },
+  'ExpressiveMoneyFormField': (context) {
+    // ignore: unused_local_variable
+    RawMoney? rate;
+    return ExpressiveMoneyFormField(
+      labelText: 'Hourly rate',
+      currencies: const ['EUR'],
+      min: const RawMoney(100, 'EUR'),
+      onSaved: (amount) => rate = amount,
+    );
+  },
   'ExpressiveTimeRangePicker': (context) {
     RawTimeRange? hours;
     return StatefulBuilder(

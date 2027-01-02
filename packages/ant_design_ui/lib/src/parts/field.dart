@@ -264,7 +264,8 @@ class AntField extends StatelessWidget {
 ///
 /// Without [showsLabel], only a screen reader gets the label. A [group] is as
 /// wide as its options. On a phone, a [bare] field has no background of its
-/// own, and [arrow] shows an arrow at the end.
+/// own, and [arrow] shows an arrow at the end. The [helperText] has the mark of a
+/// warning with [isWarning].
 Widget antField({
   AntSize size = AntSize.middle,
   String? labelText,
@@ -278,6 +279,7 @@ Widget antField({
   bool group = false,
   bool bare = false,
   bool arrow = false,
+  bool isWarning = false,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -301,6 +303,7 @@ Widget antField({
       group: group,
       bare: bare || AntBareFields.isOn(context),
       arrow: arrow,
+      isWarning: isWarning,
     );
   },
   child: child,
@@ -320,6 +323,54 @@ class AntBareFields extends InheritedWidget {
   bool updateShouldNotify(AntBareFields oldWidget) => false;
 }
 
+// The error, or the help.
+Widget? _message(
+  AntPart part,
+  RawInputDecoratorDetails parts,
+  TextStyle style, {
+  required bool isWarning,
+}) {
+  final c = part.colors;
+  final error = parts.errorText;
+  final helper = parts.isError ? null : parts.helperText;
+  final words = error ?? helper;
+  if (words == null) return null;
+  final size = MediaQuery.textScalerOf(part.context).scale(style.fontSize!);
+  final text = Text(
+    words,
+    style: style.copyWith(
+      color: error != null
+          ? c.error.base
+          : isWarning
+          ? c.textSecondary
+          : c.textTertiary,
+    ),
+  );
+  return ExcludeSemantics(
+    child: error != null || !isWarning
+        ? text
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              // In the middle of the first line.
+              SizedBox(
+                height: size * style.height!,
+                child: Center(
+                  widthFactor: 1,
+                  child: AntIcon(
+                    AntIcons.exclamationCircleFilled,
+                    size: size,
+                    color: c.warning.base,
+                  ),
+                ),
+              ),
+              Expanded(child: text),
+            ],
+          ),
+  );
+}
+
 // The star of a field that has to be filled in.
 Widget _star(AntPart part) => ExcludeSemantics(
   child: Text(
@@ -336,23 +387,11 @@ Widget _frame(
   required bool group,
   required bool bare,
   required bool arrow,
+  required bool isWarning,
 }) {
-  final c = part.colors;
   final type = part.type;
   final beside = form?.labelPosition == AntLabelPosition.side;
-  final error = parts.errorText;
-  final helper = parts.isError ? null : parts.helperText;
-  final words = error ?? helper;
-  Widget? under = words == null
-      ? null
-      : ExcludeSemantics(
-          child: Text(
-            words,
-            style: type.base.copyWith(
-              color: error == null ? c.textTertiary : c.error.base,
-            ),
-          ),
-        );
+  Widget? under = _message(part, parts, type.base, isWarning: isWarning);
   // In a form the help stands in the room between two fields.
   if (form != null || under != null) {
     under = ConstrainedBox(
@@ -459,11 +498,11 @@ Widget _phoneFrame(
   required bool group,
   required bool bare,
   required bool arrow,
+  required bool isWarning,
 }) {
   final c = part.colors;
   final type = part.type;
-  final error = parts.errorText;
-  final words = error ?? (parts.isError ? null : parts.helperText);
+  final message = _message(part, parts, type.small, isWarning: isWarning);
   final inner = Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: group
@@ -488,18 +527,8 @@ Widget _phoneFrame(
           ),
         ),
       parts.control,
-      if (words != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: ExcludeSemantics(
-            child: Text(
-              words,
-              style: type.small.copyWith(
-                color: error == null ? c.textTertiary : c.error.base,
-              ),
-            ),
-          ),
-        ),
+      if (message != null)
+        Padding(padding: const EdgeInsets.only(top: 4), child: message),
     ],
   );
   if (bare || group && form == null) return inner;

@@ -8,6 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [`AntSlider`](slider.md) when a rough value will do.
 - [`AntRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
+- [`AntMoneyField`](money-field.md) for an amount in a currency.
 
 ## How it is made
 

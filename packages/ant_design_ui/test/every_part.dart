@@ -214,6 +214,22 @@ final Map<String, Widget Function()> everyPart = {
   'search': () => const AntSearch(hintText: 'Search tasks'),
   'search with a button': () =>
       const AntSearch(hintText: 'Search tasks', enterButton: true),
+  'phone field': () => const AntPhoneField(
+    labelText: 'Phone',
+    value: RawPhoneNumber('+442079460018'),
+    onChanged: any,
+  ),
+  'money field': () => const AntMoneyField(
+    labelText: 'Budget',
+    value: RawMoney(123450, 'EUR'),
+    onChanged: any,
+  ),
+  'money field with currencies': () => const AntMoneyField(
+    labelText: 'Rate',
+    value: RawMoney(8500, 'EUR'),
+    currencies: ['EUR', 'USD'],
+    onChanged: any,
+  ),
   'select': () => const AntSelect<String>(
     labelText: 'Stage',
     value: 'Design',

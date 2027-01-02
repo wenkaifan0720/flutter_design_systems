@@ -1225,6 +1225,11 @@ abstract class RawWidgetsLocalizations {
   /// ("Can't read the pasted phone number").
   String get phoneUnreadableLabel => "Can't read the pasted phone number";
 
+  /// Says that a phone number is from a country that the field doesn't take
+  /// ("Numbers from this country can't be used here").
+  String get phoneWrongCountryLabel =>
+      "Numbers from this country can't be used here";
+
   /// The name of the list of countries of a field for a phone number
   /// ("Country").
   String get countryLabel => 'Country';
@@ -2212,6 +2217,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get phoneUnreadableLabel =>
       _translated?.phoneUnreadableLabel ?? "Can't read the pasted phone number";
+
+  @override
+  String get phoneWrongCountryLabel =>
+      _translated?.phoneWrongCountryLabel ??
+      "Numbers from this country can't be used here";
 
   @override
   String get countryLabel => _translated?.countryLabel ?? 'Country';
@@ -4471,6 +4481,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get phoneUnreadableLabel =>
       _word('phoneUnreadableLabel', super.phoneUnreadableLabel);
+
+  @override
+  String get phoneWrongCountryLabel =>
+      _word('phoneWrongCountryLabel', super.phoneWrongCountryLabel);
 
   @override
   String get countryLabel => _word('countryLabel', super.countryLabel);

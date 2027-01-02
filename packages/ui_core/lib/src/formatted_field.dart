@@ -202,6 +202,7 @@ class RawFormattedFieldDetails {
     required this.keyboardType,
     required this.inputFormatters,
     required this.problem,
+    this.readOnly = false,
     required this.states,
   });
 
@@ -220,6 +221,9 @@ class RawFormattedFieldDetails {
   /// Why the text isn't a value, for your error text; null if nothing is wrong,
   /// or as long as the user is typing.
   final RawFieldProblem? problem;
+
+  /// Whether the text field has to be read-only.
+  final bool readOnly;
 
   /// The field's states: [WidgetState.focused], [WidgetState.disabled], and
   /// [WidgetState.error] with a [problem] or while a [RawInputDecorator] round it
@@ -271,6 +275,7 @@ class RawFormattedField<T extends Object> extends StatefulWidget {
     required this.fieldBuilder,
     this.controller,
     this.focusNode,
+    this.readOnly = false,
     this.autofocus = false,
   });
 
@@ -295,6 +300,11 @@ class RawFormattedField<T extends Object> extends StatefulWidget {
 
   /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
+
+  /// Whether the value can be read, selected and copied, but not changed.
+  ///
+  /// The field takes the focus then, also without an [onChanged].
+  final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
@@ -331,6 +341,14 @@ class RawFormattedField<T extends Object> extends StatefulWidget {
       )
       ..add(
         FlagProperty(
+          'readOnly',
+          value: readOnly,
+          ifTrue: 'read only',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
           'autofocus',
           value: autofocus,
           ifTrue: 'autofocus',
@@ -357,7 +375,9 @@ class _RawFormattedFieldState<T extends Object>
   @override
   FocusNode? get givenFocusNode => widget.focusNode;
   @override
-  bool get enabled => widget.onChanged != null;
+  bool get isChangeable => widget.onChanged != null;
+  @override
+  bool get readOnly => widget.readOnly;
   @override
   bool get autofocus => widget.autofocus;
 
@@ -425,6 +445,7 @@ class _RawFormattedFieldState<T extends Object>
         keyboardType: widget.format.keyboardType,
         inputFormatters: [_formatter],
         problem: _problem,
+        readOnly: readOnly,
         states: statesOf(
           isError: _problem != null || RawInputDecorator.isErrorOf(context),
         ),

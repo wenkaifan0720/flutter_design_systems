@@ -38,6 +38,19 @@ void main() => testErrorHeard(
       label: 'City',
       errorText: error,
     ),
+    'a phone field': (error) => ExpressivePhoneField(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
+    'a money field': (error) => ExpressiveMoneyField(
+      value: null,
+      currencies: const ['EUR', 'USD'],
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a select': (error) => ExpressiveSelect<String>(
       options: const [
         ExpressiveSelectOption('Lima', 'Lima'),

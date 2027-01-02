@@ -316,6 +316,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
+    this.autofillHints,
     this.minLines,
     this.maxLines = 1,
     this.capCentred = false,
@@ -391,6 +392,9 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// Limits or changes what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
+  /// What the system can fill in, such as [AutofillHints.telephoneNumber].
+  final Iterable<String>? autofillHints;
+
   /// The least lines; one when null.
   final int? minLines;
 
@@ -435,6 +439,7 @@ class Fluent2FieldEditor extends StatelessWidget {
             : null,
         textInputAction: textInputAction,
         inputFormatters: inputFormatters,
+        autofillHints: autofillHints,
         minLines: minLines,
         maxLines: maxLines,
         style: words,
@@ -579,6 +584,13 @@ class Fluent2FieldEditor extends StatelessWidget {
         IterableProperty<TextInputFormatter>(
           'inputFormatters',
           inputFormatters,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<String>(
+          'autofillHints',
+          autofillHints,
           defaultValue: null,
         ),
       )

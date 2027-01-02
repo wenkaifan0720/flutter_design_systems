@@ -8,6 +8,7 @@ A number field takes a number, typed or changed in steps.
 
 - [`Fluent2Slider`](slider.md) when a rough value will do.
 - [`Fluent2RulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
+- [`Fluent2MoneyField`](money-field.md) for an amount in a currency.
 
 ## How it is made
 

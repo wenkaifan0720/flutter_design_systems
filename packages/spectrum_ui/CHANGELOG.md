@@ -1,3 +1,14 @@
+## 1.8.0
+
+### Added
+
+- `SpectrumPhoneField` takes a phone number of any country, written as people there write it. The country is a button at the start of the field,
+  which opens all countries with a search field, and on a phone in a sheet. `countries` are those to choose from, if not all, and
+  `topCountries` come first.
+- `SpectrumMoneyField` takes an amount with the sign of its currency, where the language has it. With several `currencies` the sign is a button
+  with a menu.
+- `SpectrumPhoneFormField` and `SpectrumMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
+
 ## 1.7.0
 
 ### Added

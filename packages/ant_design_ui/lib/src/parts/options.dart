@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
+import '../icons/marks.dart';
+import '../surface/face.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -74,6 +77,57 @@ Widget antOptionsFailed(
         ),
       ),
     ],
+  );
+}
+
+/// A row of Ant Design Mobile's list of checks, with a check at its end when it
+/// [isChosen]. [line] is above or below it, from where the text begins.
+///
+/// With [keepsCheck] the check has its space in every row, so that what is
+/// [trailing] ends on one line.
+Widget antCheckRow(
+  AntPart part, {
+  required String label,
+  Widget? leading,
+  Widget? trailing,
+  required bool isChosen,
+  bool keepsCheck = false,
+  BoxBorder? line,
+}) {
+  final c = part.colors;
+  return AntPressable(
+    child: antPale(
+      part,
+      part.surface(
+        AntFace(
+          fill: c.border.withValues(alpha: part.isPressed ? null : 0),
+          focusGap: -3,
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 12),
+          child: Container(
+            padding: const EdgeInsetsDirectional.only(
+              top: 12,
+              bottom: 12,
+              end: 12,
+            ),
+            decoration: BoxDecoration(border: line),
+            child: Row(
+              spacing: 12,
+              children: [
+                ?leading,
+                Expanded(child: Text(label, style: part.type.large)),
+                ?trailing,
+                if (isChosen)
+                  AntIcon(AntMarks.check, size: 20, color: c.primary.base)
+                else if (keepsCheck)
+                  const SizedBox(width: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 

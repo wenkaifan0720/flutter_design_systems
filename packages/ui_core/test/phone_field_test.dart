@@ -32,8 +32,11 @@ void main() {
     WidgetTester t, {
     RawPhoneNumber? value,
     String? country = 'GB',
+    List<String>? countries,
+    List<String> topCountries = const [],
     Locale locale = const Locale('en'),
     bool enabled = true,
+    bool readOnly = false,
     bool focused = true,
   }) async {
     var now = value;
@@ -52,8 +55,11 @@ void main() {
             builder: (_, setState) => RawPhoneField(
               value: now,
               initialCountry: country,
+              countries: countries,
+              topCountries: topCountries,
               controller: text,
               focusNode: focus,
+              readOnly: readOnly,
               onChanged: enabled
                   ? (number) {
                       told.add(number?.number);
@@ -353,6 +359,91 @@ void main() {
     expect(found(''), hasLength(245));
   });
 
+  testWidgets('the app says which countries there are and which stand first', (
+    t,
+  ) async {
+    t.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(t.platformDispatcher.clearLocalesTestValue);
+    List<String> codes() => [for (final c in field.countries) c.code];
+
+    for (final (countries, top, first, listed, above) in [
+      // Without the user's own it begins with the first at the top.
+      (
+        ['DE', 'CH', 'AT', 'FR'],
+        ['CH', 'IT', 'AT'],
+        'CH',
+        ['CH', 'AT', 'FR', 'DE'],
+        2,
+      ),
+      (['DE', 'US', 'AT'], <String>[], 'US', ['US', 'AT', 'DE'], 0),
+      // No line with nothing below it.
+      (['DE', 'AT'], ['DE', 'AT'], 'DE', ['DE', 'AT'], 0),
+    ]) {
+      await t.pumpWidget(const SizedBox());
+      await show(
+        t,
+        country: null,
+        countries: countries,
+        topCountries: top,
+        focused: false,
+      );
+      expect(field.country.code, first);
+      expect(codes(), listed);
+      expect(field.topCount, above, reason: '$listed');
+    }
+
+    await t.pumpWidget(const SizedBox());
+    await show(t, country: null, topCountries: ['JP', 'FR'], focused: false);
+    expect(codes().take(4), ['US', 'JP', 'FR', 'AF']);
+    expect((codes().length, field.topCount), (245, 3));
+    field.onCountryChanged!('FR');
+    await t.pump();
+    expect(codes().take(3), ['FR', 'JP', 'AF']);
+    expect((codes().length, field.topCount), (245, 2));
+  });
+
+  testWidgets('a number from elsewhere stays as it is and is an error', (
+    t,
+  ) async {
+    const error = "Numbers from this country can't be used here";
+    await show(t, country: 'AT', countries: ['AT', 'DE']);
+    expect(await type(t, '+33123456789'), 'FR +33 1 23 45 67 89|');
+    expect(told.last, '+33123456789');
+    expect(field.errorText, isNull);
+    expect([for (final c in field.countries) c.code], ['AT', 'DE']);
+    await leave(t);
+    expect(field.errorText, error);
+    field.onCountryChanged!('DE');
+    await t.pump();
+    expect('${field.country}', 'DE +49');
+    expect(field.errorText, isNull);
+
+    // The app's own number, and then none.
+    await t.pumpWidget(const SizedBox());
+    await show(
+      t,
+      value: const RawPhoneNumber('+33123456789'),
+      countries: ['AT'],
+    );
+    expect('${field.country} ${text.text}', 'FR +33 1 23 45 67 89');
+    await leave(t);
+    expect(field.errorText, error);
+  });
+
+  testWidgets('of several countries with a code it is one the field takes, if '
+      'it can be', (t) async {
+    await show(t, country: 'CA', countries: ['DE', 'CA']);
+    expect(await type(t, '2122345678'), 'US +1 212-234-5678|');
+    await leave(t);
+    expect(field.errorText, isNotNull);
+    await t.pumpWidget(const SizedBox());
+    text.clear();
+    await show(t, country: 'DE', countries: ['DE', 'CA']);
+    expect(await type(t, '+18002345678'), 'CA +1 800-234-5678|');
+    await leave(t);
+    expect(field.errorText, isNull);
+  });
+
   testWidgets('without a region the language says where', (t) async {
     t.platformDispatcher.localesTestValue = const [Locale('ja')];
     addTearDown(t.platformDispatcher.clearLocalesTestValue);
@@ -424,5 +515,37 @@ void main() {
     await show(t, value: const RawPhoneNumber('+80012345678'), focused: false);
     expect(text.text, '+80012345678');
     expect(told, isEmpty);
+  });
+
+  testWidgets('a read-only one takes the focus, also without onChanged', (
+    t,
+  ) async {
+    await show(
+      t,
+      value: const RawPhoneNumber('+4420'),
+      enabled: false,
+      readOnly: true,
+    );
+    expect(focus.hasFocus, isTrue);
+    expect(field.readOnly, isTrue);
+    expect(field.states, {WidgetState.focused});
+    expect(field.onCountryChanged, isNull);
+    expect(field.autofillHints, isEmpty);
+    // The user can't mend it.
+    await leave(t);
+    expect((field.errorText, field.noticeText), (null, null));
+    await show(
+      t,
+      value: const RawPhoneNumber('+4420'),
+      readOnly: true,
+      focused: false,
+    );
+    expect(field.states, isEmpty);
+    expect(told, isEmpty);
+  });
+
+  testWidgets('a screen reader hears the name of the country', (t) async {
+    await show(t, value: const RawPhoneNumber('+442079460018'));
+    expect(field.countryLabel, 'Country, United Kingdom, +44');
   });
 }

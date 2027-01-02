@@ -722,6 +722,7 @@ class Fluent2SearchBox extends StatefulWidget {
     this.value,
     this.onChanged,
     this.onSubmitted,
+    this.onEditingComplete,
     this.onClear,
     this.suggestions,
     this.debounceDuration,
@@ -735,7 +736,12 @@ class Fluent2SearchBox extends StatefulWidget {
     this.autofocus = false,
     this.style,
     super.key,
-  });
+  }) : assert(
+         onEditingComplete == null ||
+             (onSubmitted == null && suggestions == null),
+         'Enter goes to onEditingComplete, or to onSubmitted and the '
+         'suggestions, not to both',
+       );
 
   /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
@@ -753,6 +759,10 @@ class Fluent2SearchBox extends StatefulWidget {
 
   /// {@macro fluent2.onSubmitted}
   final ValueChanged<String>? onSubmitted;
+
+  /// Called when the user presses Enter, in place of [onSubmitted]. The field keeps the focus, as for a list under it in
+  /// which Enter takes the highlighted row.
+  final VoidCallback? onEditingComplete;
 
   /// Called when the clear button is pressed, after [onChanged] with an empty text.
   final VoidCallback? onClear;
@@ -822,6 +832,12 @@ class Fluent2SearchBox extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<String>?>.has(
           'onSubmitted',
           onSubmitted,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<VoidCallback>.has(
+          'onEditingComplete',
+          onEditingComplete,
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClear', onClear))
@@ -1028,7 +1044,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
                 placeholderWidget: widget.hint,
                 onChanged: widget.onChanged,
                 onSubmitted: list == null ? widget.onSubmitted : null,
-                onEditingComplete: list?.submit,
+                onEditingComplete: list?.submit ?? widget.onEditingComplete,
                 textInputAction: TextInputAction.search,
                 autofocus: widget.autofocus,
               ),

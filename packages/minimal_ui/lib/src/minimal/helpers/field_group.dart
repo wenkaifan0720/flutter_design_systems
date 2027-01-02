@@ -44,6 +44,7 @@ class MinimalFieldGroup extends StatelessWidget {
     this.trailing,
     this.mono = false,
     this.enabled = true,
+    this.readOnly = false,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -94,6 +95,9 @@ class MinimalFieldGroup extends StatelessWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// {@macro minimal.readOnly}
+  final bool readOnly;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
@@ -157,6 +161,7 @@ class MinimalFieldGroup extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       enabled: enabled,
+      readOnly: readOnly,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
@@ -288,7 +293,9 @@ class MinimalFieldGroup extends StatelessWidget {
             ),
             decoration: minimalFrame(
               shape,
-              fill: so.backgroundColor ?? (states.off ? t.sunken : t.card),
+              fill:
+                  so.backgroundColor ??
+                  (states.off || readOnly ? t.sunken : t.card),
               side: so.borderSide(
                 states.wrong
                     ? t.destructive

@@ -70,10 +70,12 @@ export 'fluent2_design/components/menu/context_menu.dart';
 export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowSurface;
 export 'fluent2_design/components/menu/menu_bar.dart';
 export 'fluent2_design/components/message_bar/message_bar.dart';
+export 'fluent2_design/components/money_field.dart';
 export 'fluent2_design/components/nav_bar.dart' hide fluent2BarAllowance;
 export 'fluent2_design/components/nav_pane.dart';
 export 'fluent2_design/components/navigation.dart';
 export 'fluent2_design/components/page_motion.dart';
+export 'fluent2_design/components/phone_field.dart';
 export 'fluent2_design/components/popover/popover.dart'
     hide fluent2FlyoutColors;
 export 'fluent2_design/components/pressable/pressable.dart'

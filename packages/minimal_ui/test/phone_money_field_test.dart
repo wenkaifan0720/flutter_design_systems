@@ -4,8 +4,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/names.dart';
 import 'package:ui_core/ui_core.dart' show RawCommandPalette;
+import 'package:ui_core_test/phone_money_fields.dart';
+import 'package:ui_core_test/ui_core_test.dart' show loadFontManifest;
 
 void main() {
+  testPhoneAndMoneyFields(
+    loadFonts: () => loadFontManifest(package: 'minimal_ui'),
+    app: (child, locale) => MinimalApp(
+      locale: locale,
+      supportedLocales: [locale],
+      localizationsDelegates: const [
+        RawCountryNamesDelegate(),
+        RawCurrencyNamesDelegate(),
+      ],
+      home: child,
+    ),
+    textField: () => const MinimalTextField(labelText: 'Name'),
+    phoneField: (field) => MinimalPhoneField(
+      labelText: 'Phone',
+      value: field.value,
+      onChanged: field.onChanged,
+      errorText: field.errorText,
+      countries: field.countries,
+      topCountries: field.topCountries,
+      readOnly: field.readOnly,
+    ),
+    moneyField: (field) => MinimalMoneyField(
+      labelText: 'Rate',
+      value: field.value,
+      currencies: field.currencies,
+      min: field.min,
+      onChanged: field.onChanged,
+      errorText: field.errorText,
+      readOnly: field.readOnly,
+    ),
+    phoneFormField: (countries, validator, onSaved) => MinimalPhoneFormField(
+      labelText: 'Phone',
+      initialCountry: 'GB',
+      countries: countries,
+      validator: validator,
+      onSaved: onSaved,
+    ),
+    moneyFormField: (min, onSaved) => MinimalMoneyFormField(
+      labelText: 'Rate',
+      currencies: const ['EUR'],
+      min: min,
+      onSaved: onSaved,
+    ),
+  );
+
   const london = RawPhoneNumber('+442079460018');
 
   Future<void> show(
@@ -299,6 +346,57 @@ void main() {
       for (final name in ['United Kingdom', 'United States'])
         t.getTopLeft(text(name)).dx,
     }, hasLength(1));
+  });
+
+  testWidgets('the app says which countries there are and which stand first', (
+    t,
+  ) async {
+    const paris = RawPhoneNumber('+33123456789');
+    await show(
+      t,
+      (_) => MinimalPhoneField(
+        value: null,
+        initialCountry: 'DE',
+        countries: const ['AT', 'CH', 'DE'],
+        topCountries: const ['CH'],
+        onChanged: (_) {},
+      ),
+    );
+    await t.tap(text('DE +49'));
+    await t.pumpAndSettle();
+    expect(text('France'), findsNothing);
+    final [germany, switzerland, austria] = [
+      for (final name in ['Germany', 'Switzerland', 'Austria'])
+        t.getCenter(text(name)).dy,
+    ];
+    expect(switzerland, greaterThan(germany));
+    // The line stands between them.
+    expect(austria - switzerland, greaterThan(switzerland - germany));
+
+    // A number from elsewhere stays and is an error, in a form too.
+    await t.pumpWidget(const SizedBox());
+    late BuildContext form;
+    await show(
+      t,
+      (_) => MinimalForm(
+        child: Builder(
+          builder: (context) {
+            form = context;
+            return const MinimalPhoneFormField(
+              initialValue: paris,
+              countries: ['AT', 'CH', 'DE'],
+            );
+          },
+        ),
+      ),
+    );
+    expect(text('FR +33'), findsOneWidget);
+    expect(MinimalForm.submit(form), isFalse);
+    await t.pumpAndSettle();
+    expect(
+      text("Numbers from this country can't be used here"),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a screen reader hears names, not codes and signs', (t) async {

@@ -330,6 +330,22 @@ final Map<String, Widget Function()> everyPart = {
       semanticLabel: 'Edit',
     ),
   ),
+  'phone field': () => const SpectrumPhoneField(
+    labelText: 'Phone',
+    value: RawPhoneNumber('+442079460018'),
+    onChanged: any,
+  ),
+  'money field': () => const SpectrumMoneyField(
+    labelText: 'Budget',
+    value: RawMoney(123450, 'EUR'),
+    onChanged: any,
+  ),
+  'money field with currencies': () => const SpectrumMoneyField(
+    labelText: 'Rate',
+    value: RawMoney(8500, 'EUR'),
+    currencies: ['EUR', 'USD'],
+    onChanged: any,
+  ),
   'number field': () => const SpectrumNumberField(
     labelText: 'Hours',
     value: 12,

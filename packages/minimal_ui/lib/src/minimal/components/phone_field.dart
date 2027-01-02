@@ -39,12 +39,15 @@ class MinimalPhoneField extends StatelessWidget {
     super.key,
     required this.value,
     this.initialCountry,
+    this.countries,
+    this.topCountries = const [],
     this.onChanged,
     this.labelText,
     this.hintText,
     this.helperText,
     this.errorText,
     this.required = false,
+    this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.textInputAction,
@@ -57,6 +60,17 @@ class MinimalPhoneField extends StatelessWidget {
   /// The ISO 3166 code of the country of an empty field, such as `GB`; the
   /// user's own when null.
   final String? initialCountry;
+
+  /// The codes of the countries one can choose, such as `AT` and `DE`; null for
+  /// all.
+  ///
+  /// A number from elsewhere, typed with its calling code or filled in by the
+  /// system, stays as it is and is an error.
+  final List<String>? countries;
+
+  /// The codes of the countries that stand first in the list, in this order and
+  /// above a line, after the chosen one.
+  final List<String> topCountries;
 
   /// Called with the number as it changes, or null when it is emptied; null
   /// disables the field.
@@ -77,6 +91,9 @@ class MinimalPhoneField extends StatelessWidget {
   /// Whether it has to be filled in: it shows an asterisk after the label. Your
   /// app checks the value.
   final bool required;
+
+  /// Whether the number can be selected and copied but not changed.
+  final bool readOnly;
 
   /// The focus node of the text; null creates one.
   final FocusNode? focusNode;
@@ -100,7 +117,10 @@ class MinimalPhoneField extends StatelessWidget {
     return RawPhoneField(
       value: value,
       initialCountry: initialCountry,
+      countries: countries,
+      topCountries: topCountries,
       onChanged: onChanged,
+      readOnly: readOnly,
       focusNode: focusNode,
       fieldBuilder: (context, field) => MinimalFieldGroup(
         labelText: labelText,
@@ -111,7 +131,8 @@ class MinimalPhoneField extends StatelessWidget {
         controller: field.controller,
         focusNode: field.focusNode,
         autofocus: autofocus,
-        enabled: onChanged != null,
+        enabled: !field.states.contains(WidgetState.disabled),
+        readOnly: readOnly,
         keyboardType: field.keyboardType,
         textInputAction: textInputAction,
         inputFormatters: field.inputFormatters,
@@ -135,6 +156,16 @@ class MinimalPhoneField extends StatelessWidget {
         StringProperty('initialCountry', initialCountry, defaultValue: null),
       )
       ..add(
+        IterableProperty<String>('countries', countries, defaultValue: null),
+      )
+      ..add(
+        IterableProperty<String>(
+          'topCountries',
+          topCountries,
+          defaultValue: const <String>[],
+        ),
+      )
+      ..add(
         ObjectFlagProperty<ValueChanged<RawPhoneNumber?>>.has(
           'onChanged',
           onChanged,
@@ -145,6 +176,7 @@ class MinimalPhoneField extends StatelessWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -178,6 +210,7 @@ class _CountryButton extends StatelessWidget {
       final media = MediaQuery.of(context);
       return MinimalCountryList(
         countries: field.countries,
+        topCount: field.topCount,
         value: field.country,
         maxHeight: math.min(
           most,
@@ -200,7 +233,6 @@ class _CountryButton extends StatelessWidget {
         : await minimalPopover<RawPhoneCountry>(
             button,
             opener: button,
-            isWhole: true,
             anchor: box.localToGlobal(Offset.zero) & box.size,
             semanticLabel: label,
             width: 320,
@@ -216,18 +248,24 @@ class _CountryButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => MinimalFieldButton(
-    '${field.country}',
-    semanticLabel:
-        '$label, ${field.country.name}, ${field.country.callingCode}',
-    open: field.onCountryChanged == null ? null : _choose,
-  );
+  Widget build(BuildContext context) {
+    final country = field.country;
+    final heard = '$label, ${country.name}, ${country.callingCode}';
+    return field.readOnly
+        ? MinimalFieldWords('$country', semanticsLabel: heard)
+        : MinimalFieldButton(
+            '$country',
+            semanticLabel: heard,
+            open: field.onCountryChanged == null ? null : _choose,
+          );
+  }
 }
 
 /// A [MinimalPhoneField] for a [MinimalForm]: [validator] returns the error text
 /// and [onSaved] receives the number.
 ///
-/// A number that is too short or too long is wrong without a [validator]. One that
+/// A number that is too short, too long or from none of the [countries] is wrong
+/// without a [validator]. One that
 /// no number of its country is like passes, with a word of advice under the
 /// field, as countries give out new ones; to refuse it, ask for its
 /// `problem`.
@@ -235,12 +273,14 @@ class _CountryButton extends StatelessWidget {
 /// ```dart
 /// MinimalPhoneFormField(labelText: 'Phone', required: true, validator: (number) => number == null ? 'Enter a phone number' : null, onSaved: (number) => phone = number)
 /// ```
-class MinimalPhoneFormField extends StatefulWidget {
+class MinimalPhoneFormField extends StatelessWidget {
   /// A field that belongs to its form.
   const MinimalPhoneFormField({
     super.key,
     this.initialValue,
     this.initialCountry,
+    this.countries,
+    this.topCountries = const [],
     this.validator,
     this.onSaved,
     this.onChanged,
@@ -250,6 +290,7 @@ class MinimalPhoneFormField extends StatefulWidget {
     this.helperText,
     this.required = false,
     this.enabled = true,
+    this.readOnly = false,
     this.focusNode,
     this.autofocus = false,
     this.textInputAction,
@@ -261,6 +302,12 @@ class MinimalPhoneFormField extends StatefulWidget {
 
   /// As [MinimalPhoneField.initialCountry].
   final String? initialCountry;
+
+  /// As [MinimalPhoneField.countries].
+  final List<String>? countries;
+
+  /// As [MinimalPhoneField.topCountries].
+  final List<String> topCountries;
 
   /// Returns the error text, or null when the number is right.
   final FormFieldValidator<RawPhoneNumber>? validator;
@@ -291,6 +338,9 @@ class MinimalPhoneFormField extends StatefulWidget {
   /// app checks the value.
   final bool required;
 
+  /// Whether the number can be selected and copied but not changed.
+  final bool readOnly;
+
   /// The focus node of the text; null creates one.
   final FocusNode? focusNode;
 
@@ -308,7 +358,33 @@ class MinimalPhoneFormField extends StatefulWidget {
   final MinimalStyle? style;
 
   @override
-  State<MinimalPhoneFormField> createState() => _MinimalPhoneFormFieldState();
+  Widget build(BuildContext context) => RawPhoneFormField(
+    initialValue: initialValue,
+    countries: countries,
+    validator: validator,
+    onSaved: onSaved,
+    onChanged: onChanged,
+    autovalidateMode: autovalidateMode,
+    enabled: enabled,
+    focusNode: focusNode,
+    builder: (context, field) => MinimalPhoneField(
+      value: field.value,
+      initialCountry: initialCountry,
+      countries: countries,
+      topCountries: topCountries,
+      onChanged: field.onChanged,
+      readOnly: readOnly,
+      labelText: labelText,
+      hintText: hintText,
+      helperText: helperText,
+      errorText: field.errorText,
+      required: required,
+      focusNode: field.focusNode,
+      autofocus: autofocus,
+      textInputAction: textInputAction,
+      style: style,
+    ),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -323,6 +399,16 @@ class MinimalPhoneFormField extends StatefulWidget {
       )
       ..add(
         StringProperty('initialCountry', initialCountry, defaultValue: null),
+      )
+      ..add(
+        IterableProperty<String>('countries', countries, defaultValue: null),
+      )
+      ..add(
+        IterableProperty<String>(
+          'topCountries',
+          topCountries,
+          defaultValue: const <String>[],
+        ),
       )
       ..add(
         ObjectFlagProperty<FormFieldValidator<RawPhoneNumber>>.has(
@@ -354,6 +440,7 @@ class MinimalPhoneFormField extends StatefulWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -373,49 +460,4 @@ class MinimalPhoneFormField extends StatefulWidget {
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
   }
-}
-
-class _MinimalPhoneFormFieldState extends State<MinimalPhoneFormField> {
-  FocusNode? _own;
-
-  FocusNode get _focus =>
-      widget.focusNode ??
-      (_own ??= FocusNode(debugLabel: 'MinimalPhoneFormField'));
-
-  @override
-  void dispose() {
-    _own?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RawFormField<RawPhoneNumber>(
-    initialValue: widget.initialValue,
-    focusNode: _focus,
-    validator: (value) =>
-        widget.validator?.call(value) ??
-        RawPhoneField.errorOf(value, RawWidgetsLocalizations.of(context)),
-    onSaved: widget.onSaved,
-    autovalidateMode: widget.autovalidateMode,
-    enabled: widget.enabled,
-    builder: (field) => MinimalPhoneField(
-      value: field.value,
-      initialCountry: widget.initialCountry,
-      onChanged: widget.enabled
-          ? (value) {
-              field.didChange(value);
-              widget.onChanged?.call(value);
-            }
-          : null,
-      labelText: widget.labelText,
-      hintText: widget.hintText,
-      helperText: widget.helperText,
-      errorText: field.errorText,
-      required: widget.required,
-      focusNode: _focus,
-      autofocus: widget.autofocus,
-      textInputAction: widget.textInputAction,
-      style: widget.style,
-    ),
-  );
 }

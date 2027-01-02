@@ -1771,6 +1771,12 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
             WidgetState.hovered,
           })
         : null;
+    // A button that stands on the line of the text, such as that of a phone
+    // number's country.
+    final beside = ExpressiveFieldSide.maybeOf(context);
+    final direction = beside?.textDirection ?? Directionality.of(context);
+    final startButton = beside?.isStart ?? true ? beside?.button : null;
+    final endButton = beside?.isStart ?? true ? null : beside?.button;
     final hasLabel = widget.labelText != null || widget.label != null;
     // Compose's defaults: Inside for TextField, Cutout for OutlinedTextField;
     // tonal colours are meant for Inside (`tonalColors()`'s doc).
@@ -1860,9 +1866,13 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         ),
       ),
     );
-    final textStart = widget.prefix == null ? startPadding : 0.0;
+    final textStart = widget.prefix == null && startButton == null
+        ? startPadding
+        : 0.0;
     final inputStyle = bodyLarge.merge(widget.textStyle);
-    final textEnd = widget.suffix == null ? endPadding : 0.0;
+    final textEnd = widget.suffix == null && endButton == null
+        ? endPadding
+        : 0.0;
 
     // Read-only choices keep their full value visible: one line while it
     // fits the entry's width, its capitals on the line's middle as a typed
@@ -1870,7 +1880,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     // does not. The editable retains focus, selection and the field's
     // semantics either way.
     final valueScaler = MediaQuery.textScalerOf(context);
-    final valueDirection = Directionality.of(context);
+    final valueDirection = direction;
     final textColour = resolve(colors.text);
     // The pointer's cursor over the whole field, its container and label
     // too, as Material's TextField shows it: the text cursor where it takes
@@ -1887,6 +1897,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     }) => RawTextField(
       controller: _controller,
       focusNode: _focusNode,
+      textDirection: beside?.textDirection,
       contextMenuBuilder: ExpressiveTextContextMenu.editable,
       style: inputStyle.copyWith(color: widget.textStyle?.color ?? textColour),
       cursorColor: isError ? colors.errorCursor : colors.cursor,
@@ -1936,6 +1947,23 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     Widget decorated(Widget editable) =>
         decorate == null ? editable : decorate(editable);
     Widget frame(Widget? editable, {bool suggested = false}) {
+      // Everything but the label and the supporting line.
+      Widget along(Widget child) => beside?.textDirection == null
+          ? child
+          : Directionality(textDirection: direction, child: child);
+      // The button, in the colour of a prefix. A field in what it opens has no
+      // button from here.
+      Widget? button(Widget? child) => child == null
+          ? null
+          : ExpressiveFieldSide(
+              button: null,
+              child: along(
+                DefaultTextStyle.merge(
+                  style: bodyLarge.copyWith(color: resolve(colors.prefix)),
+                  child: child,
+                ),
+              ),
+            );
       final input = _InputNode(
         expanded: ExpressiveFieldNodeHost.expandedOf(context),
         invalid: isError,
@@ -2183,18 +2211,34 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
                 containerColor: containerColor,
                 indicatorColor: indicatorColor,
                 indicatorWidth: math.max(width, 0),
-                textDirection: Directionality.of(context),
+                textDirection: direction,
+                labelDirection: Directionality.of(context),
+                button: startButton != null
+                    ? _Slot.prefix
+                    : endButton != null
+                    ? _Slot.suffix
+                    : null,
                 leading: leading == null
                     ? null
                     : iconSlot(leading, resolve(colors.leading)),
                 trailing: trailing == null
                     ? null
                     : iconSlot(trailing, resolve(colors.trailing)),
-                prefix: affix(widget.prefix, colors.prefix, isPrefix: true),
-                suffix: affix(widget.suffix, colors.suffix, isPrefix: false),
+                prefix:
+                    button(startButton) ??
+                    _along(
+                      affix(widget.prefix, colors.prefix, isPrefix: true),
+                      along,
+                    ),
+                suffix:
+                    button(endButton) ??
+                    _along(
+                      affix(widget.suffix, colors.suffix, isPrefix: false),
+                      along,
+                    ),
                 label: label,
-                placeholder: placeholder,
-                input: input,
+                placeholder: _along(placeholder, along),
+                input: along(input),
                 supporting: supporting,
               ),
             ),
@@ -2493,6 +2537,9 @@ enum _Slot {
   supporting,
 }
 
+Widget? _along(Widget? child, Widget Function(Widget child) along) =>
+    child == null ? null : along(child);
+
 /// Lays out the widgets of a field, and paints its background and border.
 class _FieldLayout
     extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
@@ -2514,6 +2561,8 @@ class _FieldLayout
     required this.indicatorColor,
     required this.indicatorWidth,
     required this.textDirection,
+    required this.labelDirection,
+    this.button,
     required this.input,
     this.leading,
     this.trailing,
@@ -2549,6 +2598,11 @@ class _FieldLayout
   final Color indicatorColor;
   final double indicatorWidth;
   final TextDirection textDirection;
+  final TextDirection labelDirection;
+
+  /// The slot with a button: as high as there is room on either side of the
+  /// line of the text. It doesn't make the field higher.
+  final _Slot? button;
   final Widget input;
   final Widget? leading;
   final Widget? trailing;
@@ -2620,6 +2674,8 @@ class _RenderField extends RenderBox
   Color? _indicatorColor;
   double _indicatorWidth = 0;
   TextDirection _textDirection = TextDirection.ltr;
+  TextDirection _labelDirection = TextDirection.ltr;
+  _Slot? _button;
 
   _Placement? _placement;
 
@@ -2634,7 +2690,9 @@ class _RenderField extends RenderBox
         w.maximumSize != _maximumSize ||
         w.iconPadding != _iconPadding ||
         w.minimizedLabelHalfHeight != _halfLabel ||
-        w.textDirection != _textDirection;
+        w.textDirection != _textDirection ||
+        w.labelDirection != _labelDirection ||
+        w.button != _button;
     final repaint =
         w.shape != _shape ||
         w.containerColor != _containerColor ||
@@ -2660,6 +2718,8 @@ class _RenderField extends RenderBox
     _indicatorColor = w.indicatorColor;
     _indicatorWidth = w.indicatorWidth;
     _textDirection = w.textDirection;
+    _labelDirection = w.labelDirection;
+    _button = w.button;
     if (relayout) {
       markNeedsLayout();
     } else if (repaint) {
@@ -2744,7 +2804,11 @@ class _RenderField extends RenderBox
     final horizontal = _padding.horizontal;
     Size sizeOf(_Slot slot, BoxConstraints constraints) {
       final child = childForSlot(slot);
-      return child == null ? Size.zero : layoutChild(child, constraints);
+      if (child == null) return Size.zero;
+      // A button gets its height at the end.
+      return slot == _button
+          ? Size(child.getDryLayout(constraints).width, 0)
+          : layoutChild(child, constraints);
     }
 
     BoxConstraints beside(double occupied) =>
@@ -2762,10 +2826,12 @@ class _RenderField extends RenderBox
 
     // The label: beside the icons inside a filled field; in an outlined
     // one, beside them while expanded and across the padded width once
-    // minimized.
+    // minimized. Over a button it has the width of the button too.
     final labelOffset = _cutout
         ? lerpDouble(occupied + horizontal, horizontal, p)!
-        : occupied;
+        : _button == null
+        ? occupied
+        : leading.width + trailing.width;
     final label = sizeOf(
       _Slot.label,
       loose.copyWith(
@@ -2866,10 +2932,13 @@ class _RenderField extends RenderBox
 
     final placement = _Placement(Size(width, totalHeight), height, label);
     final offsets = placement.offsets;
-    final rtl = _textDirection == TextDirection.rtl;
     // A start-relative x (Compose's `placeRelative`) as a left edge.
+    double along(TextDirection direction, double start, double childWidth) =>
+        direction == TextDirection.rtl ? width - start - childWidth : start;
     double x(double start, double childWidth) =>
-        rtl ? width - start - childWidth : start;
+        along(_textDirection, start, childWidth);
+    double labelX(double start, double childWidth) =>
+        along(_labelDirection, start, childWidth);
     double centred(double childHeight) => (height - childHeight) / 2;
 
     offsets[_Slot.leading] = Offset(
@@ -2901,7 +2970,9 @@ class _RenderField extends RenderBox
 
     final hasLabel = childForSlot(_Slot.label) != null;
     if (_cutout) {
-      final padStart = rtl ? _padding.right : _padding.left;
+      final padStart = _labelDirection == TextDirection.rtl
+          ? _padding.right
+          : _padding.left;
       if (hasLabel) {
         final startY = _singleLine ? centred(label.height) : top;
         final endY = -(label.height / 2);
@@ -2912,7 +2983,7 @@ class _RenderField extends RenderBox
             ? leading.width + math.max(padStart - _iconPadding, 0)
             : padStart;
         offsets[_Slot.label] = Offset(
-          x(lerpDouble(startX, padStart, p)!, label.width),
+          labelX(lerpDouble(startX, padStart, p)!, label.width),
           lerpDouble(startY, endY, p)!,
         );
       }
@@ -2922,7 +2993,7 @@ class _RenderField extends RenderBox
     } else if (hasLabel) {
       final startY = _singleLine ? centred(label.height) : top + _halfLabel;
       offsets[_Slot.label] = Offset(
-        x(leading.width, label.width),
+        labelX(leading.width, label.width),
         lerpDouble(startY, top, p)!,
       );
       final textY = top + label.height;
@@ -2931,6 +3002,21 @@ class _RenderField extends RenderBox
       placeText((h) => _singleLine ? centred(h) : top);
     }
     offsets[_Slot.supporting] = Offset(0, height);
+    final button = _button == null ? null : childForSlot(_button!);
+    if (button != null) {
+      final line = offsets[_Slot.input]!.dy + input.height / 2;
+      final reach = math.max(0.0, math.min(line, height - line));
+      layoutChild(
+        button,
+        BoxConstraints.tight(
+          Size(
+            _button == _Slot.prefix ? prefix.width : suffix.width,
+            reach * 2,
+          ),
+        ),
+      );
+      offsets[_button!] = Offset(offsets[_button!]!.dx, line - reach);
+    }
     return placement;
   }
 
@@ -2994,7 +3080,7 @@ class _RenderField extends RenderBox
   void paint(PaintingContext context, Offset offset) {
     final canvas = context.canvas;
     final rect = _container.shift(offset);
-    final outer = _shape.getOuterPath(rect, textDirection: _textDirection);
+    final outer = _shape.getOuterPath(rect, textDirection: _labelDirection);
     // A style's elevation and shadows, under the container.
     if (_elevation > 0) {
       _elevationPainter?.paintShapeShadow(
@@ -3002,7 +3088,7 @@ class _RenderField extends RenderBox
         _shape,
         rect,
         _elevation,
-        textDirection: _textDirection,
+        textDirection: _labelDirection,
       );
     }
     for (final shadow in _shadows ?? const <BoxShadow>[]) {
@@ -3011,7 +3097,7 @@ class _RenderField extends RenderBox
         RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
         shadow,
         shape: _shape,
-        textDirection: _textDirection,
+        textDirection: _labelDirection,
       );
     }
     canvas.save();
@@ -3020,7 +3106,7 @@ class _RenderField extends RenderBox
     final label = (_placement?.label ?? Size.zero) * _labelProgress;
     if (_cutout && label.width > 0) {
       const inner = ExpressiveTextFieldBehavior.cutoutPadding;
-      final rtl = _textDirection == TextDirection.rtl;
+      final rtl = _labelDirection == TextDirection.rtl;
       final space = rect.width - _padding.horizontal;
       final aligned = rtl ? space - label.width : 0.0;
       final halfWidth = label.width / 2;
@@ -3059,7 +3145,7 @@ class _RenderField extends RenderBox
                 strokeAlign: BorderSide.strokeAlignInside,
               ),
             )
-            .paint(canvas, rect, textDirection: _textDirection);
+            .paint(canvas, rect, textDirection: _labelDirection);
       } else {
         // The indicator: a strip along the bottom edge, clipped to the
         // container's shape (Compose's `IndicatorLineNode`). A clip, not

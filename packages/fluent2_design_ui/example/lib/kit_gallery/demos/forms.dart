@@ -182,6 +182,15 @@ Widget kitSpecimenValidatedForm() => Fluent2Form(
         labelText: 'Purpose',
         helperText: 'Shown under the name in the channel list.',
       ),
+      const Fluent2PhoneFormField(
+        labelText: 'Phone for questions',
+        initialCountry: 'GB',
+      ),
+      const Fluent2MoneyFormField(
+        labelText: 'Budget',
+        currencies: ['EUR', 'GBP'],
+        max: RawMoney(500000, 'EUR'),
+      ),
       _Live<String?>(
         'public',
         (v, set) => Fluent2FormField(

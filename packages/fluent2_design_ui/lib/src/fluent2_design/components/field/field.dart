@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
+import '../../internal/control_message.dart';
 import '../../localizations.dart';
 import '../../parts/measure.dart';
 import '../../theme.dart';
@@ -12,6 +13,8 @@ import '../entries.dart' show Fluent2TimePicker;
 import '../input/editor_reach.dart';
 import '../input/field_core.dart';
 import '../input/input.dart';
+import '../money_field.dart' show Fluent2MoneyField;
+import '../phone_field.dart' show Fluent2PhoneField;
 import '../pressable/pressable.dart';
 import '../spin_button/spin_button.dart';
 import '../time_range_picker.dart' show Fluent2TimeRangePicker;
@@ -538,16 +541,22 @@ class Fluent2FormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [style, context.fluent2Theme.components.formField],
-    child: _buildPart(context),
+    child: Fluent2ControlHears(builder: _buildPart),
   );
 
-  Widget _buildPart(BuildContext context) {
+  // [said] is what the control says of itself, which stands where the field has
+  // no message of its own.
+  Widget _buildPart(BuildContext context, Fluent2ControlMessage? said) {
     final t = context.fluent2Theme;
-    final state =
-        validationState ??
-        (_hasValidation
-            ? Fluent2ValidationState.error
-            : Fluent2ValidationState.none);
+    final told = _hasValidation ? null : said;
+    final state = told != null
+        ? told.isError
+              ? Fluent2ValidationState.error
+              : Fluent2ValidationState.warning
+        : validationState ??
+              (_hasValidation
+                  ? Fluent2ValidationState.error
+                  : Fluent2ValidationState.none);
     final words = _labelWords;
     final shown = label ?? (labelText == null ? null : Text(labelText!));
     final phone = fluent2OnMobile(t);
@@ -584,10 +593,8 @@ class Fluent2FormField extends StatelessWidget {
         : ExcludeSemantics(
             child: Fluent2Label(shown, required: required, size: size),
           );
-    final message = _validationWords;
-    final shownMessage =
-        validation ??
-        (validationMessage == null ? null : Text(validationMessage!));
+    final message = told?.text ?? _validationWords;
+    final shownMessage = validation ?? (message == null ? null : Text(message));
     final helperWords = _helperWords;
     final shownHelper =
         helper ?? (helperText == null ? null : Text(helperText!));
@@ -625,8 +632,13 @@ class Fluent2FormField extends StatelessWidget {
         invalid: error,
         child: child,
       ),
-      builder: (context, parts) =>
-          _layout(context, head: head, control: parts.control, under: under),
+      builder: (context, parts) => _layout(
+        context,
+        head: head,
+        control: parts.control,
+        under: under,
+        messageId: message ?? validation,
+      ),
     );
     return phone ? _FocusWithin(child: field) : field;
   }
@@ -639,6 +651,8 @@ class Fluent2FormField extends StatelessWidget {
     Fluent2DatePicker(:final appearance) ||
     Fluent2TimePicker(:final appearance) ||
     Fluent2TimeRangePicker(:final appearance) ||
+    Fluent2PhoneField(:final appearance) ||
+    Fluent2MoneyField(:final appearance) ||
     Fluent2SpinButton(
       :final appearance,
     ) => fluent2OnMobile(t) && fluent2FieldIsLine(t, appearance),
@@ -650,6 +664,7 @@ class Fluent2FormField extends StatelessWidget {
     required Widget? head,
     required Widget control,
     required List<Widget> under,
+    required Object? messageId,
   }) {
     final line = _isLine(context.fluent2Theme);
     // The label and the lines under the control are the field's: a tap on them
@@ -703,7 +718,7 @@ class Fluent2FormField extends StatelessWidget {
         // message comes and goes: the fields below move, never jump.
         reach(
           Fluent2MessageReveal(
-            id: _validationWords ?? validation,
+            id: messageId,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -750,7 +765,7 @@ class Fluent2FormField extends StatelessWidget {
                   placed,
                   reach(
                     Fluent2MessageReveal(
-                      id: _validationWords ?? validation,
+                      id: messageId,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
