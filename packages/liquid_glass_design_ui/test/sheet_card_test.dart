@@ -458,6 +458,14 @@ void main() {
         at(t, const Rect.fromLTRB(127, 635, 707, 935), within: .01);
         expect(color(t), dark ? 0xFF141912 : 0xFFF3F4F2);
         expect(drawn(t, lifted, #drawRRect), isNotNull);
+        // What lies on it knows.
+        final inside = find.descendant(
+          of: pane,
+          matching: find.byWidgetPredicate(
+            (w) => w is SizedBox && w.height == 300,
+          ),
+        );
+        expect(OnSheet.opaqueOf(t.element(inside)), isTrue);
       }
     },
   );
@@ -485,22 +493,6 @@ void main() {
       }
     },
   );
-
-  testWidgets('what lies on it knows that it is opaque', (t) async {
-    for (final solid in [null, false]) {
-      await t.pumpWidget(const SizedBox());
-      await show(t, null, upright, grouped: true, solid: solid);
-      final inside = t.element(
-        find.descendant(
-          of: pane,
-          matching: find.byWidgetPredicate(
-            (w) => w is SizedBox && w.height == 300,
-          ),
-        ),
-      );
-      expect(OnSheet.opaqueOf(inside), solid == null);
-    }
-  });
 
   // An iPhone 17 Pro on its side (iOS 27.2, 874 by 402 points): whatever its detents, the sheet covers the screen, opaque, with no grabber and
   // no corners, its bar's buttons 24 under the top.

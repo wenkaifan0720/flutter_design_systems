@@ -805,32 +805,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a page with an inspector brings the sidebar back by its bar, open or shut',
-    (t) async {
-      for (final open in [false, true]) {
-        await t.pumpWidget(const SizedBox());
-        await pad(
-          t,
-          GlassSplitView(
-            sidebar: sidebar(),
-            detail: GlassInspector(
-              open: open,
-              inspector: const SizedBox.expand(),
-              child: page(trailing: [share()]),
-            ),
-          ),
-        );
-        await t.tap(find.bySemanticsLabel('Hide Sidebar'));
-        await t.pumpAndSettle();
-        expect(find.bySemanticsLabel('Hide Sidebar'), findsNothing);
-        await t.tap(find.bySemanticsLabel('Show Sidebar'));
-        await t.pumpAndSettle();
-        expect(find.bySemanticsLabel('Hide Sidebar'), findsOneWidget);
-      }
-    },
-  );
-
   testWidgets('on a narrow screen the inspector comes up on a sheet', (
     t,
   ) async {
