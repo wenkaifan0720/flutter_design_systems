@@ -22,6 +22,7 @@
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
 - The band behind a range of days has no darker lines between the days on a narrow phone.
+- A long date in a `LacquerDatePicker` or a `LacquerDateRangePicker` goes on in a second line. Its end was cut.
 
 ## 5.15.0
 
