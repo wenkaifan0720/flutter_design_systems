@@ -1,0 +1,59 @@
+name: windows_95_ui
+description: >-
+  A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made
+  of pixels. Not made by or connected with Microsoft.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/windows_95_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.16.0
+
+flutter:
+  fonts:
+    - family: Win95 Sans
+      fonts:
+        - asset: assets/fonts/Win95Sans-400.ttf
+          weight: 400
+        - asset: assets/fonts/Win95Sans-700.ttf
+          weight: 700
+    - family: Win95 Sans 13
+      fonts:
+        - asset: assets/fonts/Win95Sans13-400.ttf
+          weight: 400
+        - asset: assets/fonts/Win95Sans13-700.ttf
+          weight: 700
+    - family: Win95 Sans 15
+      fonts:
+        - asset: assets/fonts/Win95Sans15-400.ttf
+          weight: 400
+        - asset: assets/fonts/Win95Sans15-700.ttf
+          weight: 700
+    - family: Win95 Sans 18
+      fonts:
+        - asset: assets/fonts/Win95Sans18-400.ttf
+          weight: 400
+        - asset: assets/fonts/Win95Sans18-700.ttf
+          weight: 700

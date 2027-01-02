@@ -132,8 +132,10 @@ class DeskAnchor {
 // button's words. The panel is regular glass: what lies under it comes through soft, and is bent at its rim.
 // A shortcut's signs are 9.5 high, 3 apart, and its key stands in the middle of a column of its own, a wide sign such as ⌫ over both sides.
 // Icons side by side are 33 wide and 31 high, without a gap; a heading is 11 points, semibold and a row high.
+// A second line under a label is 11 points and makes its row 12 higher.
 // With more contrast, ours: the capsule a step darker, shortcuts at 60 %.
 const double _row = 24,
+    _second = 12,
     _pad = 5,
     _sepHigh = 11,
     _radius = 12,
@@ -161,7 +163,9 @@ const _ink = Tones(
   Color(0xFFFFFFFF),
 );
 
-double _rowHighAt(TextScaler scaler) => math.max(_row, scaler.scale(13) + 11);
+double _rowHighAt(TextScaler scaler, [GlassMenuItem? of]) =>
+    math.max(_row, scaler.scale(13) + 11) +
+    (of?.subtitle == null ? 0 : scaler.scale(_second));
 
 // An icon beside others, with a larger size of text as much larger as a row's.
 double _iconHighAt(TextScaler scaler) => scaler.scale(16) + _iconHigh - 16;
@@ -416,7 +420,8 @@ class _DeskMenuState extends State<DeskMenu> {
   }
 
   // How high a row is, and how far down the menu row [i] starts.
-  double get _rowHigh => _rowHighAt(MediaQuery.textScalerOf(context));
+  double _rowHigh(int row) =>
+      _rowHighAt(MediaQuery.textScalerOf(context), _levels.first.items[row]);
   double _topOf(int row) {
     final level = _levels.first;
     var y = _pad;
@@ -426,7 +431,7 @@ class _DeskMenuState extends State<DeskMenu> {
         y += _iconHighAt(MediaQuery.textScalerOf(context));
         i = last;
       } else {
-        y += level.items[i].isDivider ? _sepHigh : _rowHigh;
+        y += level.items[i].isDivider ? _sepHigh : _rowHigh(i);
       }
     }
     return y;
@@ -786,7 +791,7 @@ class _DeskMenuState extends State<DeskMenu> {
                 delegate: _Place(
                   anchor: widget.anchor,
                   // The middle of the row's words, half a point under its own.
-                  over: _topOf(_overRow) + _rowHigh / 2 + .5,
+                  over: _topOf(_overRow) + _rowHigh(_overRow) / 2 + .5,
                   froms: [for (final l in _levels) l.from],
                   rtl: _rtl,
                   pad: pad,
@@ -1063,7 +1068,7 @@ class _Panel extends StatelessWidget {
       for (final (i, e) in level.plain.indexed)
         if (e.isRow && !level.isIcon(i)) ...[e, ?e.alternate],
     ];
-    final checks = rows.any((e) => e.checked != null),
+    final checks = rows.any((e) => e.on != null),
         icons = rows.any((e) => e.icon != null);
     Fonts.follow(context);
     final iconSide = scaler.scale(16),
@@ -1119,8 +1124,12 @@ class _Panel extends StatelessWidget {
         );
       }
     }
+    final second = style.merge(const TextStyle(fontSize: 11));
     for (final e in rows) {
       words = math.max(words, measure(e.label!));
+      if (e.subtitle case final line?) {
+        words = math.max(words, measure(line, second));
+      }
       chevron = chevron || e.items != null;
       if (keysOf(e) case final k? when k.isNotEmpty) {
         mods = math.max(mods, modsWidth(k));
@@ -1241,7 +1250,7 @@ class _Panel extends StatelessWidget {
                                 hasKeys: hasKeys,
                                 open: open == i,
                                 enabled: level.canPoint(i),
-                                high: rowHigh,
+                                high: _rowHighAt(scaler, items[i]),
                                 labelAt: labelAt,
                                 checks: checks,
                                 iconSide: icons ? iconSide : null,
@@ -1290,15 +1299,16 @@ class _Icon extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     return Semantics(
-      role: entry.checked != null
+      role: entry.on != null
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
-      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      button: knowsFlagsAlone && entry.on == null ? true : null,
       focusable: enabled ? true : null,
       focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
-      checked: entry.checked,
+      checked: entry.on,
+      mixed: entry.mixed ? true : null,
       label: entry.label,
       onTap: enabled ? onPress : null,
       child: ExcludeSemantics(
@@ -1415,17 +1425,21 @@ class _Row extends StatelessWidget {
     );
     final inner = labelAt - _pad, end = _endAt - _pad;
     return Semantics(
-      role: entry.checked != null
+      role: entry.on != null
           ? SemanticsRole.menuItemCheckbox
           : SemanticsRole.menuItem,
       container: true,
-      button: knowsFlagsAlone && entry.checked == null ? true : null,
+      button: knowsFlagsAlone && entry.on == null ? true : null,
       focusable: enabled ? true : null,
       focused: enabled ? marked && hasKeys : null,
       enabled: enabled,
-      checked: entry.checked,
+      checked: entry.on,
+      mixed: entry.mixed ? true : null,
       expanded: more ? open : null,
-      label: entry.label,
+      label: switch (entry.subtitle) {
+        final line? => '${entry.label}, $line',
+        null => entry.label,
+      },
       hint: keys == null || keys.isEmpty
           ? null
           : rawShortcutKeys(
@@ -1453,7 +1467,7 @@ class _Row extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 1),
                   child: Stack(
                     children: [
-                      if (checks && entry.checked == true)
+                      if (checks && (entry.checked == true || entry.mixed))
                         PositionedDirectional(
                           start: _checkMid - _pad - 4.5,
                           top: 0,
@@ -1461,7 +1475,7 @@ class _Row extends StatelessWidget {
                           child: Center(
                             child: CustomPaint(
                               size: const Size(9, 8),
-                              painter: _Check(main),
+                              painter: _Check(main, mixed: entry.mixed),
                             ),
                           ),
                         ),
@@ -1491,13 +1505,39 @@ class _Row extends StatelessWidget {
                                 ),
                               ),
                             Expanded(
-                              child: RawCapCenter(
-                                child: Text(
-                                  entry.label!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: main),
-                                ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  RawCapCenter(
+                                    child: Text(
+                                      entry.label!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: main),
+                                    ),
+                                  ),
+                                  if (entry.subtitle case final line?)
+                                    RawCapCenter(
+                                      child: Text(
+                                        line,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: marked
+                                              ? white
+                                              : ink.withValues(
+                                                  alpha: !enabled
+                                                      ? _off
+                                                      : strong
+                                                      ? _strongShortcut
+                                                      : .5,
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                             if (more)
@@ -1562,16 +1602,23 @@ class _Row extends StatelessWidget {
 
 // A check as a menu draws it: 9 wide and 8 high, in lines of 1.6.
 class _Check extends CustomPainter {
-  const _Check(this.color);
+  const _Check(this.color, {required this.mixed});
   final Color color;
+
+  // A line in its place, a little narrower, as AppKit's own signs are to each other.
+  final bool mixed;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
-      Path()
-        ..moveTo(size.width * .05, size.height * .55)
-        ..lineTo(size.width * .38, size.height * .92)
-        ..lineTo(size.width * .95, size.height * .08),
+      mixed
+          ? (Path()
+              ..moveTo(size.width * .07, size.height / 2)
+              ..lineTo(size.width * .93, size.height / 2))
+          : (Path()
+              ..moveTo(size.width * .05, size.height * .55)
+              ..lineTo(size.width * .38, size.height * .92)
+              ..lineTo(size.width * .95, size.height * .08)),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -1582,7 +1629,7 @@ class _Check extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Check old) => old.color != color;
+  bool shouldRepaint(_Check old) => old.color != color || old.mixed != mixed;
 }
 
 // Lets presses and the pointer through to what is under [hole] (a menu bar's titles): elsewhere [child] takes them.

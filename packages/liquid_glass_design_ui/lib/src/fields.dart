@@ -19,6 +19,7 @@ import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
 import 'field_error.dart';
 import 'field_keys.dart';
+import 'field_node.dart';
 import 'glass.dart';
 import 'ground.dart';
 import 'group.dart';
@@ -32,6 +33,7 @@ import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'plain_rows.dart';
+import 'pulled_past.dart' show PulledPast;
 import 'reader.dart';
 import 'return_presses.dart';
 import 'ring.dart';
@@ -430,7 +432,8 @@ class GlassTextField extends StatefulWidget {
   }
 }
 
-class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
+class _GlassTextFieldState extends State<GlassTextField>
+    with _KeyRing, PulledPast {
   TextEditingController? _own;
   TextEditingController get _words =>
       widget.controller ?? (_own ??= TextEditingController());
@@ -601,6 +604,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           submitted: widget.onSubmitted,
         );
         return RawTextField(
+          scrollController: scroll,
           controller: _words,
           textDirection: way,
           textAlign: widget.textAlign,
@@ -609,6 +613,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           obscureText: widget.obscureText,
+          selectAllOnFocus: presentsAsDesktop(context) ? null : false,
           autofocus: widget.autofocus,
           keyboardType: widget.keyboardType,
           textInputAction: widget._returnKey,
@@ -798,10 +803,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     }
     // A node of its own, whatever lies round it: a field merged into its neighbours, or into a stack it shares, is heard as part of them, and
     // on the web keys don't reach it.
-    field = Semantics(
-      // In a number field it is part of the field's node, which says its number and steps it.
-      container:
-          context.getInheritedWidgetOfExactType<_InNumberField>() == null,
+    field = FieldNode(
+      // In a number field it is part of the field's node, which says its number and steps it. So it is in a tag field.
+      isOwn: context.dependOnInheritedWidgetOfExactType<PartOfField>() == null,
       label: widget.semanticLabel,
       child: field,
     );
@@ -1542,7 +1546,7 @@ class SearchPill extends StatefulWidget {
   State<SearchPill> createState() => _SearchPillState();
 }
 
-class _SearchPillState extends State<SearchPill> with _KeyRing {
+class _SearchPillState extends State<SearchPill> with _KeyRing, PulledPast {
   // Apple's secondary label.
   static const _hint = Tones(
     Color(0x993C3C43),
@@ -1717,10 +1721,15 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   child: field,
                                 ),
                                 child: RawTextField(
+                                  scrollController: scroll,
                                   controller: widget.controller,
                                   focusNode: widget.focusNode,
                                   // The cursor stays where it was when the focus comes back from a menu.
-                                  selectAllOnFocus: widget.finds ? false : null,
+                                  selectAllOnFocus:
+                                      widget.finds ||
+                                          !presentsAsDesktop(context)
+                                      ? false
+                                      : null,
                                   hintText: hint,
                                   enabled: widget.enabled,
                                   autofocus: widget.autofocus,
@@ -1965,7 +1974,7 @@ class BarNameField extends StatefulWidget {
 }
 
 /// Ends the field from outside ([keep]).
-class BarNameFieldState extends State<BarNameField> {
+class BarNameFieldState extends State<BarNameField> with PulledPast {
   // Marked from the end to the start, so that a name too long for the field shows its start.
   late final _words = TextEditingController.fromValue(
     TextEditingValue(
@@ -2058,6 +2067,7 @@ class BarNameFieldState extends State<BarNameField> {
                         container: true,
                         label: words.rename,
                         child: RawTextField(
+                          scrollController: scroll,
                           controller: _words,
                           focusNode: _focus,
                           selectAllOnFocus: false,
@@ -2583,7 +2593,7 @@ class GlassNumberField extends StatelessWidget {
       semanticFormatterCallback: semanticFormatterCallback,
       repeatDelay: _wait,
       repeatInterval: _pace,
-      fieldBuilder: (context, field) => _InNumberField(
+      fieldBuilder: (context, field) => PartOfField(
         // A click beside it that leaves it the keyboard tells the number typed too: a button there reads the app's.
         child: FieldKeys(
           beside: field.onEditingComplete,
@@ -2734,12 +2744,14 @@ class GlassNumberField extends StatelessWidget {
   }
 }
 
-// Round a number field's own text field, whose node is the number field's.
-class _InNumberField extends InheritedWidget {
-  const _InNumberField({required super.child});
+/// Round the text field of a number field or a tag field: its node is part of that field's own. Not exported.
+@internal
+class PartOfField extends InheritedWidget {
+  /// Marks [child].
+  const PartOfField({super.key, required super.child});
 
   @override
-  bool updateShouldNotify(_InNumberField old) => false;
+  bool updateShouldNotify(PartOfField old) => false;
 }
 
 // A half of a number field's stepper: its part of the grey capsule, darker while it is held, and its sign, grey where it can go no further.
@@ -4405,7 +4417,8 @@ class GlassCommandPalette extends StatefulWidget {
   }
 }
 
-class _GlassCommandPaletteState extends State<GlassCommandPalette> {
+class _GlassCommandPaletteState extends State<GlassCommandPalette>
+    with PulledPast {
   String get _hint => widget.hintText ?? BuiltInWords.of(context).typeCommand;
 
   final _text = TextEditingController();
@@ -4451,16 +4464,26 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     _keys.removeWhere((c, _) => !_shown.contains(c));
   }
 
-  // A screen reader hears how many there are as that changes, and the command that the arrows mark: the keyboard stays in the field.
+  // The command a screen reader last heard marked.
+  String? _heard;
+
+  // A screen reader hears how many there are as that changes, the command that Return takes then, and the one that the arrows mark: the keyboard
+  // stays in the field.
   void _find() {
     final before = _shown.length;
     setState(_refilter);
     if (_scroll.hasClients) _scroll.jumpTo(0);
     final now = _shown.length;
-    if (now == before) return;
+    final marked = _mark == null ? null : _shown[_mark!].label;
+    if (now == before && marked == _heard) return;
+    _heard = marked;
     tellReader(
       context,
-      RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+      [
+        if (now != before)
+          RawWidgetsLocalizations.of(context).commandPaletteResultsMessage(now),
+        ?marked,
+      ].join('. '),
     );
   }
 
@@ -4469,7 +4492,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     final to = _from(_mark ?? (by > 0 ? -1 : _shown.length), by);
     if (to == null || to == _mark) return;
     setState(() => _mark = to);
-    tellReader(context, _shown[to].label);
+    tellReader(context, _heard = _shown[to].label);
     // The marked command stays in sight.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _keys[_shown[to]]?.currentContext;
@@ -4706,6 +4729,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                       // Its name goes with the hint as somebody types.
                       label: _text.text.isEmpty ? null : _hint,
                       child: RawTextField(
+                        scrollController: scroll,
                         controller: _text,
                         focusNode: _focus,
                         hintText: _hint,
