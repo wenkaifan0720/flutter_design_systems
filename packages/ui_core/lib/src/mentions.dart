@@ -865,12 +865,14 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
     super.didUpdateWidget(oldWidget);
     final (old, editor) = (oldWidget.editor, widget.editor);
     _hearEditor(old, editor);
-    if (old != null && !identical(old.focusNode, editor?.focusNode)) {
+    if (!identical(old?.focusNode, editor?.focusNode) ||
+        !identical(old?.changes, editor?.changes)) {
       // The word was the other text's.
       _word = null;
       _closedFor = null;
+      _opened = null;
+      _changed();
     }
-    if (!identical(old?.changes, editor?.changes)) _changed();
     // The app may give the signs other lines; a search runs as one types.
     final word = _word;
     if (word == null) return;

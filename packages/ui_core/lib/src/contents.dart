@@ -375,9 +375,9 @@ class _RawContentsState extends State<RawContents> {
   RawContentsEntry? _held;
 
   // Where the text of the page begins, from the edge of the room; null before it
-  // is known. It is measured anew in another width and with other headings.
+  // is known. It follows the width, the headings and the reading direction.
   double? _textStart;
-  (double, int)? _measuredIn;
+  (double, int, TextDirection)? _measuredIn;
 
   // The ways to a heading that are going on.
   int _goings = 0;
@@ -391,6 +391,11 @@ class _RawContentsState extends State<RawContents> {
     super.initState();
     _headings.addListener(_changed);
     widget.controller?._state = this;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _later();
   }
 
@@ -484,10 +489,11 @@ class _RawContentsState extends State<RawContents> {
   void _findTextStart() {
     final room = context.findRenderObject();
     if (_places.isEmpty || room is! RenderBox || !room.hasSize) return;
-    final now = (room.size.width, _places.length);
+    final direction = Directionality.of(context);
+    final now = (room.size.width, _places.length, direction);
     if (_measuredIn == now) return;
     _measuredIn = now;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isRtl = direction == TextDirection.rtl;
     double? start;
     RenderObject? page;
     void visit(RenderObject object) {

@@ -192,13 +192,11 @@ class RawFilterValue extends StatelessWidget {
     final onChanged = details.onChanged;
     final set = onChanged == null
         ? null
-        : (double? next) => onChanged(
-            changed(
-              next != null && next == next.truncateToDouble()
-                  ? next.toInt()
-                  : next,
-            ),
-          );
+        : (double? next) {
+            if (next != null && !next.isFinite) return;
+            final whole = next != null && next == next.truncateToDouble();
+            onChanged(changed(whole ? next.toInt() : next));
+          };
     return RawNumberField(
       semanticLabel: label,
       value: value?.toDouble(),
@@ -308,8 +306,10 @@ class _WordsEntryState extends State<_WordsEntry> {
   );
   final FocusNode _focusNode = FocusNode(debugLabel: 'RawFilterValue');
 
-  static String _textOf(_WordsEntry widget) =>
-      widget.details.value as String? ?? '';
+  static String _textOf(_WordsEntry widget) {
+    final value = widget.details.value;
+    return value is String ? value : '';
+  }
 
   @override
   void didUpdateWidget(_WordsEntry oldWidget) {
