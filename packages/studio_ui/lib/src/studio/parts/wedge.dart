@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 
-/// The sign of a row that opens: toward its words while shut, down while open, in
+/// The sign of a row that opens: toward its label while shut, down while open, in
 /// both reading directions.
 class StudioWedge extends StatelessWidget {
   /// A wedge, which points down when [isOpen].

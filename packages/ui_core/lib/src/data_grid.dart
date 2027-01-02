@@ -2100,7 +2100,7 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// it in a toast that a screen reader reads: by then people may be elsewhere. Null:
   /// the grid tells only a screen reader.
   ///
-  /// To say one of them in your own words there are [onLeftOut], [onFetch] and
+  /// To write one of them yourself there are [onLeftOut], [onFetch] and
   /// [onRefused].
   final ValueChanged<RawDataGridMessage>? onMessage;
 

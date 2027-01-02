@@ -597,7 +597,7 @@ class _Words extends SingleChildRenderObjectWidget {
 bool isTextEntry(RenderObject part) =>
     part is RenderEditable || part is RenderHiddenText;
 
-/// Gives a screen reader the words in the place of the text field in it.
+/// Gives a screen reader a text in the place of the text field in it.
 class RenderHiddenText extends RenderProxyBox {
   _Words? _said;
   set _words(_Words value) {

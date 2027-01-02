@@ -88,7 +88,7 @@ Most apps add one of the packages above, which brings `ui_core` with it. To buil
 
 ```yaml
 dependencies:
-  ui_core: ^3.29.0
+  ui_core: ^3.30.0
 ```
 
 `ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The

@@ -77,6 +77,6 @@ abstract interface class MacElements {
   bool hideEditor();
 
   /// What the system calls a field for a password, in the user's language. It is
-  /// asked as the app runs: none of its words are in this package.
+  /// asked as the app runs: this package has no such text.
   String get secureField;
 }

@@ -176,7 +176,7 @@ class _RenderScheduleText extends RenderShiftedBox {
 ///
 /// {@category Forms & fields}
 class RawScheduleEventText extends StatelessWidget {
-  /// The words of [event].
+  /// The text of [event].
   const RawScheduleEventText(
     this.event, {
     super.key,
