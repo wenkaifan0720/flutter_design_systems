@@ -1524,7 +1524,7 @@ class RawCalendarDatePicker extends StatefulWidget {
   final bool showOutsideDays;
 
   /// The smallest width of a day. When seven don't fit in the width, they
-  /// overlap. 0 keeps each day in its column.
+  /// overlap. 0 keeps each day in its column, as the days of a whole week are.
   final double minDayWidth;
 
   /// Whether a finger turns the month by pulling the days to the side. In a
@@ -2097,7 +2097,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
       children: [
         for (final day in days)
           Expanded(
-            child: widget.minDayWidth > 0
+            // A whole week is one button: its days stay in their columns.
+            child: widget.minDayWidth > 0 && c.unit != RawCalendarUnit.week
                 ? _AtLeastWide(width: widget.minDayWidth, child: day)
                 : day,
           ),

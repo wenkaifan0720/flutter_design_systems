@@ -5,6 +5,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/period_pickers.dart';
 import 'package:flutter/services.dart';
 
+import 'support.dart' show colorAt, seen;
+
 void main() {
   Widget app(Widget child, TextDirection direction) => OneApp(
     debugShowCheckedModeBanner: false,
@@ -86,5 +88,41 @@ void main() {
     expect(told, isEmpty, reason: 'Only a day is a choice.');
     await tester.tap(find.text('31').last);
     expect(told, [DateTime(2026, 10, 31)]);
+  });
+
+  testWidgets('the band of a week has no seam where a day ends in a pixel', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        Center(
+          child: SizedBox(
+            // Eight columns of 87.5 pixels.
+            width: 350,
+            child: OneCalendar(
+              cells: false,
+              unit: RawCalendarUnit.week,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027),
+              firstWeekday: DateTime.monday,
+              selectedDate: DateTime(2026, 11, 16),
+              onDateChanged: (_) {},
+            ),
+          ),
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final picture = await seen(tester);
+    // Over the figures, under the edge of the band.
+    final from = (tester.getCenter(find.text('17')) - const Offset(0, 12)) * 2;
+    final to = tester.getCenter(find.text('21')).dx * 2;
+    expect({
+      for (var x = from.dx; x < to; x++)
+        colorAt(tester, picture, Offset(x, from.dy)),
+    }, hasLength(1));
   });
 }
