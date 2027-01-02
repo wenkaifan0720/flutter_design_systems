@@ -5,7 +5,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -159,11 +158,6 @@ class CarbonDataGrid<R extends Object> extends StatefulWidget {
 }
 
 class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
-  // One menu for the cells, and for the columns while [_choices] has some.
-  final _menu = MenuController();
-  final _area = GlobalKey();
-  List<RawMenuEntry>? _choices;
-
   late CarbonThemeData _theme;
   late RawStyleOf _style;
   // The layer that the rows are.
@@ -743,257 +737,60 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
   }
 
   // The messages of this grid, one in the place of the last.
-  RawToastController? _message(
-    String words,
-    CarbonTone tone, {
-    String? action,
-    VoidCallback? onAction,
-    Duration? duration,
-  }) => RawToaster.maybeOf(context)?.show(
-    RawToast(
-      id: this,
-      message: words,
-      actionLabel: action,
-      onAction: onAction,
-      duration: duration ?? Duration(seconds: action == null ? 4 : 10),
-      data: CarbonToastLook(tone, null, false),
-    ),
-  );
-
-  // Unless there is another by now.
-  static void _takeAway(RawToastController? message) {
-    if (message != null && !message.isReplaced) message.dismiss();
-  }
-
-  // Says that changes weren't saved: by now people may be elsewhere.
-  void _refused(List<RawDataGridRefusal<R>> refusals) {
-    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
-    final isLost = first.error != null;
-    final message = _message(
-      [
-        words.saveFailedMessage,
-        if (refusals.length > 1)
-          words.rowCountLabel(refusals.length)
-        else if (!isLost)
-          first.errorText,
-      ].join(': '),
-      CarbonTone.danger,
-      action: isLost
-          ? words.retryButtonLabel
-          : first.edit == null
-          ? null
-          : words.editButtonLabel,
-      onAction: isLost ? widget.controller.retry : first.edit,
+  void _say(RawDataGridMessage message) {
+    final isLoading = message.kind == RawDataGridMessageKind.loading;
+    final shown = RawToaster.maybeOf(context)?.show(
+      RawToast(
+        id: this,
+        message: message.text,
+        actionLabel: message.actionLabel,
+        onAction: message.onAction,
+        duration: Duration(
+          seconds: isLoading
+              ? 30
+              : message.actionLabel == null
+              ? 4
+              : 10,
+        ),
+        data: CarbonToastLook(
+          switch (message.kind) {
+            RawDataGridMessageKind.loading ||
+            RawDataGridMessageKind.info => CarbonTone.info,
+            RawDataGridMessageKind.success => CarbonTone.success,
+            RawDataGridMessageKind.warning => CarbonTone.warning,
+            RawDataGridMessageKind.error => CarbonTone.danger,
+          },
+          null,
+          false,
+        ),
+      ),
     );
     unawaited(
-      Future.wait([for (final refusal in refusals) refusal.settled])
-          .then((_) => _takeAway(message)),
+      message.done?.then((_) {
+        // Unless there is another by now.
+        if (shown != null && !shown.isReplaced) shown.dismiss();
+      }),
     );
   }
 
-  // Says that rows are loaded for what people do, and then how it went.
-  Future<void> _fetching(RawDataGridFetch fetch) async {
-    final words = RawWidgetsLocalizations.of(context);
-    final rows = switch (fetch.rowCount) {
-      final count? => words.rowCountLabel(count),
-      null => null,
-    };
-    final busy = !fetch.isLoading
-        ? null
-        : _message(
-            [words.loadingLabel, ?rows].join(': '),
-            CarbonTone.info,
-            duration: const Duration(seconds: 30),
-          );
-    final went = await fetch.result;
-    if (!mounted) return;
-    switch (went) {
-      case RawDataGridFetchResult.done when fetch.copies:
-        _message(words.copiedLabel, CarbonTone.success);
-      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
-        _takeAway(busy);
-      case RawDataGridFetchResult.late:
-        // The press on the button is what the browser asks for.
-        _message(
-          rows ?? words.loadingLabel,
-          CarbonTone.info,
-          action: words.copyButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.failed:
-        _message(
-          words.searchFailedMessage,
-          CarbonTone.danger,
-          action: words.retryButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.tooMany:
-        _message(
-          words.rowLimitLabel(RawDataGridFetch.rowLimit),
-          CarbonTone.warning,
-        );
-    }
-  }
-
-  // Hides the column whose heading was pressed, and shows and hides all others.
-  void _chooseColumns(BuildContext heading, String id) {
-    final words = RawWidgetsLocalizations.of(heading),
-        choices = RawTableColumns.choicesOf(heading);
-    String nameOf(RawTableColumnChoice choice) =>
-        choice.column.label ?? choice.column.id;
-    final items = [
-      for (final choice in choices)
-        if (choice.column.id == id && choice.onPressed != null) ...[
-          RawMenuEntry(
-            label: words.tableMenuHideLabel(nameOf(choice)),
-            onPressed: choice.onPressed,
-          ),
-          const RawMenuEntry.divider(),
-        ],
-      for (final choice in choices)
-        RawMenuEntry(
-          label: nameOf(choice),
-          checked: choice.shown,
-          onPressed: choice.onPressed,
-        ),
-      const RawMenuEntry.divider(),
-      RawMenuEntry(
-        label: words.tableMenuShowAllLabel,
-        onPressed: RawTableColumns.showAllOf(heading),
-      ),
-    ];
-    final box = heading.findRenderObject()! as RenderBox,
-        area = _area.currentContext!.findRenderObject()! as RenderBox;
-    setState(() => _choices = items);
-    _menu.open(
-      position: area.globalToLocal(
-        box.localToGlobal(
-          Offset(_isLeft ? 0 : box.size.width, box.size.height),
-        ),
-      ),
-    );
-  }
-
-  List<RawMenuEntry> _cellItems(BuildContext context) {
-    final words = RawWidgetsLocalizations.of(context),
-        controller = widget.controller;
-    final apple = switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.iOS => true,
-      _ => false,
-    };
-    String? keys(LogicalKeyboardKey key, {bool alone = false}) => _finger
-        ? null
-        : rawShortcutLabel(
-            context,
-            SingleActivator(
-              key,
-              meta: apple && !alone,
-              control: !apple && !alone,
-            ),
-          );
-    return [
-      if (_canChange)
-        RawMenuEntry(
-          label: words.cutButtonLabel,
-          shortcut: keys(LogicalKeyboardKey.keyX),
-          onPressed: () => unawaited(controller.cut()),
-        ),
-      RawMenuEntry(
-        label: words.copyButtonLabel,
-        shortcut: keys(LogicalKeyboardKey.keyC),
-        onPressed: () => unawaited(controller.copy()),
-      ),
-      if (_canChange) ...[
-        RawMenuEntry(
-          label: words.pasteButtonLabel,
-          shortcut: keys(LogicalKeyboardKey.keyV),
-          onPressed: () => unawaited(controller.paste()),
-        ),
-        const RawMenuEntry.divider(),
-        RawMenuEntry(
-          label: words.clearButtonTooltip,
-          shortcut: keys(LogicalKeyboardKey.delete, alone: true),
-          onPressed: controller.clear,
-        ),
-      ],
-    ];
-  }
-
-  bool get _canChange =>
-      widget.onRowsChanged != null || widget.controller.savesChanges;
-
-  // The menu of the cells, and that of the columns.
-  Widget _withMenu(BuildContext context, Widget child) {
-    final items = _choices ?? _cellItems(context),
-        label = widget.semanticLabel,
-        menu = [_theme.menuStyle],
-        panel = RawStyleOf(menu, const {});
-    final spring = carbonSpring(panel) ?? CarbonMotion.of(context).panelSpring;
-    final hasMarks = items.any((item) => item.checked != null);
-    return Listener(
-      onPointerDown: (event) {
-        // From the menu of the columns right to that of a cell.
-        if (_menu.isOpen && event.buttons == kSecondaryButton) {
-          setState(() => _choices = null);
-        }
-      },
-      child: RawContextMenu(
-        controller: _menu,
-        menuChildren: items,
-        semanticLabel: _choices == null
-            ? label
-            : RawWidgetsLocalizations.of(context).tableMenuLabel,
-        regionLabel: label,
-        motion: RawMotion.spring(
-          dampingRatio: spring.dampingRatio,
-          stiffness: spring.stiffness,
-        ),
-        onOpenChangeRequested: (request) {
-          if (request.open) setState(() => _choices = null);
-          return true;
-        },
-        itemBuilder: (context, entry, level, states) => CarbonMenuRow(
-          label: entry.label,
-          enabled: entry.enabled,
-          checked: hasMarks ? entry.checked ?? false : null,
-          trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-          styles: menu,
-          focused: states.contains(WidgetState.focused),
-          highlighted:
-              states.contains(WidgetState.hovered) ||
-              states.contains(WidgetState.pressed),
-        ),
-        dividerBuilder: (context) => Container(
-          height: 1,
-          margin: const EdgeInsets.symmetric(vertical: CarbonSpacing.spacing02),
-          color: _colors.borderSubtle01,
-        ),
-        surfaceBuilder: (context, info, rows) => CarbonPanelReveal(
-          animation: info.animation,
-          below: info.side != RawPopoverSide.above,
-          child: ConstrainedBox(
-            constraints: carbonConstraints(
-              panel,
-              minWidth: carbonMenuMinWidth,
-              maxWidth: carbonRem(context, carbonMenuMaxWidth),
-            ),
-            child: IntrinsicWidth(
-              child: CarbonPanel(
-                style: panel,
-                maxHeight: carbonMenuHeight(panel, info.maxSize.height, 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: rows,
-                ),
-              ),
-            ),
-          ),
-        ),
-        child: child,
-      ),
-    );
-  }
+  Widget _menuRow(
+    BuildContext context,
+    RawMenuEntry item,
+    List<RawMenuEntry> items,
+    Set<WidgetState> states,
+  ) => CarbonMenuRow(
+    label: item.label,
+    enabled: item.enabled,
+    checked: items.any((item) => item.checked != null)
+        ? item.checked ?? false
+        : null,
+    trailing: item.shortcut == null ? null : Text(item.shortcut!),
+    styles: [_theme.menuStyle],
+    focused: states.contains(WidgetState.focused),
+    highlighted:
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.pressed),
+  );
 
   // The end of a heading, which people drag.
   Widget _edge(BuildContext context, Set<WidgetState> states) {
@@ -1016,8 +813,7 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller,
-        words = RawWidgetsLocalizations.of(context);
+    final controller = widget.controller;
     _theme = CarbonTheme.of(context);
     _style = RawStyleOf([widget.style, _theme.tableStyle], const {});
     _level = CarbonLayer.levelOf(context) + 1;
@@ -1049,14 +845,18 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
       }).roundToDouble(),
       targets.sizeOn().height,
     );
-    final grid = RawDataGrid<R>(
-      key: _area,
+    final panel = RawStyleOf([_theme.menuStyle], const {}),
+        spring = carbonSpring(panel) ?? CarbonMotion.of(context).panelSpring;
+    Widget grid(
+      BuildContext context,
+      void Function(BuildContext heading, String id)? chooseColumns,
+    ) => RawDataGrid<R>(
       controller: controller,
       semanticLabel: widget.semanticLabel,
       rowExtent: _row,
       layout: widget.layout,
       onLayoutChanged: widget.onLayoutChanged,
-      onChooseColumns: _chooseColumns,
+      onChooseColumns: chooseColumns,
       motion: const RawMotion.timed(
         duration: CarbonMotion.moderate01,
         curve: CarbonMotion.standardCurve,
@@ -1087,10 +887,22 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
         ),
       ),
       onRowsChanged: widget.onRowsChanged,
-      onLeftOut: (count) =>
-          _message(words.valuesLeftOutLabel(count), CarbonTone.warning),
-      onFetch: (fetch) => unawaited(_fetching(fetch)),
-      onRefused: _refused,
+      onMessage: _say,
+      emptyBuilder: (context, text) => Align(
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: CarbonSpacing.spacing05,
+            vertical: CarbonSpacing.spacing09,
+          ),
+          decoration: BoxDecoration(
+            color: _fill(const {}),
+            border: Border(bottom: BorderSide(color: _line)),
+          ),
+          child: Text(text, textAlign: TextAlign.center, style: _words),
+        ),
+      ),
       editorBuilder: _editor,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -1099,39 +911,45 @@ class _CarbonDataGridState<R extends Object> extends State<CarbonDataGrid<R>> {
       _style,
       CarbonLayer.above(
         context,
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            _withMenu(context, grid),
-            Positioned(
-              top: _row,
-              left: 0,
-              right: 0,
-              child: ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) => controller.rowCount > 0
-                    ? const SizedBox.shrink()
-                    : Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CarbonSpacing.spacing05,
-                          vertical: CarbonSpacing.spacing09,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _fill(const {}),
-                          border: Border(bottom: BorderSide(color: _line)),
-                        ),
-                        child: Text(
-                          controller.rows.isEmpty
-                              ? words.noDataLabel
-                              : words.noResultsLabel,
-                          textAlign: TextAlign.center,
-                          style: _words,
-                        ),
-                      ),
+        child: RawDataGridMenu<R>(
+          controller: controller,
+          isEditable: widget.onRowsChanged != null || controller.savesChanges,
+          semanticLabel: widget.semanticLabel,
+          motion: RawMotion.spring(
+            dampingRatio: spring.dampingRatio,
+            stiffness: spring.stiffness,
+          ),
+          itemBuilder: _menuRow,
+          dividerBuilder: (context) => Container(
+            height: 1,
+            margin: const EdgeInsets.symmetric(
+              vertical: CarbonSpacing.spacing02,
+            ),
+            color: _colors.borderSubtle01,
+          ),
+          surfaceBuilder: (context, info, rows) => CarbonPanelReveal(
+            animation: info.animation,
+            below: info.side != RawPopoverSide.above,
+            child: ConstrainedBox(
+              constraints: carbonConstraints(
+                panel,
+                minWidth: carbonMenuMinWidth,
+                maxWidth: carbonRem(context, carbonMenuMaxWidth),
+              ),
+              child: IntrinsicWidth(
+                child: CarbonPanel(
+                  style: panel,
+                  maxHeight: carbonMenuHeight(panel, info.maxSize.height, 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: rows,
+                  ),
+                ),
               ),
             ),
-          ],
+          ),
+          builder: grid,
         ),
       ),
     );

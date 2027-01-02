@@ -216,6 +216,7 @@ class _BackupsPageState extends State<BackupsPage> {
 
 | A section of a page | `TermPane` with its `title:` | a heading above plain text |
 | Rows | `TermPane.list` with `TermListTile` | `TermPane` with a `Column` of texts |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `TermDataGrid` | `TermDataTable` with a field in every cell |
 | How full something is | `TermMeter`, with its number as `reading:` | `TermGauge` |
 | Values of a week | `TermBarChart`; `TermSparkline` in one line | `TermLineChart` for five numbers |
 | A question before something is deleted | `showTermConfirmDialog`: a yes or no question | `TermDialog` with buttons of your own |

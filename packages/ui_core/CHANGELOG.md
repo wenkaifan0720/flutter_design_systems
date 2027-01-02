@@ -13,10 +13,20 @@
 - `countryLabel` of a `RawPhoneFieldDetails` and `currencyLabel` of a `RawMoneyFieldDetails` are what a screen reader says for the country and
   the currency, such as "Country, United Kingdom, +44".
 - `RawPhoneFormField` and `RawMoneyFormField` are a `RawPhoneField` and a `RawMoneyField` in a `RawForm`, which checks them when it is submitted.
+- **Less to write for a data grid of your own design**: `RawDataGrid.onMessage` has all that the grid tells people, in their language and with the
+  button to it: values that didn't fit, rows on their way, what wasn't saved. Show it in your toast. `onLeftOut`, `onFetch` and `onRefused` still
+  work, for words of your own.
+- `RawDataGridMenu` has the menus of a `RawDataGrid`: Cut, Copy, Paste and Clear over the cells, and the columns to hide and show over a heading. You
+  only draw them. `cellItems` and `columnItems` have what is in them, for a menu of another kind.
+- `RawDataGrid.emptyBuilder` draws what stands under the headings without rows.
 
 ### Fixed
 
 - The sign of a `RawMoneyField`'s currency is "US$" in Arabic and Hebrew too, not "$US".
+- A data grid without rows says "No rows" (`RawWidgetsLocalizations.noRowsLabel`), and "No results" after a search. It said "No data".
+- Where the columns of a `RawDataGrid` need a few pixels more than there are, those of text are that much narrower, by 12 each at most, and nothing has to
+  scroll. Before, the last heading was cut at the edge.
+- In a `RawDataGrid` without a pinned column, the name of a group and its number of rows stay in view when the columns scroll.
 
 ## 3.29.1
 

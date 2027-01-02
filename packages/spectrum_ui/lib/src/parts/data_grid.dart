@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -159,11 +158,6 @@ class SpectrumDataGrid<R extends Object> extends StatefulWidget {
 
 class _SpectrumDataGridState<R extends Object>
     extends State<SpectrumDataGrid<R>> {
-  // One menu for the cells, and for the columns while [_choices] has some.
-  final _menu = MenuController();
-  final _area = GlobalKey();
-  List<RawMenuEntry>? _choices;
-
   // The grid at rest, for what all cells share.
   late SpectrumPart _part;
   late TextStyle _words, _strong;
@@ -743,221 +737,35 @@ class _SpectrumDataGridState<R extends Object>
   }
 
   // The messages of this grid, one in the place of the last.
-  RawToastController? _message(
-    String words,
-    SpectrumToastVariant variant, {
-    String? action,
-    VoidCallback? onAction,
-    Duration? duration,
-  }) => RawToaster.maybeOf(context)?.show(
-    RawToast(
-      id: this,
-      message: words,
-      actionLabel: action,
-      onAction: onAction,
-      duration: duration ?? Duration(seconds: action == null ? 4 : 10),
-      data: variant,
-    ),
-  );
-
-  // Unless there is another by now.
-  static void _takeAway(RawToastController? message) {
-    if (message != null && !message.isReplaced) message.dismiss();
-  }
-
-  // Says that changes weren't saved: by now people may be elsewhere.
-  void _refused(List<RawDataGridRefusal<R>> refusals) {
-    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
-    final isLost = first.error != null;
-    final message = _message(
-      [
-        words.saveFailedMessage,
-        if (refusals.length > 1)
-          words.rowCountLabel(refusals.length)
-        else if (!isLost)
-          first.errorText,
-      ].join(': '),
-      SpectrumToastVariant.negative,
-      action: isLost
-          ? words.retryButtonLabel
-          : first.edit == null
-          ? null
-          : words.editButtonLabel,
-      onAction: isLost ? widget.controller.retry : first.edit,
+  void _say(RawDataGridMessage message) {
+    final isLoading = message.kind == RawDataGridMessageKind.loading;
+    final shown = RawToaster.maybeOf(context)?.show(
+      RawToast(
+        id: this,
+        message: message.text,
+        actionLabel: message.actionLabel,
+        onAction: message.onAction,
+        duration: Duration(
+          seconds: isLoading
+              ? 30
+              : message.actionLabel == null
+              ? 4
+              : 10,
+        ),
+        data: switch (message.kind) {
+          RawDataGridMessageKind.loading ||
+          RawDataGridMessageKind.info => SpectrumToastVariant.informative,
+          RawDataGridMessageKind.success => SpectrumToastVariant.positive,
+          RawDataGridMessageKind.warning ||
+          RawDataGridMessageKind.error => SpectrumToastVariant.negative,
+        },
+      ),
     );
     unawaited(
-      Future.wait([for (final refusal in refusals) refusal.settled])
-          .then((_) => _takeAway(message)),
-    );
-  }
-
-  // Says that rows are loaded for what people do, and then how it went.
-  Future<void> _fetching(RawDataGridFetch fetch) async {
-    final words = RawWidgetsLocalizations.of(context);
-    final rows = switch (fetch.rowCount) {
-      final count? => words.rowCountLabel(count),
-      null => null,
-    };
-    final busy = !fetch.isLoading
-        ? null
-        : _message(
-            [words.loadingLabel, ?rows].join(': '),
-            SpectrumToastVariant.informative,
-            duration: const Duration(seconds: 30),
-          );
-    final went = await fetch.result;
-    if (!mounted) return;
-    switch (went) {
-      case RawDataGridFetchResult.done when fetch.copies:
-        _message(words.copiedLabel, SpectrumToastVariant.positive);
-      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
-        _takeAway(busy);
-      case RawDataGridFetchResult.late:
-        // The press on the button is what the browser asks for.
-        _message(
-          rows ?? words.loadingLabel,
-          SpectrumToastVariant.informative,
-          action: words.copyButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.failed:
-        _message(
-          words.searchFailedMessage,
-          SpectrumToastVariant.negative,
-          action: words.retryButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.tooMany:
-        _message(
-          words.rowLimitLabel(RawDataGridFetch.rowLimit),
-          SpectrumToastVariant.negative,
-        );
-    }
-  }
-
-  // Hides the column whose heading was pressed, and shows and hides all others.
-  void _chooseColumns(BuildContext heading, String id) {
-    final words = RawWidgetsLocalizations.of(heading),
-        choices = RawTableColumns.choicesOf(heading);
-    String nameOf(RawTableColumnChoice choice) =>
-        choice.column.label ?? choice.column.id;
-    final items = [
-      for (final choice in choices)
-        if (choice.column.id == id && choice.onPressed != null) ...[
-          RawMenuEntry(
-            label: words.tableMenuHideLabel(nameOf(choice)),
-            onPressed: choice.onPressed,
-          ),
-          const RawMenuEntry.divider(),
-        ],
-      for (final choice in choices)
-        RawMenuEntry(
-          label: nameOf(choice),
-          checked: choice.shown,
-          onPressed: choice.onPressed,
-        ),
-      const RawMenuEntry.divider(),
-      RawMenuEntry(
-        label: words.tableMenuShowAllLabel,
-        onPressed: RawTableColumns.showAllOf(heading),
-      ),
-    ];
-    final box = heading.findRenderObject()! as RenderBox,
-        area = _area.currentContext!.findRenderObject()! as RenderBox;
-    setState(() => _choices = items);
-    _menu.open(
-      position: area.globalToLocal(
-        box.localToGlobal(
-          Offset(_isLeft ? 0 : box.size.width, box.size.height),
-        ),
-      ),
-    );
-  }
-
-  List<RawMenuEntry> _cellItems(BuildContext context) {
-    final words = RawWidgetsLocalizations.of(context),
-        controller = widget.controller;
-    final apple = switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.iOS => true,
-      _ => false,
-    };
-    String? keys(LogicalKeyboardKey key, {bool alone = false}) => _finger
-        ? null
-        : rawShortcutLabel(
-            context,
-            SingleActivator(
-              key,
-              meta: apple && !alone,
-              control: !apple && !alone,
-            ),
-          );
-    return [
-      if (_canChange)
-        RawMenuEntry(
-          label: words.cutButtonLabel,
-          shortcut: keys(LogicalKeyboardKey.keyX),
-          onPressed: () => unawaited(controller.cut()),
-        ),
-      RawMenuEntry(
-        label: words.copyButtonLabel,
-        shortcut: keys(LogicalKeyboardKey.keyC),
-        onPressed: () => unawaited(controller.copy()),
-      ),
-      if (_canChange) ...[
-        RawMenuEntry(
-          label: words.pasteButtonLabel,
-          shortcut: keys(LogicalKeyboardKey.keyV),
-          onPressed: () => unawaited(controller.paste()),
-        ),
-        const RawMenuEntry.divider(),
-        RawMenuEntry(
-          label: words.clearButtonTooltip,
-          shortcut: keys(LogicalKeyboardKey.delete, alone: true),
-          onPressed: controller.clear,
-        ),
-      ],
-    ];
-  }
-
-  bool get _canChange =>
-      widget.onRowsChanged != null || widget.controller.savesChanges;
-
-  // The menu of the cells, and that of the columns.
-  Widget _withMenu(BuildContext context, Widget child) {
-    final items = _choices ?? _cellItems(context),
-        label = widget.semanticLabel,
-        columns = SpectrumMenuColumns.of(items);
-    return Listener(
-      onPointerDown: (event) {
-        // From the menu of the columns right to that of a cell.
-        if (_menu.isOpen && event.buttons == kSecondaryButton) {
-          setState(() => _choices = null);
-        }
-      },
-      child: RawContextMenu(
-        controller: _menu,
-        menuChildren: items,
-        semanticLabel: _choices == null
-            ? label
-            : RawWidgetsLocalizations.of(context).tableMenuLabel,
-        regionLabel: label,
-        motion: spectrumOpeningMotion,
-        onOpenChangeRequested: (request) {
-          if (request.open) setState(() => _choices = null);
-          return true;
-        },
-        itemBuilder: (context, entry, level, states) => SpectrumMenuRow.entry(
-          entry,
-          states: states,
-          columns: columns,
-          size: SpectrumSize.m,
-        ),
-        dividerBuilder: (context) =>
-            const SpectrumMenuLine(size: SpectrumSize.m),
-        surfaceBuilder: (context, info, rows) =>
-            SpectrumMenuPiece(info: info, style: null, rows: rows),
-        child: child,
-      ),
+      message.done?.then((_) {
+        // Unless there is another by now.
+        if (shown != null && !shown.isReplaced) shown.dismiss();
+      }),
     );
   }
 
@@ -984,8 +792,7 @@ class _SpectrumDataGridState<R extends Object>
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller,
-        words = RawWidgetsLocalizations.of(context);
+    final controller = widget.controller;
     final part = _part = SpectrumPart(context, [
       widget.style,
       SpectrumTheme.of(context).tableStyle,
@@ -1007,8 +814,10 @@ class _SpectrumDataGridState<R extends Object>
       part.look.minimumSize?.height ?? part.px(widget.density.height),
     );
     _head = high(part.px(32));
-    final grid = RawDataGrid<R>(
-      key: _area,
+    Widget grid(
+      BuildContext context,
+      void Function(BuildContext heading, String id)? chooseColumns,
+    ) => RawDataGrid<R>(
       controller: controller,
       semanticLabel: widget.semanticLabel,
       rowExtent: _row,
@@ -1016,7 +825,7 @@ class _SpectrumDataGridState<R extends Object>
       selectionExtent: _boxes,
       layout: widget.layout,
       onLayoutChanged: widget.onLayoutChanged,
-      onChooseColumns: _chooseColumns,
+      onChooseColumns: chooseColumns,
       motion: const RawMotion.timed(
         duration: Duration(milliseconds: 200),
         curve: spectrumEase,
@@ -1055,12 +864,20 @@ class _SpectrumDataGridState<R extends Object>
         ),
       ),
       onRowsChanged: widget.onRowsChanged,
-      onLeftOut: (count) => _message(
-        words.valuesLeftOutLabel(count),
-        SpectrumToastVariant.negative,
+      onMessage: _say,
+      emptyBuilder: (context, text) => ColoredBox(
+        color: _fill(const {}),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: _words.copyWith(color: part.ink(c.body)),
+            ),
+          ),
+        ),
       ),
-      onFetch: (fetch) => unawaited(_fetching(fetch)),
-      onRefused: _refused,
       editorBuilder: _editor,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -1071,7 +888,24 @@ class _SpectrumDataGridState<R extends Object>
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          _withMenu(context, grid),
+          RawDataGridMenu<R>(
+            controller: controller,
+            isEditable: widget.onRowsChanged != null || controller.savesChanges,
+            semanticLabel: widget.semanticLabel,
+            motion: spectrumOpeningMotion,
+            itemBuilder: (context, item, items, states) =>
+                SpectrumMenuRow.entry(
+                  item,
+                  states: states,
+                  columns: SpectrumMenuColumns.of(items),
+                  size: SpectrumSize.m,
+                ),
+            dividerBuilder: (context) =>
+                const SpectrumMenuLine(size: SpectrumSize.m),
+            surfaceBuilder: (context, info, rows) =>
+                SpectrumMenuPiece(info: info, style: null, rows: rows),
+            builder: grid,
+          ),
           // Over the headings, which have no border above them then.
           if (widget.quiet)
             Positioned(
@@ -1081,29 +915,6 @@ class _SpectrumDataGridState<R extends Object>
               height: 1,
               child: ColoredBox(color: _line),
             ),
-          Positioned.fill(
-            top: _head,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => controller.rowCount > 0
-                  ? const SizedBox.shrink()
-                  : ColoredBox(
-                      color: _fill(const {}),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(
-                            controller.rows.isEmpty
-                                ? words.noDataLabel
-                                : words.noResultsLabel,
-                            textAlign: TextAlign.center,
-                            style: _words.copyWith(color: part.ink(c.body)),
-                          ),
-                        ),
-                      ),
-                    ),
-            ),
-          ),
         ],
       ),
     );

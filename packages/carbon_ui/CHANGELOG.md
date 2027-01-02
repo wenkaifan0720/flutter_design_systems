@@ -9,6 +9,11 @@
   that opens them.
 - `CarbonPhoneFormField` and `CarbonMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
 
+### Fixed
+
+- A data grid without rows opens no menu to copy nothing.
+- A data grid whose server finds nothing says "No results". It said "No data".
+
 ## 5.15.0
 
 ### Added

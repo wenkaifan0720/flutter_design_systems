@@ -18,6 +18,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/foundation.dart';
@@ -76,11 +77,15 @@ typedef DataGridTestBuilder = Widget Function(
 /// Tests the data grid of a design system: what it builds round `RawDataGrid`, whose own behaviour ui_core tests.
 ///
 /// [app] puts a home page in the design system's app, which also has to show its toasts. [grid] builds the grid.
-/// [waiting] finds what stands in the place of a cell whose row is loading.
+/// [waiting] finds what stands in the place of a cell whose row is loading. [totalsRule] is the width of the line above
+/// the totals, for a design system in which it is heavier than the one between two rows. [rowsAreLines] is for a design
+/// system on a grid of letters, where a row is a line of text with nothing round it.
 void testDataGrid({
   required Widget Function(Widget home) app,
   required DataGridTestBuilder grid,
   required Finder waiting,
+  int totalsRule = 1,
+  bool rowsAreLines = false,
 }) {
   final test = _Grid(app, grid);
   final onMac = TargetPlatformVariant.only(TargetPlatform.macOS),
@@ -109,17 +114,17 @@ void testDataGrid({
         await tester.pump(const Duration(seconds: 1));
         await tester.pump();
         expect(waiting, findsNothing);
-        expect(find.text("Couldn't load results"), findsOneWidget);
+        expect(_said("Couldn't load results"), findsOneWidget);
         expect(
           find.textContaining('502'),
           findsNothing,
           reason: 'An error is for the app and not for people.',
         );
         fails = false;
-        await tester.tap(find.text('Try again'));
+        await tester.tap(_said('Try again'));
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pump();
-        expect(find.text('Try again'), findsNothing);
+        expect(_said('Try again'), findsNothing);
         expect(find.text('Row 3'), findsOneWidget);
         await tester.pump(const Duration(seconds: 1));
       },
@@ -200,33 +205,33 @@ void testDataGrid({
       }
 
       await copy(2499);
-      expect(find.text('Loading: 2,500 rows'), findsOneWidget);
+      expect(_said('Loading: 2,500 rows'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 1));
       expect(copied.single.split('\n'), hasLength(2500));
-      expect(find.text('Copied'), findsOneWidget);
+      expect(_said('Copied'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
       fails = true;
       await copy(2999);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text("Couldn't load results"), findsOneWidget);
+      expect(_said("Couldn't load results"), findsOneWidget);
       fails = false;
       isLate = true;
-      await tester.tap(find.text('Try again'));
+      await tester.tap(_said('Try again'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('3,000 rows'), findsOneWidget);
+      expect(_said('3,000 rows'), findsOneWidget);
       expect(copied, hasLength(1));
       isLate = false;
-      await tester.tap(find.text('Copy'));
+      await tester.tap(_said('Copy'));
       await tester.pump(const Duration(seconds: 1));
       expect(copied.last.split('\n'), hasLength(3000));
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
       await copy(40000);
-      expect(find.text('At most 10,000 rows at once'), findsOneWidget);
+      expect(_said('At most 10,000 rows at once'), findsOneWidget);
       expect(copied, hasLength(2));
       await tester.pumpAndSettle(const Duration(seconds: 1));
     }, variant: onMac);
@@ -266,7 +271,7 @@ void testDataGrid({
       );
       await tester.pumpAndSettle();
       expect(find.text('30'), findsNothing);
-      expect(find.text('Not saved: At most 24'), findsOneWidget);
+      expect(_said('Not saved: At most 24'), findsOneWidget);
       expect(
         _saidOn(tester),
         contains(allOf(contains('1.5'), contains('At most 24'))),
@@ -282,7 +287,7 @@ void testDataGrid({
       );
       await mouse.removePointer();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit'));
+      await tester.tap(_said('Edit'));
       await tester.pumpAndSettle();
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
@@ -294,14 +299,14 @@ void testDataGrid({
       await tester.pump();
       await tester.pumpAndSettle();
       expect(
-        find.text('Not saved: At most 24'),
+        _said('Not saved: At most 24'),
         findsNothing,
         reason: 'The message stays though it is mended.',
       );
       saves[1].completeError(Exception('offline'));
       await tester.pumpAndSettle();
-      expect(find.text('Not saved'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
+      expect(_said('Not saved'), findsOneWidget);
+      await tester.tap(_said('Try again'));
       await tester.pump();
       expect(controller.rowAt(1)!.hours, 3);
       saves[2].complete(const RawDataGridSaved());
@@ -407,15 +412,15 @@ void testDataGrid({
 
         await open('Hours');
         expect(
-          find.text('Copy'),
+          _said('Copy'),
           findsNothing,
           reason: 'The menu of the cells opens on a heading.',
         );
-        await tester.tap(find.textContaining('Hide'));
+        await tester.tap(_said('Hide', isWhole: false));
         await tester.pumpAndSettle();
         expect(_heading('Hours'), findsNothing);
         await open('Billed');
-        await tester.tap(find.textContaining('Show'));
+        await tester.tap(_said('Show', isWhole: false));
         await tester.pumpAndSettle();
         expect(_heading('Hours'), findsOneWidget);
       },
@@ -429,7 +434,7 @@ void testDataGrid({
       await tester.longPress(_heading('Hours'));
       await tester.pumpAndSettle();
       // On a phone a system may have a switch for each in place of a menu.
-      final hide = find.textContaining('Hide');
+      final hide = _said('Hide', isWhole: false);
       await tester.tap(hide.evaluate().isEmpty ? _heading('Hours').last : hide);
       await tester.pumpAndSettle();
       expect(test.layout.shown, {'hours': false});
@@ -447,10 +452,15 @@ void testDataGrid({
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();
       expect(controller.range.value?.column, 'hours');
-      controller.rows = const [];
+      controller.query = 'nowhere';
       await tester.pumpAndSettle();
       expect(find.text('Row 0'), findsNothing);
-      expect(find.textContaining(RegExp('^(No|Nothing) ')), findsOneWidget);
+      expect(_said('No results'), findsOneWidget);
+      controller
+        ..query = ''
+        ..rows = const [];
+      await tester.pumpAndSettle();
+      expect(_said('No rows'), findsOneWidget);
     }, variant: onMac);
 
     for (final direction in TextDirection.values) {
@@ -466,11 +476,20 @@ void testDataGrid({
           final before = row();
           await test.show(tester, controller, scale: 2, direction: direction);
           final after = row();
-          expect(after, greaterThan(before * 1.25));
+          // Two lines on a phone have room for one that is twice as high.
+          final grows = !rowsAreLines || platform != TargetPlatform.iOS;
+          expect(
+            after,
+            grows ? greaterThan(before * 1.25) : greaterThanOrEqualTo(before),
+          );
           for (final text in ['Row 2', '2.5']) {
             final words = tester.renderObject<RenderParagraph>(find.text(text));
             expect(words.didExceedMaxLines, isFalse, reason: text);
-            expect(words.size.height, lessThan(after), reason: text);
+            expect(
+              words.size.height,
+              rowsAreLines ? lessThanOrEqualTo(after) : lessThan(after),
+              reason: text,
+            );
           }
           expect(tester.takeException(), isNull);
         }, variant: TargetPlatformVariant.only(platform));
@@ -555,8 +574,9 @@ void testDataGrid({
         final at = field.localToGlobal(
           field.getBoxesForSelection(all).first.toRect().topLeft,
         );
-        expect(at.dx, closeTo(before.dx, .1), reason: text);
-        expect(at.dy, closeTo(before.dy, .1), reason: text);
+        // The lines of a field are rounded differently from those of a text.
+        expect(at.dx, closeTo(before.dx, .2), reason: text);
+        expect(at.dy, closeTo(before.dy, .2), reason: text);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pump();
       }
@@ -568,7 +588,7 @@ void testDataGrid({
         final controller = _grid(1000, canChange: true);
         await test.show(tester, controller, canChange: true);
         final field = find.byType(EditableText),
-            wrong = find.text("Can't read this number");
+            wrong = _said("Can't read this number");
         await _press(tester, '2.5');
         tester.testTextInput.enterText('many');
         await tester.pump();
@@ -635,7 +655,7 @@ void testDataGrid({
         expect(test.calls.last.single.after.hours, 0);
         copied = 'many';
         await _choose(tester, '5.5', 'Paste');
-        expect(find.text("1 value didn't fit"), findsOneWidget);
+        expect(_said("1 value didn't fit"), findsOneWidget);
         await tester.pumpAndSettle(const Duration(seconds: 10));
       },
       variant: onMac,
@@ -662,10 +682,10 @@ void testDataGrid({
       }
 
       final usual = await lineOver(find.text('Row 2'), find.text('Row 1'));
-      expect(usual, greaterThan(0));
+      expect(usual, rowsAreLines ? 0 : greaterThan(0));
       expect(
         await lineOver(find.text('Total'), find.text('Row 2')),
-        lessThanOrEqualTo(usual),
+        allOf(greaterThan(0), lessThanOrEqualTo(math.max(usual, totalsRule))),
         reason: 'The one above the totals lies over that of the last row.',
       );
     }, variant: onMac);
@@ -764,7 +784,8 @@ void testDataGrid({
               reason: 'A finger needs 40 pixels.',
             );
           }
-          for (final x in isPhone ? [2.0, name.left - 2] : [name.left - 14]) {
+          for (final x
+              in isPhone ? [name.left - 38, name.left - 2] : [name.left - 14]) {
             final isOpen = find.text('Maps').evaluate().isNotEmpty;
             await tester.tapAt(
               Offset(x, name.center.dy),
@@ -948,6 +969,7 @@ RawDataGridController<DataGridTestRow> _grid(
 }) => RawDataGridController(
   rows: _rows(count),
   rowKey: canChange ? (row) => row.name : null,
+  filter: (row, query) => row.name.contains(query),
   columns: _columns(canChange: canChange),
 );
 
@@ -969,6 +991,14 @@ RawDataGridController<DataGridTestRow> _lazy(
     );
   },
   columns: _columns(),
+);
+
+// What ui_core says, which some systems write in lower case. The rows' own words they leave alone.
+Finder _said(String words, {bool isWhole = true}) => find.textContaining(
+  RegExp(
+    isWhole ? '^${RegExp.escape(words)}\$' : RegExp.escape(words),
+    caseSensitive: false,
+  ),
 );
 
 // Some systems write their headings in capitals.
@@ -994,7 +1024,7 @@ Future<void> _choose(WidgetTester tester, String text, String item) async {
     kind: PointerDeviceKind.mouse,
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text(item));
+  await tester.tap(_said(item));
   await tester.pumpAndSettle();
 }
 

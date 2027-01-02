@@ -28,7 +28,8 @@ abstract final class FrostedToast {
 
   /// Shows [message], perhaps below a [title], with the icon and the colour of its [tone]. [icon] replaces the icon.
   ///
-  /// With [actionLabel] and [onAction] it has a button, which also closes it.
+  /// With [actionLabel] and [onAction] it has a button, which also closes it. [duration] is how long it is shown; null:
+  /// 4 seconds, or 10 with a button.
   ///
   /// The time stops while the pointer is over the toast or it has the focus. A swipe or Escape closes it, and F6 moves
   /// the focus to it. It stays clear of the bar at the bottom and the footer of the page.
@@ -43,6 +44,7 @@ abstract final class FrostedToast {
     Widget? icon,
     Widget? actionLabel,
     VoidCallback? onAction,
+    Duration? duration,
   }) {
     final toaster = RawToaster.maybeOf(context);
     assert(toaster != null, 'FrostedToast.show needs a FrostedHost above it');
@@ -57,9 +59,11 @@ abstract final class FrostedToast {
             ? null
             : frostedPlainText(actionLabel) ?? '',
         onAction: actionLabel == null ? null : (onAction ?? () {}),
-        duration: actionLabel == null
-            ? FrostedChromeMetrics.toastDwell
-            : FrostedChromeMetrics.toastDwellAction,
+        duration:
+            duration ??
+            (actionLabel == null
+                ? FrostedChromeMetrics.toastDwell
+                : FrostedChromeMetrics.toastDwellAction),
         data: FrostedToastLook(
           tone: tone,
           icon: icon,

@@ -206,6 +206,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | Fields of a form | `FrostedFormSection` with the fields in it; `FrostedFormField` goes around a control that has no error of its own | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |
+| Thousands of payments, or cells that people select, copy and type in as in a spreadsheet | `FrostedDataGrid` | `FrostedDataTable` with a field in every cell |
 | Money | `FrostedAmount` in a row, `FrostedMoney` for the one large figure, `FrostedAmountField` to type it | a `Text` with a sign put in by hand |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
@@ -279,8 +280,8 @@ Each rule has a way to check it.
 2. **The canvas stays free.** `FrostedScaffold` paints the background, and the glass shows it. Lay nothing between them.
    *Check: no `ColoredBox`, `DecoratedBox` or `Container` with a colour on any page.*
 3. **One pane deep.** `FrostedListSection`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedTable`,
-   `FrostedDataTable`, `FrostedStat`, `FrostedBanner`, `FrostedEmptyState` and `FrostedErrorState` are panes already, so
-   none of them stands in a `FrostedCard`, and no `FrostedCard` stands in another. Charts, `FrostedStatusView`,
+   `FrostedDataTable`, `FrostedDataGrid`, `FrostedStat`, `FrostedBanner`, `FrostedEmptyState` and `FrostedErrorState` are
+   panes already, so none of them stands in a `FrostedCard`, and no `FrostedCard` stands in another. Charts, `FrostedStatusView`,
    `FrostedDescriptionList`, `FrostedAccordion` and plain text have no pane: they go in a `FrostedCard`.
    *Check: follow each `FrostedCard` down.*
 4. **Colour in small marks.** Colour comes from `theme.hues` or `theme.hue(i)` and stands in a `FrostedMonogram`, a

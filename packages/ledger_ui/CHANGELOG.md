@@ -1,3 +1,11 @@
+## 5.15.0
+
+### Added
+
+- **`LedgerDataGrid`**: a table of thousands of rows whose cells people select, copy and change as in a spreadsheet, with sorting, groups and totals,
+  rows that hold others, and rows from a server. `LedgerDataTable` stays for some dozens of rows.
+- `LedgerToast.show` takes `duration`, how long the toast stays.
+
 ## 5.14.0
 
 ### Added

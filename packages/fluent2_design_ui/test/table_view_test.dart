@@ -371,7 +371,7 @@ void main() {
 
   testWidgets('without rows it says so in the middle', (tester) async {
     await show(tester, _list(count: 0));
-    final words = tester.getCenter(find.text('No data')), area = areaOf(tester);
+    final words = tester.getCenter(find.text('No rows')), area = areaOf(tester);
     expect(words.dx, moreOrLessEquals(area.center.dx, epsilon: 1));
     expect(words.dy, moreOrLessEquals(area.center.dy + 16, epsilon: 1));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));

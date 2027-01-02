@@ -1311,6 +1311,9 @@ abstract class RawWidgetsLocalizations {
   /// Shown in a chart or a table without data ("No data").
   String get noDataLabel => 'No data';
 
+  /// Shown in a data grid without rows ("No rows").
+  String get noRowsLabel => 'No rows';
+
   /// The name of a sum, such as that of a table or a chart ("Total").
   String get totalLabel => 'Total';
 
@@ -2306,6 +2309,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get noDataLabel => _translated?.noDataLabel ?? 'No data';
+
+  @override
+  String get noRowsLabel => _translated?.noRowsLabel ?? 'No rows';
 
   @override
   String get totalLabel => _translated?.totalLabel ?? 'Total';
@@ -4579,6 +4585,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get noDataLabel => _word('noDataLabel', super.noDataLabel);
+
+  @override
+  String get noRowsLabel => _word('noRowsLabel', super.noRowsLabel);
 
   @override
   String get totalLabel => _word('totalLabel', super.totalLabel);

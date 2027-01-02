@@ -649,8 +649,8 @@ Widget _menuRow(
   danger: entry.isDestructiveAction,
 );
 
-// A rule across a menu, on a line of its own.
-Widget _menuDivider(BuildContext context) {
+/// A line between the rows of a menu.
+Widget termMenuDivider(BuildContext context) {
   final theme = TermTheme.of(context);
   final grid = context.termGrid;
   return SizedBox(
@@ -661,8 +661,8 @@ Widget _menuDivider(BuildContext context) {
   );
 }
 
-// A menu's raised pane, revealed from its top line.
-Widget _menuPlate(
+/// The pane of a menu with [items].
+Widget termMenuPlate(
   BuildContext context,
   RawPopoverInfo info,
   List<Widget> items, {
@@ -769,9 +769,9 @@ class TermContextMenu extends StatelessWidget {
       mergeSemantics: mergeSemantics,
       itemBuilder: (context, entry, level, states) =>
           _menuRow(context, entry, states, style: layered),
-      dividerBuilder: _menuDivider,
+      dividerBuilder: termMenuDivider,
       surfaceBuilder: (context, info, items) =>
-          _menuPlate(context, info, items, style: layered),
+          termMenuPlate(context, info, items, style: layered),
       child: child,
     );
   }
@@ -893,8 +893,8 @@ class TermMenuBar extends StatelessWidget {
           ),
         );
       },
-      dividerBuilder: _menuDivider,
-      surfaceBuilder: _menuPlate,
+      dividerBuilder: termMenuDivider,
+      surfaceBuilder: termMenuPlate,
       barBuilder: (context, items) => ColoredBox(
         color: theme.surface,
         child: Row(children: items),

@@ -33,6 +33,9 @@ mixin ColumnHandling<W extends StatefulWidget>
   /// Which of the [columns] stay at a side, as in [ColumnLayout.zones].
   List<int> get zones => const [];
 
+  /// How much narrower each of the [columns] may be, as in [ColumnLayout.gives].
+  List<double> get gives => const [];
+
   /// Whether the column [i] moves as the table scrolls sideways.
   bool scrolls(int i) => true;
 
@@ -50,7 +53,7 @@ mixin ColumnHandling<W extends StatefulWidget>
   ScrollController get sideways;
 
   /// The widths, the order and the places of the columns now.
-  late final model = ColumnLayout(columns, layout, zones: zones);
+  late final model = ColumnLayout(columns, layout, zones: zones, gives: gives);
 
   /// The column whose edge is held; null for none.
   final dragging = ValueNotifier<int?>(null);
@@ -77,7 +80,10 @@ mixin ColumnHandling<W extends StatefulWidget>
       _still();
     }
     // What is held stays under the pointer, whatever layout the app gives meanwhile.
-    _hiding(() => model.set(columns, _held ? null : layout, zones: zones));
+    _hiding(
+      () =>
+          model.set(columns, _held ? null : layout, zones: zones, gives: gives),
+    );
   }
 
   // The others make room for a column that [change] shows, and take that of one it hides.
@@ -383,7 +389,7 @@ mixin ColumnHandling<W extends StatefulWidget>
   void _putBack() {
     final from = model.places;
     _drop();
-    model.set(columns, layout, zones: zones);
+    model.set(columns, layout, zones: zones, gives: gives);
     _glideAll(from);
   }
 
@@ -403,7 +409,8 @@ mixin ColumnHandling<W extends StatefulWidget>
     onLayoutChanged?.call(model.told);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && !_held) model.set(columns, layout, zones: zones);
+        if (mounted && !_held)
+          model.set(columns, layout, zones: zones, gives: gives);
       })
       ..ensureVisualUpdate();
   }

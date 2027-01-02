@@ -22,18 +22,31 @@ export 'package:ui_core/ui_core.dart'
         RawCarouselController,
         RawCorner,
         RawCorners,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawDataTableController,
         RawFormField,
         RawGlyph,
         RawGlyphs,
         RawListController,
+        RawMoney,
         RawMotion,
         RawMotionMode,
         RawMotionScope,
         RawNamedPalette,
         RawOtpController,
         RawSliverList,
+        RawSortDirection,
         RawSpringMotion,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
@@ -53,6 +66,7 @@ export 'studio/button.dart' hide studioHasFace;
 export 'studio/charts.dart';
 export 'studio/contents.dart';
 export 'studio/counter.dart';
+export 'studio/data_grid.dart';
 export 'studio/data_views.dart';
 export 'studio/stat_message.dart';
 export 'studio/choices.dart';

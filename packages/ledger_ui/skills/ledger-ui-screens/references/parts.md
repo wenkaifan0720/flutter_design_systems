@@ -108,7 +108,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `LedgerAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `headingLevel`.
 - [Table](parts/table.md), `LedgerRegister`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `children`. Takes `columns`, `heads`, `searchResults`, `showDay`.
 - [Data table](parts/data-table.md), `LedgerDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `detailBuilder`, `selectable`, `onActivate`.
-- No data grid: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
+- [Data grid](parts/data-grid.md), `LedgerDataGrid`: A data grid is a table of thousands of rows whose cells people can select, copy and change. Use it for records people work through, such as the time entries of a year. Needs `controller`. Takes `layout`, `onLayoutChanged`, `onRowsChanged`, `cellBuilder`.
 - [Divider](parts/divider.md), `LedgerDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `label`, `strong`, `total`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `LedgerScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`.
 - No resizable panels: A ledger page keeps its measure: its columns are set, never dragged apart.
@@ -150,7 +150,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Tour](parts/tour.md), `LedgerTour`: A tour leads people through a screen, one part at a time. Use it once, to introduce a new screen or feature. Needs `steps`, `step`, `onStepChanged`, `child`. Takes `onFinish`, `onSkip`, `width`.
 - [Image viewer](parts/image-viewer.md), `LedgerThumbnail`: An image viewer shows a picture over the whole window, opened from its small picture. Use it for photos and drawings people want to see large or look at closely. Needs `images`, `index`. Takes `child`, `onPressed`.
 - [Menu](parts/menu.md), `LedgerMenuAnchor`: A menu is a list of commands or choices that opens from a button. Use it when there are more commands than the screen has room for. Needs `anchor`, `items`. Takes `value`, `onChanged`, `head`, `alignEnd`.
-- [Toast or snackbar](parts/toast.md), `LedgerToast.show`: A toast says that something is done, and goes away by itself. Use it for news people can miss, such as a saved draft. First `context`, `message`, without their names. Takes `icon`, `actionLabel`, `onActionPressed`.
+- [Toast or snackbar](parts/toast.md), `LedgerToast.show`: A toast says that something is done, and goes away by itself. Use it for news people can miss, such as a saved draft. First `context`, `message`, without their names. Takes `icon`, `actionLabel`, `onActionPressed`, `duration`.
 - [Banner](parts/banner.md), `LedgerBanner`: A banner is a message in the page that stays while it matters. Use it for something that changes what people do next, such as being offline. Needs `title`. Takes `text`, `tone`, `actionLabel`, `onAction`, `onDismiss`.
 
 ## Feedback

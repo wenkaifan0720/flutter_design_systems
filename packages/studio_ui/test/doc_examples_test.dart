@@ -1382,6 +1382,25 @@ final Map<String, DocExample> _examples = {
       onChanged: (next) => setState(() => topics = next),
     );
   },
+  // data_grid.dart
+  'StudioDataGrid': (context) {
+    final takes = _own(
+      RawDataGridController(
+        rows: const [(take: 'Take 1', length: 38.5)],
+        columns: [
+          RawDataGridColumn<({String take, double length})>.text(
+            id: 'take',
+            label: 'Take',
+            valueOf: (take) => take.take,
+          ),
+        ],
+      ),
+    );
+    return StudioDataGrid<({String take, double length})>(
+      controller: takes,
+      semanticLabel: 'Takes',
+    );
+  },
   // collections.dart
   'StudioDataTable': (context) {
     final table = _own(

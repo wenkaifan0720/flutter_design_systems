@@ -32,13 +32,14 @@ abstract final class LedgerToast {
   /// It returns the toast: `dismiss()` closes it, and `closed` completes when it is gone. In an app without a
   /// [LedgerHost] it returns null for the first toast, which is shown a frame later.
   ///
-  /// [icon] is before the text.
+  /// [icon] is before the text. [duration] is how long it is shown; null: 4 seconds, or 10 with a button.
   static RawToastController? show(
     BuildContext context,
     String message, {
     Widget icon = const Icon(LucideIcons.check),
     String? actionLabel,
     VoidCallback? onActionPressed,
+    Duration? duration,
   }) {
     final toaster =
         context.findAncestorStateOfType<_LedgerToasterState>() ??
@@ -50,9 +51,11 @@ abstract final class LedgerToast {
       message: message,
       actionLabel: actionLabel,
       onAction: actionLabel == null ? null : (onActionPressed ?? () {}),
-      duration: actionLabel == null
-          ? LedgerChromeMetrics.toastDwell
-          : LedgerChromeMetrics.toastDwellAction,
+      duration:
+          duration ??
+          (actionLabel == null
+              ? LedgerChromeMetrics.toastDwell
+              : LedgerChromeMetrics.toastDwellAction),
       id: _oneAtATime,
       data: icon,
     );

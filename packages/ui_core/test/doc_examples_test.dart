@@ -1111,6 +1111,23 @@ final Map<String, DocExample> _examples = {
       cellBuilder: (context, cell) => Text(cell.text),
     );
   },
+  'RawDataGridMenu': (context) {
+    final controller = _own(
+      RawDataGridController<Uri>(rows: servers, columns: const []),
+    );
+    return RawDataGridMenu<Uri>(
+      controller: controller,
+      itemBuilder: (context, item, items, states) => Text(item.label),
+      surfaceBuilder: (context, info, items) => Column(children: items),
+      builder: (context, chooseColumns) => RawDataGrid<Uri>(
+        controller: controller,
+        rowExtent: 32,
+        headingBuilder: (context, heading) => Text(heading.column.label),
+        cellBuilder: (context, cell) => Text(cell.text),
+        onChooseColumns: chooseColumns,
+      ),
+    );
+  },
   'RawDataGridColumn': (context) {
     final column = RawDataGridColumn<Uri>.number(
       id: 'port',

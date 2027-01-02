@@ -1,5 +1,5 @@
-/// Tables, trees and layout: `TermTable`, `TermDataTable`, `TermTree`,
-/// `TermDisclosure`, `TermDivider`, `TermScrollArea`, `TermSplitView`,
+/// Tables, trees and layout: `TermTable`, `TermDataTable`, `TermDataGrid`,
+/// `TermTree`, `TermDisclosure`, `TermDivider`, `TermScrollArea`, `TermSplitView`,
 /// `TermReorderableList`, `TermPullToRefresh`, `TermTimeline`, `TermAvatar`,
 /// `TermAvatarGroup`, `TermMedia` and `TermDescriptionList`.
 library;
@@ -14,6 +14,7 @@ Widget kitContainersDemo(Brightness brightness) => kitScreen(
   sections: kitParts(const [
     ('a table', 'Table'),
     ('a data table', 'DataTable'),
+    ('a data grid', 'DataGrid'),
     ('a tree', 'TreeView'),
     ('a disclosure', 'Disclosure'),
     ('dividers', 'Divider'),

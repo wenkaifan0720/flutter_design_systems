@@ -231,6 +231,7 @@ class _SaturdayPageState extends State<SaturdayPage> {
 | Two to four facts beside it | `LedgerFacts` | a row of cards |
 | A section of a page | `LedgerSection` with a `LedgerHead`: a dark line and its title | a card with a title |
 | Payments, grouped by their day | `LedgerRegister` with a `LedgerDayGroup` for each day | `LedgerDataTable`: that is for sorting and selecting |
+| Thousands of entries, or cells that people select, copy and type in as in a spreadsheet | `LedgerDataGrid` | `LedgerDataTable` with a field in every cell |
 | How much of a budget is used | `LedgerGauge` | `LedgerProgressBar`: that is for something that is going on |
 | A receipt, a note, a cheque | `LedgerSlip`: a card on the page | `LedgerSlip` around every section |
 | A setting with its switch | `LedgerRow` with a `LedgerSwitch` as `trailing:` | `LedgerSwitch` put beside a text by hand |

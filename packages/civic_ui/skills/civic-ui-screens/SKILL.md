@@ -252,6 +252,7 @@ class DonePage extends StatelessWidget {
 | A question with up to 7 answers | `CivicRadioGroup` with `isPageHeading: true`, alone on its page | `CivicSelect`: it hides them |
 | A question that is answered in words | `CivicTextField` with `isPageHeading: true`, as long as its answer by `widthInCharacters:` | a field as wide as the page |
 | A date that one knows (a birthday, a date on a letter) | `CivicDateInput`: three boxes | `CivicDatePicker`: it is for a day to be found |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `CivicDataGrid` | `CivicTable` with a field in every cell |
 | The answers before they are sent | `CivicSummaryList` with a Change at each `CivicSummaryRow` | sending at once |
 | That it is done | `CivicConfirmationPanel` on a page of its own | `CivicToast` |
 | Help that few need | `CivicDetails` under the answer | `CivicTooltip` |

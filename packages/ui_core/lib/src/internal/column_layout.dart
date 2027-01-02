@@ -15,7 +15,12 @@ extension on RawTableColumn {
 /// changes.
 class ColumnLayout extends ChangeNotifier {
   /// The [columns] with the layout that people gave them.
-  ColumnLayout(this.columns, this._layout, {this.zones = const []}) {
+  ColumnLayout(
+    this.columns,
+    this._layout, {
+    this.zones = const [],
+    this.gives = const [],
+  }) {
     assert(_named(columns));
     _resolve();
   }
@@ -39,6 +44,10 @@ class ColumnLayout extends ChangeNotifier {
 
   /// See [zones].
   int zoneOf(int i) => zones.isEmpty ? 0 : zones[i];
+
+  /// How much narrower each of the [columns] may be than the app says, where all
+  /// fit then. Without them none is.
+  List<double> gives;
 
   /// All columns in their order, the hidden ones too. A column is its place in
   /// [columns].
@@ -91,7 +100,8 @@ class ColumnLayout extends ChangeNotifier {
   /// Whether nothing differs from [layout], such as after a press that moved
   /// nothing.
   bool settled(RawTableLayout layout) {
-    final other = ColumnLayout(columns, layout, zones: zones)..room(_room);
+    final other = ColumnLayout(columns, layout, zones: zones, gives: gives)
+      ..room(_room);
     final same =
         listEquals(other.all, all) &&
         setEquals(other.hidden.value, hidden.value) &&
@@ -143,9 +153,12 @@ class ColumnLayout extends ChangeNotifier {
     List<RawTableColumn> columns,
     RawTableLayout? layout, {
     List<int> zones = const [],
+    List<double> gives = const [],
   }) {
     final same =
-        listEquals(columns, this.columns) && listEquals(zones, this.zones);
+        listEquals(columns, this.columns) &&
+        listEquals(zones, this.zones) &&
+        listEquals(gives, this.gives);
     if (same && (layout == null || layout == _layout)) return;
     assert(_named(columns));
     final before = (order, widths, hidden.value);
@@ -153,6 +166,7 @@ class ColumnLayout extends ChangeNotifier {
     _layout = layout ?? now;
     this.columns = columns;
     this.zones = zones;
+    this.gives = gives;
     _resolve();
     if (!same ||
         !listEquals(order, before.$1) ||
@@ -259,6 +273,17 @@ class ColumnLayout extends ChangeNotifier {
           if (columns[i].resizable && !fresh.contains(i)) i,
       ];
       _share(sizable, _room - taken + sum(sizable));
+    }
+    if (known.isEmpty && gives.isNotEmpty) {
+      final spare = {
+        for (final i in there)
+          i: math.min(gives[i], widths[i] - columns[i].minWidth),
+      };
+      final most = spare.values.fold<double>(0, (sum, one) => sum + one),
+          over = sum(there) - _room;
+      if (over > 0 && over <= most) {
+        spare.forEach((i, one) => widths[i] -= over * one / most);
+      }
     }
     _place();
   }

@@ -2,7 +2,7 @@ name: civic_ui
 description: >-
   A design system for Flutter in the style of public services: one thing on a page, large text, a yellow focus and
   errors in full words.
-version: 5.15.0
+version: 5.16.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/civic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/civic_ui

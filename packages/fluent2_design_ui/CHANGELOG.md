@@ -8,6 +8,11 @@
   several `currencies` the sign is a button that opens them. `min` and `max` are the smallest and the largest amount.
 - `Fluent2PhoneFormField` and `Fluent2MoneyFormField` are both in a `Fluent2Form`, which checks them. They need ui_core 3.30.0.
 
+### Fixed
+
+- A data grid without rows opens no menu to copy nothing.
+- A data grid whose server finds nothing says "No results". It said "No data".
+
 ## 5.16.0
 
 ### Added

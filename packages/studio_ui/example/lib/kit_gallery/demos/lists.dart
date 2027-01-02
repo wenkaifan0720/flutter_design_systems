@@ -70,6 +70,11 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       children: [_DataTableDemo()],
     ),
     const KitSection(
+      title: 'Data grid',
+      note: 'Thousands of rows on glass: select cells to copy, or type over them.',
+      children: [_DataGridDemo()],
+    ),
+    const KitSection(
       title: 'Scroll area and split view',
       note: 'A slot scrollbar beside the glass; a grip between two panes.',
       children: [
@@ -222,6 +227,97 @@ class _DataTableDemoState extends State<_DataTableDemo> {
       'length' => e.length,
       _ => '${e.plays}',
     },
+  );
+}
+
+typedef _Take = ({int id, String show, String title, int plays, bool isKept});
+
+class _DataGridDemo extends StatefulWidget {
+  const _DataGridDemo();
+
+  @override
+  State<_DataGridDemo> createState() => _DataGridDemoState();
+}
+
+class _DataGridDemoState extends State<_DataGridDemo> {
+  static const _shows = ['Night Desk', 'Field Notes', 'Long Table'];
+
+  final _takes = RawDataGridController<_Take>(
+    rows: [
+      for (var i = 0; i < 4000; i++)
+        (
+          id: i,
+          show: _shows[i % 3],
+          title: 'Take ${i + 1}',
+          plays: 40 + i * 37 % 900,
+          isKept: i % 4 == 0,
+        ),
+    ],
+    rowKey: (take) => take.id,
+    groupBy: const ['show'],
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'title',
+        label: 'Take',
+        minWidth: 160,
+        valueOf: (take) => take.title,
+        withValue: (take, title) => (
+          id: take.id,
+          show: take.show,
+          title: title,
+          plays: take.plays,
+          isKept: take.isKept,
+        ),
+      ),
+      RawDataGridColumn.text(
+        id: 'show',
+        label: 'Show',
+        width: 130,
+        valueOf: (take) => take.show,
+      ),
+      RawDataGridColumn.number(
+        id: 'plays',
+        label: 'Plays',
+        width: 120,
+        hasTotal: true,
+        valueOf: (take) => take.plays,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'kept',
+        label: 'Kept',
+        width: 90,
+        valueOf: (take) => take.isKept,
+        withValue: (take, isKept) => (
+          id: take.id,
+          show: take.show,
+          title: take.title,
+          plays: take.plays,
+          isKept: isKept,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _takes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 420,
+    child: StudioDataGrid<_Take>(
+      controller: _takes,
+      semanticLabel: 'Takes',
+      onRowsChanged: (changes) {
+        final now = {
+          for (final change in changes) change.after.id: change.after,
+        };
+        _takes.rows = [for (final take in _takes.rows) now[take.id] ?? take];
+      },
+    ),
   );
 }
 

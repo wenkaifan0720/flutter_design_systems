@@ -2,7 +2,7 @@ name: frosted_ui
 description: >-
   A glassmorphic design system for Flutter: panels of frosted glass with bright edges over a softly coloured
   background, and one solid button.
-version: 5.17.0
+version: 5.18.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/frosted/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/frosted_ui

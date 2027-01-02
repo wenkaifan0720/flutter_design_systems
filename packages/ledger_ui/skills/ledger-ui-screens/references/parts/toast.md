@@ -19,6 +19,7 @@ A toast says that something is done, and goes away by itself.
 - `Widget icon = const Icon(LucideIcons.check)`: `icon` is before the text.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onActionPressed`: Called when the button is pressed.
+- `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
 ## Its pieces
 

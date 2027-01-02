@@ -311,6 +311,53 @@ void main() {
       expect(controller.range.value?.column, 'hours');
     });
 
+    testWidgets('where a little is missing for all columns, those of text give '
+        'it', (t) async {
+      controller = grid(
+        columns: [
+          RawDataGridColumn.number(
+            id: 'name',
+            label: 'Name',
+            width: 120,
+            valueOf: (entry) => entry.id,
+          ),
+          for (final (i, least) in const [(1, 40.0), (2, 195.0)])
+            RawDataGridColumn(
+              id: 'c$i',
+              label: 'Column $i',
+              width: 200,
+              minWidth: least,
+              textOf: (entry) => '${entry.id}.$i',
+            ),
+          RawDataGridColumn.number(
+            id: 'hours',
+            label: 'Hours',
+            width: 80,
+            valueOf: (entry) => entry.hours,
+          ),
+        ],
+      );
+      List<double> starts() => [
+        for (final label in const ['Column 1', 'Column 2', 'Hours'])
+          at(t, label).dx,
+      ];
+
+      await show(t, width: 600);
+      expect(starts(), [120, 320, 520]);
+      // 17 less is all that they may give: 12, and 5 down to the least width.
+      await show(t, width: 583);
+      expect(starts(), [120, 308, 503]);
+      await wheel(t, const Offset(100, 0));
+      expect(starts(), [120, 308, 503]);
+      // More is missing: they are as wide as they were, and scroll.
+      await show(t, width: 582);
+      expect(starts(), [120, 320, 520]);
+      // People gave one a width.
+      layout = const RawTableLayout(widths: {'c1': 200});
+      await show(t, width: 590);
+      expect(starts(), [120, 320, 520]);
+    });
+
     testWidgets('it has the scroll bars of the app, which select nothing', (
       t,
     ) async {

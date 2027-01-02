@@ -675,103 +675,47 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
           );
   }
 
-  // Unless there is another by now.
-  static void _takeAway(RawToastController? message) {
-    if (message != null && !message.isReplaced) message.dismiss();
-  }
-
-  // Says that changes weren't saved: by now people may be elsewhere.
-  void _refused(BuildContext context, List<RawDataGridRefusal<R>> refusals) {
-    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
-    final isLost = first.error != null;
-    final message = showMinimalSnackBar(
-      context,
-      [
-        words.saveFailedMessage,
-        if (refusals.length > 1)
-          words.rowCountLabel(refusals.length)
-        else if (!isLost)
-          first.errorText,
-      ].join(': '),
-      actionLabel: isLost
-          ? MinimalLocalizations.of(context).tryAgain
-          : first.edit == null
-          ? null
-          : words.editButtonLabel,
-      onAction: isLost ? controller.retry : first.edit,
-    );
+  void _say(BuildContext context, RawDataGridMessage message) {
+    final shown = message.kind == RawDataGridMessageKind.loading
+        ? minimalBusyMessage(context, message.text)
+        : showMinimalSnackBar(
+            context,
+            message.text,
+            actionLabel: message.actionLabel,
+            onAction: message.onAction,
+          );
     unawaited(
-      Future.wait([for (final refusal in refusals) refusal.settled])
-          .then((_) => _takeAway(message)),
+      message.done?.then((_) {
+        // Unless there is another by now.
+        if (shown != null && !shown.isReplaced) shown.dismiss();
+      }),
     );
   }
 
-  // Says that rows are loaded for what people do, and then how it went.
-  Future<void> _fetching(BuildContext context, RawDataGridFetch fetch) async {
-    final words = RawWidgetsLocalizations.of(context),
-        again = MinimalLocalizations.of(context).tryAgain;
-    final rows = switch (fetch.rowCount) {
-      final count? => words.rowCountLabel(count),
-      null => null,
-    };
-    final busy = !fetch.isLoading
-        ? null
-        : minimalBusyMessage(context, [words.loadingLabel, ?rows].join(': '));
-    final went = await fetch.result;
-    if (!context.mounted) return;
-    void say(String message, [String? action]) => showMinimalSnackBar(
-      context,
-      message,
-      actionLabel: action,
-      onAction: action == null ? null : fetch.again,
-    );
-    switch (went) {
-      case RawDataGridFetchResult.done when fetch.copies:
-        say(words.copiedLabel);
-      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
-        _takeAway(busy);
-      case RawDataGridFetchResult.late:
-        // The press on the button is what the browser asks for.
-        say(rows ?? words.loadingLabel, words.copyButtonLabel);
-      case RawDataGridFetchResult.failed:
-        say(words.searchFailedMessage, again);
-      case RawDataGridFetchResult.tooMany:
-        say(words.rowLimitLabel(RawDataGridFetch.rowLimit));
-    }
-  }
+  static List<MinimalMenuItem> _items(List<RawMenuEntry> entries) => [
+    for (final (i, entry) in entries.indexed)
+      if (!entry.divider)
+        MinimalMenuItem(
+          entry.label,
+          selected: entry.checked ?? false,
+          shortcut: switch (entry.data) {
+            final RawDataGridCommand command when entry.shortcut != null =>
+              command.shortcut,
+            _ => null,
+          },
+          onPressed: entry.onPressed,
+          startsGroup: i > 0 && entries[i - 1].divider,
+        ),
+  ];
 
-  // Hides the column whose heading was pressed, and shows and hides all others.
   void _chooseColumns(BuildContext heading, String id) {
-    final words = RawWidgetsLocalizations.of(heading),
-        choices = RawTableColumns.choicesOf(heading),
-        box = heading.findRenderObject()! as RenderBox;
-    String nameOf(RawTableColumnChoice choice) =>
-        choice.column.label ?? choice.column.id;
+    final box = heading.findRenderObject()! as RenderBox;
     unawaited(
       showMinimalMenu(
         heading,
         anchor: box.localToGlobal(Offset.zero) & box.size,
-        semanticLabel: words.tableMenuLabel,
-        items: [
-          for (final choice in choices)
-            if (choice.column.id == id && choice.onPressed != null)
-              MinimalMenuItem(
-                words.tableMenuHideLabel(nameOf(choice)),
-                onPressed: choice.onPressed,
-              ),
-          for (final (i, choice) in choices.indexed)
-            MinimalMenuItem(
-              nameOf(choice),
-              selected: choice.shown,
-              onPressed: choice.onPressed,
-              startsGroup: i == 0,
-            ),
-          MinimalMenuItem(
-            words.tableMenuShowAllLabel,
-            onPressed: RawTableColumns.showAllOf(heading),
-            startsGroup: true,
-          ),
-        ],
+        semanticLabel: RawWidgetsLocalizations.of(heading).tableMenuLabel,
+        items: _items(RawDataGridMenu.columnItems(heading, id)),
       ),
     );
   }
@@ -783,15 +727,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     // A finger needs to see what it drags; the pointer of a mouse changes.
     final finger = target >= 40;
     final header = math.max(minimalGrownHeight(context, _header), target);
-    final apple = switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.iOS => true,
-      _ => false,
-    };
     final row = math.max(minimalGrownHeight(context, _row), target);
-    final words = RawWidgetsLocalizations.of(context);
-    SingleActivator? command(LogicalKeyboardKey key) =>
-        finger ? null : SingleActivator(key, meta: apple, control: !apple);
-    final canChange = onRowsChanged != null || controller.savesChanges;
     final grid = RawDataGrid<R>(
       controller: controller,
       semanticLabel: semanticLabel,
@@ -824,6 +760,13 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
       summaryBuilder: _summary,
       placeholderBuilder: _placeholder,
       failureBuilder: (context, _, retry) => _failure(context, retry, row: row),
+      emptyBuilder: (context, text) => Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Padding(
+          padding: const EdgeInsets.all(MinimalSpacing.s16),
+          child: Text(text, style: t.bodySmall.c(t.mutedForeground)),
+        ),
+      ),
       rangeBuilder: (context, states) => DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(
@@ -844,10 +787,7 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
         ),
       ),
       onRowsChanged: onRowsChanged,
-      onLeftOut: (count) =>
-          showMinimalSnackBar(context, words.valuesLeftOutLabel(count)),
-      onFetch: (fetch) => unawaited(_fetching(context, fetch)),
-      onRefused: (refusals) => _refused(context, refusals),
+      onMessage: (message) => _say(context, message),
       editorBuilder: (context, editor) => _editor(context, editor, row),
       focusNode: focusNode,
       autofocus: autofocus,
@@ -855,57 +795,14 @@ class MinimalDataGrid<R extends Object> extends StatelessWidget {
     return minimalContextMenuOf(
       label: semanticLabel ?? MinimalLocalizations.of(context).moreActions,
       region: semanticLabel,
-      items: [
-        if (canChange)
-          MinimalMenuItem(
-            words.cutButtonLabel,
-            onPressed: () => unawaited(controller.cut()),
-            shortcut: command(LogicalKeyboardKey.keyX),
-          ),
-        MinimalMenuItem(
-          words.copyButtonLabel,
-          onPressed: () => unawaited(controller.copy()),
-          shortcut: command(LogicalKeyboardKey.keyC),
+      items: _items(
+        RawDataGridMenu.cellItems(
+          context,
+          controller,
+          isEditable: onRowsChanged != null || controller.savesChanges,
         ),
-        if (canChange) ...[
-          MinimalMenuItem(
-            words.pasteButtonLabel,
-            onPressed: () => unawaited(controller.paste()),
-            shortcut: command(LogicalKeyboardKey.keyV),
-          ),
-          MinimalMenuItem(
-            words.clearButtonTooltip,
-            onPressed: controller.clear,
-            shortcut: finger
-                ? null
-                : const SingleActivator(LogicalKeyboardKey.delete),
-            startsGroup: true,
-          ),
-        ],
-      ],
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          grid,
-          PositionedDirectional(
-            top: header,
-            start: 0,
-            end: 0,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => controller.rowCount > 0
-                  ? const SizedBox.shrink()
-                  : Padding(
-                      padding: const EdgeInsets.all(MinimalSpacing.s16),
-                      child: Text(
-                        MinimalLocalizations.of(context).noRows,
-                        style: t.bodySmall.c(t.mutedForeground),
-                      ),
-                    ),
-            ),
-          ),
-        ],
       ),
+      child: grid,
     );
   }
 }

@@ -10,6 +10,8 @@
 
 - In a low window the list of a `MinimalPhoneField` gets shorter and no longer covers the field.
 - On a phone the sheet of a `MinimalPhoneField` with few countries is only as high as they are.
+- A data grid without rows opens no menu to copy nothing.
+- A data grid whose server finds nothing says "No results". It said "No data".
 
 ## 5.14.0
 

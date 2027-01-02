@@ -286,6 +286,7 @@ class _SessionPageState extends State<SessionPage> {
 | A trend inside a row or a tile | `StudioSparkline` | `StudioLineChart` |
 | Controls that belong together | `StudioPanel`: a module of metal | `StudioDisplay` |
 | Something to read (notes, an episode, a list) | `StudioDisplay`; rows in a `StudioListGroup` | text on a `StudioPanel` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `StudioDataGrid` | `StudioDataTable` with a field in every cell |
 | A level that is set by ear or eye (volume, light, mix) | `StudioFader`; `StudioKnob` where several stand close together | `StudioTextField` with a number |
 | A level that is measured | `StudioMeter` | `StudioProgressBar` |
 | A figure people check often (a time, a count) | `StudioReadout` | large plain text |

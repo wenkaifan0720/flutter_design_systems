@@ -209,6 +209,7 @@ class DonePage extends StatelessWidget {
 | A date that one knows (a birthday, a date on a letter) | `CivicDateInput`: three boxes | `CivicDatePicker`: it is for a day to be found |
 | What is wrong with a field | `errorText:` of its `CivicTextField`, and the same words in the `CivicErrorSummary` on top | `CivicToast`, `CivicDialog` |
 | The facts of one record | `CivicSummaryList` in a `CivicSummaryCard` | `CivicTable` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `CivicDataGrid` | `CivicTable` with a field in every cell |
 | The answers before they are sent | `CivicSummaryList` with a Change at each `CivicSummaryRow` | sending at once |
 | That it is done | `CivicConfirmationPanel` on a page of its own | `CivicToast` |
 | Help that few need | `CivicDetails` under the answer | `CivicTooltip` |

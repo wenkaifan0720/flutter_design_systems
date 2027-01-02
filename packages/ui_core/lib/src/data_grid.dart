@@ -342,8 +342,10 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   bool get selectsRows => _textOf == _nothing;
 
   /// The width it has at first. The columns without one share what the others
-  /// leave, all the same width. Larger text makes it wider, as it does
-  /// [minWidth] and [maxWidth].
+  /// leave, all the same width. Where all would fit if they were a little
+  /// narrower, those of text and of boxes are, by 12 at most and never below
+  /// their [minWidth]. Larger text makes it wider, as it does [minWidth] and
+  /// [maxWidth].
   final double? width;
 
   /// The least and the greatest width.
@@ -1971,9 +1973,11 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
     this.summaryBuilder,
     this.placeholderBuilder,
     this.failureBuilder,
+    this.emptyBuilder,
     this.rangeBuilder,
     this.handleBuilder,
     this.onRowsChanged,
+    this.onMessage,
     this.onLeftOut,
     this.onFetch,
     this.onRefused,
@@ -2063,6 +2067,11 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   final Widget Function(BuildContext context, Object error, VoidCallback retry)?
   failureBuilder;
 
+  /// Draws what stands under the headings while there are no rows, in all the room
+  /// there. The text says why: "No rows", or "No results" after a search. Null
+  /// draws nothing.
+  final Widget Function(BuildContext context, String text)? emptyBuilder;
+
   /// Draws a frame round the selected cells, over them, also when it is only
   /// one. [WidgetState.focused] is in the states while the grid has the keyboard.
   /// Null draws nothing: then the cells show it with their own states.
@@ -2086,9 +2095,17 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// you need this only to undo ([RawDataGridController.change]).
   final ValueChanged<List<RawDataGridChange<R>>>? onRowsChanged;
 
+  /// Called with what people should know: that values were left out as they pasted,
+  /// that rows are loaded to be copied and how that went, and what wasn't saved. Show
+  /// it in a toast that a screen reader reads: by then people may be elsewhere. Null:
+  /// the grid tells only a screen reader.
+  ///
+  /// To say one of them in your own words there are [onLeftOut], [onFetch] and
+  /// [onRefused].
+  final ValueChanged<RawDataGridMessage>? onMessage;
+
   /// Called with how many values didn't fit in what people pasted: words in a
-  /// column with numbers, or more rows than there are. Tell them, such as in a
-  /// toast. Null: the grid tells only a screen reader.
+  /// column with numbers, or more rows than there are. Null: [onMessage] says it.
   final ValueChanged<int>? onLeftOut;
 
   /// Called when people copy, empty or paste over cells whose rows aren't loaded
@@ -2096,15 +2113,13 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// or doesn't work. The grid loads all of them first, up to 10,000: what is copied
   /// is never less than what was selected.
   ///
-  /// Tell people, such as in a toast that a screen reader reads: who goes to a
-  /// spreadsheet too early pastes what they had copied before. Null: only a screen
-  /// reader hears it.
+  /// Tell people: who goes to a spreadsheet too early pastes what they had copied
+  /// before. Null: [onMessage] says it.
   final ValueChanged<RawDataGridFetch>? onFetch;
 
   /// Called with the changes that weren't saved, after they have been taken back
-  /// ([RawDataGridController.lazy]). Tell people, such as in a toast that a screen
-  /// reader reads: by now they may be elsewhere. Null: only a screen reader hears why,
-  /// and the cells are marked.
+  /// ([RawDataGridController.lazy]). Null: [onMessage] says it. The cells are marked
+  /// either way.
   final ValueChanged<List<RawDataGridRefusal<R>>>? onRefused;
 
   /// Draws the cell while people change it, as large as the cell or higher. Null
@@ -2212,6 +2227,11 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
       )
       ..add(
         ObjectFlagProperty<
+          Widget Function(BuildContext context, String text)?
+        >.has('emptyBuilder', emptyBuilder),
+      )
+      ..add(
+        ObjectFlagProperty<
           Widget Function(BuildContext context, Set<WidgetState> states)?
         >.has('rangeBuilder', rangeBuilder),
       )
@@ -2222,6 +2242,12 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<List<RawDataGridChange<R>>>?>.has(
           'onRowsChanged',
           onRowsChanged,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawDataGridMessage>?>.has(
+          'onMessage',
+          onMessage,
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<int>?>.has('onLeftOut', onLeftOut))
@@ -2283,6 +2309,17 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         null => 0,
         RawDataGridPin.end => 1,
       },
+  ];
+
+  // A number, an amount or a date that is cut says something else.
+  @override
+  List<double> get gives => [
+    for (final column in widget.controller.columns)
+      column.resizable &&
+              !column.numeric &&
+              (column._write == null || column._isYesNo)
+          ? 12
+          : 0,
   ];
 
   @override
@@ -2909,11 +2946,93 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         ),
     ];
     if (widget.onRefused case final tell?) return tell(refusals);
+    if (widget.onMessage != null) return _tellRefused(refusals);
     rawAnnounce(
       context,
       {for (final refusal in refusals) refusal.errorText}
           .join(words.listSeparator),
     );
+  }
+
+  void _tell(
+    String text,
+    RawDataGridMessageKind kind, {
+    (String, VoidCallback)? action,
+    Future<void>? done,
+  }) => widget.onMessage?.call(
+    RawDataGridMessage(
+      text: text,
+      kind: kind,
+      actionLabel: action?.$1,
+      onAction: action?.$2,
+      done: done,
+    ),
+  );
+
+  void _tellRefused(List<RawDataGridRefusal<R>> refusals) {
+    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
+    final isLost = first.error != null;
+    _tell(
+      [
+        words.saveFailedMessage,
+        if (refusals.length > 1)
+          words.rowCountLabel(refusals.length)
+        else if (!isLost)
+          first.errorText,
+      ].join(': '),
+      RawDataGridMessageKind.error,
+      action: isLost
+          ? (words.retryButtonLabel, widget.controller.retry)
+          : switch (first.edit) {
+              final edit? => (words.editButtonLabel, edit),
+              null => null,
+            },
+      done: Future.wait([for (final refusal in refusals) refusal.settled]),
+    );
+  }
+
+  // That rows are loaded for what people do, and then how it went.
+  Future<void> _tellFetch(RawDataGridFetch fetch) async {
+    final words = RawWidgetsLocalizations.of(context), over = Completer<void>();
+    final rows = switch (fetch.rowCount) {
+      final count? => words.rowCountLabel(count),
+      null => null,
+    };
+    if (fetch.isLoading) {
+      _tell(
+        [words.loadingLabel, ?rows].join(': '),
+        RawDataGridMessageKind.loading,
+        done: over.future,
+      );
+    }
+    final went = await fetch.result;
+    if (mounted) {
+      switch (went) {
+        case RawDataGridFetchResult.done when fetch.copies:
+          _tell(words.copiedLabel, RawDataGridMessageKind.success);
+        case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
+          break;
+        case RawDataGridFetchResult.late:
+          // The press on the button is what the browser asks for.
+          _tell(
+            rows ?? words.loadingLabel,
+            RawDataGridMessageKind.info,
+            action: (words.copyButtonLabel, fetch.again),
+          );
+        case RawDataGridFetchResult.failed:
+          _tell(
+            words.searchFailedMessage,
+            RawDataGridMessageKind.error,
+            action: (words.retryButtonLabel, fetch.again),
+          );
+        case RawDataGridFetchResult.tooMany:
+          _tell(
+            words.rowLimitLabel(RawDataGridFetch.rowLimit),
+            RawDataGridMessageKind.warning,
+          );
+      }
+    }
+    over.complete();
   }
 
   void _editAt(Object key, String column) {
@@ -3200,7 +3319,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     var isTold = false;
     // The app shows it, and that is heard too. Without one the grid [says] it.
     void tell(String? says, {bool isLoading = false}) {
-      if (widget.onFetch case final onFetch?) {
+      if (widget.onFetch ?? (widget.onMessage == null ? null : _tellFetch)
+          case final onFetch?) {
         if (isTold) return;
         isTold = true;
         onFetch(
@@ -3408,10 +3528,10 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     _send(changes);
     if (left == 0) return;
     if (widget.onLeftOut case final tell?) return tell(left);
-    rawAnnounce(
-      context,
-      RawWidgetsLocalizations.of(context).valuesLeftOutLabel(left),
-    );
+    final says = RawWidgetsLocalizations.of(context).valuesLeftOutLabel(left);
+    widget.onMessage == null
+        ? rawAnnounce(context, says)
+        : _tell(says, RawDataGridMessageKind.warning);
   }
 
   void _send(List<RawDataGridChange<R>> changes) {
@@ -4010,33 +4130,37 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
                     _seeRows();
                     return false;
                   },
-                  child: _gestures(
-                    GridScrollView(
-                      viewportKey: _view,
-                      verticalDetails: ScrollableDetails.vertical(
-                        controller: _down,
+                  child: _withEmpty(
+                    _gestures(
+                      GridScrollView(
+                        viewportKey: _view,
+                        verticalDetails: ScrollableDetails.vertical(
+                          controller: _down,
+                        ),
+                        horizontalDetails: ScrollableDetails.horizontal(
+                          controller: _along,
+                          reverse: rtl,
+                        ),
+                        columns: model,
+                        rowCount: controller.rowCount,
+                        rowExtent: widget.rowExtent,
+                        headingExtent: widget.headingExtent,
+                        semanticLabel: widget.semanticLabel,
+                        range: _chosen,
+                        failed: _failedIn,
+                        isComing:
+                            controller._loads?.isComing ?? (_, _) => false,
+                        summaries: (
+                          has: (row) => controller._lines[row].sumsUp,
+                          hasFoot: controller._lines.hasFoot,
+                          columns: {
+                            for (final (i, column)
+                                in controller.columns.indexed)
+                              if (column.hasTotal) i,
+                          },
+                        ),
+                        delegate: _delegate..refresh(),
                       ),
-                      horizontalDetails: ScrollableDetails.horizontal(
-                        controller: _along,
-                        reverse: rtl,
-                      ),
-                      columns: model,
-                      rowCount: controller.rowCount,
-                      rowExtent: widget.rowExtent,
-                      headingExtent: widget.headingExtent,
-                      semanticLabel: widget.semanticLabel,
-                      range: _chosen,
-                      failed: _failedIn,
-                      isComing: controller._loads?.isComing ?? (_, _) => false,
-                      summaries: (
-                        has: (row) => controller._lines[row].sumsUp,
-                        hasFoot: controller._lines.hasFoot,
-                        columns: {
-                          for (final (i, column) in controller.columns.indexed)
-                            if (column.hasTotal) i,
-                        },
-                      ),
-                      delegate: _delegate..refresh(),
                     ),
                   ),
                 ),
@@ -4046,6 +4170,29 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
           ],
         ),
       ),
+    );
+  }
+
+  // Under the headings while there are no rows, and under the scroll bars.
+  Widget _withEmpty(Widget child) {
+    final controller = widget.controller, build = widget.emptyBuilder;
+    final isEmpty = build != null && controller.rowCount == 0;
+    final words = RawWidgetsLocalizations.of(context);
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        if (isEmpty)
+          Positioned.fill(
+            top: widget.headingExtent,
+            child: build(
+              context,
+              controller.rows.isEmpty && controller.query.isEmpty
+                  ? words.noRowsLabel
+                  : words.noResultsLabel,
+            ),
+          ),
+      ],
     );
   }
 

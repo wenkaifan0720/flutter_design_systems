@@ -1,3 +1,11 @@
+## 5.18.0
+
+### Added
+
+- **`FrostedDataGrid`**: a table of thousands of rows whose cells people select, copy and change as in a spreadsheet, with sorting, groups and totals,
+  rows that hold others, and rows from a server. `FrostedDataTable` stays for some dozens of rows.
+- `FrostedToast.show` takes `duration`, how long the toast stays.
+
 ## 5.17.0
 
 ### Added

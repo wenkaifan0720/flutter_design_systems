@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'parts/focus_light.dart';
 import 'parts/group_pane.dart';
+import 'parts/wedge.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'surface.dart';
@@ -174,7 +175,7 @@ class StudioDataTable<R> extends StatelessWidget {
             onTap: toggle,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: Center(child: _Wedge(open: row.isExpanded)),
+              child: Center(child: StudioWedge(isOpen: row.isExpanded)),
             ),
           ),
         ),
@@ -1457,7 +1458,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                                     // down in both reading directions, and
                                     // closed toward the reading direction.
                                     child: Center(
-                                      child: _Wedge(open: item.expanded),
+                                      child: StudioWedge(isOpen: item.expanded),
                                     ),
                                   ),
                                 )
@@ -1511,29 +1512,4 @@ class StudioTree<T extends Object> extends StatelessWidget {
       },
     );
   }
-}
-
-// A row's wedge: toward its words while shut, down while open, in both reading
-// directions.
-class _Wedge extends StatelessWidget {
-  const _Wedge({required this.open});
-
-  final bool open;
-
-  @override
-  Widget build(BuildContext context) => Transform.flip(
-    // Turned, then mirrored.
-    flipX: Directionality.of(context) == TextDirection.rtl,
-    child: AnimatedRotation(
-      turns: open ? 0 : -0.25,
-      duration: rawReduceMotionOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 140),
-      child: StudioGlyph(
-        RawGlyph.expand,
-        size: StudioIconSizes.small,
-        color: StudioTheme.of(context).colors.legendMuted,
-      ),
-    ),
-  );
 }

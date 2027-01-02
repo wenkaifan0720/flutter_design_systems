@@ -246,6 +246,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'warningLabel': (l) => l.warningLabel,
   'canceledLabel': (l) => l.canceledLabel,
   'noDataLabel': (l) => l.noDataLabel,
+  'noRowsLabel': (l) => l.noRowsLabel,
   'iconLabel': (l) => l.iconLabel,
   'totalLabel': (l) => l.totalLabel,
   'profileAndSettingsLabel': (l) => l.profileAndSettingsLabel,

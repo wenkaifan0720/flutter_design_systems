@@ -2,7 +2,7 @@ name: studio_ui
 description: >-
   A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters
   and numbers behind glass.
-version: 5.14.0
+version: 5.15.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/studio/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/studio_ui

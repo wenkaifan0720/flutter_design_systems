@@ -2,7 +2,7 @@ name: fluent2_design_ui
 description: >-
   A design system for Flutter based on Microsoft's Fluent 2: white cards on soft grey, small quiet controls and one
   blue. Not affiliated with or endorsed by Microsoft.
-version: 5.16.0
+version: 5.17.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/fluent2/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui

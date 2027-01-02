@@ -10,6 +10,11 @@
 - `ExpressivePhoneFormField` and `ExpressiveMoneyFormField` are both in a Flutter `Form`. All four need ui_core 3.30.0.
 - `ExpressiveSearchField` takes `onEditingComplete`, called before `onSubmitted` in place of leaving the field.
 
+### Fixed
+
+- A data grid without rows opens no menu to copy nothing.
+- A data grid whose server finds nothing says "No results". It said "No data".
+
 ## 5.12.0
 
 ### Added

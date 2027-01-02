@@ -217,6 +217,67 @@ enum RawDataGridFetchResult {
   cancelled,
 }
 
+/// What people should know after they pasted into a [RawDataGrid], copied rows that
+/// weren't loaded or changed some that weren't saved, in the reader's language:
+/// for a toast, in [RawDataGrid.onMessage].
+///
+/// {@category Data display}
+@immutable
+class RawDataGridMessage {
+  /// Made by the grid.
+  const RawDataGridMessage({
+    required this.text,
+    required this.kind,
+    this.actionLabel,
+    this.onAction,
+    this.done,
+  });
+
+  /// The text, such as "Not saved: At most 12 hours a day".
+  final String text;
+
+  /// What kind it is, for an icon or a colour.
+  final RawDataGridMessageKind kind;
+
+  /// The label of its button, such as "Edit" or "Try again"; null without one.
+  final String? actionLabel;
+
+  /// Called for that button; null without one.
+  final VoidCallback? onAction;
+
+  /// Ends once the text isn't true any more, such as when a value that wasn't saved
+  /// is mended. Then take the toast away if it is still there. Null: it goes as your
+  /// others do.
+  ///
+  /// The next message comes before this one ends, so that a toast can take the place
+  /// of another.
+  final Future<void>? done;
+
+  @override
+  String toString() => 'RawDataGridMessage(${kind.name}: "$text")';
+}
+
+/// What kind of message a [RawDataGridMessage] is.
+///
+/// {@category Data display}
+enum RawDataGridMessageKind {
+  /// Rows are on their way, for what people want to do with them. Show it until it is
+  /// [RawDataGridMessage.done].
+  loading,
+
+  /// The rows are there, and people can copy them with the button.
+  info,
+
+  /// The cells are copied.
+  success,
+
+  /// Something was left out, or there are too many rows.
+  warning,
+
+  /// Something couldn't be loaded or saved.
+  error,
+}
+
 /// The answer to changes that a [RawDataGrid] saves: [RawDataGridController.lazy].
 ///
 /// {@category Data display}

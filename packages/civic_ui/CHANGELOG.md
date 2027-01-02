@@ -1,3 +1,10 @@
+## 5.16.0
+
+### Added
+
+- **`CivicDataGrid`**: a table of thousands of rows whose cells people select, copy and change as in a spreadsheet, with sorting, groups and totals,
+  rows that hold others, and rows from a server. `CivicDataTable` stays for some dozens of rows.
+
 ## 5.15.0
 
 ### Added

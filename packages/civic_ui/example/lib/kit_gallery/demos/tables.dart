@@ -1,6 +1,6 @@
 // Facts in columns: a plain table, and one whose columns sort, whose rows
 // tick (with what can be done to them over it) and whose pages follow
-// under it.
+// under it. Then a grid of thousands of rows, to copy from and type in.
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';
@@ -11,7 +11,7 @@ Widget kitTablesDemo(Brightness brightness) => kitScreen(
   intro:
       'Numbers line up at the end of their column. A column that sorts '
       'says so with an arrow; its name is a link.',
-  sections: const [_Fees(), _Permits()],
+  sections: const [_Fees(), _Permits(), _Payments()],
 );
 
 typedef _Fee = ({String permit, String year, String month});
@@ -137,6 +137,112 @@ class _PermitsState extends State<_Permits> {
           'days' => '${permit.days}',
           _ => permit.reg,
         }),
+      ),
+    ],
+  );
+}
+
+typedef _Payment = ({
+  int id,
+  String permit,
+  DateTime day,
+  double fee,
+  bool isPaid,
+});
+
+class _Payments extends StatefulWidget {
+  const _Payments();
+
+  @override
+  State<_Payments> createState() => _PaymentsState();
+}
+
+class _PaymentsState extends State<_Payments> {
+  final _rows = RawDataGridController<_Payment>(
+    rows: [
+      for (var i = 0; i < 4000; i++)
+        (
+          id: i,
+          permit: _fees[i % 3].permit,
+          day: DateTime(2026, 9, 30 - i ~/ 40),
+          fee: const [60.0, 30.0, 120.0][i % 3],
+          isPaid: i % 7 != 0,
+        ),
+    ],
+    rowKey: (payment) => payment.id,
+    groupBy: const ['permit'],
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'permit',
+        label: 'Permit',
+        minWidth: 180,
+        valueOf: (payment) => payment.permit,
+      ),
+      RawDataGridColumn.date(
+        id: 'day',
+        label: 'Applied',
+        width: 150,
+        valueOf: (payment) => payment.day,
+      ),
+      RawDataGridColumn.number(
+        id: 'fee',
+        label: 'Fee, €',
+        width: 130,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (payment) => payment.fee,
+        withValue: (payment, fee) => fee != null && fee < 0
+            ? throw const FormatException('Enter a fee of 0 or more')
+            : (
+                id: payment.id,
+                permit: payment.permit,
+                day: payment.day,
+                fee: fee?.toDouble() ?? 0,
+                isPaid: payment.isPaid,
+              ),
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'paid',
+        label: 'Paid',
+        width: 100,
+        valueOf: (payment) => payment.isPaid,
+        withValue: (payment, isPaid) => (
+          id: payment.id,
+          permit: payment.permit,
+          day: payment.day,
+          fee: payment.fee,
+          isPaid: isPaid,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _rows.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Data grid',
+    caption: 'Thousands of rows: select cells to copy, or type over a fee.',
+    children: [
+      SizedBox(
+        height: 480,
+        child: CivicDataGrid<_Payment>(
+          controller: _rows,
+          semanticLabel: 'Payments',
+          onRowsChanged: (changes) {
+            final now = {
+              for (final change in changes) change.after.id: change.after,
+            };
+            _rows.rows = [
+              for (final payment in _rows.rows) now[payment.id] ?? payment,
+            ];
+          },
+        ),
       ),
     ],
   );

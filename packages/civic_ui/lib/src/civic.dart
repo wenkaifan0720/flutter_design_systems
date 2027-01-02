@@ -14,10 +14,21 @@ export 'package:ui_core/ui_core.dart'
         RawCorner,
         RawCornerScale,
         RawCorners,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawDensity,
         RawGlyph,
         RawGlyphs,
         RawListController,
+        RawMoney,
         RawMotion,
         RawMotionMode,
         RawMotionScope,
@@ -28,6 +39,8 @@ export 'package:ui_core/ui_core.dart'
         RawPopoverSide,
         RawSheetEdge,
         RawSliverList,
+        RawSortDirection,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
@@ -69,6 +82,7 @@ export 'civic/components/combobox/combobox.dart';
 export 'civic/components/command-palette/command_palette.dart';
 export 'civic/components/confirm/confirm.dart';
 export 'civic/components/counter/counter.dart';
+export 'civic/components/data-grid/data_grid.dart';
 export 'civic/components/date-input/date_input.dart';
 export 'civic/components/date-picker/date_picker.dart';
 export 'civic/components/date-time-picker/date_time_picker.dart';

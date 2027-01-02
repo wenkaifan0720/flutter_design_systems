@@ -698,6 +698,35 @@ void main() {
       });
     }
 
+    for (final way in TextDirection.values) {
+      testWidgets('without a pinned column the name stays in view until the '
+          'next total comes (${way.name})', (t) async {
+        grouped(many());
+        await show(t, width: 200, way: way);
+        (double, double) room() {
+          final Rect(:left, :right) = t.getRect(nameOf('Atlas'));
+          return way == TextDirection.ltr
+              ? (left, right)
+              : (200 - right, 200 - left);
+        }
+
+        final along = Scrollable.of(
+          t.element(nameOf('Atlas')),
+          axis: Axis.horizontal,
+        ).position;
+        expect(room(), (0, 200));
+        for (final (by, seen) in [
+          (60.0, (0.0, 200.0)),
+          (150.0, (0.0, 150.0)),
+          (250.0, (-50.0, 50.0)),
+        ]) {
+          along.jumpTo(by);
+          await t.pump();
+          expect(room(), seen, reason: 'after $by');
+        }
+      });
+    }
+
     testWidgets('a total at the end lies over the columns that scroll', (
       t,
     ) async {

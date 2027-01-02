@@ -476,16 +476,22 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       row >= 0 && _summaries.has(row) && _covered.contains(column);
 
   // Where that cell begins and ends. It stays with a pinned column, and goes on
-  // over those that scroll up to the next total.
+  // over those that scroll up to the next total. Without one it stays in view,
+  // until the next total comes and pushes it out.
   ({double left, double right}) get _wide {
-    final left = _spanOf(_covered.first).left, last = _covered.last;
-    if (_sideOf(_covered.first) == _sideOf(last)) {
-      return (left: left, right: _spanOf(last).right);
-    }
-    return (
-      left: left,
-      right: clampDouble(_spanOf(last).right, _before, _end - _after),
-    );
+    final (:left, right: own) = _spanOf(_covered.first);
+    final right = _spanOf(_covered.last).right, seen = _end - _after;
+    return switch ((_sideOf(_covered.first), _sideOf(_covered.last))) {
+      (0, _) => (
+        left: math.max(left, math.min(0, right - (own - left))),
+        right: math.min(right, seen),
+      ),
+      (final first, final last) when first == last => (
+        left: left,
+        right: right,
+      ),
+      _ => (left: left, right: clampDouble(right, _before, seen)),
+    };
   }
 
   /// Whether the next total has gone under that cell, which is no longer wider

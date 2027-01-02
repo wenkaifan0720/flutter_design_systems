@@ -60,6 +60,7 @@ const Map<String, WidgetBuilder> kitSpecimens = {
   'Disclosure': _disclosure,
   'Table': _table,
   'DataTable': _dataTable,
+  'DataGrid': _dataGrid,
   'Divider': _divider,
   'ScrollArea': _scrollArea,
   'Resizable': _resizable,
@@ -697,6 +698,71 @@ Widget _dataTable(BuildContext context) =>
         cellBuilder: (context, row, column) => Text(row[int.parse(column.id)]),
       ),
     );
+
+typedef _Run = ({int id, String branch, int seconds, bool isKept});
+
+Widget _dataGrid(BuildContext context) => _Held<RawDataGridController<_Run>>(
+  () => RawDataGridController<_Run>(
+    rows: [
+      for (var i = 0; i < 4000; i++)
+        (
+          id: 5482 - i,
+          branch: const ['main', 'release/2.4', 'feat/desk'][i % 3],
+          seconds: 90 + i * 37 % 200,
+          isKept: i % 4 == 0,
+        ),
+    ],
+    rowKey: (run) => run.id,
+    groupBy: const ['branch'],
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'run',
+        label: 'run',
+        minWidth: 90,
+        valueOf: (run) => '#${run.id}',
+      ),
+      RawDataGridColumn.text(
+        id: 'branch',
+        label: 'branch',
+        width: 126,
+        valueOf: (run) => run.branch,
+      ),
+      RawDataGridColumn.number(
+        id: 'seconds',
+        label: 'secs',
+        width: 90,
+        hasTotal: true,
+        valueOf: (run) => run.seconds,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'kept',
+        label: 'kept',
+        width: 72,
+        valueOf: (run) => run.isKept,
+        withValue: (run, isKept) => (
+          id: run.id,
+          branch: run.branch,
+          seconds: run.seconds,
+          isKept: isKept,
+        ),
+      ),
+    ],
+  ),
+  (context, runs) => SizedBox(
+    height: 384,
+    child: TermDataGrid<_Run>(
+      controller: runs,
+      semanticLabel: 'runs',
+      onRowsChanged: (changes) {
+        final now = {
+          for (final change in changes) change.after.id: change.after,
+        };
+        runs.rows = [for (final run in runs.rows) now[run.id] ?? run];
+      },
+    ),
+  ),
+);
 
 Widget _divider(BuildContext context) => const Column(
   mainAxisSize: MainAxisSize.min,

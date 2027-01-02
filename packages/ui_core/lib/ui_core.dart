@@ -44,6 +44,7 @@ export 'src/control_box.dart';
 export 'src/counter.dart';
 export 'src/data_grid.dart';
 export 'src/data_grid_loading.dart';
+export 'src/data_grid_menu.dart';
 export 'src/data_table.dart';
 export 'src/date_field.dart';
 export 'src/date_time_picker.dart';

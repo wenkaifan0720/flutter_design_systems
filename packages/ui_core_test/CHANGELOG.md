@@ -5,6 +5,10 @@
 - `phone_money_fields.dart` with `testPhoneAndMoneyFields` checks a phone field and a money field: how a country and a currency are chosen in a
   window and on a phone, what a screen reader hears, Arabic, large text and forms, and that both are as high as a text field. It needs
   ui_core 3.30.0.
+- `testDataGrid` checks that a grid without rows says "No rows", and "No results" after a search.
+- `testDataGrid` takes `totalsRule`, for a design system whose line above the totals is heavier than 1.
+- `testDataGrid` takes `rowsAreLines`, for a design system whose rows are lines of text without rules between them. It finds the grid's own words in
+  capitals and in lower case too.
 
 ## 2.18.0
 

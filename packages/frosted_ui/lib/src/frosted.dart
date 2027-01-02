@@ -11,15 +11,28 @@ export 'package:ui_core/ui_core.dart'
         RawCorner,
         RawCornerStyle,
         RawCorners,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawGlyph,
         RawGlyphs,
         RawListController,
+        RawMoney,
         RawOtpController,
         RawPopoverPlacement,
         RawPopoverSide,
         RawRadioGroupTraversal,
         RawShapeScheme,
         RawSliverList,
+        RawSortDirection,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
@@ -52,11 +65,13 @@ export 'frosted/components/choices/choices.dart';
 export 'frosted/components/code_block/code_block.dart';
 export 'frosted/components/color_picker/color_picker.dart';
 export 'frosted/components/combobox/combobox.dart';
-export 'frosted/components/command/command.dart';
+export 'frosted/components/command/command.dart'
+    hide frostedMenuDivider, frostedMenuSurface;
 export 'frosted/components/composer/composer.dart';
 export 'frosted/components/confirm/confirm.dart';
 export 'frosted/components/controls/controls.dart';
 export 'frosted/components/data/data.dart';
+export 'frosted/components/data_grid/data_grid.dart';
 export 'frosted/components/dial/dial_picker.dart';
 export 'frosted/components/dialog/dialog.dart';
 export 'frosted/components/entry/entry.dart';

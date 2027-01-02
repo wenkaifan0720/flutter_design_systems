@@ -1,3 +1,12 @@
 {
-  "gap": "only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows."
+  "widget": "FrostedDataGrid",
+  "parameters": [
+    "controller",
+    "semanticLabel",
+    "layout",
+    "onLayoutChanged",
+    "onRowsChanged",
+    "cellBuilder",
+    "style"
+  ]
 }

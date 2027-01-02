@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [`StudioDataGrid`](data-grid.md) for thousands of rows, or for cells to copy into a spreadsheet.
 - [`StudioTable`](table.md) for figures people only read.
 - [`StudioListTile`](list-row.md) for items people open one by one.
 

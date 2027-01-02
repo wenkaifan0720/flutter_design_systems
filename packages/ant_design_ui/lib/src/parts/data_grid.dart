@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -156,11 +155,6 @@ class AntDataGrid<R extends Object> extends StatefulWidget {
 }
 
 class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
-  // One menu for the cells, and for the columns while [_choices] has some.
-  final _menu = MenuController();
-  final _area = GlobalKey();
-  List<AntDropdownItem>? _choices;
-
   // For one line and the space over and under it.
   late AntTableLook _look;
   late double _row;
@@ -672,147 +666,43 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
   }
 
   // The messages of this grid, one in the place of the last.
-  RawToastController? _message(
-    String words,
-    AntMessageType type, {
-    String? action,
-    VoidCallback? onAction,
-  }) => RawToaster.maybeOf(context)?.show(
-    RawToast(
-      id: this,
-      message: words,
-      actionLabel: action,
-      onAction: onAction,
-      duration: type == AntMessageType.loading
-          ? const Duration(seconds: 30)
-          : Duration(seconds: action == null ? 3 : 10),
-      data: type,
-    ),
-  );
-
-  // Unless there is another by now.
-  static void _takeAway(RawToastController? message) {
-    if (message != null && !message.isReplaced) message.dismiss();
-  }
-
-  // Says that changes weren't saved: by now people may be elsewhere.
-  void _refused(List<RawDataGridRefusal<R>> refusals) {
-    final words = RawWidgetsLocalizations.of(context), first = refusals.first;
-    final isLost = first.error != null;
-    final message = _message(
-      [
-        words.saveFailedMessage,
-        if (refusals.length > 1)
-          words.rowCountLabel(refusals.length)
-        else if (!isLost)
-          first.errorText,
-      ].join(': '),
-      AntMessageType.error,
-      action: isLost
-          ? words.retryButtonLabel
-          : first.edit == null
-          ? null
-          : words.editButtonLabel,
-      onAction: isLost ? widget.controller.retry : first.edit,
+  void _say(RawDataGridMessage message) {
+    final isLoading = message.kind == RawDataGridMessageKind.loading;
+    final shown = RawToaster.maybeOf(context)?.show(
+      RawToast(
+        id: this,
+        message: message.text,
+        actionLabel: message.actionLabel,
+        onAction: message.onAction,
+        duration: Duration(
+          seconds: isLoading
+              ? 30
+              : message.actionLabel == null
+              ? 3
+              : 10,
+        ),
+        data: switch (message.kind) {
+          RawDataGridMessageKind.loading => AntMessageType.loading,
+          RawDataGridMessageKind.info => AntMessageType.info,
+          RawDataGridMessageKind.success => AntMessageType.success,
+          RawDataGridMessageKind.warning => AntMessageType.warning,
+          RawDataGridMessageKind.error => AntMessageType.error,
+        },
+      ),
     );
     unawaited(
-      Future.wait([for (final refusal in refusals) refusal.settled])
-          .then((_) => _takeAway(message)),
-    );
-  }
-
-  // Says that rows are loaded for what people do, and then how it went.
-  Future<void> _fetching(RawDataGridFetch fetch) async {
-    final words = RawWidgetsLocalizations.of(context);
-    final rows = switch (fetch.rowCount) {
-      final count? => words.rowCountLabel(count),
-      null => null,
-    };
-    final busy = !fetch.isLoading
-        ? null
-        : _message(
-            [words.loadingLabel, ?rows].join(': '),
-            AntMessageType.loading,
-          );
-    final went = await fetch.result;
-    if (!mounted) return;
-    switch (went) {
-      case RawDataGridFetchResult.done when fetch.copies:
-        _message(words.copiedLabel, AntMessageType.success);
-      case RawDataGridFetchResult.done || RawDataGridFetchResult.cancelled:
-        _takeAway(busy);
-      case RawDataGridFetchResult.late:
-        // The press on the button is what the browser asks for.
-        _message(
-          rows ?? words.loadingLabel,
-          AntMessageType.info,
-          action: words.copyButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.failed:
-        _message(
-          words.searchFailedMessage,
-          AntMessageType.error,
-          action: words.retryButtonLabel,
-          onAction: fetch.again,
-        );
-      case RawDataGridFetchResult.tooMany:
-        _message(
-          words.rowLimitLabel(RawDataGridFetch.rowLimit),
-          AntMessageType.warning,
-        );
-    }
-  }
-
-  // Hides the column whose heading was pressed, and shows and hides all others.
-  void _chooseColumns(BuildContext heading, String id) {
-    final words = RawWidgetsLocalizations.of(heading),
-        choices = RawTableColumns.choicesOf(heading);
-    String nameOf(RawTableColumnChoice choice) =>
-        choice.column.label ?? choice.column.id;
-    final items = [
-      for (final choice in choices)
-        if (choice.column.id == id && choice.onPressed != null) ...[
-          AntDropdownItem(
-            label: words.tableMenuHideLabel(nameOf(choice)),
-            onPressed: choice.onPressed,
-          ),
-          const AntDropdownItem.divider(),
-        ],
-      for (final choice in choices)
-        AntDropdownItem(
-          label: nameOf(choice),
-          checked: choice.shown,
-          onPressed: choice.onPressed,
-        ),
-      const AntDropdownItem.divider(),
-      AntDropdownItem(
-        label: words.tableMenuShowAllLabel,
-        onPressed: RawTableColumns.showAllOf(heading),
-      ),
-    ];
-    if (_look.part.isMobile) {
-      _columnSheet(words.tableMenuLabel, [
-        for (final item in items)
-          if (item.checked != null) item,
-        items.last,
-      ]);
-      return;
-    }
-    final box = heading.findRenderObject()! as RenderBox,
-        area = _area.currentContext!.findRenderObject()! as RenderBox;
-    setState(() => _choices = items);
-    _menu.open(
-      position: area.globalToLocal(
-        box.localToGlobal(
-          Offset(_isLeft ? 0 : box.size.width, box.size.height),
-        ),
-      ),
+      message.done?.then((_) {
+        // Unless there is another by now.
+        if (shown != null && !shown.isReplaced) shown.dismiss();
+      }),
     );
   }
 
   // The columns on a phone, in a sheet from the bottom.
-  void _columnSheet(String title, List<AntDropdownItem> items) =>
+  void _columnSheet(BuildContext heading, String id) {
+    final items = RawDataGridMenu.columnItems(heading, id);
+    final title = RawWidgetsLocalizations.of(heading).tableMenuLabel;
+    unawaited(
       showAntPopup<void>(
         context: context,
         semanticLabel: title,
@@ -825,27 +715,30 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
             ),
             children: [
               for (final item in items)
-                MergeSemantics(
-                  child: Semantics(
-                    checked: item.checked,
-                    child: AntListItem(
-                      title: Text(item.label),
-                      leading: item.checked == null
-                          ? null
-                          : _check(context, item),
-                      arrow: false,
-                      enabled: item.enabled,
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        item.onPressed?.call();
-                      },
+                if (item.checked != null || identical(item, items.last))
+                  MergeSemantics(
+                    child: Semantics(
+                      checked: item.checked,
+                      child: AntListItem(
+                        title: Text(item.label),
+                        leading: item.checked == null
+                            ? null
+                            : _check(context, item),
+                        arrow: false,
+                        enabled: item.enabled,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          item.onPressed?.call();
+                        },
+                      ),
                     ),
                   ),
-                ),
             ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _check(BuildContext context, RawMenuEntry column) => antCheckFace(
     AntPart(
@@ -868,103 +761,71 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
     states: states.difference(const {WidgetState.selected}),
   );
 
-  List<AntDropdownItem> _cellItems(BuildContext context) {
-    final words = RawWidgetsLocalizations.of(context),
-        controller = widget.controller;
-    final apple = switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.iOS => true,
-      _ => false,
-    };
-    String? keys(LogicalKeyboardKey key, {bool alone = false}) => _finger
-        ? null
-        : rawShortcutLabel(
-            context,
-            SingleActivator(
-              key,
-              meta: apple && !alone,
-              control: !apple && !alone,
+  // An item of the cells' menu with its icon.
+  static AntDropdownItem _withIcon(RawMenuEntry item) => item.divider
+      ? const AntDropdownItem.divider()
+      : AntDropdownItem(
+          label: item.label,
+          icon: switch (item.data) {
+            RawDataGridCommand.cut => const AntIcon(AntIcons.scissorOutlined),
+            RawDataGridCommand.copy => const AntIcon(AntIcons.copyOutlined),
+            RawDataGridCommand.paste => const AntIcon(
+              AntIcons.snippetsOutlined,
             ),
-          );
-    return [
-      if (_canChange)
-        AntDropdownItem(
-          label: words.cutButtonLabel,
-          icon: const AntIcon(AntIcons.scissorOutlined),
-          extra: keys(LogicalKeyboardKey.keyX),
-          onPressed: () => unawaited(controller.cut()),
-        ),
-      AntDropdownItem(
-        label: words.copyButtonLabel,
-        icon: const AntIcon(AntIcons.copyOutlined),
-        extra: keys(LogicalKeyboardKey.keyC),
-        onPressed: () => unawaited(controller.copy()),
-      ),
-      if (_canChange) ...[
-        AntDropdownItem(
-          label: words.pasteButtonLabel,
-          icon: const AntIcon(AntIcons.snippetsOutlined),
-          extra: keys(LogicalKeyboardKey.keyV),
-          onPressed: () => unawaited(controller.paste()),
-        ),
-        const AntDropdownItem.divider(),
-        AntDropdownItem(
-          label: words.clearButtonTooltip,
-          icon: const AntIcon(AntIcons.clearOutlined),
-          extra: keys(LogicalKeyboardKey.delete, alone: true),
-          onPressed: controller.clear,
-        ),
-      ],
-    ];
-  }
+            RawDataGridCommand.clear => const AntIcon(AntIcons.clearOutlined),
+            _ => null,
+          },
+          extra: item.shortcut,
+          onPressed: item.onPressed,
+        );
 
-  bool get _canChange =>
-      widget.onRowsChanged != null || widget.controller.savesChanges;
-
-  // The menu of the cells, and on a desktop also that of the columns.
-  Widget _withMenu(BuildContext context, Widget child) {
-    final items = _cellItems(context), label = widget.semanticLabel;
-    if (_look.part.isMobile) {
-      void show() => antShowActions(context, items, semanticLabel: label);
-      return Semantics(
-        container: true,
-        label: label,
-        onLongPress: show,
-        child: GestureDetector(
-          excludeFromSemantics: true,
-          onLongPress: show,
-          onSecondaryTap: show,
-          child: child,
-        ),
-      );
-    }
-    final shown = _choices ?? items;
-    final icons = shown.any((item) => item.leading != null);
-    return Listener(
-      onPointerDown: (event) {
-        // From the menu of the columns right to that of a cell.
-        if (_menu.isOpen && event.buttons == kSecondaryButton) {
-          setState(() => _choices = null);
-        }
-      },
-      child: RawContextMenu(
-        controller: _menu,
-        menuChildren: shown,
-        semanticLabel: _choices == null
-            ? label
-            : RawWidgetsLocalizations.of(context).tableMenuLabel,
-        regionLabel: label,
+  // The menus of the cells and of the columns, which are sheets on a phone.
+  Widget _withMenu(
+    BuildContext context,
+    Widget Function(
+      BuildContext context,
+      void Function(BuildContext heading, String id) chooseColumns,
+    )
+    grid,
+  ) {
+    final controller = widget.controller, label = widget.semanticLabel;
+    final isEditable = widget.onRowsChanged != null || controller.savesChanges;
+    if (!_look.part.isMobile) {
+      return RawDataGridMenu<R>(
+        controller: controller,
+        isEditable: isEditable,
+        semanticLabel: label,
         motion: antPopoverMotion,
-        onOpenChangeRequested: (request) {
-          if (request.open) setState(() => _choices = null);
-          return true;
-        },
-        itemBuilder: (context, entry, level, states) => entry.checked == null
-            ? AntRow.item(entry, states: states, icons: icons)
-            : _choice(context, entry, states),
+        itemBuilder: (context, item, items, states) => item.checked == null
+            ? AntRow.item(
+                _withIcon(item),
+                states: states,
+                icons: item.data != null,
+              )
+            : _choice(context, item, states),
         dividerBuilder: (context) => const AntMenuLine(),
         surfaceBuilder: (context, info, items) =>
             AntMenuPiece(info: info, style: null, rows: items),
-        child: child,
+        builder: grid,
+      );
+    }
+    void show() => antShowActions(context, [
+      for (final item in RawDataGridMenu.cellItems(
+        context,
+        controller,
+        isEditable: isEditable,
+      ))
+        _withIcon(item),
+    ], semanticLabel: label);
+    return Semantics(
+      container: true,
+      label: label,
+      onLongPress: show,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onLongPress: show,
+        onSecondaryTap: show,
+        child: grid(context, _columnSheet),
       ),
     );
   }
@@ -990,8 +851,7 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller,
-        words = RawWidgetsLocalizations.of(context);
+    final controller = widget.controller;
     final part = AntPart(context, [
       widget.style,
       AntTheme.of(context).tableStyle,
@@ -1010,14 +870,16 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
         (style.height ?? 1);
     _row = math.max((line + _look.cell.vertical + 1).roundToDouble(), target);
     final c = part.colors;
-    final grid = RawDataGrid<R>(
-      key: _area,
+    Widget grid(
+      BuildContext context,
+      void Function(BuildContext heading, String id) chooseColumns,
+    ) => RawDataGrid<R>(
       controller: controller,
       semanticLabel: widget.semanticLabel,
       rowExtent: _row,
       layout: widget.layout,
       onLayoutChanged: widget.onLayoutChanged,
-      onChooseColumns: _chooseColumns,
+      onChooseColumns: chooseColumns,
       motion: const RawMotion.timed(duration: antMid, curve: antEaseInOut),
       edgeExtent: _finger ? 24 : 8,
       edgeBuilder: _edge,
@@ -1048,48 +910,27 @@ class _AntDataGridState<R extends Object> extends State<AntDataGrid<R>> {
         ),
       ),
       onRowsChanged: widget.onRowsChanged,
-      onLeftOut: (count) =>
-          _message(words.valuesLeftOutLabel(count), AntMessageType.warning),
-      onFetch: (fetch) => unawaited(_fetching(fetch)),
-      onRefused: _refused,
+      onMessage: _say,
+      emptyBuilder: (context, text) => Align(
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(border: Border(bottom: _look.line)),
+          child: Center(
+            heightFactor: 1,
+            child: AntEmpty(
+              image: AntEmptyImage.simple,
+              description: Text(text),
+            ),
+          ),
+        ),
+      ),
       editorBuilder: _editor,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
     );
-    return _look.frame(
-      isDivided: true,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          _withMenu(context, grid),
-          Positioned(
-            top: _row,
-            left: 0,
-            right: 0,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => controller.rowCount > 0
-                  ? const SizedBox.shrink()
-                  : Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        border: Border(bottom: _look.line),
-                      ),
-                      child: AntEmpty(
-                        image: AntEmptyImage.simple,
-                        description: Text(
-                          controller.rows.isEmpty
-                              ? words.noDataLabel
-                              : words.noResultsLabel,
-                        ),
-                      ),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return _look.frame(isDivided: true, child: _withMenu(context, grid));
   }
 }
 

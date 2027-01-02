@@ -212,8 +212,8 @@ class FrostedMenuBar extends StatelessWidget {
           glyphs: _glyphsBeside(entry, menus),
         );
       },
-      dividerBuilder: _menuDivider,
-      surfaceBuilder: _menuSurface,
+      dividerBuilder: frostedMenuDivider,
+      surfaceBuilder: frostedMenuSurface,
     );
   }
 
@@ -274,7 +274,7 @@ bool _glyphsBeside(RawMenuEntry entry, List<RawMenuEntry> entries) =>
     : entries.any((e) => _glyphsBeside(entry, e.children ?? const []));
 
 /// The thin line between groups of items.
-Widget _menuDivider(BuildContext context) => Padding(
+Widget frostedMenuDivider(BuildContext context) => Padding(
   padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
   child: SizedBox(
     height: FrostedStrokes.hairline,
@@ -284,7 +284,7 @@ Widget _menuDivider(BuildContext context) => Padding(
 
 /// The panel of a menu with its [items], which scroll when there is little
 /// space.
-Widget _menuSurface(
+Widget frostedMenuSurface(
   BuildContext context,
   RawPopoverInfo info,
   List<Widget> items,
@@ -365,8 +365,8 @@ class FrostedContextMenu extends StatelessWidget {
       semanticLabel: semanticLabel,
       itemBuilder: (context, entry, level, states) =>
           _menuRow(context, entry, states, glyphs: _glyphsBeside(entry, items)),
-      dividerBuilder: _menuDivider,
-      surfaceBuilder: _menuSurface,
+      dividerBuilder: frostedMenuDivider,
+      surfaceBuilder: frostedMenuSurface,
       child: child,
     );
   }

@@ -18,17 +18,30 @@ export 'package:ui_core/ui_core.dart'
         RawCommand,
         RawCommandShortcut,
         RawDataColumn,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawDataTableController,
         RawDateRange,
         RawListController,
         RawMenuEntry,
+        RawMoney,
         RawNamedPalette,
         RawOtpController,
         RawRadioGroupTraversal,
         RawRangeValues,
         RawScrollbarVisibility,
         RawSliverList,
+        RawSortDirection,
         RawSplitAction,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
@@ -50,6 +63,7 @@ export 'terminal/components/board.dart';
 export 'terminal/components/button.dart';
 export 'terminal/components/charts.dart';
 export 'terminal/components/contents.dart';
+export 'terminal/components/data_grid.dart';
 export 'terminal/components/data_views.dart';
 export 'terminal/components/stat_message.dart';
 export 'terminal/components/chips.dart';
@@ -84,7 +98,8 @@ export 'terminal/components/sound_bars.dart';
 export 'terminal/components/status.dart';
 export 'terminal/components/swap.dart';
 export 'terminal/components/text_field.dart';
-export 'terminal/components/wayfinding.dart';
+export 'terminal/components/wayfinding.dart'
+    hide termMenuDivider, termMenuPlate;
 export 'terminal/components/work_mark.dart';
 export 'terminal/device.dart';
 export 'terminal/fonts.dart';

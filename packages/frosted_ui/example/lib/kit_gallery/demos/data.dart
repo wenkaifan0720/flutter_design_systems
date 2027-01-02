@@ -1,4 +1,5 @@
-/// [FrostedDataTable]: records to sort, select and page through, and
+/// [FrostedDataTable]: records to sort, select and page through,
+/// [FrostedDataGrid]: thousands of them, to add up, copy and change, and
 /// [FrostedTreeView]: nested rows to open and close.
 library;
 
@@ -44,6 +45,7 @@ Widget kitDataDemo(Brightness brightness) => kitScreen(
   title: 'Data',
   sections: [
     kitSection('Data table', children: [kitSpecimenDataTable()]),
+    kitSection('Data grid', children: [kitSpecimenDataGrid()]),
     kitSection('Tree view', children: [kitSpecimenTreeView()]),
   ],
 );
@@ -82,6 +84,85 @@ Widget kitSpecimenDataTable() => KitOwned<RawDataTableController<_File>>(
       _ => _size(f.kb),
     }),
   ),
+);
+
+typedef _Payment = ({
+  int id,
+  DateTime day,
+  String account,
+  double amount,
+  bool isChecked,
+});
+
+/// Years of payments, by their account: cells to copy, and a check to set.
+Widget kitSpecimenDataGrid() => KitOwned<RawDataGridController<_Payment>>(
+  _payments,
+  (payments) => SizedBox(
+    height: 420,
+    child: FrostedDataGrid<_Payment>(
+      controller: payments,
+      semanticLabel: 'Payments',
+      onRowsChanged: (changes) {
+        final now = {
+          for (final change in changes) change.after.id: change.after,
+        };
+        payments.rows = [
+          for (final payment in payments.rows) now[payment.id] ?? payment,
+        ];
+      },
+    ),
+  ),
+);
+
+RawDataGridController<_Payment> _payments() => RawDataGridController<_Payment>(
+  rows: [
+    for (var i = 0; i < 4000; i++)
+      (
+        id: i,
+        day: DateTime(2026, 10, 31 - i ~/ 4),
+        account: const ['Everyday', 'Savings', 'Card'][i % 3],
+        amount: (i * 377 % 9000 + 250) / 100,
+        isChecked: i % 5 != 0,
+      ),
+  ],
+  rowKey: (payment) => payment.id,
+  groupBy: const ['account'],
+  columns: [
+    const RawDataGridColumn.selection(),
+    RawDataGridColumn.date(
+      id: 'day',
+      label: 'Day',
+      minWidth: 130,
+      valueOf: (payment) => payment.day,
+    ),
+    RawDataGridColumn.text(
+      id: 'account',
+      label: 'Account',
+      width: 130,
+      valueOf: (payment) => payment.account,
+    ),
+    RawDataGridColumn.number(
+      id: 'amount',
+      label: 'Amount',
+      width: 140,
+      fractionDigits: 2,
+      hasTotal: true,
+      valueOf: (payment) => payment.amount,
+    ),
+    RawDataGridColumn.yesNo(
+      id: 'checked',
+      label: 'Checked',
+      width: 110,
+      valueOf: (payment) => payment.isChecked,
+      withValue: (payment, isChecked) => (
+        id: payment.id,
+        day: payment.day,
+        account: payment.account,
+        amount: payment.amount,
+        isChecked: isChecked,
+      ),
+    ),
+  ],
 );
 
 /// Folders, the first open.

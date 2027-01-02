@@ -265,7 +265,7 @@ void main() {
 
   testWidgets('without rows it says so under the headings', (tester) async {
     await show(tester, _list(count: 0));
-    final words = tester.getRect(find.text('No data'));
+    final words = tester.getRect(find.text('No rows'));
     expect(words.top - placeOf(tester).dy, 40 + 48);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

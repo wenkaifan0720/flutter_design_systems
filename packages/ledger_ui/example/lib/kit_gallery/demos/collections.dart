@@ -1,5 +1,5 @@
 /// Ledger's collections, each live: a table of October's entries sorted by
-/// its headings, the accounts put in order by their grips, a month's
+/// its headings, a grid of thousands, the accounts put in order by their grips, a month's
 /// highlights turned one at a time, the terms of a transfer in a scrolling
 /// region, and a bank feed fetched again by a pull.
 library;
@@ -11,7 +11,14 @@ import '../kit.dart';
 Widget kitCollectionsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Collections',
-  sections: const [_Table(), _Order(), _Highlights(), _Terms(), _Feed()],
+  sections: const [
+    _Table(),
+    _Grid(),
+    _Order(),
+    _Highlights(),
+    _Terms(),
+    _Feed(),
+  ],
 );
 
 /// October's entries, sorted by a heading's press, chosen by a row's.
@@ -60,6 +67,103 @@ class _TableState extends State<_Table> {
           'account' => tx.account,
           _ => LedgerFormat.money(context, tx.amount),
         },
+      ),
+    ],
+  );
+}
+
+typedef _Entry = ({
+  int id,
+  DateTime day,
+  String account,
+  double amount,
+  bool isChecked,
+});
+
+/// Years of entries, by their account: cells to copy, and a tick to set.
+class _Grid extends StatefulWidget {
+  const _Grid();
+
+  @override
+  State<_Grid> createState() => _GridState();
+}
+
+class _GridState extends State<_Grid> {
+  final _entries = RawDataGridController<_Entry>(
+    rows: [
+      for (var i = 0; i < 4000; i++)
+        (
+          id: i,
+          day: DateTime(2026, 10, 31 - i ~/ 4),
+          account: const ['Everyday', 'Savings', 'Wren Card'][i % 3],
+          amount: (i * 377 % 9000 + 250) / 100,
+          isChecked: i % 5 != 0,
+        ),
+    ],
+    rowKey: (entry) => entry.id,
+    groupBy: const ['account'],
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.date(
+        id: 'day',
+        label: 'Day',
+        minWidth: 130,
+        valueOf: (entry) => entry.day,
+      ),
+      RawDataGridColumn.text(
+        id: 'account',
+        label: 'Account',
+        width: 130,
+        valueOf: (entry) => entry.account,
+      ),
+      RawDataGridColumn.number(
+        id: 'amount',
+        label: 'Amount',
+        width: 140,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (entry) => entry.amount,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'checked',
+        label: 'Checked',
+        width: 110,
+        valueOf: (entry) => entry.isChecked,
+        withValue: (entry, isChecked) => (
+          id: entry.id,
+          day: entry.day,
+          account: entry.account,
+          amount: entry.amount,
+          isChecked: isChecked,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => kitSection(
+    'Thousands of entries',
+    children: [
+      SizedBox(
+        height: 420,
+        child: LedgerDataGrid<_Entry>(
+          controller: _entries,
+          semanticLabel: 'Entries',
+          onRowsChanged: (changes) {
+            final now = {
+              for (final change in changes) change.after.id: change.after,
+            };
+            _entries.rows = [
+              for (final entry in _entries.rows) now[entry.id] ?? entry,
+            ];
+          },
+        ),
       ),
     ],
   );
