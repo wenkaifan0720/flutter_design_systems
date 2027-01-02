@@ -43,7 +43,7 @@ class AuroraSectionHeader extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final end = trailing;
-    return Padding(
+    final header = Padding(
       padding: part.padding(const EdgeInsets.symmetric(vertical: 8)),
       child: RawBesideOrUnder(
         spacing: 12,
@@ -61,6 +61,18 @@ class AuroraSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = switch (title) {
+      final Text words => words.data ?? words.textSpan?.toPlainText(),
+      _ => null,
+    };
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

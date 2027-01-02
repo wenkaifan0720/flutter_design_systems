@@ -1158,21 +1158,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // opens until it has gone; null while it is closed, and elsewhere. The
   // surface hangs from the stand-in or from the anchor's node, and Flutter
   // doesn't send it again when it goes from one to the other. The engine there
-  // takes no such update, and none after it: a screen reader heard of no change
-  // in the app any more (common/accessibility_bridge.cc, "Nodes left pending by
-  // the update").
+  // takes no such update, and the page was gone for a screen reader from then
+  // on, which only heard what opened next (common/accessibility_bridge.cc,
+  // "will not be in the tree and is not the new root").
   bool? _keeps;
 
   // Opening again while it closes: Flutter closes it first, in the same frame,
   // and its surface stays.
   bool _opensAgain = false;
-
-  static bool get _losesWhatMoves =>
-      !kIsWeb &&
-      switch (defaultTargetPlatform) {
-        TargetPlatform.macOS || TargetPlatform.windows => true,
-        _ => false,
-      };
 
   // Whether a screen reader has the surface: until it closes, or has gone.
   bool get _isHeard => _open && !_closing || _keeps != null;
@@ -1565,7 +1558,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
-    if (_losesWhatMoves) _keeps ??= _blocks;
+    if (losesWhatMoves) _keeps ??= _blocks;
     _joinOuter();
     _hearEscape(true);
     _watchFocus(true);
@@ -2222,6 +2215,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // after the page in the overlay, so blocking what was painted before it
     // hides the page and every surface opened before this one.
     return OverlayOrder(
+      hangs: _standIn == null,
       child: _PageBlock(
         blocking: _hidesPage,
         overlay: Overlay.maybeOf(

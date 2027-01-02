@@ -6,6 +6,9 @@
   "opensIn": ["ant", "liquid_glass"],
   "previewHeight": 470,
   "lookPreviewHeights": {
+    "fluent2": {
+      "phonePreviewHeight": 500
+    },
     "liquid_glass": {
       "previewHeight": 680,
       "phonePreviewHeight": 670

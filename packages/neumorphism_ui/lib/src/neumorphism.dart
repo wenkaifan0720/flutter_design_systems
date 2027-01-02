@@ -3,6 +3,7 @@ library;
 
 export 'neumorphism/chrome.dart' hide neumorphicPilasterWidth;
 export 'neumorphism/chrome_items.dart';
+export 'neumorphism/contents.dart';
 export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';

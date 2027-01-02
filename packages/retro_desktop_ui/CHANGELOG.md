@@ -7,6 +7,8 @@
   `RetroDesktopThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger
   too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
   With `desktop` the rows of a menu are 40 high. Without a device they are 42 everywhere.
+- `RetroDesktopContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
+  them. On a phone a button above the page opens the list.
 
 ### Fixed
 

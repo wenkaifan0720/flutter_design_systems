@@ -6,6 +6,8 @@
   for a phone and a tablet, it is two lines high. Set `device` on `TermApp`, on a `TermHost` or in `TermThemeData`.
   Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
   screen on a wall.
+- `TermContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
 
 ### Fixed
 

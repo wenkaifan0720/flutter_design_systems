@@ -2,6 +2,7 @@
 library;
 
 export 'retro_desktop/app.dart';
+export 'retro_desktop/contents.dart';
 export 'retro_desktop/palette_swatch.dart';
 export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';

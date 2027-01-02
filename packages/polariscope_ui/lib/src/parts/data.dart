@@ -54,28 +54,32 @@ class PolariscopeSectionHeader extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final end = trailing;
-    return Padding(
-      // On the plate's own edges, as the rows' plate under it.
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: ReliefText(
-                upperCaseFor(text, Localizations.maybeLocaleOf(context)),
-                semanticsLabel: text,
-                style: theme.textTheme.caption.copyWith(
-                  color: c.inkSoft,
-                  letterSpacing: 1.2,
-                  fontVariations: const [FontVariation.weight(600)],
+    return RawContentsHeading(
+      label: text,
+      includeSemantics: false,
+      child: Padding(
+        // On the plate's own edges, as the rows' plate under it.
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: ReliefText(
+                  upperCaseFor(text, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: text,
+                  style: theme.textTheme.caption.copyWith(
+                    color: c.inkSoft,
+                    letterSpacing: 1.2,
+                    fontVariations: const [FontVariation.weight(600)],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (end != null) ...[const Gap(12), AppContent.orWords(end)],
-        ],
+            if (end != null) ...[const Gap(12), AppContent.orWords(end)],
+          ],
+        ),
       ),
     );
   }

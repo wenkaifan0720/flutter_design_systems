@@ -542,11 +542,14 @@ class RetroDesktopListSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (title != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s8),
-            child: Semantics(
-              header: true,
-              child: RetroDesktopSlotText(title!, style: t.textTheme.small),
+          retroDesktopHeading(
+            title!,
+            Padding(
+              padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s8),
+              child: Semantics(
+                header: true,
+                child: RetroDesktopSlotText(title!, style: t.textTheme.small),
+              ),
             ),
           ),
         RetroDesktopSurface(

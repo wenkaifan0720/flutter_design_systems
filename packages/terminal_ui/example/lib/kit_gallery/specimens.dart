@@ -44,6 +44,7 @@ const Map<String, WidgetBuilder> kitSpecimens = {
   'NavigationDrawer': _sideBar,
   'TabBar': _tabBar,
   'Breadcrumb': _breadcrumb,
+  'Contents': _contents,
   'Pagination': _pagination,
   'StepProgress': _steps,
   'PageDots': _pageDots,
@@ -511,6 +512,8 @@ Widget _breadcrumb(BuildContext context) => const TermBreadcrumb(
     (label: '#1482', onPressed: null),
   ],
 );
+
+Widget _contents(BuildContext context) => const _Contents();
 
 Widget _pagination(BuildContext context) => _Live<int>(
   5,
@@ -980,3 +983,45 @@ Widget _sparkline(BuildContext context) => const TermSparkline(
 /// group a pane-style header with its count, each row its name, its
 /// part's class (and the ui_core behaviour it stands on), then the live
 /// part or the reason it is left out.
+
+const _guide = [
+  ('name', 'sync - copies a folder and keeps both sides alike'),
+  (
+    'usage',
+    'sync [options] <from> <to>. Folders are made where they are missing.',
+  ),
+  (
+    'options',
+    '-n shows what would be copied. -d deletes at the other side what is gone here.',
+  ),
+  (
+    'exit codes',
+    '0 all copied. 1 some files could not be read. 2 the other side is full.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: TermContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              TermSectionHeader(title: Text(title)),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}

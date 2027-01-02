@@ -62,14 +62,17 @@ class NothingListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (head != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(8, 0, 8, part.isCompact ? 9 : 16),
-            child: Semantics(
-              container: true,
-              header: true,
-              child: DefaultTextStyle(
-                style: nothingSectionWords(part),
-                child: head,
+          nothingHeading(
+            head,
+            Padding(
+              padding: EdgeInsets.fromLTRB(8, 0, 8, part.isCompact ? 9 : 16),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: DefaultTextStyle(
+                  style: nothingSectionWords(part),
+                  child: head,
+                ),
               ),
             ),
           ),

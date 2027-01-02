@@ -1700,7 +1700,7 @@ class PixelSectionHeader extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 0, top: 2, right: 0, bottom: ruled ? 2 : 1);
-    return Column(
+    final header = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1742,6 +1742,18 @@ class PixelSectionHeader extends StatelessWidget {
           ),
       ],
     );
+    // For the contents of a page.
+    final name = switch (text) {
+      final Text words => words.data ?? words.textSpan?.toPlainText(),
+      _ => null,
+    };
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 }
 

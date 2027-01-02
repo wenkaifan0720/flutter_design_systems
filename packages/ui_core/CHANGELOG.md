@@ -52,6 +52,8 @@
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 - On a Mac, VoiceOver reads the value of a progress bar, a meter, a rating, a statistic, a chart and the columns of a wheel picker, after
   the name. It read the name alone. The same goes for the place of a card on a board, and for a text field that is read only or disabled.
+- On a Mac a screen reader still finds the page after a combobox, a tag input or a popover has moved to another place in it while it was open, such
+  as into a frame that shows an error.
 - VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
@@ -177,8 +179,8 @@ languages.
 
 **For a screen reader**
 
-- On a Mac it goes on hearing your app after a menu, a select or a popover has faded out. After the first one it heard nothing new anywhere in
-  the app.
+- On a Mac it still finds the page after a menu, a select or a popover has faded out. After the first one had closed, the page was gone for it,
+  and only what opened next was heard.
 - On a Mac, Windows and Linux it hears toasts, live regions and alerts, which Flutter doesn't pass on there. If your app announces the same
   text itself, take that out, or it is heard twice.
 - It hears the name of a dialog, a sheet or a popover as it opens, the option that Enter takes while one types, and the error of a field on
