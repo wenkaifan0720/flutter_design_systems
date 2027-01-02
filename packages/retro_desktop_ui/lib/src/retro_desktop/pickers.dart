@@ -1510,6 +1510,22 @@ class RetroDesktopTimeRangePicker extends StatelessWidget {
       ..add(
         DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
       )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24 hours',
+          ifFalse: '12 hours',
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(

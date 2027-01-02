@@ -1,4 +1,5 @@
 // The name over the days of a calendar, whose press shows the months of the year, and the height of those.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -72,6 +73,14 @@ class RetroDesktopMonthName extends StatelessWidget {
       ),
     );
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed));
+  }
 }
 
 /// The least height of a month, a quarter or a year in the calendar below it.
@@ -95,4 +104,10 @@ class RetroDesktopPeriodHeight extends InheritedWidget {
 
   @override
   bool updateShouldNotify(RetroDesktopPeriodHeight old) => height != old.height;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('height', height));
+  }
 }

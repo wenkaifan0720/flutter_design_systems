@@ -75,6 +75,7 @@ const _onCore = {
   'RetroDesktopRulerPicker',
   'RetroDesktopDialPicker',
   'RetroDesktopDateTimePicker',
+  'RetroDesktopTimeRangePicker',
   'RetroDesktopHeatmap',
   'RetroDesktopScatterChart',
 };
@@ -89,6 +90,9 @@ final _stepper = <String, Finder Function()>{
   'RetroDesktopNumberField': () => find.byIcon(RetroDesktopGlyphs.plus),
   'RetroDesktopRating': () => find.byType(RetroDesktopRating),
 };
+
+/// Parts with a button of their own before what the app wires: the name of the month stands over the days.
+const _secondStop = {'RetroDesktopDatePicker'};
 
 /// Parts that do something of their own where the app wires nothing: a small picture opens the viewer.
 const _neverOff = {'RetroDesktopThumbnail'};
@@ -182,6 +186,9 @@ void behaviourTests({required int part, required int parts}) {
               FocusHighlightStrategy.automatic,
         );
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        if (_secondStop.contains(entry.key)) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        }
         await tester.pump();
         expect(_focusedInPart(), isTrue);
         if (onCore) {

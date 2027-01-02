@@ -415,6 +415,22 @@ class ComicTimeRangePicker extends StatelessWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24 hours',
+          ifFalse: '12 hours',
+        ),
+      )
       ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5));
   }
 }
