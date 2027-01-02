@@ -10,7 +10,6 @@ import 'icons.dart';
 import 'layer.dart';
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
-import 'parts/words.dart' show carbonTextOf;
 import 'pickers.dart' show CarbonCalendar, CarbonTime;
 import 'text_field.dart';
 import 'theme.dart';
