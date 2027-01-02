@@ -30,7 +30,7 @@ pid=$!
 
 # The menu bar is opened from outside, as people do. Where this Mac doesn't allow that, the run goes on without.
 asked=0
-for _ in $(seq 180); do
+for _ in $(seq 300); do
   kill -0 $pid 2> /dev/null || break
   if [ $asked = 0 ] && grep -q "WANTS the menu bar" "$MAC_APP_LOG"; then
     asked=1
