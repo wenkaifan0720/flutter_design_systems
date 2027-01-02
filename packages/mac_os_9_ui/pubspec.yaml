@@ -1,0 +1,79 @@
+name: mac_os_9_ui
+description: >-
+  A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of
+  pixels. Not made by or connected with Apple.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/mac_os_9_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.16.0
+
+flutter:
+  fonts:
+    - family: MacOs9 Sans
+      fonts:
+        - asset: assets/fonts/MacOs9Sans-400.ttf
+          weight: 400
+        # Its one weight is a heavy one: bold text is the same, and no device makes it bolder.
+        - asset: assets/fonts/MacOs9Sans-400.ttf
+          weight: 700
+    - family: MacOs9 Sans Small
+      fonts:
+        - asset: assets/fonts/MacOs9SansSmall-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9SansSmall-700.ttf
+          weight: 700
+    # The larger letters, for a finger.
+    - family: MacOs9 Sans 14
+      fonts:
+        - asset: assets/fonts/MacOs9Sans14-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9Sans14-400.ttf
+          weight: 700
+    - family: MacOs9 Sans 18
+      fonts:
+        - asset: assets/fonts/MacOs9Sans18-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9Sans18-400.ttf
+          weight: 700
+    - family: MacOs9 Sans 34
+      fonts:
+        - asset: assets/fonts/MacOs9Sans34-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9Sans34-400.ttf
+          weight: 700
+    - family: MacOs9 Sans Small 12
+      fonts:
+        - asset: assets/fonts/MacOs9SansSmall12-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9SansSmall12-700.ttf
+          weight: 700
+    - family: MacOs9 Sans Small 13
+      fonts:
+        - asset: assets/fonts/MacOs9SansSmall13-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOs9SansSmall13-700.ttf
+          weight: 700

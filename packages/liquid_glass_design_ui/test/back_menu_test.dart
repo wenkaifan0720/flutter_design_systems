@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -20,6 +21,7 @@ void main() {
     bool before = true,
     bool holds = false,
     VoidCallback? asked,
+    bool forward = false,
   }) => PopScope(
     canPop: !holds,
     onPopInvokedWithResult: (gone, _) => gone ? null : asked?.call(),
@@ -38,6 +40,12 @@ void main() {
                       pagesBefore: before,
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
+                    if (forward)
+                      GlassBarItem(
+                        icon: const SizedBox.square(dimension: 20),
+                        semanticLabel: 'Forward',
+                        onPressed: () {},
+                      ),
                   ],
                 ),
             ],
@@ -54,6 +62,7 @@ void main() {
     int? holds,
     VoidCallback? asked,
     GlassDevice? device,
+    bool forward = false,
   }) async {
     await ready(t, size: const Size(390, 800));
     await t.pumpWidget(
@@ -66,8 +75,14 @@ void main() {
     for (var n = 1; n <= pages; n++) {
       nav.currentState!.push(
         GlassPageRoute<void>(
-          builder: (context) =>
-              page(context, n, before: before, holds: n == holds, asked: asked),
+          builder: (context) => page(
+            context,
+            n,
+            before: before,
+            holds: n == holds,
+            asked: asked,
+            forward: forward,
+          ),
         ),
       );
       await t.pumpAndSettle();
@@ -241,6 +256,43 @@ void main() {
     );
     await t.pumpAndSettle();
     // Over them the page's own title.
+    expect(rows(t), ['Moor', 'Heather', 'Walks']);
+    reader.dispose();
+  });
+
+  testWidgets(
+    'beside Forward in one group Back alone has the menu, with a Mac\'s design too',
+    (t) async {
+      await deep(t, device: GlassDevice.desktop, forward: true);
+      Future<void> press(String name) async {
+        final mouse = await t.startGesture(
+          t.getCenter(find.bySemanticsLabel(RegExp(name)).last),
+          kind: PointerDeviceKind.mouse,
+        );
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 700));
+        await mouse.up();
+        await t.pumpAndSettle();
+      }
+
+      await press('Forward');
+      expect(rows(t), isEmpty);
+      await press('Back');
+      expect(rows(t), ['Back', 'Moor', 'Heather', 'Walks']);
+      expect(find.text('This is page 4'), findsOne);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+  );
+
+  // VoiceOver has no long press.
+  testWidgets('a screen reader has it among the actions of Back', (t) async {
+    final reader = t.ensureSemantics();
+    await deep(t, pages: 2);
+    t.semantics.customAction(
+      find.semantics.byLabel('Heather, Back'),
+      const CustomSemanticsAction(label: 'Show menu'),
+    );
+    await t.pumpAndSettle();
     expect(rows(t), ['Moor', 'Heather', 'Walks']);
     reader.dispose();
   });

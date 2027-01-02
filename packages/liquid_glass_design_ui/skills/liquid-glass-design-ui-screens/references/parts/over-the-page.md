@@ -106,17 +106,20 @@ One row of a menu, a submenu, a heading, a line between groups, or a few acts si
 - `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close; see `closeOnActivate`.
 - `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
 - `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
+- `bool mixed = false`: Whether it stands for several that are not all the same, as Bold does for words of which some are: a short line in the place of the check, and a screen reader hears it mixed.
 - `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
 - `bool closeOnActivate = true`: Whether the menu closes as the row is chosen.
 - `GlassMenuItem? alternate`: What the row is instead while Option is held, Alt on other systems, as Close Window is Close All Windows in a Mac's menus: its name, its icon, its shortcut and what it does change together, in the same place, and back as the key is let go.
 
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
+Has to be true: `!mixed || checked != true`.
 
-`GlassMenuItem.icons(…)`: The `items` side by side, by their icons, as the few that a menu is opened for most. Also takes `List<GlassMenuItem> items`. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `mixed`, `shortcut`, `closeOnActivate`, `alternate`.
 
-`GlassMenuItem.heading(…)`: What the rows after it have in common, small and grey over them, up to the next heading or divider. Without `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
+`GlassMenuItem.icons(…)`: The `items` side by side, by their icons, as the few that a menu is opened for most. Also takes `List<GlassMenuItem> items`. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `mixed`, `shortcut`, `closeOnActivate`, `alternate`.
 
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`, `alternate`.
+`GlassMenuItem.heading(…)`: What the rows after it have in common, small and grey over them, up to the next heading or divider. Without `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `mixed`, `shortcut`, `closeOnActivate`, `alternate`.
+
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `mixed`, `shortcut`, `closeOnActivate`, `alternate`.
 
 ## `GlassToastAnchor`
 

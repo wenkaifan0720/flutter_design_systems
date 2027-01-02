@@ -22,6 +22,14 @@ Open Photo options and choose Dates: the menu stays open for the next choice. Co
 
 Open View and go to Sort by: its menu opens beside it. Choose Date, and both menus close. Open them again: Date has the mark of the one chosen. Details goes on and off by itself.
 
+## Tap for one action, hold for more
+
+Press New note: a note is added. Hold it, or click it with the second mouse button: a menu opens with New List and New Folder.
+
+## Choose all at once
+
+Open Photos to print. Lake is marked, so All Photos has a line: some are chosen, not all. Choose All Photos, and every row is marked. Choose Moor, and the line is back.
+
 ## Hold Option for another action
 
 Open File options and hold Option, on other systems than a Mac Alt: Open becomes Open in New Window, and Copy becomes Copy Path. Let go, and they are back.

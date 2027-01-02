@@ -41,10 +41,15 @@ class GlassMenuItem {
     required this.onPressed,
     this.isDestructiveAction = false,
     this.checked,
+    this.mixed = false,
     this.shortcut,
     this.closeOnActivate = true,
     this.alternate,
-  }) : items = null,
+  }) : assert(
+         !mixed || checked != true,
+         'A mixed row is neither on nor off: leave checked out.',
+       ),
+       items = null,
        _kind = _Kind.row;
 
   /// A row named [label] that opens [items]: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop,
@@ -57,6 +62,7 @@ class GlassMenuItem {
   }) : onPressed = null,
        isDestructiveAction = false,
        checked = null,
+       mixed = false,
        shortcut = null,
        closeOnActivate = true,
        alternate = null,
@@ -75,6 +81,7 @@ class GlassMenuItem {
       onPressed = null,
       isDestructiveAction = false,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -89,6 +96,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -103,6 +111,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -117,6 +126,7 @@ class GlassMenuItem {
       isDestructiveAction = false,
       items = null,
       checked = null,
+      mixed = false,
       shortcut = null,
       closeOnActivate = true,
       alternate = null,
@@ -126,8 +136,7 @@ class GlassMenuItem {
   final String? label;
 
   /// A second line under the [label], smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are
-  /// on. A screen reader hears it after the label. The row grows by its line (16 points on an iPad, 18 on a phone). A desktop's menu, one
-  /// line to a row, leaves it out.
+  /// on. A screen reader hears it after the label. The row grows by its line: 16 points on an iPad, 18 on a phone, 12 in a Mac's menu.
   final String? subtitle;
 
   /// Comes before the [label]. Left out at the largest text sizes, as Apple does. A Mac's menu shows it as well, though from macOS 27 on
@@ -147,6 +156,12 @@ class GlassMenuItem {
   /// Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked. A menu with any such row keeps a
   /// column for the check at the start of every row. Null: it doesn't toggle.
   final bool? checked;
+
+  /// Whether it stands for several that are not all the same, as Bold does for words of which some are: a short line in the place of the
+  /// check, and a screen reader hears it mixed. It toggles without a [checked], and never with one that is true.
+  ///
+  /// Chosen, it runs [onPressed] as any row, and the app says what it is from then on; mostly that is on.
+  final bool mixed;
 
   /// Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac). The menu shows them; the app makes them work, as with [Shortcuts]
   /// or [CallbackShortcuts].
@@ -178,6 +193,10 @@ class GlassMenuItem {
   final GlassMenuItem? alternate;
 
   final _Kind _kind;
+
+  /// Whether it is on: false for a [mixed] row, null for one that doesn't toggle.
+  @internal
+  bool? get on => mixed ? false : checked;
 
   /// Whether it is a row, with something to do or a submenu.
   @internal

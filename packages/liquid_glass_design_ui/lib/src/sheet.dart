@@ -52,6 +52,7 @@ import 'tone.dart';
 import 'traversal.dart';
 import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldMotion, UnfoldPool;
+import 'stay_route.dart' show StayRoute;
 import 'web_focus.dart';
 import 'zoom.dart';
 
@@ -1375,7 +1376,11 @@ class _GlassSheetState extends State<GlassSheet>
       // A field's on-screen keyboard goes as the sheet comes, and comes back once it has gone, wherever on the page the field is.
       final now = FocusManager.instance.primaryFocus,
           typed = typesOnScreen(context, now);
-      _keyed = _child.hasFocus && _keysLast.value && !typed;
+      // One that a function brought up lies on a route of its own, with nothing of the page in it.
+      _keyed =
+          (_child.hasFocus || ModalRoute.of(context) is StayRoute) &&
+          _keysLast.value &&
+          !typed;
       _back = typed || _child.hasFocus ? now : _pressed();
       final desk = macSizesAt(context);
       if (_menu.isOpen) {

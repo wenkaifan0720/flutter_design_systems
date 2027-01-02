@@ -1,0 +1,41 @@
+name: mac_os_x_ui
+description: >-
+  A design system for Flutter in the style of early Mac OS X: blue gel, fine stripes and soft shadows, sharp on every
+  screen. Not made by or connected with Apple.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/mac_os_x_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.16.0
+
+flutter:
+  fonts:
+    - family: MacOsX Sans
+      fonts:
+        - asset: assets/fonts/MacOsXSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/MacOsXSans-700.ttf
+          weight: 700
