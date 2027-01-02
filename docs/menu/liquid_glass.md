@@ -130,6 +130,118 @@ void main() => runApp(
 );
 ```
 
+## Tap for one action, hold for more
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class NewNote extends StatefulWidget {
+  const NewNote({super.key});
+
+  @override
+  State<NewNote> createState() => _NewNoteState();
+}
+
+class _NewNoteState extends State<NewNote> {
+  String added = 'nothing yet';
+
+  void add(String what) => setState(() => added = what);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassMenu(
+        semanticLabel: 'New note',
+        onPressed: () => add('a note'),
+        items: [
+          GlassMenuItem(label: 'New List', onPressed: () => add('a list')),
+          GlassMenuItem(label: 'New Folder', onPressed: () => add('a folder')),
+        ],
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Text('New note'),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text('Added: $added'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: NewNote()),
+  ),
+);
+```
+
+## Choose all at once
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class PrintPhotos extends StatefulWidget {
+  const PrintPhotos({super.key});
+
+  @override
+  State<PrintPhotos> createState() => _PrintPhotosState();
+}
+
+class _PrintPhotosState extends State<PrintPhotos> {
+  static const photos = ['Lake', 'Moor', 'Peak'];
+  final printed = {'Lake'};
+
+  void toggle(Iterable<String> which, {required bool on}) => setState(
+    () => on ? printed.addAll(which) : printed.removeAll(which.toList()),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final all = printed.length == photos.length;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassMenu(
+          semanticLabel: 'Photos to print',
+          items: [
+            GlassMenuItem(
+              label: 'All Photos',
+              checked: all,
+              mixed: printed.isNotEmpty && !all,
+              closeOnActivate: false,
+              onPressed: () => toggle(photos, on: !all),
+            ),
+            const GlassMenuItem.divider(),
+            for (final photo in photos)
+              GlassMenuItem(
+                label: photo,
+                checked: printed.contains(photo),
+                closeOnActivate: false,
+                onPressed: () => toggle([photo], on: !printed.contains(photo)),
+              ),
+          ],
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Text('Photos to print'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('${printed.length} of ${photos.length} photos'),
+      ],
+    );
+  }
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: PrintPhotos()),
+  ),
+);
+```
+
 ## Hold Option for another action
 
 Only a menu with a Mac’s sizes does it, and no finger can hold Option. Put these commands in another place too.
@@ -199,6 +311,7 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The rows.
+- `onPressed`: What a tap does, for a button that does one thing mostly and has a menu for the rest: a new note, and held, a new list or a new folder.
 - `fixedOrder`: Whether the rows are always in the order of `items` from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.
 - `child`: What is on the button.
 - `semanticLabel`: What a screen reader calls the button and the menu.
@@ -213,6 +326,7 @@ API: [GlassMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liq
 - `GlassMenuItem.icons`: Makes a row of a few actions side by side, shown by their icons.
 - `GlassMenuItem.heading`: Makes a small grey heading over the rows after it.
 - `checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
+- `mixed`: Whether it stands for several that are not all the same, as Bold does for words of which some are: a short line in the place of the check, and a screen reader hears it mixed.
 - `closeOnActivate`: Whether the menu closes as the row is chosen.
 - `shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
 - `alternate`: What the row is instead while Option is held, Alt on other systems, as Close Window is Close All Windows in a Mac's menus: its name, its icon, its shortcut and what it does change together, in the same place, and back as the key is let go.
