@@ -77,6 +77,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => LacquerTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => LacquerDateTimePicker(
       value: null,
       onChanged: (_) {},

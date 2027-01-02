@@ -79,6 +79,34 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection(
+      'Month, and a range of times',
+      children: [
+        KitHeld<DateTime>(
+          DateTime(2026, 11),
+          (v, set) => FrostedDateField(
+            labelText: 'Invoice month',
+            unit: RawCalendarUnit.month,
+            value: v,
+            currentDate: kitToday,
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2027, 6, 30),
+            onChanged: set,
+          ),
+        ),
+        KitHeld<RawTimeRange?>(
+          const RawTimeRange(
+            RawTimeOfDay(hour: 9, minute: 0),
+            RawTimeOfDay(hour: 17, minute: 30),
+          ),
+          (v, set) => FrostedTimeRangePicker(
+            labelText: 'Opening hours',
+            value: v,
+            onChanged: set,
+          ),
+        ),
+      ],
+    ),
+    kitSection(
       'Date and time',
       children: [
         // Typed in the field, or picked on the card the button raises.

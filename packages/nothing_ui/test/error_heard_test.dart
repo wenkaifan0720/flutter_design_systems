@@ -38,6 +38,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => NothingTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date picker': (error) => NothingDatePicker(
       value: null,
       onChanged: (_) {},

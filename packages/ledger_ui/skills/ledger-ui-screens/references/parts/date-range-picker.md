@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`LedgerDateField`](date-picker.md) for a single day.
+- [`LedgerDateField`](month-picker.md) for a single month, quarter, year or week.
 - [`LedgerRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -18,6 +19,9 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<LedgerDateRange>? onChanged`: Called with the range as each of its days is chosen; null disables it.
 - `LedgerDateRange? value`: The range; its end is null while only its first day is chosen.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `RawCalendarUnit calendarUnit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `int months = 1`: How many months are shown.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
 - `String unit = 'nights'`: The word after the number of nights, such as "nights"; it isn't translated.
@@ -40,10 +44,15 @@ Has to be true: `months >= 1`.
 - `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether a range must be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
+- `RawCalendarUnit calendarUnit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - As in `LedgerDateRangePicker`: `unit`, `spanLabel`.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

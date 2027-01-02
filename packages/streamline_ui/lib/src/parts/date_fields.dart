@@ -12,6 +12,7 @@ import '../material/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
+import 'choices.dart';
 import 'common.dart';
 import 'dates.dart';
 import 'field.dart';
@@ -33,6 +34,7 @@ class _Dial extends StatelessWidget {
     required this.glyph,
     required this.child,
     this.open,
+    this.button,
     this.air = fieldAir,
     this.start = 18,
   });
@@ -52,6 +54,9 @@ class _Dial extends StatelessWidget {
   /// button.
   final bool? open;
 
+  /// A button of its own in place of [glyph], for a field that is typed in.
+  final Widget? button;
+
   /// The space above and below [child].
   final double air;
 
@@ -70,7 +75,7 @@ class _Dial extends StatelessWidget {
       child: MetalPart(
         states: enabled ? states : const {WidgetState.disabled},
         // With a key on it, the key answers the mouse, not the glass.
-        reactive: open == null,
+        reactive: open == null && button == null,
         travel: (_) => 0,
         paint: (c, s, v) {
           final r = rr(Offset.zero & s, m.theme.shapes.field);
@@ -79,7 +84,7 @@ class _Dial extends StatelessWidget {
         builder: (context, v) => Padding(
           padding: EdgeInsetsDirectional.only(
             start: start,
-            end: open == null
+            end: open == null && button == null
                 ? (error ? Metal.windowJewelRoom : 0) + 14
                 : windowKeyEnd(error: error),
           ),
@@ -92,7 +97,9 @@ class _Dial extends StatelessWidget {
                 ),
               ),
               const Gap(8),
-              if (open case final open?)
+              if (button case final button?)
+                AppContent.lit(child: button)
+              else if (open case final open?)
                 AppContent.lit(
                   child: DropKey(
                     v: PV(press: open ? 1 : v.press, enabled: v.enabled),
@@ -267,7 +274,9 @@ class _Keys extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar to choose a day. Choosing one closes it.
+/// A field that opens a calendar to choose a day. Choosing one closes it. With
+/// [unit] it is for a whole week, month, quarter or year, and [value] is its
+/// first day.
 ///
 /// ```dart
 /// StreamlineDatePicker(
@@ -288,12 +297,15 @@ class StreamlineDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.label,
     this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.clearable = false,
     this.focusNode,
     this.style,
@@ -312,6 +324,9 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The label above it.
   final String? label;
 
@@ -327,8 +342,17 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen.
+  /// Whether a day can be chosen. Of a month, a quarter or a year it gets the
+  /// first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether the calendar has a button that clears the day.
   final bool clearable;
@@ -371,8 +395,18 @@ class StreamlineDatePicker extends StatelessWidget {
           enabled: change != null,
           error: errorText != null,
           glyph: StreamlineIcons.calendar,
-          text: v == null ? null : words.formatMediumDate(v),
-          spoken: v == null ? null : words.formatFullDate(v),
+          text: v == null
+              ? null
+              : RawPeriodWords.of(context).dateLabel(
+                  v,
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
+          // A day is heard with its weekday.
+          spoken: v == null || unit != RawCalendarUnit.day
+              ? null
+              : words.formatFullDate(v),
           hint: hintText,
         ),
         overlayBuilder: (context, info) => _plate(
@@ -382,8 +416,11 @@ class StreamlineDatePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedDate: v,
+            unit: unit,
             currentDate: currentDate,
             selectableDayPredicate: selectableDayPredicate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             autofocus: true,
             onDateChanged: (day) {
               info.close();
@@ -411,13 +448,29 @@ class StreamlineDatePicker extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
-      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate));
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
 /// A field that opens a calendar to choose a range of days. The first press
 /// chooses the start, the second the end and closes it. Two months stand side
-/// by side where there is space.
+/// by side where there is space. With [unit] the range is of whole weeks, months,
+/// quarters or years.
 ///
 /// {@category Inputs}
 class StreamlineDateRangePicker extends StatelessWidget {
@@ -428,12 +481,15 @@ class StreamlineDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.label,
     this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.focusNode,
     this.style,
@@ -451,6 +507,9 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The label above it.
   final String? label;
 
@@ -466,8 +525,17 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen.
+  /// Whether a day can be chosen. Of a month, a quarter or a year it gets the
+  /// first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, as "Last 7 days". They stand beside the calendar
   /// or in a row above it, and the one with the chosen days is marked. The
@@ -512,9 +580,16 @@ class StreamlineDateRangePicker extends StatelessWidget {
           glyph: StreamlineIcons.calendar,
           text: v == null
               ? null
+              : unit != RawCalendarUnit.day
+              ? RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(v.start, v.end),
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                )
               : '${words.formatMediumDate(v.start)} – '
                     '${words.formatMediumDate(v.end)}',
-          spoken: v == null
+          spoken: v == null || unit != RawCalendarUnit.day
               ? null
               : '${words.dateRangeStartLabel} ${words.formatFullDate(v.start)}'
                     '${words.listSeparator}${words.dateRangeEndLabel} '
@@ -528,11 +603,16 @@ class StreamlineDateRangePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedRange: v,
+            unit: unit,
             currentDate: currentDate,
             selectableDayPredicate: selectableDayPredicate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             months:
                 info.maxSize.width >=
-                    14 * CalendarFace.cellOf(context) +
+                    2 *
+                            CalendarFace.columnsOf(unit, showWeekNumbers) *
+                            CalendarFace.cellOf(context) +
                         60 +
                         (namedRanges.isEmpty ? 0 : StreamlineNamedRanges.room)
                 ? 2
@@ -560,7 +640,22 @@ class StreamlineDateRangePicker extends StatelessWidget {
         ], ifEmpty: null),
       )
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
-      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate));
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1154,12 +1249,14 @@ Widget _typed(
   required bool enabled,
   required bool error,
   required StreamlineIconData glyph,
+  Widget? button,
 }) => _Dial(
   kind: kind,
   states: states,
   enabled: enabled,
   error: error,
   glyph: glyph,
+  button: button,
   air: 0,
   // The first figure stands where a picker's does.
   start: 14,
@@ -1349,5 +1446,279 @@ class StreamlineDateField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<DateTime>('value', value));
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the
+/// field says so.
+///
+/// ```dart
+/// StreamlineTimeRangePicker(
+///   label: 'Open',
+///   value: hours,
+///   onChanged: (next) => setState(() => hours = next),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class StreamlineTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const StreamlineTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.helperText,
+    this.errorText,
+    this.minuteStep = 1,
+    this.alwaysUse24HourFormat,
+    this.semanticLabel,
+    this.style,
+  }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? label;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it, shown instead of [helperText].
+  final String? errorText;
+
+  /// The steps of the minutes on the wheels, a number that divides 60.
+  final int minuteStep;
+
+  /// Whether it uses a 24-hour clock; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// The name for a screen reader; null uses [label].
+  final String? semanticLabel;
+
+  /// Its style, over [StreamlineThemeData.timeFieldStyle]. Uses the same as
+  /// [StreamlineTimeField.style].
+  final StreamlineStyle? style;
+
+  @override
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).timeFieldStyle],
+    (context) =>
+        RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build),
+    ground: DressedGround.window,
+  );
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final h24 =
+        alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final m = Metal.of(context);
+    return FieldFrame(
+      label: label,
+      helperText: helperText,
+      errorText: error,
+      enabled: enabled,
+      window: RawPopover(
+        semanticLabel: label ?? semanticLabel,
+        placement: _under,
+        anchorBuilder: (context, anchor) => RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: h24,
+          semanticLabel: semanticLabel ?? label,
+          frameBuilder: (context, states, times) => _typed(
+            kind: StreamlineTimeRangePicker,
+            states,
+            // On one line, or under one another where that is too long.
+            RawWrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Clear of the window's foot on a line of its own.
+                      padding: EdgeInsetsDirectional.only(
+                        start: states.contains(WidgetState.focused) ? 4 : 0,
+                        top: 6,
+                        bottom: 6,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: m.theme.textTheme.body.copyWith(
+                          color: m.colors.inkSoft,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            enabled: enabled,
+            error: error != null,
+            glyph: StreamlineIcons.clock,
+            button: RawButton(
+              onPressed: enabled ? anchor.toggle : null,
+              semanticLabel: words.timePickerDialHelpText,
+              expanded: anchor.isOpen,
+              builder: (context, states, _) => MetalPart(
+                // The window dims the key with the rest of it.
+                states: enabled ? states : const {},
+                // The key in it answers the mouse.
+                reactive: false,
+                paint: (c, s, v) {},
+                builder: (context, v) => DropKey(
+                  v: PV(
+                    press: anchor.isOpen ? 1 : v.press,
+                    focus: v.focus,
+                    enabled: enabled,
+                  ),
+                  glyph: StreamlineIcons.clock,
+                ),
+              ),
+            ),
+          ),
+          separatorBuilder: (context) => const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: _Literal('–'),
+          ),
+          literalBuilder: _literal,
+          segmentBuilder: (context, segment) => _Segment(segment),
+        ),
+        overlayBuilder: (context, info) => _TimeRangeDraft(
+          info: info,
+          value: range,
+          h24: h24,
+          minuteStep: minuteStep,
+          onCommit: (next) {
+            info.close();
+            change?.call(next);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(IntProperty('minuteStep', minuteStep, defaultValue: 1));
+  }
+}
+
+/// What a time range picker opens: one set of wheels for the start and the end.
+/// They change a draft until OK.
+class _TimeRangeDraft extends StatefulWidget {
+  const _TimeRangeDraft({
+    required this.info,
+    required this.value,
+    required this.h24,
+    required this.minuteStep,
+    required this.onCommit,
+  });
+
+  final RawPopoverInfo info;
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteStep;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeDraft> createState() => _TimeRangeDraftState();
+}
+
+class _TimeRangeDraftState extends State<_TimeRangeDraft> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          StreamlineTimeOfDay(hour: next % 24, minute: 0),
+          StreamlineTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, StreamlineTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return _plate(
+      context,
+      widget.info,
+      SizedBox(
+        width: 7 * CalendarFace.cellOf(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            StreamlineSegmentedButton(
+              expanded: true,
+              options: [
+                StreamlineToggleOption(
+                  value: false,
+                  label: named(periods.startTimeLabel, _draft.start),
+                ),
+                StreamlineToggleOption(
+                  value: true,
+                  label: named(periods.endTimeLabel, _draft.end),
+                ),
+              ],
+              value: _isEnd,
+              onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+            ),
+            _commits(
+              commit,
+              _TimeDrums(
+                value: _isEnd ? _draft.end : _draft.start,
+                h24: widget.h24,
+                minuteStep: widget.minuteStep,
+                rows: 5,
+                autofocus: true,
+                onChanged: (time) => setState(
+                  () => _draft = _isEnd
+                      ? RawTimeRange(_draft.start, time)
+                      : RawTimeRange(time, _draft.end),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      foot: _Keys(onCancel: widget.info.close, onCommit: commit),
+    );
   }
 }

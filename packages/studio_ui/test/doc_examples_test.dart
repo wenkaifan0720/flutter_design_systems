@@ -948,6 +948,14 @@ final Map<String, DocExample> _examples = {
       onChanged: (n) => setState(() => takes = n),
     );
   },
+  'StudioTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    return StudioTimeRangePicker(
+      labelText: 'Session',
+      value: hours,
+      onChanged: (next) => setState(() => hours = next),
+    );
+  },
   'StudioTimePicker': (context) => StudioTimePicker(
     value: const StudioTime(hour: 19, minute: 30),
     onChanged: (t) => setState(() => start = t),

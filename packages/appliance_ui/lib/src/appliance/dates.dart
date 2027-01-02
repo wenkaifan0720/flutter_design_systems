@@ -30,7 +30,12 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart'
-    show RawCalendarController, RawCalendarMode, RawDateRange;
+    show
+        RawCalendarController,
+        RawCalendarMode,
+        RawCalendarUnit,
+        RawDateRange,
+        RawTimeRange;
 
 // Keep ui_core’s compact month and day, and the year in the same position
 // and with the same punctuation as the reader’s named date.
@@ -157,16 +162,77 @@ class _SmallKey extends StatelessWidget {
   }
 }
 
+/// The name over the days. A press shows the months of the year, and another the
+/// years.
+class _NameKey extends StatelessWidget {
+  const _NameKey(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final name = Text(
+      header.label,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.label.copyWith(color: c.text),
+    );
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) return name;
+    return Center(
+      heightFactor: 1,
+      child: RawButton(
+        onPressed: zoomOut,
+        builder: (context, states, _) => AnimatedApplianceSurface(
+          decoration: _keyFace(context, states, ink: c.text),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ApplianceSpacing.small,
+              vertical: ApplianceSpacing.tight,
+            ),
+            child: name,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The face of a key that is flat on the panel until it is pressed, with [ink] on
+/// it.
+ApplianceSurfaceDecoration _keyFace(
+  BuildContext context,
+  Set<WidgetState> states, {
+  required Color ink,
+}) {
+  final theme = ApplianceTheme.of(context);
+  final c = theme.colors;
+  final focused = states.contains(WidgetState.focused);
+  return states.contains(WidgetState.pressed)
+      ? applianceKeyDecoration(
+          c,
+          down: true,
+          focused: focused,
+          radius: theme.radiusSmallKey,
+        )
+      : ApplianceSurfaceDecoration(
+          top: c.keyTop.withValues(alpha: 0),
+          bottom: c.keyBottom.withValues(alpha: 0),
+          lift: 0,
+          radius: BorderRadius.circular(theme.radiusSmallKey),
+          foreground: ink,
+          focus: focused ? c.focus : c.focus.withValues(alpha: 0),
+        );
+}
+
 /// The name of a month, with buttons for the one before and the one after.
 Widget _header(
   BuildContext context,
   RawCalendarHeaderDetails header, {
-  required int place,
   required int months,
   ApplianceStyle? style,
 }) {
-  final theme = ApplianceTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
   return Padding(
     padding: const EdgeInsets.only(bottom: ApplianceSpacing.small),
     child: Row(
@@ -175,32 +241,26 @@ Widget _header(
         // over the last. The others keep the room, so that each name is in
         // the middle.
         Visibility(
-          visible: place == 0,
+          visible: header.index == 0,
           maintainState: true,
           maintainAnimation: true,
           maintainSize: true,
           child: _SmallKey(
             style: style,
-            semanticLabel: words.previousMonthTooltip,
+            semanticLabel: header.previousLabel,
             onPressed: header.previous,
             glyph: (ink) => _Chevron(color: ink, back: true),
           ),
         ),
-        Expanded(
-          child: Text(
-            header.label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.label.copyWith(color: theme.colors.text),
-          ),
-        ),
+        Expanded(child: _NameKey(header)),
         Visibility(
-          visible: place == months - 1,
+          visible: header.index == months - 1,
           maintainState: true,
           maintainAnimation: true,
           maintainSize: true,
           child: _SmallKey(
             style: style,
-            semanticLabel: words.nextMonthTooltip,
+            semanticLabel: header.nextLabel,
             onPressed: header.next,
             glyph: (ink) => _Chevron(color: ink),
           ),
@@ -243,63 +303,41 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A day of a month in its [states]: chosen days are in the accent colour, the
-/// days between them on a band, and today has a small light.
-Widget _day(
+/// The key of a day, a week, a month, a quarter or a year in its [states]. A
+/// chosen one is in the accent colour, and those between the ends of a range are
+/// on a band. [days] are those of a week.
+Widget _key(
   BuildContext context,
   RawCalendarDayDetails day,
-  Set<WidgetState> states, [
+  Set<WidgetState> states, {
   ApplianceStyle? style,
-]) {
+  Widget? days,
+}) {
   final theme = ApplianceTheme.of(context);
   final c = theme.colors;
-  final layered = RawStyleOf(
-    [style, theme.calendarStyle],
-    {...states, if (!day.enabled) WidgetState.disabled},
-  );
-  final pressed = states.contains(WidgetState.pressed);
-  final focused = states.contains(WidgetState.focused);
-  final previewEnd = day.inPreview && day.isPreviewEnd;
-  final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
-  final band = day.inMonth && (day.inRange || day.inPreview);
   final radius = theme.radiusSmallKey;
-  final ApplianceSurfaceDecoration face;
-  if (!day.enabled) {
-    face = ApplianceSurfaceDecoration(
-      top: c.keyTop.withValues(alpha: 0),
-      bottom: c.keyBottom.withValues(alpha: 0),
-      lift: 0,
-      radius: BorderRadius.circular(radius),
-      foreground: c.textDisabled,
-      focus: c.focus.withValues(alpha: 0),
-    );
-  } else if (end) {
-    face = applianceKeyDecoration(
-      c,
-      filled: true,
-      down: pressed,
-      focused: focused,
-      radius: radius,
-    );
-  } else if (pressed) {
-    face = applianceKeyDecoration(
-      c,
-      down: true,
-      focused: focused,
-      radius: radius,
-    );
-  } else {
-    face = ApplianceSurfaceDecoration(
-      top: c.keyTop.withValues(alpha: 0),
-      bottom: c.keyBottom.withValues(alpha: 0),
-      lift: 0,
-      radius: BorderRadius.circular(radius),
-      foreground: day.inMonth ? c.text : c.textQuiet,
-      focus: focused ? c.focus : c.focus.withValues(alpha: 0),
-    );
-  }
-  final startCap = day.isRangeStart;
-  final endCap = day.isRangeEnd || previewEnd;
+  final previewEnd = day.inPreview && day.isPreviewEnd;
+  final face = !day.enabled
+      ? ApplianceSurfaceDecoration(
+          top: c.keyTop.withValues(alpha: 0),
+          bottom: c.keyBottom.withValues(alpha: 0),
+          lift: 0,
+          radius: BorderRadius.circular(radius),
+          foreground: c.textDisabled,
+          focus: c.focus.withValues(alpha: 0),
+        )
+      : day.isChosen
+      ? applianceKeyDecoration(
+          c,
+          filled: true,
+          down: states.contains(WidgetState.pressed),
+          focused: states.contains(WidgetState.focused),
+          radius: radius,
+        )
+      : _keyFace(context, states, ink: day.inMonth ? c.text : c.textQuiet);
+  final isWeek = days != null;
+  final startCap = day.isRangeStart || isWeek;
+  final endCap = day.isRangeEnd || previewEnd || isWeek;
   final rtl = Directionality.of(context) == TextDirection.rtl;
   final height = _dayHeightOf(context);
   return MouseRegion(
@@ -309,7 +347,9 @@ Widget _day(
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (band)
+          if (isWeek
+              ? !day.isChosen && (day.inRange || day.inPreview)
+              : day.inMonth && (day.inRange || day.inPreview))
             Positioned.fill(
               top: ApplianceSpacing.tight,
               bottom: ApplianceSpacing.tight,
@@ -324,56 +364,133 @@ Widget _day(
                 ),
               ),
             ),
-          // The key is square while its column allows, and keeps its height
-          // in a narrower column, its figures scaled down to fit its width.
+          // The key of a day is square while its column allows, and keeps its
+          // height in a narrower column, its figures scaled down to fit its
+          // width.
           _DayKey(
             side: height - 2 * ApplianceSpacing.tight,
+            isLong: day.unit != RawCalendarUnit.day,
             child: AnimatedApplianceSurface(
-              decoration: layered.on(face, colors: c),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ApplianceSpacing.hair,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: Text(
-                          day.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: layered.text(
-                            theme.textTheme.body.copyWith(
-                              color: face.foreground,
-                              fontWeight: day.isToday || end
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (day.isToday && day.inMonth)
-                    Positioned(
-                      bottom: 3,
-                      child: ApplianceLamp(
-                        lit: true,
-                        size: 4,
-                        color: end ? c.onSignal : c.signal,
-                      ),
-                    ),
-                ],
+              decoration: _layered(
+                context,
+                day,
+                states,
+                style,
+              ).on(face, colors: c),
+              child: isWeek
+                  ? const SizedBox.expand()
+                  : _figure(context, day, states, style, face.foreground),
+            ),
+          ),
+          ?days,
+        ],
+      ),
+    ),
+  );
+}
+
+RawStyleOf _layered(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+  ApplianceStyle? style,
+) => RawStyleOf(
+  [style, ApplianceTheme.of(context).calendarStyle],
+  {...states, if (!day.enabled) WidgetState.disabled},
+);
+
+/// The number or the name of [day] in [ink]. Today has a small light.
+Widget _figure(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+  ApplianceStyle? style,
+  Color ink,
+) {
+  final theme = ApplianceTheme.of(context);
+  final c = theme.colors;
+  return Stack(
+    alignment: Alignment.center,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.hair),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: RawCapCenter(
+            capHeightFactor: theme.capHeightFactor,
+            child: Text(
+              day.label,
+              maxLines: 1,
+              softWrap: false,
+              style: _layered(context, day, states, style).text(
+                theme.textTheme.body.copyWith(
+                  color: ink,
+                  fontWeight: day.isToday || day.isChosen
+                      ? FontWeight.w600
+                      : FontWeight.w400,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ),
-        ],
+        ),
+      ),
+      if (day.isToday && day.inMonth)
+        Positioned(
+          bottom: 3,
+          child: ApplianceLamp(
+            lit: true,
+            size: 4,
+            color: day.isChosen ? c.onSignal : c.signal,
+          ),
+        ),
+    ],
+  );
+}
+
+/// A day where whole weeks are chosen, on the key of its week.
+Widget _dayOfWeek(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+  ApplianceStyle? style,
+) {
+  final c = ApplianceTheme.of(context).colors;
+  final height = _dayHeightOf(context);
+  return SizedBox(
+    height: height,
+    child: Center(
+      child: SizedBox(
+        height: height - 2 * ApplianceSpacing.tight,
+        child: _figure(
+          context,
+          day,
+          states,
+          style,
+          !day.enabled
+              ? c.textDisabled
+              : day.isChosen
+              ? c.onSignal
+              : day.inMonth
+              ? c.text
+              : c.textQuiet,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The number of a week beside its days.
+Widget _weekNumber(BuildContext context, int number, String label) {
+  final theme = ApplianceTheme.of(context);
+  return Center(
+    heightFactor: 1,
+    child: Text(
+      label,
+      maxLines: 1,
+      style: theme.textTheme.legend.copyWith(
+        color: theme.colors.textQuiet,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
   );
@@ -422,27 +539,49 @@ class _TroughPainter extends CustomPainter {
 // A day's key: square while its column allows; in a narrower column it
 // keeps its height and takes the column's width.
 class _DayKey extends StatelessWidget {
-  const _DayKey({required this.side, required this.child});
+  const _DayKey({required this.side, required this.child, this.isLong = false});
 
   final double side;
+
+  // Whether it fills its column, as a month does.
+  final bool isLong;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => SizedBox(
-      width: math.min(side, box.maxWidth),
-      height: side,
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) => isLong
+      ? Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ApplianceSpacing.hair,
+          ),
+          child: SizedBox(width: double.infinity, height: side, child: child),
+        )
+      : LayoutBuilder(
+          builder: (context, box) => SizedBox(
+            width: math.min(side, box.maxWidth),
+            height: side,
+            child: child,
+          ),
+        );
 }
+
+// How many columns a month of [unit] has: a day's each, and one for the numbers
+// of the weeks.
+int _columnsOf(RawCalendarUnit unit, bool? showWeekNumbers) =>
+    switch (unit) {
+      RawCalendarUnit.day => showWeekNumbers ?? false,
+      RawCalendarUnit.week => showWeekNumbers ?? true,
+      _ => false,
+    }
+    ? 8
+    : 7;
 
 /// A calendar with the days of a month. The arrow keys move between the days,
 /// Page Up and Page Down between the months, and Enter or Space chooses a day.
 ///
 /// A [controller] sets the month and what can be chosen: one day, several or a
-/// range. Without one, one day from 1900 to 2100 can be chosen, and [onChanged]
-/// tells which.
+/// range, and whole weeks, months, quarters or years with its
+/// [RawCalendarController.unit]. Without one, one day from 1900 to 2100 can be
+/// chosen, and [onChanged] tells which.
 ///
 /// ```dart
 /// ApplianceCalendar(onChanged: (day) {})
@@ -454,6 +593,8 @@ class ApplianceCalendar extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.months = 1,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.focusNode,
     this.autofocus = false,
@@ -469,6 +610,14 @@ class ApplianceCalendar extends StatefulWidget {
 
   /// How many months stand side by side.
   final int months;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, as "Last 7 days", to choose beside or above the
   /// months; none by default. They need a [controller] for a range.
@@ -494,6 +643,14 @@ class ApplianceCalendar extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
@@ -546,39 +703,48 @@ class _ApplianceCalendarState extends State<ApplianceCalendar> {
     return widget.namedRanges.isEmpty
         ? calendar
         : ApplianceNamedRanges(
-            controller: widget.controller ?? _own!,
+            controller: _controller,
             ranges: widget.namedRanges,
             months: months,
-            width: months * 7 * 40 + (months - 1) * ApplianceSpacing.large,
+            width:
+                months *
+                    _columnsOf(_controller.unit, widget.showWeekNumbers) *
+                    40 +
+                (months - 1) * ApplianceSpacing.large,
             onChanged: (range) => widget.onChanged?.call(range.end!),
             calendar: calendar,
           );
   }
 
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = (widget.controller ?? _own!).month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
+  RawCalendarController get _controller => widget.controller ?? _own!;
 
   Widget _month(BuildContext context) {
     final style = widget.style;
     return RawCalendarDatePicker(
-      controller: widget.controller ?? _own!,
+      controller: _controller,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers:
+          _columnsOf(_controller.unit, widget.showWeekNumbers) == 8,
       onChanged: widget.onChanged,
       months: widget.months,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       minDayWidth: _dayHeight,
-      headerBuilder: (context, header) => _header(
-        context,
-        header,
-        place: _placeOf(header.month),
-        months: widget.months,
-        style: style,
-      ),
+      headerBuilder: (context, header) =>
+          _header(context, header, months: widget.months, style: style),
       weekdayBuilder: _weekday,
-      dayBuilder: (context, day, states) => _day(context, day, states, style),
+      weekNumberBuilder: _weekNumber,
+      weekBuilder: (context, week, states, days) =>
+          _key(context, week, states, style: style, days: days),
+      dayBuilder: (context, day, states) => switch (day.unit) {
+        RawCalendarUnit.day => _key(context, day, states, style: style),
+        RawCalendarUnit.week => _dayOfWeek(context, day, states, style),
+        // Where the page is as high as that of the days, it keeps its own height.
+        _ => Center(
+          heightFactor: 1,
+          child: _key(context, day, states, style: style),
+        ),
+      },
       monthsBuilder: (context, grids) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -605,6 +771,7 @@ class _PickerKey extends StatefulWidget {
     required this.style,
     this.labelText,
     this.label,
+    this.sheetTitle,
     this.textWidget,
     this.focusNode,
     this.well = false,
@@ -615,6 +782,9 @@ class _PickerKey extends StatefulWidget {
 
   /// A widget in place of [labelText].
   final Widget? label;
+
+  /// The title over the calendar in a sheet on a phone; null asks for a date.
+  final String? sheetTitle;
 
   /// A widget in place of [text], as a hint.
   final Widget? textWidget;
@@ -655,7 +825,10 @@ class _PickerKeyState extends State<_PickerKey> {
         return ApplianceSheet(
           // As Material titles its date picker: Select date, in the app's
           // language.
-          title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+          title: Text(
+            widget.sheetTitle ??
+                RawWidgetsLocalizations.of(context).datePickerHelpText,
+          ),
           onClose: close,
           child: Center(
             child: ConstrainedBox(
@@ -826,7 +999,7 @@ class _PickerKeyState extends State<_PickerKey> {
         margin: ApplianceSpacing.small,
         preferredExtent: 380,
         matchAnchorWidth: false,
-        maxWidth: 340,
+        maxWidth: 380,
         fit: RawPopoverFit.whole,
       ),
       // The label and the key are what the plate opens from: above, it
@@ -886,9 +1059,14 @@ class _CalendarGlyph extends CustomPainter {
 class _CalendarPlate extends StatefulWidget {
   const _CalendarPlate({
     required this.make,
+    required this.firstWeekday,
+    required this.showWeekNumbers,
     this.namedRanges = const [],
     required this.onChanged,
   });
+
+  final int? firstWeekday;
+  final bool? showWeekNumbers;
 
   final List<RawNamedDateRange> namedRanges;
 
@@ -908,15 +1086,18 @@ class _CalendarPlateState extends State<_CalendarPlate> {
     super.dispose();
   }
 
-  // A plate's month stands seven 40 px days wide; a phone's sheet gives it
-  // the sheet's width.
+  // A plate's month stands seven 40 px days wide, and one more with the numbers of
+  // the weeks; a phone's sheet gives it the sheet's width.
   @override
   Widget build(BuildContext context) => SizedBox(
     width: MediaQuery.sizeOf(context).width < 600
         ? null
-        : 7 * 40 + (widget.namedRanges.isEmpty ? 0 : ApplianceNamedRanges.room),
+        : _columnsOf(_controller.unit, widget.showWeekNumbers) * 40 +
+              (widget.namedRanges.isEmpty ? 0 : ApplianceNamedRanges.room),
     child: ApplianceCalendar(
       controller: _controller,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       namedRanges: widget.namedRanges,
       autofocus: true,
       onChanged: (_) => widget.onChanged(_controller),
@@ -925,7 +1106,8 @@ class _CalendarPlateState extends State<_CalendarPlate> {
 }
 
 /// A button with a date, which opens a calendar to choose another. The calendar
-/// closes when a day is chosen. In a form with text fields,
+/// closes when a day is chosen. With [unit] it is for a whole week, month, quarter
+/// or year, and [value] is its first day. In a form with text fields,
 /// [ApplianceDateField] looks as one of them.
 ///
 /// ```dart
@@ -949,7 +1131,10 @@ class ApplianceDatePicker extends StatelessWidget {
     this.error,
     this.semanticLabel,
     this.selectable,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.focusNode,
     this.style,
   });
@@ -996,11 +1181,22 @@ class ApplianceDatePicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// Whether a day can be chosen; null allows all from [firstDate] to
-  /// [lastDate].
+  /// [lastDate]. Of a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectable;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// The day marked as today; null uses today.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The focus node; null creates one. With it a `RawFormField` can move the
   /// focus here.
@@ -1029,7 +1225,10 @@ class ApplianceDatePicker extends StatelessWidget {
     error: error,
     semanticLabel: semanticLabel,
     selectable: selectable,
+    unit: unit,
     currentDate: currentDate,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     focusNode: focusNode,
     style: style,
   );
@@ -1039,6 +1238,21 @@ class ApplianceDatePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -1052,7 +1266,8 @@ class ApplianceDatePicker extends StatelessWidget {
 
 /// A field for a day, which looks as an [ApplianceTextField]. A press opens a
 /// calendar: in a panel below, or in a sheet on a phone. The calendar closes
-/// when a day is chosen.
+/// when a day is chosen. With [unit] it is for a whole week, month, quarter or
+/// year, and [value] is its first day.
 ///
 /// ```dart
 /// ApplianceDateField(labelText: 'Due date', value: DateTime(2026, 11, 20), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
@@ -1075,7 +1290,10 @@ class ApplianceDateField extends StatelessWidget {
     this.error,
     this.semanticLabel,
     this.selectable,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.focusNode,
     this.style,
   });
@@ -1122,11 +1340,22 @@ class ApplianceDateField extends StatelessWidget {
   final String? semanticLabel;
 
   /// Whether a day can be chosen; null allows all from [firstDate] to
-  /// [lastDate].
+  /// [lastDate]. Of a month, a quarter or a year it gets the first day.
   final bool Function(DateTime day)? selectable;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// The day marked as today; null uses today.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The focus node; null creates one. With it a `RawFormField` can move the
   /// focus here.
@@ -1155,7 +1384,10 @@ class ApplianceDateField extends StatelessWidget {
     error: error,
     semanticLabel: semanticLabel,
     selectable: selectable,
+    unit: unit,
     currentDate: currentDate,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     focusNode: focusNode,
     style: style,
   );
@@ -1165,6 +1397,21 @@ class ApplianceDateField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null));
   }
 }
@@ -1188,13 +1435,24 @@ Widget _dateFrame(
   required Widget? error,
   required String? semanticLabel,
   required bool Function(DateTime day)? selectable,
+  required RawCalendarUnit unit,
   required DateTime? currentDate,
+  required int? firstWeekday,
+  required bool? showWeekNumbers,
   required FocusNode? focusNode,
   required ApplianceStyle? style,
 }) {
   final enabled = onChanged != null;
   final words = RawWidgetsLocalizations.of(context);
   final named = semanticLabel ?? labelText ?? applianceTextOf(label);
+  final period = value == null || unit == RawCalendarUnit.day
+      ? null
+      : RawPeriodWords.of(context).dateLabel(
+          value,
+          unit: unit,
+          firstWeekday: firstWeekday,
+          numbersWeeks: showWeekNumbers ?? true,
+        );
   return applianceFieldFrame(
     // The key draws the label: the plate opens from both.
     semanticLabel: named,
@@ -1207,10 +1465,11 @@ Widget _dateFrame(
       well: well,
       labelText: labelText,
       label: label,
+      sheetTitle: unit == RawCalendarUnit.day ? null : named,
       textWidget: value == null ? hint : null,
       text: value == null
           ? hintText ?? words.datePickerHelpText
-          : _dateLabel(words, value),
+          : period ?? _dateLabel(words, value),
       empty: value == null,
       enabled: enabled,
       error:
@@ -1218,13 +1477,18 @@ Widget _dateFrame(
           error != null ||
           RawInputDecorator.isErrorOf(context),
       semanticLabel: named,
-      semanticValue: value == null ? null : words.formatFullDate(value),
+      semanticValue: value == null
+          ? null
+          : period ?? words.formatFullDate(value),
       style: style,
       focusNode: focusNode,
       plate: (context, close) => _CalendarPlate(
+        firstWeekday: firstWeekday,
+        showWeekNumbers: showWeekNumbers,
         make: () => RawCalendarController(
           firstDate: firstDate,
           lastDate: lastDate,
+          unit: unit,
           selectedDate: value,
           selectable: selectable,
           currentDate: currentDate,
@@ -1242,7 +1506,7 @@ Widget _dateFrame(
 
 /// A button with two dates, which opens a calendar to choose a range. The first
 /// press chooses the start and the second the end, and then the calendar
-/// closes.
+/// closes. With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// ApplianceDateRangePicker(labelText: 'Away', value: RawDateRange(DateTime(2026, 12, 20), DateTime(2026, 12, 28)), firstDate: DateTime(2026, 11, 16), lastDate: DateTime(2030), onChanged: (range) {})
@@ -1264,7 +1528,10 @@ class ApplianceDateRangePicker extends StatelessWidget {
     this.helper,
     this.error,
     this.semanticLabel,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.style,
   });
@@ -1310,8 +1577,19 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses today.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, as "Last 7 days", to choose beside or above the
   /// calendar; none by default.
@@ -1328,7 +1606,16 @@ class ApplianceDateRangePicker extends StatelessWidget {
     final range = value;
     final end = range?.end;
     final words = RawWidgetsLocalizations.of(context);
+    final periods = unit == RawCalendarUnit.day || range == null
+        ? null
+        : RawPeriodWords.of(context).rangeLabel(
+            range,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
     String rangeText(RawDateRange dates) {
+      if (periods != null) return periods;
       final last = dates.end;
       final start = last == null || dates.start.year == last.year
           ? words.formatShortMonthDay(dates.start)
@@ -1347,6 +1634,9 @@ class ApplianceDateRangePicker extends StatelessWidget {
       control: _PickerKey(
         labelText: labelText,
         label: label,
+        sheetTitle: unit == RawCalendarUnit.day
+            ? null
+            : labelText ?? applianceTextOf(label),
         textWidget: range == null ? hint : null,
         text: range == null
             ? hintText ?? words.datePickerHelpText
@@ -1360,18 +1650,22 @@ class ApplianceDateRangePicker extends StatelessWidget {
         semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
         semanticValue: range == null
             ? null
-            : end == null
-            ? words.formatFullDate(range.start)
-            : words.chartRangeLabel(
-                words.formatFullDate(range.start),
-                words.formatFullDate(end),
-              ),
+            : periods ??
+                  (end == null
+                      ? words.formatFullDate(range.start)
+                      : words.chartRangeLabel(
+                          words.formatFullDate(range.start),
+                          words.formatFullDate(end),
+                        )),
         style: style,
         plate: (context, close) => _CalendarPlate(
           namedRanges: namedRanges,
+          firstWeekday: firstWeekday,
+          showWeekNumbers: showWeekNumbers,
           make: () => RawCalendarController(
             firstDate: firstDate,
             lastDate: lastDate,
+            unit: unit,
             mode: RawCalendarMode.range,
             selectedRange: range,
             currentDate: currentDate,
@@ -1392,6 +1686,21 @@ class ApplianceDateRangePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
@@ -1779,24 +2088,29 @@ class _Meridiem extends StatelessWidget {
               size: look.sizeOf(const Size(56, 36)),
               child: AnimatedApplianceSurface(
                 decoration: face,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Out of use, the chosen key keeps its lamp lit in the
-                    // disabled print, as a radio's does.
-                    ApplianceLamp(
-                      lit: on,
-                      size: ApplianceTheme.of(context).lamp.size - 2,
-                      color: change == null ? c.textDisabled : null,
-                    ),
-                    const SizedBox(width: ApplianceSpacing.tight + 2),
-                    Text(
-                      label,
-                      style: look.text(
-                        theme.textTheme.legend.copyWith(color: face.foreground),
+                // At the largest text its words are drawn smaller, whole.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      // Out of use, the chosen key keeps its lamp lit in the
+                      // disabled print, as a radio's does.
+                      ApplianceLamp(
+                        lit: on,
+                        size: ApplianceTheme.of(context).lamp.size - 2,
+                        color: change == null ? c.textDisabled : null,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: ApplianceSpacing.tight + 2),
+                      Text(
+                        label,
+                        style: look.text(
+                          theme.textTheme.legend.copyWith(
+                            color: face.foreground,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

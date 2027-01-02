@@ -10,6 +10,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawCalendarUnit,
         RawListController,
         RawNamedDateRange,
         RawOtpController,
@@ -20,6 +21,7 @@ export 'package:ui_core/ui_core.dart'
         RawSliverList,
         RawTapTargetScope,
         RawTapTargets,
+        RawTimeRange,
         RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;
@@ -61,7 +63,7 @@ export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_field.dart'
-    show NothingDateField, NothingTimeField, NothingTimeOfDay;
+    show NothingDateField, NothingTimeField, NothingTimeOfDay, NothingTimeRangePicker;
 export 'src/parts/date_picker.dart';
 export 'src/parts/day_panel.dart' show showNothingDatePicker;
 export 'src/parts/description_list.dart';

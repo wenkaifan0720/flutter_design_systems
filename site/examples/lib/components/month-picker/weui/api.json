@@ -1,3 +1,13 @@
 {
-  "gap": "only Minimal has it so far; a select takes a month from a list."
+  "widget": "WeDatePicker",
+  "parameters": [
+    "unit",
+    "value",
+    "firstDate",
+    "lastDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "onChanged"
+  ],
+  "keyboardNote": "Choose the month in the calendar. On a phone it is chosen on wheels."
 }

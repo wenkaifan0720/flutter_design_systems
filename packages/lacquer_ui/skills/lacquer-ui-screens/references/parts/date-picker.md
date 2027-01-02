@@ -22,8 +22,15 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null means that all can.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

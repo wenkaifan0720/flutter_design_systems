@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`WeTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`WeDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`WeNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

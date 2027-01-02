@@ -40,6 +40,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => HyperTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date picker': (error) => HyperDatePicker(
       value: null,
       onChanged: (_) {},

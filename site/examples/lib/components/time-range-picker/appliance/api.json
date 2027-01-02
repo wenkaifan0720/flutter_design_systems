@@ -1,3 +1,11 @@
 {
-  "gap": "only Minimal has it so far; two time pickers take the start and the end."
+  "widget": "ApplianceTimeRangePicker",
+  "parameters": [
+    "labelText",
+    "value",
+    "alwaysUse24HourFormat",
+    "errorText",
+    "onChanged"
+  ],
+  "keyboardNote": "Type the times, or set them on the display that the clock button opens."
 }

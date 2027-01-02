@@ -26,6 +26,11 @@ class _PickersState extends State<_Pickers> {
   DateTime? _start = DateTime(2026, 11, 24);
   RawDateRange? _stay;
   RawTimeOfDay? _arrival = const RawTimeOfDay(hour: 9, minute: 30);
+  DateTime? _month = DateTime(2026, 11);
+  RawTimeRange? _hours = const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  );
 
   @override
   Widget build(BuildContext context) => KitSection(
@@ -56,6 +61,19 @@ class _PickersState extends State<_Pickers> {
         labelText: 'What time will you arrive?',
         value: _arrival,
         onChanged: (time) => setState(() => _arrival = time),
+      ),
+      CivicDatePicker(
+        labelText: 'Which month do you want a statement for?',
+        unit: RawCalendarUnit.month,
+        value: _month,
+        firstDate: DateTime(2024),
+        lastDate: DateTime(2026, 12, 31),
+        onChanged: (month) => setState(() => _month = month),
+      ),
+      CivicTimeRangePicker(
+        labelText: 'When is the street closed?',
+        value: _hours,
+        onChanged: (hours) => setState(() => _hours = hours),
       ),
     ],
   );

@@ -256,6 +256,22 @@ final Map<String, Widget Function()> everyPart = {
     value: NothingTimeOfDay(hour: 9, minute: 15),
     onChanged: any,
   ),
+  'time range picker': () => const NothingTimeRangePicker(
+    labelText: 'Working hours',
+    value: RawTimeRange(
+      NothingTimeOfDay(hour: 22, minute: 0),
+      NothingTimeOfDay(hour: 6, minute: 30),
+    ),
+    onChanged: any,
+  ),
+  'calendar of months': () => NothingCalendar(
+    unit: RawCalendarUnit.month,
+    firstDate: DateTime(2020, 3),
+    lastDate: DateTime(2030, 9),
+    currentDate: DateTime(2026, 11, 12),
+    selectedDate: DateTime(2026, 9),
+    onDateChanged: any,
+  ),
   'ruler': () => const NothingRulerPicker(
     value: 64,
     semanticLabel: 'Weight',

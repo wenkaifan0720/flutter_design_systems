@@ -28,8 +28,15 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? error`: A widget in place of `errorText`; with one the field has an error.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 - `bool Function(DateTime)? selectable`: Whether a day can be chosen; null allows all from `firstDate` to `lastDate`.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; null uses today.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `FocusNode? focusNode`: The focus node; null creates one.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

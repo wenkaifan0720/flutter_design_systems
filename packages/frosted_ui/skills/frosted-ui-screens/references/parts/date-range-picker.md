@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`FrostedDatePicker`](date-picker.md) for a single day.
+- [`FrostedDateField`](month-picker.md) for a single month, quarter, year or week.
 - [`FrostedRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,12 +18,17 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: The last day that can be selected.
 - `RawDateRange? value`: The selected range.
 - `ValueChanged<RawDateRange>? onChanged`: Called with the range: first with the start only, then with both ends.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is selected: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: Today; null uses the clock.
 - `int months = 2`: How many months are side by side; one where there is less space.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the reader's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: The ranges by name.
 - `String? errorText`: The error message below it; null for none.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 

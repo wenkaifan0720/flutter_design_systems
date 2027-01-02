@@ -8,6 +8,20 @@
   for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
 - `FrostedContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
   On a phone a button above the page opens the list.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+- `FrostedDateField`, `FrostedDateRangeField`, `FrostedDatePicker`, `showFrostedDatePicker`, `FrostedCalendar` and
+  `FrostedDateRangePicker` take whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the
+  week of a timesheet. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `FrostedDateField` has `currentDate` for the day marked as today.
+- `FrostedTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
@@ -17,20 +31,6 @@
   the menus of macOS. It went on to the next.
 - The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text.
-
-## 5.16.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - The page of `FrostedPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `FrostedTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

@@ -57,6 +57,7 @@ const List<Type> rawTypes = [
   RawButtonBuilder,
   RawButtonRole,
   RawButtonState,
+  RawCalendarBand,
   RawCalendarController,
   RawCalendarDatePicker,
   RawCalendarDayBuilder,

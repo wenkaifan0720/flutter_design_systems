@@ -23,10 +23,16 @@ import '../../parts/field_words.dart';
 import '../../parts/well.dart';
 import '../button/button.dart';
 import '../calendar/calendar.dart'
-    show FrostedDateRangePicker, frostedNamedRangesRoom, frostedRangeHeight;
+    show
+        FrostedDateRangePicker,
+        FrostedMonthName,
+        FrostedMonths,
+        frostedNamedRangesRoom,
+        frostedRangeHeight;
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
+import '../controls/controls.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -35,6 +41,8 @@ import '../../parts/ink_on.dart';
 import '../../parts/shared_words.dart';
 import '../../parts/solid.dart';
 import '../../parts/words.dart';
+
+export 'package:ui_core/ui_core.dart' show RawTimeOfDay, RawTimeRange;
 
 // ---------------------------------------------------------------------------
 // Time of day
@@ -711,7 +719,8 @@ bool _sameDay(DateTime a, DateTime b) =>
 ///
 /// The selected day has a dark background, and today a ring. Days outside
 /// [firstDate] and [lastDate] can't be selected. A screen reader reads the
-/// whole date of a day. [showFrostedDatePicker] shows it in a dialog.
+/// whole date of a day. With [unit] it is for a whole week, month, quarter or
+/// year. [showFrostedDatePicker] shows it in a dialog.
 ///
 /// ```dart
 /// FrostedDatePicker(value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
@@ -723,7 +732,10 @@ class FrostedDatePicker extends StatefulWidget {
     this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.onDisplayedMonthChanged,
     this.style,
     this.errorText,
@@ -733,7 +745,8 @@ class FrostedDatePicker extends StatefulWidget {
   /// The selected day.
   final DateTime? value;
 
-  /// Called with the pressed day; null disables it.
+  /// Called with the pressed day, or with the first day of the pressed week,
+  /// month, quarter or year; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be selected; null for no limit.
@@ -742,10 +755,21 @@ class FrostedDatePicker extends StatefulWidget {
   /// The last day that can be selected; null for no limit.
   final DateTime? lastDate;
 
+  /// What is selected: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// Called with the first day of the month when an arrow shows another month.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows them where weeks are
+  /// selected.
+  final bool? showWeekNumbers;
+
+  /// Called with the first day of the month when another month is shown.
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
 
   /// The error message below it; null for none. A FrostedFormField with an
@@ -755,7 +779,9 @@ class FrostedDatePicker extends StatefulWidget {
   /// Its style, over [FrostedComponentThemes.datePicker], for the days, also in
   /// the state `selected`, and for the size of the arrows.
   ///
-  /// Doesn't use `iconColor` and `padding`. Also uses `overlayColor`.
+  /// Doesn't use `iconColor` and `padding`. Also uses `overlayColor`. Weeks,
+  /// months, quarters and years keep their own look, and so do days beside the
+  /// numbers of their weeks.
   final FrostedStyle? style;
 
   @override
@@ -787,6 +813,21 @@ class FrostedDatePicker extends StatefulWidget {
         DiagnosticsProperty<DateTime>(
           'currentDate',
           currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
           defaultValue: null,
         ),
       )
@@ -876,6 +917,52 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     widget.lastDate,
   );
 
+  // The calendar of weeks, months, quarters or years; also the months and the
+  // years that the month's name leads to. Null over the days.
+  RawCalendarController? _periods;
+  final FocusNode _name = FocusNode(debugLabel: 'The name of the month');
+
+  bool get _hasDays =>
+      widget.unit == RawCalendarUnit.day && !(widget.showWeekNumbers ?? false);
+
+  RawCalendarController _make(RawCalendarUnit unit) {
+    final today = widget.currentDate ?? DateTime.now();
+    return RawCalendarController(
+      // Without a limit a hundred years on both sides.
+      firstDate: widget.firstDate ?? DateTime(today.year - 100),
+      lastDate: widget.lastDate ?? DateTime(today.year + 100, 12, 31),
+      unit: unit,
+      selectedDate: widget.value,
+      initialMonth: _hasDays ? _month : widget.value ?? widget.currentDate,
+      currentDate: widget.currentDate,
+    );
+  }
+
+  void _showPeriods(RawCalendarController? next) {
+    final previous = _periods;
+    setState(() => _periods = next);
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+  }
+
+  // The month that was selected among the months opens.
+  void _open(DateTime month) {
+    _showPeriods(null);
+    setState(() => _month = month);
+    widget.onDisplayedMonthChanged?.call(month);
+    // The keyboard goes on from the name.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _name.requestFocus();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_hasDays) _periods = _make(widget.unit);
+  }
+
   @override
   void didUpdateWidget(FrostedDatePicker old) {
     super.didUpdateWidget(old);
@@ -883,6 +970,26 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     if (v != null && v != old.value && _monthOf(v) != _month) {
       _month = _monthOf(v);
     }
+    if (old.unit != widget.unit ||
+        old.showWeekNumbers != widget.showWeekNumbers ||
+        old.firstDate != widget.firstDate ||
+        old.lastDate != widget.lastDate ||
+        old.currentDate != widget.currentDate) {
+      _showPeriods(_hasDays ? null : _make(widget.unit));
+    } else if (v != null && v != old.value) {
+      if (_hasDays) {
+        if (_periods != null) _showPeriods(null);
+      } else if (!_periods!.isSelected(v)) {
+        _periods!.select(v);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _periods?.dispose();
+    _name.dispose();
+    super.dispose();
   }
 
   bool _allowed(DateTime day) {
@@ -917,7 +1024,9 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     final canOn = last == null || _month.isBefore(_monthOf(last));
     final days = DateTime(_month.year, _month.month + 1, 0).day;
     final lead =
-        (_month.weekday - RawWidgetsLocalizations.of(context).firstDayOfWeek) %
+        (_month.weekday -
+            (widget.firstWeekday ??
+                RawWidgetsLocalizations.of(context).firstDayOfWeek)) %
         7;
     final shared = FrostedSharedLocalizations.of(context);
     final title = shared.monthYear(_month);
@@ -955,7 +1064,14 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     // step from, where a column holds an arrow's touch target; in a narrower
     // card they stand side by side at the end, each target whole.
     final target = FrostedBreakpoints.hitTargetOf(context);
-    final head = LayoutBuilder(
+    Widget headOf(
+      String title, {
+      required VoidCallback? zoomOut,
+      required String previousLabel,
+      required VoidCallback? previous,
+      required String nextLabel,
+      required VoidCallback? next,
+    }) => LayoutBuilder(
       builder: (context, box) {
         final onColumns = box.maxWidth / 7 >= target;
         Widget slot(Widget arrow) =>
@@ -967,30 +1083,46 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
               child: Semantics(
                 liveRegion: true,
                 header: true,
-                // On the column's edge, as the field labels above it are.
-                child: Text(
-                  title,
-                  style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
+                // On the column's edge, as the field labels above it are; a
+                // button's ground reaches past it.
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Transform.translate(
+                    offset: Offset(
+                      zoomOut == null
+                          ? 0
+                          : Directionality.of(context) == TextDirection.rtl
+                          ? FrostedMonthName.inset
+                          : -FrostedMonthName.inset,
+                      0,
+                    ),
+                    child: FrostedMonthName(
+                      title,
+                      zoomOut: zoomOut,
+                      focusNode: _name,
+                    ),
+                  ),
                 ),
               ),
             ),
-            slot(
-              step(
-                RawGlyph.chevronStart,
-                RawWidgetsLocalizations.of(context).previousMonthTooltip,
-                canBack ? () => _go(-1) : null,
-              ),
-            ),
-            slot(
-              step(
-                RawGlyph.chevronEnd,
-                RawWidgetsLocalizations.of(context).nextMonthTooltip,
-                canOn ? () => _go(1) : null,
-              ),
-            ),
+            slot(step(RawGlyph.chevronStart, previousLabel, previous)),
+            slot(step(RawGlyph.chevronEnd, nextLabel, next)),
           ],
         );
       },
+    );
+
+    // In a card laid sideways the name stays where it is, beside the days.
+    final sides = FrostedPickerSides.maybeOf(context);
+    final head = headOf(
+      title,
+      zoomOut: sides == null && (canBack || canOn)
+          ? () => _showPeriods(_make(RawCalendarUnit.month))
+          : null,
+      previousLabel: digits.previousMonthTooltip,
+      previous: canBack ? () => _go(-1) : null,
+      nextLabel: digits.nextMonthTooltip,
+      next: canOn ? () => _go(1) : null,
     );
 
     final weekdays = ExcludeSemantics(
@@ -1001,7 +1133,9 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
               child: Center(
                 child: Text(
                   RawWidgetsLocalizations.of(context).formatShortWeekday(
-                    (RawWidgetsLocalizations.of(context).firstDayOfWeek -
+                    ((widget.firstWeekday ??
+                                    RawWidgetsLocalizations.of(context)
+                                        .firstDayOfWeek) -
                                 1 +
                                 i) %
                             7 +
@@ -1111,7 +1245,6 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
     var (:row, gap: rowGap) = _dayRows(context);
     // In a card laid sideways six rows share its height, down to the touch
     // target.
-    final sides = FrostedPickerSides.maybeOf(context);
     if (sides != null) {
       final week = sides.weekIn(
         context,
@@ -1122,6 +1255,41 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       rowGap = week - row;
     }
     final hug = sides == null && _HugWeeks.of(context);
+    if (_periods case final periods?) {
+      final change = widget.onChanged;
+      final shownWeeks = hug
+          ? _weeksIn(_month, widget.firstWeekday ?? digits.firstDayOfWeek)
+          : 6;
+      return FrostedMonths(
+        controller: periods,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
+        autofocus: _hasDays,
+        headBuilder: (context, shown) => Padding(
+          padding: const EdgeInsets.only(bottom: 3 * FrostedSpacing.s4),
+          child: headOf(
+            shown.label,
+            zoomOut: shown.zoomOut,
+            previousLabel: shown.previousLabel,
+            previous: shown.previous,
+            nextLabel: shown.nextLabel,
+            next: shown.next,
+          ),
+        ),
+        // In place of the days they are as high as the days were.
+        periodRow: _hasDays
+            ? (_weekdaysHeight(context) +
+                      shownWeeks * (row + rowGap) -
+                      rowGap) /
+                  4
+            : 56,
+        onChanged: _hasDays
+            ? (months) => _open(months.selectedDate!)
+            : change == null
+            ? null
+            : (selected) => change(selected.selectedDate!),
+      );
+    }
     final rows = <Widget>[];
     for (var start = 1 - lead; start <= days; start += 7) {
       rows.add(
@@ -1207,7 +1375,8 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
 
 /// Shows a [FrostedDatePicker] in a dialog, as `showDatePicker` does, and
 /// completes with the day, or null when it is cancelled. It starts with
-/// [initialDate], or else in the month of [currentDate].
+/// [initialDate], or else in the month of [currentDate]. With [unit] it is for a
+/// whole week, month, quarter or year, and completes with its first day.
 ///
 /// ```dart
 /// final day = await showFrostedDatePicker(context, initialDate: due, first: DateTime(2026), last: DateTime(2030));
@@ -1217,10 +1386,18 @@ Future<DateTime?> showFrostedDatePicker(
   DateTime? initialDate,
   DateTime? first,
   DateTime? last,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   DateTime? currentDate,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   String? title,
 }) {
   var chosen = initialDate == null ? null : _day(initialDate);
+  final hasNumbers = _hasNumbers(unit, showWeekNumbers);
+  // The days hug their weeks; a calendar of another unit keeps its height.
+  final hugs = unit == RawCalendarUnit.day && !hasNumbers;
+  ({double head, double body}) height(BuildContext context) =>
+      hugs ? _monthHeight(context) : frostedRangeHeight(context, unit: unit);
   var shown = _openingMonth(
     chosen ?? currentDate ?? DateTime.now(),
     first,
@@ -1228,7 +1405,7 @@ Future<DateTime?> showFrostedDatePicker(
   );
   return _raisePicker<DateTime>(
     context,
-    height: _monthHeight,
+    height: height,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) {
         // The card hugs the weeks of the month it shows and stands at the
@@ -1238,13 +1415,13 @@ Future<DateTime?> showFrostedDatePicker(
         final (:row, :gap) = _dayRows(context);
         final weeks = _weeksIn(
           shown,
-          RawWidgetsLocalizations.of(context).firstDayOfWeek,
+          firstWeekday ?? RawWidgetsLocalizations.of(context).firstDayOfWeek,
         );
         return _HugWeeks(
           child: _PickerCard(
-            month: true,
-            height: _monthHeight,
-            spare: (6 - weeks) * (row + gap),
+            columns: hasNumbers ? 8 : 7,
+            height: height,
+            spare: hugs ? (6 - weeks) * (row + gap) : 0,
             title:
                 title ??
                 FrostedSharedLocalizations.of(dialogContext).selectDate,
@@ -1255,7 +1432,10 @@ Future<DateTime?> showFrostedDatePicker(
               value: chosen,
               firstDate: first,
               lastDate: last,
+              unit: unit,
               currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               onChanged: (d) => setState(() => chosen = d),
               onDisplayedMonthChanged: (m) => setState(() => shown = m),
             ),
@@ -1273,11 +1453,15 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   required RawDateRange? value,
   required DateTime firstDate,
   required DateTime lastDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   DateTime? currentDate,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   List<RawNamedDateRange> namedRanges = const [],
   String? title,
 }) {
   var chosen = value;
+  final hasNumbers = _hasNumbers(unit, showWeekNumbers);
   // The named ranges stand beside the month where the window has room for
   // both, else over it.
   const wide = _PickerCard._widest + frostedNamedRangesRoom;
@@ -1289,6 +1473,7 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   ({double head, double body}) height(BuildContext context) =>
       frostedRangeHeight(
         context,
+        unit: unit,
         hasNamedRanges: namedRanges.isNotEmpty && !beside(context),
       );
   return _raisePicker<RawDateRange>(
@@ -1296,7 +1481,7 @@ Future<RawDateRange?> frostedShowDateRangeCard(
     height: height,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => _PickerCard(
-        month: true,
+        columns: hasNumbers ? 8 : 7,
         widest: beside(context) ? wide : _PickerCard._widest,
         height: height,
         title:
@@ -1311,7 +1496,10 @@ Future<RawDateRange?> frostedShowDateRangeCard(
           value: chosen,
           firstDate: firstDate,
           lastDate: lastDate,
+          unit: unit,
           currentDate: currentDate,
+          firstWeekday: firstWeekday,
+          showWeekNumbers: showWeekNumbers,
           namedRanges: namedRanges,
           onChanged: (span) => setState(() => chosen = span),
         ),
@@ -1319,6 +1507,13 @@ Future<RawDateRange?> frostedShowDateRangeCard(
     ),
   );
 }
+
+// Whether a calendar of [unit] has the numbers of the weeks.
+bool _hasNumbers(RawCalendarUnit unit, bool? shown) => switch (unit) {
+  RawCalendarUnit.day => shown ?? false,
+  RawCalendarUnit.week => shown ?? true,
+  _ => false,
+};
 
 /// Shows the dialog of a picker with [height]. In a window that is too low the
 /// space above and below the dialog becomes smaller, from 24 to 16.
@@ -1363,7 +1558,7 @@ class _PickerCard extends StatefulWidget {
     required this.child,
     this.below,
     this.spare = 0,
-    this.month = false,
+    this.columns,
     this.widest = _widest,
   });
 
@@ -1380,9 +1575,9 @@ class _PickerCard extends StatefulWidget {
   /// The empty space below the dialog when the month has fewer than six weeks.
   final double spare;
 
-  /// Whether [child] is a month, whose columns need the width of a tap target
-  /// more than the dialog needs its padding.
-  final bool month;
+  /// The columns of [child] when it is a month: they need the width of a tap
+  /// target more than the dialog needs its padding.
+  final int? columns;
 
   /// The greatest width of the dialog when it isn't in a low window.
   final double widest;
@@ -1443,7 +1638,8 @@ class _PickerCardState extends State<_PickerCard> {
       builder: (context, box) {
         final tall =
             box.maxHeight >= _PickerCard.uprightHeight(context, widget.height);
-        final daysLeast = widget.month ? 7 * target : widest / 2;
+        final columns = widget.columns;
+        final daysLeast = columns == null ? widest / 2 : columns * target;
         final sideways =
             !tall &&
             box.maxWidth >=
@@ -1456,13 +1652,13 @@ class _PickerCardState extends State<_PickerCard> {
         // target first (the floor, 40): in a narrow card the inset gives way,
         // to 16 at the least. So does a sideways card's, for its weeks.
         final width = math.min(box.maxWidth, widest);
-        final inset = switch (widget.month) {
+        final inset = switch (columns) {
           _ when sideways => FrostedSpacing.s16,
-          true =>
-            ((width - rim - 7 * target) / 2)
+          final columns? =>
+            ((width - rim - columns * target) / 2)
                 .clamp(FrostedSpacing.s16, edge)
                 .toDouble(),
-          false => edge,
+          null => edge,
         };
         final daysWidth = math.min(
           widest - 2 * edge,
@@ -1839,7 +2035,7 @@ class _DateTimeCardState extends State<_DateTimeCard> {
       onCancel: () => Navigator.of(context).pop(),
       builder: (context, picker) => _HugWeeks(
         child: _PickerCard(
-          month: true,
+          columns: 7,
           height: _dateTimeHeight,
           spare: (6 - weeks) * (row + gap),
           title: widget.title,
@@ -1878,6 +2074,319 @@ class _DateTimeCardState extends State<_DateTimeCard> {
             onDisplayedMonthChanged: (m) => setState(() => _shown = m),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Range of times
+// ---------------------------------------------------------------------------
+
+/// A field for a range of times, such as opening hours, which can be typed, and
+/// with a button that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the
+/// field says so. The wheels count at OK; Cancel or Escape changes nothing.
+///
+/// ```dart
+/// FrostedTimeRangePicker(labelText: 'Open', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class FrostedTimeRangePicker extends StatelessWidget {
+  /// A field for a range of times.
+  const FrostedTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.label,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.alwaysUse24HourFormat,
+    this.style,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above the field, which is also the title of the wheels.
+  final String? labelText;
+
+  /// The label as a widget, instead of [labelText].
+  final Widget? label;
+
+  /// {@macro frosted.helper}
+  final String? helperText;
+
+  /// The help text as a widget, instead of [helperText].
+  final Widget? helper;
+
+  /// {@macro frosted.error}
+  final String? errorText;
+
+  /// The error message as a widget, instead of [errorText].
+  final Widget? error;
+
+  /// Whether the times have 24 hours; null uses the setting of the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Its style, over [FrostedComponentThemes.textField], as in a text field.
+  final FrostedStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = context.frostedTheme;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    final fw = FrostedFieldLabels(
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText ?? (isWrong ? periods.sameTimesLabel : null),
+    );
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.textField,
+      const <WidgetState>{},
+      t,
+    );
+    Future<void> open(BuildContext context) async {
+      final picked = await _raisePicker<RawTimeRange>(
+        context,
+        height: _timeRangeHeight,
+        builder: (_) => _TimeRangeCard(
+          title: fw.labelPlainText ?? words.timePickerDialHelpText,
+          value: range,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+        ),
+      );
+      if (picked != null) change?.call(picked);
+    }
+
+    return FrostedFieldWidth(
+      child: RawInputDecorator(
+        labelText: fw.labelPlainText,
+        helperText: fw.helperPlainText,
+        errorText: fw.errorPlainText,
+        isError: fw.hasError,
+        enabled: change != null,
+        // The figures are each their own node; the field names them.
+        mergeSemantics: false,
+        builder: fw.builder(frostedFieldColumn),
+        child: Builder(
+          builder: (context) => RawTimeRangeField(
+            value: range,
+            onChanged: change,
+            alwaysUse24HourFormat: alwaysUse24HourFormat,
+            frameBuilder: (context, states, times) => _dateTimeGlass(
+              context,
+              states,
+              // On one line, or under one another where that is too long.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: FrostedSpacing.s8,
+                children: [
+                  Padding(
+                    // Clear of the well's top where the length is under them.
+                    padding: EdgeInsets.symmetric(
+                      vertical: math.max(
+                        0,
+                        (frostedFieldHeight(context) -
+                                    FrostedBreakpoints.hitTargetOf(context)) /
+                                2 -
+                            1,
+                      ),
+                    ),
+                    child: times,
+                  ),
+                  if (range != null && !isWrong)
+                    // A screen reader hears it with the range.
+                    ExcludeSemantics(
+                      child: Padding(
+                        // Where the figures begin, and clear of the well's foot
+                        // on a line of its own.
+                        padding: EdgeInsets.symmetric(
+                          horizontal: _segmentReach(context),
+                          vertical: FrostedSpacing.s8,
+                        ),
+                        child: Text(
+                          [
+                            periods.durationLabel(range.duration),
+                            if (range.endsNextDay) periods.nextDayLabel,
+                          ].join(' · '),
+                          style: t.textTheme.labelMedium,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              layers: layers,
+              error: fw.hasError || RawInputDecorator.isErrorOf(context),
+              end: FrostedIconButton(
+                const FrostedGlyph(RawGlyph.clock),
+                semanticLabel: words.timePickerDialHelpText,
+                size: FrostedIconButtonSize.small,
+                onPressed: change == null ? null : () => open(context),
+              ),
+            ),
+            separatorBuilder: (context) => Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FrostedSpacing.s8,
+              ),
+              child: _dateTimeLiteral(context, '–'),
+            ),
+            literalBuilder: _dateTimeLiteral,
+            segmentBuilder: _dateTimeSegment,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'alwaysUse24HourFormat',
+          alwaysUse24HourFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+({double head, double body}) _timeRangeHeight(BuildContext context) => (
+  head:
+      math.max(
+        frostedFieldHeight(context),
+        FrostedBreakpoints.hitTargetOf(context),
+      ) +
+      FrostedSpacing.s16,
+  body: _wheelRow * _wheelRows,
+);
+
+// The wheels' card for two times: the start and the end over one set of wheels.
+class _TimeRangeCard extends StatefulWidget {
+  const _TimeRangeCard({
+    required this.title,
+    required this.value,
+    required this.alwaysUse24HourFormat,
+  });
+
+  final String title;
+  final RawTimeRange? value;
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  State<_TimeRangeCard> createState() => _TimeRangeCardState();
+}
+
+class _TimeRangeCardState extends State<_TimeRangeCard> {
+  late RawTimeRange _range;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _range =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final media = MediaQuery.of(context);
+    final long = widget.alwaysUse24HourFormat ?? media.alwaysUse24HourFormat;
+    Text named(String name, RawTimeOfDay time) => Text(
+      '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: long)}',
+      maxLines: 1,
+    );
+    final which = FrostedSegmentedButton<bool>(
+      label: widget.title,
+      fill: true,
+      segments: [
+        FrostedButtonSegment(
+          false,
+          named(periods.startTimeLabel, _range.start),
+        ),
+        FrostedButtonSegment(true, named(periods.endTimeLabel, _range.end)),
+      ],
+      value: _isEnd,
+      onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+    );
+    final time = _isEnd ? _range.end : _range.start;
+    final wheels = MediaQuery(
+      data: media.copyWith(alwaysUse24HourFormat: long),
+      child: Builder(
+        builder: (context) => FrostedTimePicker(
+          value: FrostedTime(hour: time.hour, minute: time.minute),
+          onChanged: (next) => setState(() {
+            final time = RawTimeOfDay(hour: next.hour, minute: next.minute);
+            _range = _isEnd
+                ? RawTimeRange(_range.start, time)
+                : RawTimeRange(time, _range.end);
+          }),
+        )._picker(context),
+      ),
+    );
+    return _PickerCard(
+      title: widget.title,
+      height: _timeRangeHeight,
+      onDone: _range.isEmpty ? null : () => Navigator.of(context).pop(_range),
+      child: Builder(
+        builder: (context) =>
+            FrostedPickerSides.maybeOf(context)
+                ?.lay(context, head: which, days: wheels) ??
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: FrostedSpacing.s16,
+              children: [which, wheels],
+            ),
       ),
     );
   }

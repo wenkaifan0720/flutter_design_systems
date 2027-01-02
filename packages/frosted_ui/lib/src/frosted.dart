@@ -40,7 +40,11 @@ export 'frosted/components/avatar/avatar.dart';
 export 'frosted/components/board/board.dart';
 export 'frosted/components/button/button.dart' hide frostedButtonHeight;
 export 'frosted/components/calendar/calendar.dart'
-    hide frostedNamedRangesRoom, frostedRangeHeight;
+    hide
+        FrostedMonthName,
+        FrostedMonths,
+        frostedNamedRangesRoom,
+        frostedRangeHeight;
 export 'frosted/components/card/card.dart';
 export 'frosted/components/charts/plots.dart';
 export 'frosted/components/chat/chat.dart';

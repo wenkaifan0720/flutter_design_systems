@@ -27,6 +27,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/checks.dart';
 import 'src/internal/opened.dart';
 
 /// What the tested date picker gets.
@@ -64,7 +65,8 @@ typedef TimeRangePickerCase = ({
 ///
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar.
+/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels] where a press on
+/// the month's name opens wheels for the month and the year.
 ///
 /// Set [hasWiderPages] to false where the month's name doesn't lead to the months and the years, and [opensByTab] to
 /// false where the calendar has a key of its own and Tab passes its button, as in Windows. Test those ways yourself.
@@ -76,6 +78,7 @@ void testPeriodPickers({
   String? confirm,
   bool isInPage = false,
   bool hasWheels = false,
+  bool hasMonthWheels = false,
   bool hasWiderPages = true,
   bool opensByTab = true,
 }) {
@@ -159,27 +162,30 @@ void testPeriodPickers({
   }, variant: _computers);
 
   if (hasWiderPages) {
-    testWidgets("the month's name leads to the months and the years", (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      final told = <DateTime>[];
-      await show(tester, one(RawCalendarUnit.day, told));
-      for (final name in const [
-        'November 2026',
-        '2026',
-        '2024',
-        'March 2024',
-      ]) {
-        await _press(tester, name);
-        expect(tester.takeException(), isNull);
-        expect(told, isEmpty, reason: 'Only a day is a choice.');
-      }
-      await _press(tester, 'March 12, 2024');
-      await _take(tester, confirm);
-      expect(told, [DateTime(2024, 3, 12)]);
-      semantics.dispose();
-    }, variant: _computers);
+    testWidgets(
+      "the month's name leads to the months and the years",
+      skip: hasMonthWheels,
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final told = <DateTime>[];
+        await show(tester, one(RawCalendarUnit.day, told));
+        for (final name in const [
+          'November 2026',
+          '2026',
+          '2024',
+          'March 2024',
+        ]) {
+          await _press(tester, name);
+          expect(tester.takeException(), isNull);
+          expect(told, isEmpty, reason: 'Only a day is a choice.');
+        }
+        await _press(tester, 'March 12, 2024');
+        await _take(tester, confirm);
+        expect(told, [DateTime(2024, 3, 12)]);
+        semantics.dispose();
+      },
+      variant: _computers,
+    );
   }
 
   if (opensByTab) {
@@ -341,6 +347,23 @@ void testTimeRangePicker({
       }
     }
     expect(told, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader hears the name of a range of times once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final window in const [_window, _phone]) {
+      await _show(
+        tester,
+        app(_page(part([], value: _day)), TextDirection.ltr),
+        window,
+        1,
+      );
+      final page = tester.element(find.byType(_Held<RawTimeRange?>));
+      const DesignFieldSemanticsCheck(label: 'The field').check(page).verify();
+    }
     semantics.dispose();
   });
 

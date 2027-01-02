@@ -4,7 +4,7 @@ part of '../checks.dart';
 /// label that it reads twice.
 ///
 /// It checks fields built with a [RawInputDecorator], and each [RawDateField],
-/// [RawTimeField] and [RawDateTimeField]. A screen reader can't reach two
+/// [RawTimeField], [RawDateTimeField] and [RawTimeRangeField]. A screen reader can't reach two
 /// controls that share one semantics node, such as the day and the calendar
 /// button of a date, or a stepper's button under a node that takes its taps.
 ///
@@ -54,6 +54,7 @@ class DesignFieldSemanticsCheck implements DesignCheck {
         RawInputDecorator(:final labelText) => (true, labelText),
         // One in a field is checked with that.
         RawDateTimeField(:final semanticLabel) ||
+        RawTimeRangeField(:final semanticLabel) ||
         RawDateField(:final semanticLabel) ||
         RawTimeField(:final semanticLabel) => (!inField, semanticLabel),
         _ => (false, null),
