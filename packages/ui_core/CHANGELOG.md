@@ -113,8 +113,8 @@ languages.
 
 **For a screen reader**
 
-- On a Mac it goes on hearing your app after a menu, a select or a popover has faded out. After the first one it heard nothing new anywhere in
-  the app.
+- On a Mac it still finds the page after a menu, a select or a popover has faded out. After the first one had closed, the page was gone for it,
+  and only what opened next was heard.
 - On a Mac, Windows and Linux it hears toasts, live regions and alerts, which Flutter doesn't pass on there. If your app announces the same
   text itself, take that out, or it is heard twice.
 - It hears the name of a dialog, a sheet or a popover as it opens, the option that Enter takes while one types, and the error of a field on
