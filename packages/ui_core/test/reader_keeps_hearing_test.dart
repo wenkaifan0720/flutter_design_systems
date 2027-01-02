@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'behaviour_harness.dart';
 import 'reader_tree.dart';
 
 const _fade = RawMotion.timed(duration: Duration(milliseconds: 200));
@@ -99,6 +100,86 @@ void main() {
         expect(_heard(tester), contains('Changed'));
       });
     }
+  }
+
+  for (final blocks in [true, false]) {
+    everyWay('goes to another place in the page while it is open'
+        '${blocks ? '' : ', with the page in reach'}', (tester) async {
+      final controller = MenuController();
+      final popover = KeyedSubtree(
+        key: GlobalKey(),
+        child: _popover(controller, 'A', menu: false, blocks: blocks),
+      );
+      Widget app({required bool framed}) => _page([
+        if (framed)
+          Semantics(container: true, label: 'Frame', child: popover)
+        else
+          popover,
+      ]);
+      await tester.pumpWidget(app(framed: false));
+      controller.open();
+      await tester.pumpAndSettle();
+      for (final framed in [true, false]) {
+        await tester.pumpWidget(app(framed: framed));
+        await tester.pumpAndSettle();
+        expect(_heard(tester), contains('In A'));
+        expect(_heard(tester).contains('Page'), !blocks);
+      }
+      controller.close();
+      await tester.pumpAndSettle();
+      expect(_heard(tester), {'Page', 'Open A'});
+    });
+  }
+
+  for (final tags in [true, false]) {
+    everyWay('${tags ? 'a tag input' : 'a combobox'} with an open list gets a '
+        'frame for its error', (tester) async {
+      const colours = ['Red', 'Green'];
+      Widget option(BuildContext _, String option, Set<WidgetState> _) =>
+          SizedBox(height: 40, child: Text(option));
+      final field = KeyedSubtree(
+        key: GlobalKey(),
+        child: tags
+            ? RawTagInput<String>(
+                values: const [],
+                options: colours,
+                onChanged: (_) {},
+                fieldBuilder: (_, field) => plainField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                ),
+                optionBuilder: option,
+                tagBuilder: (_, value, _) => Text(value),
+              )
+            : RawCombobox<String>(
+                options: colours,
+                onSelected: (_) {},
+                fieldBuilder: (_, field) => plainField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                ),
+                optionBuilder: option,
+              ),
+      );
+      Widget app({String? error}) => _page([
+        if (error == null)
+          field
+        else
+          RawInputDecorator(
+            errorText: error,
+            builder: (_, parts) => parts.control,
+            child: field,
+          ),
+      ]);
+      await tester.pumpWidget(app());
+      await tester.tap(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      for (final error in ['Choose one', null]) {
+        await tester.pumpWidget(app(error: error));
+        await tester.pumpAndSettle();
+        expect(_heard(tester), containsAll(['Page', 'Red', 'Green']));
+      }
+    });
   }
 
   everyWay('closed while it opens, and opened while it closes', (tester) async {
