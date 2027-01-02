@@ -260,16 +260,10 @@ double widestOf(
   required double least,
   double gap = 0,
 }) {
-  final scaler = MediaQuery.textScalerOf(context);
   return [
-    scaler.scale(least),
+    MediaQuery.textScalerOf(context).scale(least),
     for (final word in words)
-      TextPainter.computeWidth(
-            text: TextSpan(text: word, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-          ).ceilToDouble() +
-          gap,
+      textWidth(context, word, style).ceilToDouble() + gap,
   ].reduce(math.max);
 }
 

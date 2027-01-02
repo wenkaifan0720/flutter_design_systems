@@ -45,7 +45,7 @@ void main() {
       await studio.open(tester, 'page=chats&density=$density', width: 1024);
       ends.add((
         tester.getRect(drawn('Noor Haddad').last).left,
-        tester.getRect(drawn('Thu 17:45').last).right,
+        tester.getRect(drawn('Thu').last).right,
       ));
     }
     expect(ends, hasLength(1));

@@ -244,6 +244,17 @@ void main() {
     expect(crew.stamp(talk.messages.first.at), '٨:٥٢');
   });
 
+  test('a list of chats has the time today, then the day, then the date', () {
+    const w = StintWords();
+    final now = DateTime(2026, 11, 20);
+    expect(w.talkDay(DateTime(2026, 11, 20, 9, 5), now), '9:05');
+    expect(w.talkDay(DateTime(2026, 11, 19, 17, 45), now), 'Thu');
+    expect(
+      w.talkDay(DateTime(2026, 11, 6, 17, 45), now),
+      w.shortDate(DateTime(2026, 11, 6)),
+    );
+  });
+
   test('the introduction is shorter in every language, and says how much', () {
     for (final language in StintLanguage.values) {
       final (:before, :after) = introductionLength(StintWords(language));
