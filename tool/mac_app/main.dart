@@ -3,6 +3,7 @@
 // AppKit's objects doesn't know ends the app, which no test without an app sees.
 //
 // tool/mac_app/run.sh builds it and runs it. It never starts VoiceOver.
+// MAC_APP_CRASH names a step at which the app crashes, to see that this is seen.
 import 'dart:async';
 import 'dart:io';
 
@@ -12,6 +13,8 @@ import 'package:ui_core/ui_core.dart';
 
 const _mac = MethodChannel('mac_app');
 final _log = Platform.environment['MAC_APP_LOG'];
+final _crash = Platform.environment['MAC_APP_CRASH'];
+final _since = Stopwatch()..start();
 final _navigator = GlobalKey<NavigatorState>();
 
 final _name = FocusNode(), _city = FocusNode(), _note = FocusNode();
@@ -139,7 +142,17 @@ Future<void> _expectAt(String label) async {
   );
   if (_isCalled(found, label)) return;
   _say('    of ${[for (final one in await _elements()) _brief(one)]}');
-  _say('    Flutter has it at ${FocusManager.instance.primaryFocus}');
+  final has = FocusManager.instance.primaryFocus;
+  final fields = {
+    _name: 'Name',
+    _city: 'City',
+    _note: 'Note',
+    _save: 'Save',
+    _password: 'Password',
+    _answer: 'Delete',
+  };
+  _say('    Flutter has it at ${fields[has] ?? has}');
+  _say('    the window: ${await _ask<Object>('state')}');
 }
 
 String _brief(Map<Object?, Object?> one) =>
@@ -161,7 +174,8 @@ Future<void> _expectNames(List<String> names) async {
 }
 
 Future<void> _step(String what, Future<void> Function() run) async {
-  _say('STEP $what');
+  _say('STEP $what, at ${_since.elapsed.inSeconds} s');
+  if (what == _crash) await _ask<void>('crash');
   await run();
   await _wait();
 }

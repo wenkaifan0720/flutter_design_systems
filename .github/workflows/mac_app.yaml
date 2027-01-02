@@ -49,43 +49,53 @@ jobs:
             ${{ runner.temp }}/mac_app/*.ips
           retention-days: 7
 
-  # Proof only: a question that no object knows, put into ui_core as it was before and as it is now. The first has to end the app, and the
-  # test has to see that; the second has to stand.
-  unknown:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { which: before, ref: 98e027b6bf87705e7afbb723bb6d6ea61c4243e3, crashes: 1 }
-          - { which: now, ref: '', crashes: 0 }
-    name: a question nobody knows, ${{ matrix.which }}
+  # Proof only. An app that crashes has to be seen: one that does so by itself, and one with a question that no object knows, as ui_core
+  # would ask it if it didn't ask the object first. With that, the same question has to do nothing.
+  crash:
+    name: a crash is seen
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ matrix.ref }}
-          path: other
       - name: Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: The app
+      - name: The app crashes by itself
+        env:
+          MAC_APP_CRASH: semantics on
         run: |
-          native=other/packages/ui_core/lib/src/internal/mac_elements_native.dart
+          tool/mac_app/run.sh "$RUNNER_TEMP/itself" || echo "ended with $?"
+          grep 'FAULT: it crashed' "$RUNNER_TEMP/itself/log.txt"
+      - name: A question nobody knows, asked first
+        if: always()
+        run: |
+          native=packages/ui_core/lib/src/internal/mac_elements_native.dart
           sed -i '' "s/'accessibilityFocusedUIElement'/'whatNobodyKnows'/" "$native"
-          grep -c whatNobodyKnows "$native"
-          tool/mac_app/run.sh "$RUNNER_TEMP/mac_app" other/packages/ui_core || true
-          [ "$(grep -c 'FAULT: it crashed' "$RUNNER_TEMP/mac_app/log.txt")" = ${{ matrix.crashes }} ]
+          [ "$(grep -c whatNobodyKnows "$native")" = 1 ]
+          tool/mac_app/run.sh "$RUNNER_TEMP/first" || echo "ended with $?"
+          [ "$(grep -c 'FAULT: it crashed' "$RUNNER_TEMP/first/log.txt")" = 0 ]
+          grep 'STEP semantics off, ' "$RUNNER_TEMP/first/log.txt"
+      - name: A question nobody knows, not asked first
+        if: always()
+        run: |
+          messages=packages/ui_core/lib/src/internal/apple_messages.dart
+          sed -i '' "s/return known.isKnownTo(object) ?/return message == 'whatNobodyKnows' || known.isKnownTo(object) ?/" "$messages"
+          [ "$(grep -c whatNobodyKnows "$messages")" = 1 ]
+          tool/mac_app/run.sh "$RUNNER_TEMP/not_first" || echo "ended with $?"
+          grep 'FAULT: it crashed' "$RUNNER_TEMP/not_first/log.txt"
+          cat "$RUNNER_TEMP/not_first/out.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: mac_app_unknown_${{ matrix.which }}
+          name: mac_app_crash
           path: |
-            ${{ runner.temp }}/mac_app/*.txt
-            ${{ runner.temp }}/mac_app/*.ips
+            ${{ runner.temp }}/itself/*.txt
+            ${{ runner.temp }}/itself/*.ips
+            ${{ runner.temp }}/first/*.txt
+            ${{ runner.temp }}/first/*.ips
+            ${{ runner.temp }}/not_first/*.txt
+            ${{ runner.temp }}/not_first/*.ips
           retention-days: 7
