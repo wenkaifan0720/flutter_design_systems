@@ -43,6 +43,9 @@
   of a `GlassBadge`**, after the name: "Copying, 40%". It read the name alone. A `GlassCheckbox` that is mixed says so.
 - **A badge or a dot on a place of a `GlassSidebar` is read by a screen reader**, after the name, as on a tab, a button and a row: "Today, 3 questions". It was drawn
   there and never read.
+- **A `GlassSplitView` keeps what is typed in its page as its window goes under 600 points wide and back**, such as an app beside another on an iPad: the
+  text in a field with its caret, what is open there, and where the page and the list beside it were scrolled to. Both began anew, with tabs, with two columns
+  and with three.
 
 ## 1.9.0
 

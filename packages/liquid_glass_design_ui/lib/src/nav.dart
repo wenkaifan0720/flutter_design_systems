@@ -4804,9 +4804,13 @@ class _GlassSplitViewState extends State<GlassSplitView>
   bool _placed = false;
   // Whether the columns have stood side by side: narrowed after that, the stack starts on the page.
   bool _wide = false;
-  // Whether the sidebar had room beside the page in the window as it was last seen.
+  // Whether the sidebar had room beside the page in the window as it was last seen, and whether the columns were a stack.
   bool? _roomy;
+  bool _wasStack = false;
   final _stack = GlobalKey<NavigatorState>();
+  // The list's and the page's own: they keep their state as the window goes under 600 points and back, where they stand in the stack, and a
+  // page beside tabs alone. One that the stack brings up anew gets a new key, as the one before may still be on its way out.
+  final _own = {for (final column in _Column.values) column: GlobalKey()};
 
   bool get _three => widget.content != null;
 
@@ -5271,6 +5275,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
       return;
     }
     if (_over) _go(true);
+    // Out of the stack the list is there at once and keeps its state; the sidebar comes in beside it.
+    if (_wasStack && size.width >= 600) _list.value = list ? 1 : 0;
+    _wasStack = size.width < 600;
     // On a desktop the sidebar slides out and back as a Mac's, as a tab view's does; the iPad's way keeps up with it at rest, and it with the
     // iPad's, for rows that turn.
     final slides = _deskRows(context), switched = slides != _slides;
@@ -5388,20 +5395,25 @@ class _GlassSplitViewState extends State<GlassSplitView>
     ),
   );
 
-  Route<void> _columnRoute(_Column column) => GlassPageRoute<void>(
-    builder: (context) => _StackedColumn(
-      column: column,
-      next: switch (column) {
-        _Column.side => () => _stack.currentState?.push(
-          _columnRoute(_three ? _Column.list : _Column.page),
-        ),
-        _Column.list => () => _stack.currentState?.push(
-          _columnRoute(_Column.page),
-        ),
-        _Column.page => null,
-      },
-    ),
-  );
+  Route<void> _columnRoute(_Column column) {
+    final own = _own[column];
+    return GlassPageRoute<void>(
+      builder: (context) => _StackedColumn(
+        column: column,
+        own: own!,
+        next: switch (column) {
+          _Column.side => () => _bringUp(_three ? _Column.list : _Column.page),
+          _Column.list => () => _bringUp(_Column.page),
+          _Column.page => null,
+        },
+      ),
+    );
+  }
+
+  void _bringUp(_Column column) {
+    _own[column] = GlobalKey();
+    _stack.currentState?.push(_columnRoute(column));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -5411,7 +5423,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     // a stack.
     if (media.size.width < 600) {
       return tabs
-          ? widget.detail
+          ? KeyedSubtree(key: _own[_Column.page], child: widget.detail)
           // The stack's pages hide what was painted before them from a screen reader: only what is in here.
           : Semantics(
               container: true,
@@ -5490,7 +5502,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
             },
             claim: _claimed,
             desk: desk,
-            child: widget.detail,
+            child: KeyedSubtree(key: _own[_Column.page], child: widget.detail),
           ),
         ),
       ),
@@ -5531,7 +5543,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
         showLabel: widget.showSidebarLabel,
         desktopRows: desk,
         toggle: toggle,
-        child: widget.content!,
+        child: KeyedSubtree(key: _own[_Column.list], child: widget.content!),
       ),
     );
     return StripScope(
@@ -6151,9 +6163,14 @@ class _Stacked extends InheritedWidget {
 // A column of a narrow split view's stack, built from the split view as it is now: the sidebar, the list on its plain ground, or the page,
 // the bars of the last two starting with Back.
 class _StackedColumn extends StatelessWidget {
-  const _StackedColumn({required this.column, required this.next});
+  const _StackedColumn({
+    required this.column,
+    required this.own,
+    required this.next,
+  });
 
   final _Column column;
+  final GlobalKey own; // the list's or the page's state
   final VoidCallback? next;
 
   @override
@@ -6166,9 +6183,12 @@ class _StackedColumn extends StatelessWidget {
       _Column.side => side,
       _Column.list => ColoredBox(
         color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-        child: view.content ?? const SizedBox.expand(),
+        child: KeyedSubtree(
+          key: own,
+          child: view.content ?? const SizedBox.expand(),
+        ),
       ),
-      _Column.page => view.detail,
+      _Column.page => KeyedSubtree(key: own, child: view.detail),
     };
     return _Stacked(
       column: column,
