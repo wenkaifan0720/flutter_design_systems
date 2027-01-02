@@ -12,6 +12,8 @@ import 'shapes.dart';
 // A shape is found in a picture of it: its outline is where the picture has it, a
 // hole is a hole, and a text lies where Flutter draws it.
 void main() {
+  setUpAll(() => Turns.isAlone = true);
+
   const box = Rect.fromLTWH(0, 0, 1, 1);
   final white = Paint()..color = const Color(0xFFFFFFFF);
 

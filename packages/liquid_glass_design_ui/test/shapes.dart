@@ -16,6 +16,7 @@ const arabic = 'Arabic for tests';
 
 /// Loads them. All come with the repository.
 Future<void> loadFonts() async {
+  Turns.isAlone = true;
   for (final (name, path) in const [
     (plex, 'example/assets/IBMPlexSans-600.ttf'),
     (inter, '../../site/study/lacquer_ui/lib/assets/Inter.ttf'),

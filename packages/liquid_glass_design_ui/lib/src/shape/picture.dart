@@ -60,6 +60,10 @@ abstract final class Turns {
   static final _spent = Stopwatch();
   static Duration? _frame;
 
+  /// Whether it goes on at once: for a test that shows no frames.
+  @visibleForTesting
+  static var isAlone = false;
+
   /// Does [work], which takes some milliseconds, when the frame has room for it.
   static Future<T> take<T>(T Function() work) async {
     await room();
@@ -76,7 +80,7 @@ abstract final class Turns {
       }
       if (_spent.elapsedMilliseconds < 3) return;
       // Where nothing draws there is no next frame.
-      if (!binding.framesEnabled) return _spent.reset();
+      if (isAlone || !binding.framesEnabled) return _spent.reset();
       await binding.endOfFrame;
     }
   }
