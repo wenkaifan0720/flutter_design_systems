@@ -626,7 +626,9 @@ class _Line {
   _Line(this.text, this.start, this.end, {required this.wraps}) {
     final runs = <List<_Letter>>[];
     var offset = start;
-    for (final letter in text.all.substring(start, end).characters) {
+    final all = text.all.substring(start, end);
+    // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+    for (final letter in all.characters.toList()) {
       final boxes = text.render.getBoxesForSelection(
         TextSelection(baseOffset: offset, extentOffset: offset + letter.length),
       );
