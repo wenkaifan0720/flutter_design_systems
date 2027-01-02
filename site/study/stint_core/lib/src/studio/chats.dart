@@ -108,7 +108,7 @@ class _ChatRow extends StatelessWidget {
           factLines: 1,
           trailing: kit.ends([
             if (last != null)
-              KitText(crew.stamp(last.at), style: kit.text(context).small),
+              KitText(crew.dayOf(last.at), style: kit.text(context).small),
             if (talk.unread > 0)
               kit.badge(talk.unread, w.unreadCount(talk.unread))
             else if (talk.only case final who? when agentOf(who) != null)

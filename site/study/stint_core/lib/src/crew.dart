@@ -921,6 +921,9 @@ class StintCrew extends ChangeNotifier {
   /// When a message came, as a talk writes it.
   String stamp(DateTime at) => c.words.talkStamp(at, studyToday);
 
+  /// The same in a list of chats; see [StintWords.talkDay].
+  String dayOf(DateTime at) => c.words.talkDay(at, studyToday);
+
   final _asked = <String>{};
   final _entryProjects = ['guide', 'studio'];
   int? _cover;

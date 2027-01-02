@@ -976,4 +976,13 @@ extension CrewWords on StintWords {
         ? '${weekday(day)} $time'
         : shortDate(day);
   }
+
+  /// The same in a list of chats, where there is room for one of them: the time
+  /// on [today], then the day.
+  String talkDay(DateTime at, DateTime today) {
+    final day = calendarDay(at);
+    return day != today && today.difference(day).inDays < 6
+        ? weekday(day)
+        : talkStamp(at, today);
+  }
 }
