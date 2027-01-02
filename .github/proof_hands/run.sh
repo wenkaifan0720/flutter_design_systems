@@ -1,18 +1,18 @@
 #!/bin/bash
-# run.sh <menus|menukeys|over|one|bar|lists|drags|front|ring|behind|search|ask|rows|pages> [rehearse]: one part, which ends by itself after three minutes whatever happens. What was done
+# run.sh <menus|menukeys|over|one|bar|lists|drags|front|ring|behind|search|ask|rows|pages|moves|looks> [rehearse]: one part, which ends by itself after three minutes whatever happens. What was done
 # is in out/<part>/events.txt, what the controls did in acts.txt, both by the same clock. It takes the mouse and the keyboard, so it runs on
-# GitHub's machine alone; a rehearsal posts nothing and runs anywhere.
+# GitHub's machine alone; a rehearsal posts nothing and runs anywhere. AS names the folder, where a part runs more than once.
 cd "$(dirname "$0")" || exit 9
 if [[ "${2:-}" != rehearse && "${GITHUB_ACTIONS:-}" != true ]]; then
   echo "only on GitHub's machine, or as a rehearsal"
   exit 9
 fi
-case "${1:-}" in check | menus | menukeys | over | one | bar | lists | drags | front | ring | behind | search | ask | rows | pages) ;; *)
+case "${1:-}" in check | menus | menukeys | over | one | bar | lists | drags | front | ring | behind | search | ask | rows | pages | moves | looks) ;; *)
   echo "no such part"
   exit 9
   ;;
 esac
-o="$PWD/out/${2:+rehearsed_}$1"
+o="$PWD/out/${2:+rehearsed_}${AS:-$1}"
 mkdir -p "$o"
 ./driver "$1" "$o" ${2:+rehearse} >"$o/said.txt" 2>&1 &
 d=$!

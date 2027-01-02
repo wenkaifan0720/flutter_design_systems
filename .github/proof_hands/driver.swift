@@ -4,13 +4,13 @@ import ApplicationServices
 // Moves the pointer and presses the keys over our own test window, by CGEvent, and writes down when. Only for GitHub's Mac: it takes the
 // mouse and the keyboard. Before every step it asks whether the window under the pointer is ours, and it stops at once when it is not, when
 // another mouse or keyboard says anything, or when the time is up.
-// The parts search, ask, rows and pages have a second window, with SwiftUI's controls.
-// driver <menus|menukeys|over|one|bar|lists|drags|front|ring|behind|search|ask|rows|pages> <folder> [rehearse]
+// The parts search, ask, rows, pages, moves and looks have a second window, with SwiftUI's controls.
+// driver <menus|menukeys|over|one|bar|lists|drags|front|ring|behind|search|ask|rows|pages|moves|looks> <folder> [rehearse]
 // A rehearsal goes through the same steps with the window behind all others and posts nothing: no pointer, no key. It asks at every place
 // what of ours is there, and says how long the part takes.
 
 let args = CommandLine.arguments, run = args[1], out = URL(fileURLWithPath: args[2]), rehearsing = args.count > 3
-let limit = 170.0, seconds = ["search", "ask", "rows", "pages"].contains(run), home = seconds ? "Parts" : "Hands"
+let limit = 170.0, seconds = ["search", "ask", "rows", "pages", "moves", "looks"].contains(run), home = seconds ? "Parts" : "Hands"
 func now() -> Double { ProcessInfo.processInfo.systemUptime }
 let began = now()
 
@@ -514,7 +514,66 @@ func left() {
   }
 }
 
-func play() { switch run { case "one": one(); case "front": inFront(); case "ring": ring(); case "search": searchPart(); case "ask": asks(); case "rows": rowsPart(); case "pages": pagesPart(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
+/// Our window films itself meanwhile and keeps numbers alone: how grey it is along the lines at these heights and these distances from its left.
+func filmed(_ name: String, _ rows: [Double], _ cols: [Double], _ time: Double = 0.9, _ f: () -> Void) {
+  func told(_ l: [Double], _ most: Double) -> String { l.map { String(Int(max(0, min(most - 1, $0)))) }.joined(separator: ",") }
+  win.tell("film \(told(rows, win.frame.height))|\(told(cols, win.frame.width))"); wait(0.2); say(name); f(); wait(time); win.tell("film_end \(name)"); wait(0.2)
+}
+func inWindow(_ r: CGRect) -> CGRect { r.offsetBy(dx: -win.frame.minX, dy: -win.frame.minY) }
+func begins() { win.tell("page moves"); wait(0.8); win.tell("settings"); win.tell("films"); wait(1.5); fresh() }
+
+/// How a page, a sheet, a popover and a menu come and go, a click while a sheet still comes, and the system that turns dark meanwhile.
+func movesPart() {
+  begins()
+  filmed("a page set by the app", [520], []) { win.tell("path on") }; filmed("and taken away", [520], []) { win.tell("path") }; fresh()
+  filmed("a page by a click on a link", [26, 520], []) { click("Go", after: 0) }; fresh(); filmed("Back by a click", [26, 520], []) { click("Back", after: 0) }; fresh()
+  let before = things()
+  filmed("a sheet", [120, 200, 300], [450]) { click("Sheet", after: 0) }; _ = opened(before); fresh(); let done = find("Done"); if let done { note("step place Done \(inWindow(done))") }
+  filmed("a sheet goes by Escape", [120, 200, 300], [450]) { key(53) }; fresh()
+  if let sheet = find("Sheet") {
+    let beside = CGPoint(x: win.frame.maxX - 40, y: win.frame.minY + 420)
+    say("a click beside a sheet .06 s after it was asked for"); jump(spot(sheet)); wait(0.3); tap(); wait(0.06); jump(beside); tap(); wait(0.9); say("is it there?"); win.tell("settings"); key(53); wait(0.6)
+    if let done { say("a click on its button .1 s after it was asked for"); jump(spot(sheet)); wait(0.3); tap(); wait(0.1); jump(spot(done)); tap(); wait(0.9); say("is it there?"); key(53); wait(0.6) }
+    fresh()
+  }
+  if let pop = find("Pop").map(inWindow) {
+    filmed("a popover", [pop.midY], [pop.maxX + 60, pop.maxX + 120]) { click("Pop", after: 0) }; fresh()
+    filmed("a popover goes by a click beside it", [pop.midY], [pop.maxX + 60, pop.maxX + 120]) { jump(quiet); wait(0.2); down(); up() }; win.tell("tidy"); wait(0.4); fresh()
+  }
+  if let menu = find("Menu").map(inWindow) {
+    filmed("a menu", [menu.maxY + 30], [menu.midX]) { click("Menu", after: 0) }; filmed("a menu goes by Escape", [menu.maxY + 30], [menu.midX]) { key(53) }; fresh()
+    filmed("a row of a menu is chosen", [menu.maxY + 30], [menu.midX], 1.2) { click("Menu", after: 0.4); over(row("Second"), 0.1); wait(0.3); tap() }; key(53); wait(0.4); fresh()
+  }
+  if let glass = find("Glass").map(inWindow) { filmed("a glass button held, and let go", [glass.midY], [glass.midX], 0.4) { press("Glass") } }
+  if find("Low") != nil {
+    say("a menu from below"); click("Low", after: 0.6)
+    for one in things() where one.role == "AXMenuItem" { note("row \(one.words) \(inWindow(one.r))") }
+    key(53); wait(0.5); fresh()
+  }
+  if rehearsing { return }
+  win.tell("system"); wait(0.5)
+  for (name, on) in [("the system turns dark with a popover open", "true"), ("and light again", "false")] {
+    if on == "true" { click("Pop", after: 0.8) }
+    filmed(name, [26, 120, 200, 520], [200, 450], 2.5) {
+      let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript"); p.arguments = ["-e", "tell application \"System Events\" to tell appearance preferences to set dark mode to \(on)"]; try? p.run()
+    }
+    win.tell("settings")
+  }
+}
+
+/// How much of a striped page the glass of a bar, a popover, a menu, a sheet and a button lets through, and the bar over white and black.
+func looksPart() {
+  begins()
+  for ground in ["white", "black", "white"] { filmed("the bar as the page turns \(ground)", [14, 26, 38, 60], [450, 860], 1.2) { win.tell("ground \(ground)") } }
+  win.tell("ground stripes"); wait(0.6)
+  filmed("the bar over stripes", [6, 14, 26, 38, 46, 60], [450, 465], 0.3) {}
+  if let glass = find("Glass").map(inWindow) { filmed("a glass button over stripes", [glass.minY + 4, glass.midY, glass.maxY - 4], [glass.midX, glass.minX + 6], 0.3) {} }
+  if let pop = find("Pop").map(inWindow) { click("Pop"); rest(); filmed("a popover over stripes", [pop.midY - 40, pop.midY, pop.midY + 40], [pop.maxX + 60, pop.maxX + 75], 0.3) {}; win.tell("tidy"); wait(0.5); fresh() }
+  if let menu = find("Menu").map(inWindow) { click("Menu"); filmed("a menu over stripes", [menu.maxY + 10, menu.maxY + 30, menu.maxY + 50], [menu.midX, menu.midX + 15], 0.3) {}; key(53); wait(0.5); fresh() }
+  click("Sheet", after: 1); filmed("a sheet over stripes", [120, 200, 300], [450, 465], 0.3) {}; key(53); wait(0.6); fresh()
+}
+
+func play() { switch run { case "one": one(); case "front": inFront(); case "ring": ring(); case "search": searchPart(); case "ask": asks(); case "rows": rowsPart(); case "pages": pagesPart(); case "moves": movesPart(); case "looks": looksPart(); case "behind": left(); case "check": check(); case "menus": menus(); case "menukeys": menukeys(); case "over": overs(); case "bar": bar(); case "lists": lists(); case "drags": drags(); default: stop("no such part", 9) } }
 
 /// Notes each window as it comes and goes: a menu, a tooltip, a sheet. Of other programs only that one came, and whose.
 func notice() {
