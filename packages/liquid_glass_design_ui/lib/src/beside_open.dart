@@ -17,6 +17,7 @@ class BesideOpen extends StatefulWidget {
     super.key,
     required this.open,
     this.pulls = true,
+    this.waits = kDoubleTapTimeout,
     required this.onLeave,
     this.child,
   });
@@ -26,6 +27,9 @@ class BesideOpen extends StatefulWidget {
 
   /// Whether a pull closes it, and not only a tap.
   final bool pulls;
+
+  /// How long after it opens a tap leaves it open.
+  final Duration waits;
 
   /// Asks to close the menu.
   final VoidCallback onLeave;
@@ -84,6 +88,9 @@ class LeaveTold extends StatelessWidget {
 class _BesideOpenState extends State<BesideOpen> with JustOpened {
   final _pane = GlobalKey();
   bool _second = false; // whether the tap that is down came too soon
+
+  @override
+  Duration get waits => widget.waits;
 
   @override
   void initState() {

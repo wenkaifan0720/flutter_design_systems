@@ -1294,6 +1294,8 @@ part Apple doesn't make, from our own sketches.
 | unfold.dart | `GlassUnfold.pane`, `_swept` | It opens and folds back as every `GlassUnfold` does, which is Apple's. Ours: that a swipe towards where it came from closes it, after 80 points or, faster than 300 a second, after 10 |  |
 | upload.dart | `_gap` | Ours: the room between the two parts of a row laid side by side |  |
 | upload.dart | `_wash` | Our design: the file drop of sketch sheet E3, option A; a round button on the words' colour at 7 %, 14 % in the dark |  |
+| too_soon.dart | `settlesIn` .46 s | Apple's: an alert gives no answer to a finger that comes down up to .45 s after it begins to come, and does from .462 s. A tap beside a popover or a question closes nothing up to .50 s, and does from .58 s. With a Mac's sizes .3 s, not measured | bursts of ten taps on what was opening under them, iPad Pro 11-inch and iPhone 17 Pro, iOS 27.2 simulators, 2 January 2027 |
+| unfold.dart, popover.dart | `readable`, half of the rows there | Ours: Apple's menu runs the row under a finger that comes down 15 ms after it begins to come, and one beside it closes it from 23 ms; in a bar the second tap's touch is cancelled | the same |
 
 ## A Mac's sizes
 

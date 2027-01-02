@@ -5,9 +5,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'rows.dart' show OpenedRows;
+import 'sizes.dart' show macSizesAt;
+
+/// How long after it begins to come an alert, a question or a popover takes no tap that answers it or closes it: on an iPhone and an iPad as
+/// long as Apple's. With a Mac's sizes, where that isn't measured, the time of a double tap.
+Duration settlesIn(BuildContext context) =>
+    macSizesAt(context) ? kDoubleTapTimeout : const Duration(milliseconds: 460);
 
 /// Takes every press that comes down [when] what has just opened can't be read yet, and does nothing with it: it neither chooses a row nobody
-/// has seen nor closes what is on its way, as on an iPad. One that stays down and goes on to a row of [rows] chooses that.
+/// has seen nor closes what is on its way. One that stays down and goes on to a row of [rows] chooses that.
 class TooSoon extends SingleChildRenderObjectWidget {
   /// Takes the presses on [child].
   const TooSoon({super.key, required this.when, this.rows, super.child});
@@ -76,6 +82,9 @@ class _RenderTooSoon extends RenderProxyBox {
 mixin JustOpened<T extends StatefulWidget> on State<T> {
   Timer? _second;
 
+  /// How long a tap may be that second one.
+  Duration get waits => kDoubleTapTimeout;
+
   /// Whether a tap may be that second one.
   bool get justOpened => _second != null;
 
@@ -83,7 +92,7 @@ mixin JustOpened<T extends StatefulWidget> on State<T> {
   void opens() {
     void wait() {
       _second?.cancel();
-      _second = Timer(kDoubleTapTimeout, () => _second = null);
+      _second = Timer(waits, () => _second = null);
     }
 
     wait();
@@ -99,13 +108,21 @@ mixin JustOpened<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// A question's answers: none is given by the second tap of the double tap that [open]ed it.
+/// A question's answers: none is given before the question has come, nor by the second tap of the double tap that [open]ed it.
 class AskedJustNow extends StatefulWidget {
   /// Guards the answers on [child].
-  const AskedJustNow({super.key, this.open = true, required this.child});
+  const AskedJustNow({
+    super.key,
+    this.open = true,
+    required this.waits,
+    required this.child,
+  });
 
   /// Whether the question is there.
   final bool open;
+
+  /// For how long, such as [settlesIn].
+  final Duration waits;
 
   /// The answers.
   final Widget child;
@@ -115,6 +132,9 @@ class AskedJustNow extends StatefulWidget {
 }
 
 class _AskedJustNowState extends State<AskedJustNow> with JustOpened {
+  @override
+  Duration get waits => widget.waits;
+
   @override
   void initState() {
     super.initState();

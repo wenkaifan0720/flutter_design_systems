@@ -667,6 +667,7 @@ class _GlassPopoverState extends State<GlassPopover>
               Positioned.fill(
                 child: BesideOpen(
                   open: widget.open,
+                  waits: settlesIn(context),
                   onLeave: () => widget.onOpenChanged?.call(false),
                 ),
               ),

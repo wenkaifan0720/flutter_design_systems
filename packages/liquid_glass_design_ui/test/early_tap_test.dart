@@ -6,10 +6,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-// A second tap soon after the one that opened something. While nothing on it can be read it does nothing (iPadOS 27.2: a menu whose button is
-// tapped again .08 s later stays open and runs no row), and as a double tap's second one it neither closes it nor answers a question.
+// A second tap soon after the one that opened something. While nothing on it can be read it does nothing, and as a double tap's second one it
+// closes no menu. What asks or floats, an alert, a question and a popover, takes no tap until it has come, as long as on an iPhone and an iPad.
 const button = ValueKey('button');
 const ms = Duration(milliseconds: 1);
+// How long it takes to come, with a finger down a little before and after that.
+const before = 460 - 16, after = 460 + 24;
 
 void main() {
   final ran = <String>[];
@@ -264,7 +266,7 @@ void main() {
             ]) {
               await show(t, build(), tablet: tablet, still: still);
               await tap(t, at, PointerDeviceKind.touch);
-              await wait(t, 240);
+              await wait(t, build == menu ? 280 : before);
               await tap(t, second, PointerDeviceKind.touch);
               await t.pumpAndSettle();
               expect(ran, isEmpty, reason: '$row, still $still, $second');
@@ -289,7 +291,7 @@ void main() {
       for (final build in [menu, popover]) {
         await show(t, build(), tablet: tablet);
         await tap(t, at, PointerDeviceKind.touch);
-        await wait(t, 360);
+        await wait(t, build == menu ? 324 : after);
         await tap(t, const Offset(8, 200), PointerDeviceKind.touch);
         await t.pumpAndSettle();
         expect(ran, isEmpty);
@@ -297,14 +299,16 @@ void main() {
         expect(find.text('Shown'), findsNothing);
       }
 
-      await show(t, alert(), tablet: tablet);
-      final delete = await placeOf(t, 'Delete', at);
-      await show(t, alert(), tablet: tablet);
-      await tap(t, at, PointerDeviceKind.touch);
-      await wait(t, 360);
-      await tap(t, delete, PointerDeviceKind.touch);
-      await t.pumpAndSettle();
-      expect(ran, ['Delete']);
+      for (final build in [alert, question]) {
+        await show(t, build(), tablet: tablet);
+        final delete = await placeOf(t, 'Delete', at);
+        await show(t, build(), tablet: tablet);
+        await tap(t, at, PointerDeviceKind.touch);
+        await wait(t, after);
+        await tap(t, delete, PointerDeviceKind.touch);
+        await t.pumpAndSettle();
+        expect(ran, ['Delete']);
+      }
     });
 
     testWidgets('on $on a screen reader and the keys wait for nothing', (
@@ -404,4 +408,35 @@ void main() {
       expect(find.text('Copy'), findsNothing);
     });
   }
+
+  testWidgets("with a Mac's sizes an alert answers after a double tap's time", (
+    t,
+  ) async {
+    Future<void> asked(int gap) async {
+      ran.clear();
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        GlassApp(
+          device: GlassDevice.desktop,
+          home: Center(child: alert()),
+        ),
+      );
+      await t.pump(const Duration(seconds: 1));
+      final at = t.getCenter(find.byKey(button));
+      await tap(t, at, PointerDeviceKind.mouse);
+      await wait(t, gap);
+    }
+
+    await asked(1000);
+    final there = t.getCenter(find.text('Delete'));
+    for (final (gap, runs) in [
+      (280, <String>[]),
+      (324, ['Delete']),
+    ]) {
+      await asked(gap);
+      await tap(t, there, PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(ran, runs, reason: '$gap ms');
+    }
+  });
 }

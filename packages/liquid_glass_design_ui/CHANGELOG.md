@@ -24,9 +24,12 @@
   stand beside it there. On an iPhone its weeks are as far apart as its days beside each other, so that it is some 20 points less high there. With a Mac's sizes nothing changes. There is
   nothing to set for a wider one, as Apple's has nothing: a calendar across the whole page is built from `ui_core`'s `RawCalendarDatePicker`.
 - **A second quick tap no longer runs a row that nobody has seen.** Tapped twice, a menu's button opened the menu and could choose what was just coming under the finger,
-  or close it again. Until what opens can be read a tap does nothing now, in a menu, a submenu, a `GlassContextMenu`, a `GlassMenuPicker`, a bar's ··· and a `GlassPopover`. The
-  second tap of a double tap neither closes them nor answers an alert or a `GlassConfirmationDialog`, which a double tap opened and cancelled at once. A finger that stays down
-  and goes on to a row chooses it as before. With a Mac's sizes a menu is there at once, and a second click on its button closes it, as a Mac's.
+  or close it again. Until what opens can be read a tap does nothing now, in a menu, a submenu, a `GlassContextMenu`, a `GlassMenuPicker`, a bar's ··· and a `GlassPopover`, and
+  the second tap of a double tap doesn't close a menu. A finger that stays down and goes on to a row chooses it as before. With a Mac's sizes
+  a menu is there at once, and a second click on its button closes it, as a Mac's. iOS's own menus run the row at once; ours wait on purpose.
+- **An alert, a `GlassConfirmationDialog` and a `GlassPopover` take no tap until they have come**, .46 s after they begin to, as long as an iPhone's and an iPad's alert: no
+  answer is given and a tap beside them closes nothing. A double tap opened an alert and cancelled it at once. With a Mac's sizes it is the time of a
+  double tap, .3 s.
 - **On an iPad a `GlassContextMenu` opens sooner**, as Apple's: a finger held for .35 s opens it, where that took .42 s as on an iPhone, and what is held lifts about
   .15 s earlier. Let go between the two it was a tap.
 - **`GlassEditMenu` is 500 points wide at most on an iPad**, as Apple's; the rest is behind its chevron. It went on to the edges of the screen.
