@@ -354,7 +354,7 @@ API: [GlassContextMenu](https://pub.dev/documentation/liquid_glass_design_ui/lat
 - `axis`: The way it can go, as `Draggable.axis`; any when null.
 - `onDragStarted`: Called as it comes off the page.
 - `onDragEnd`: Called as it is let go.
-- `onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `onDraggableCanceled`: Called when it was let go where nothing takes it, or given up with Escape, as it sets off back to its place.
 - `shape`: The outline of the shadow under `child` on its way.
 
 API: [GlassDraggable](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDraggable-class.html)

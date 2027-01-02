@@ -91,7 +91,7 @@ The first visit takes up to two seconds longer, while the browser prepares the g
 
 In Safari, in every browser on an iPhone, and in Chrome on a computer, the package loads a small script of its own, `programs_ahead.js` among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set `programsAhead = false` in a script before the app starts.
 
-These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:
+These headers make Firefox up to twice as fast. Use them with Flutter 3.50.3 or later: with 3.47 an app can stop. The page can then only show pictures from other sites that allow it:
 
 ```
 Cross-Origin-Opener-Policy: same-origin
@@ -236,6 +236,49 @@ GlassGroup(
 ```
 
 Glass is light or dark as the device is, whatever the app's own theme says. If an app is always dark or lets people choose, set `brightness` on `GlassApp` or `GlassHost`.
+
+## Text and drawings of glass
+
+Use `GlassText` for large, bold words over a picture. Small text is easier to read plain. Words of glass on a pane of glass are hard to read.
+For a clock, pass the time as a string each second. Tabular figures keep the other digits still when one changes.
+
+```dart
+FittedBox(
+  fit: BoxFit.scaleDown,
+  child: GlassText(
+    time, textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontSize: 120, fontWeight: FontWeight.w600,
+      fontFeatures: [FontFeature.tabularFigures()],
+    ),
+  ),
+)
+```
+
+`GlassSilhouette` makes glass of a symbol, a logo or a drawing. Change `value` with the symbol so that play flows into pause.
+
+```dart
+GlassButton.plain(
+  semanticLabel: playing ? 'Pause' : 'Play',
+  onPressed: () => setState(() => playing = !playing),
+  child: GlassSilhouette(
+    value: playing,
+    child: Icon(playing ? Symbols.pause : Symbols.play_arrow, size: 96),
+  ),
+)
+```
+
+With `change: GlassShapeChange.flow` one shape flows into the next. `GlassShapeChange.none` shows the new shape at once, as does Reduce Motion. Set `duration` to choose how long a flow or a fade takes.
+
+```dart
+GlassText(word, style: title, change: GlassShapeChange.fade, duration: const Duration(milliseconds: 400))
+```
+
+At `legibility: 1`, the default, glass gets lighter or darker to stand out. Set it to `0` to leave the glass as it is. Increase Contrast keeps it at `1`. Put shapes that belong together in one `GlassGroup` so they turn light or dark together.
+
+A thin or a heavy face may want another `stroke`, the width of its lines as a share of the font size: the glass bends by it.
+
+The app draws a picture of the shape once for each new text and again in each frame while it changes. At rest it costs about as much as another piece of glass. A text that gets wider lays out what is round it in each frame, so put the picture beneath it in a `RepaintBoundary`.
 
 ## Corners that follow a card
 
@@ -455,3 +498,5 @@ The text of each, with its code in Liquid Glass, is at `https://wenkaifan0720.gi
 
 - [Glass](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/Glass-class.html): A pane of glass under its `child`.
 - [GlassGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGroup-class.html): Lets the glass inside it flow together where it comes close, like drops.
+- [GlassText](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassText-class.html): Text made of glass, such as a large clock.
+- [GlassSilhouette](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSilhouette-class.html): Whatever its `child` shows, made of glass: a symbol, a logo, a drawing.

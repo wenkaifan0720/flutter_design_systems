@@ -84,7 +84,7 @@ void main() => runApp(
 - `child`: The row's content, which slides aside on its card.
 - `startActions`: The actions a swipe toward the end shows, the first at the edge.
 - `endActions`: The actions a swipe toward the start shows, the first at the edge.
-- `fullSwipe`: Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.
+- `fullSwipe`: Whether a swipe across most of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`: from .54 of its width on, or from a little past the actions where several take more than that.
 - `controller`: Opens and closes it from outside.
 - `onOpenChanged`: Called when a side opens and when the row closes.
 - `GlassSwipeAction`: An action behind the row: its label, its icon, its colour and what it does.

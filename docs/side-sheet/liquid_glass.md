@@ -73,7 +73,7 @@ void main() => runApp(
 ## Parameters
 
 - `open`: Whether it shows.
-- `onOpenChanged`: Called when it is sent away: Escape, or a sheet pulled down.
+- `onOpenChanged`: Called when it is sent away: Escape, a tap beside it where it lies over the page, or a sheet pulled down.
 - `inspector`: What it shows.
 - `child`: The page beside it.
 - `semanticLabel`: The name for a screen reader.
