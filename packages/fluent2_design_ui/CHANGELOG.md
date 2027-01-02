@@ -18,6 +18,7 @@
 - **`Fluent2TableView` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
   totals, trees, pinned columns and rows that a server loads. With `Fluent2Device.windows` it has Windows' colours and lines. It needs
   ui_core 3.29.0. A `Fluent2DataGrid` is still the one for some dozens of rows.
+- `Fluent2ColorPicker.showRgb` adds fields for red, green and blue, and for the opacity with `showAlpha`.
 
 ### Changed
 
@@ -25,6 +26,8 @@
   years.
 - With `Fluent2Device.windows` the calendar looks as it does in Windows 11: today is filled, the selected day has a
   ring, and a day that can't be selected has a line through it.
+- The texts of `Fluent2TitleBar` and `Fluent2TabView` are in plainer words, in all languages: "Restore" and "New tab", which were
+  "Restore down" and "Add new tab".
 - With `Fluent2Device.windows` a submenu opens once the mouse has rested on its entry for 400 milliseconds, as in
   Windows, and not at once.
 
@@ -37,6 +40,7 @@
   "Payment, done". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The hex field of a `Fluent2ColorPicker` shows the colour again when somebody leaves it with a text that is no colour.
 - The bar and the footer of a `Fluent2Scaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
   body that scrolls by itself is then at the edge of the window, not on its text, and such a body is as wide as the window,
   where it ended at 1120.
