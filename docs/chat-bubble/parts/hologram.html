@@ -103,46 +103,48 @@
     );
     <span class="hljs-keyword">return</span> ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, message) <span class="hljs-keyword">in</span> _thread.indexed)
-            HologramContextMenu(
-              key: ValueKey(message.id),
-              entries: [
-                RawMenuEntry(
-                  label: <span class="hljs-string">'Copy'</span>,
-                  onPressed: () =&gt;
-                      Clipboard.setData(ClipboardData(text: message.text)),
-                ),
-                RawMenuEntry(label: <span class="hljs-string">'Reply'</span>, onPressed: () {}),
-                <span class="hljs-keyword">if</span> (message.status == HologramChatStatus.failed)
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, message) <span class="hljs-keyword">in</span> _thread.indexed)
+              HologramContextMenu(
+                key: ValueKey(message.id),
+                entries: [
                   RawMenuEntry(
-                    label: <span class="hljs-string">'Try again'</span>,
-                    onPressed: () =&gt; _retry(message),
+                    label: <span class="hljs-string">'Copy'</span>,
+                    onPressed: () =&gt;
+                        Clipboard.setData(ClipboardData(text: message.text)),
                   ),
-                RawMenuEntry(
-                  label: <span class="hljs-string">'Delete'</span>,
-                  onPressed: () =&gt; _delete(message),
-                  isDestructiveAction: <span class="hljs-keyword">true</span>,
+                  RawMenuEntry(label: <span class="hljs-string">'Reply'</span>, onPressed: () {}),
+                  <span class="hljs-keyword">if</span> (message.status == HologramChatStatus.failed)
+                    RawMenuEntry(
+                      label: <span class="hljs-string">'Try again'</span>,
+                      onPressed: () =&gt; _retry(message),
+                    ),
+                  RawMenuEntry(
+                    label: <span class="hljs-string">'Delete'</span>,
+                    onPressed: () =&gt; _delete(message),
+                    isDestructiveAction: <span class="hljs-keyword">true</span>,
+                  ),
+                ],
+                child: HologramChatBubble(
+                  side: message.sender == <span class="hljs-keyword">null</span>
+                      ? HologramChatSide.outgoing
+                      : HologramChatSide.incoming,
+                  text: message.text,
+                  position: positions[i],
+                  sender: message.sender,
+                  time: message.time,
+                  status: message.status,
+                  onRetry: message.status == HologramChatStatus.failed
+                      ? () =&gt; _retry(message)
+                      : <span class="hljs-keyword">null</span>,
                 ),
-              ],
-              child: HologramChatBubble(
-                side: message.sender == <span class="hljs-keyword">null</span>
-                    ? HologramChatSide.outgoing
-                    : HologramChatSide.incoming,
-                text: message.text,
-                position: positions[i],
-                sender: message.sender,
-                time: message.time,
-                status: message.status,
-                onRetry: message.status == HologramChatStatus.failed
-                    ? () =&gt; _retry(message)
-                    : <span class="hljs-keyword">null</span>,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

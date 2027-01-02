@@ -1,6 +1,6 @@
 # Flutter Design Systems
 
-Thirty-two design systems for Flutter, one package each, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
+Thirty-four design systems for Flutter, one package each, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
 
 All design systems and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
 
@@ -45,6 +45,7 @@ For apps with a creative or fun theme.
 - [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md), package `cyberdeck_ui`: A cyberpunk design system for Flutter: flat boxes with their corners cut off, thin cyan lines, narrow capitals and one block of yellow.
 - [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md), package `hologram_ui`: A design system for Flutter drawn as light in a dark room: glowing panes with bright edges, fine scan lines and sharp text, all in one colour.
 - [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md), package `keycap_ui`: A design system for Flutter that looks like a mechanical keyboard: keys that go down when pressed, in a case with recesses for lists and fields.
+- [Mac OS 9](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9.md), package `mac_os_9_ui`: A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of pixels.
 - [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md), package `pixel_art_ui`: A pixel art design system for Flutter: every line, corner, letter and icon on one coarse grid, with hard edges and no blur on any screen.
 - [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md), package `polariscope_ui`: A design system for Flutter that looks like clear plastic with bands of rainbow colour in it, which bend and grow when it is pressed.
 - [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md), package `retro_desktop_ui`: A design system for Flutter that looks like a desktop of the late 1990s: grey windows, striped title bars, thin bevels and a pixel typeface.
@@ -52,6 +53,7 @@ For apps with a creative or fun theme.
 - [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md), package `streamline_ui`: A design system for Flutter like a machine of the 1930s: cream enamel, polished chrome, heavy buttons that go down and one warm lamp.
 - [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md), package `studio_ui`: A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters and numbers behind glass.
 - [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md), package `terminal_ui`: A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines and buttons in brackets.
+- [Windows 95](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/windows_95.md), package `windows_95_ui`: A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made of pixels.
 
 ## 2. Add its package
 

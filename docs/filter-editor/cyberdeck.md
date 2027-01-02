@@ -14,7 +14,7 @@ Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `fl
 
 ## Filter a task list
 
-Not in Cyberpunk: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Cyberpunk: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

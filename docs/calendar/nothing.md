@@ -66,7 +66,7 @@ void main() => runApp(
 - `autofocus`: Whether a day takes the focus when it first appears.
 - `selectedRange`: The chosen range.
 - `onRangeChanged`: Called with the new range when both ends are chosen; null disables it.
-- `months`: How many months are shown beside each other.
+- `months`: How many months are shown beside each other; where months, quarters or years are chosen, how many pages of them.
 
 API: [NothingCalendar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingCalendar-class.html)
 

@@ -231,7 +231,7 @@
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               CarbonIconButton(
-                icon: <span class="hljs-keyword">const</span> Icon(CarbonIcons.chevronLeft),
+                icon: carbonGlyph(context, RawGlyph.chevronStart),
                 semanticLabel: <span class="hljs-string">'Previous answer'</span>,
                 onPressed: shown == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : () =&gt; setState(() =&gt; shown--),
               ),
@@ -244,7 +244,7 @@
                 ),
               ),
               CarbonIconButton(
-                icon: <span class="hljs-keyword">const</span> Icon(CarbonIcons.chevronRight),
+                icon: carbonGlyph(context, RawGlyph.chevronEnd),
                 semanticLabel: <span class="hljs-string">'Next answer'</span>,
                 onPressed: shown == count - <span class="hljs-number">1</span>
                     ? <span class="hljs-keyword">null</span>

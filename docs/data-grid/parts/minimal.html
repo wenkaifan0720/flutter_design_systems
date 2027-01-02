@@ -249,6 +249,132 @@
     </div>
   </div>
 </section>
+<section class="example" id="bill-entries" data-example="bill-entries">
+  <div class="section-title"><h2>Select entries and bill them</h2><a class="permalink" href="#bill-entries" aria-label="Link to Select entries and bill them">#</a></div>
+  <p>A column of check boxes selects rows. Tick some, and the button bills them all. With Shift a click takes all rows from the last box, and the box in the heading selects every row of the grid.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Select entries and bill them example">
+      <button type="button" role="tab" id="bill-entries-preview-tab" aria-selected="true" aria-controls="bill-entries-preview">Preview</button>
+      <button type="button" role="tab" id="bill-entries-code-tab" aria-selected="false" aria-controls="bill-entries-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="bill-entries-preview" aria-labelledby="bill-entries-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Minimal Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="bill-entries-code" aria-labelledby="bill-entries-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;minimal&#47;</span>bill_entries.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">int</span> id, <span class="hljs-built_in">String</span> task, <span class="hljs-built_in">double</span> hours, <span class="hljs-built_in">bool</span> isBilled});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BillEntries</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BillEntries({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;BillEntries&gt; createState() =&gt; _BillEntriesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_BillEntriesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">BillEntries</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+
+  <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;(
+    rows: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">300</span>; i++)
+        (
+          id: i,
+          task: tasks[i % <span class="hljs-number">3</span>],
+          hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>,
+          isBilled: <span class="hljs-keyword">false</span>,
+        ),
+    ],
+    rowKey: (entry) =&gt; entry.id,
+    columns: [
+      <span class="hljs-keyword">const</span> RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        minWidth: <span class="hljs-number">130</span>,
+        valueOf: (entry) =&gt; entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">90</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        valueOf: (entry) =&gt; entry.hours,
+      ),
+      RawDataGridColumn.yesNo(
+        id: <span class="hljs-string">'billed'</span>,
+        label: <span class="hljs-string">'Billed'</span>,
+        width: <span class="hljs-number">90</span>,
+        valueOf: (entry) =&gt; entry.isBilled,
+      ),
+    ],
+  );
+
+  <span class="hljs-keyword">void</span> bill() {
+    <span class="hljs-keyword">final</span> chosen = entries.selectedKeys;
+    entries
+      ..rows = [
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> entries.rows)
+          (
+            id: entry.id,
+            task: entry.task,
+            hours: entry.hours,
+            isBilled: entry.isBilled || chosen.contains(entry.id),
+          ),
+      ]
+      ..clearSelection();
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        Expanded(
+          child: MinimalDataGrid(
+            controller: entries,
+            semanticLabel: <span class="hljs-string">'Time entries'</span>,
+          ),
+        ),
+        ListenableBuilder(
+          listenable: entries,
+          builder: (context, _) =&gt; MinimalButton(
+            onPressed: entries.selectedCount == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : bill,
+            child: Text(<span class="hljs-string">'Bill <span class="hljs-subst">${entries.selectedCount}</span> entries'</span>),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: BillEntries()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="example" id="add-up-hours" data-example="add-up-hours">
   <div class="section-title"><h2>Add up the hours of each client</h2><a class="permalink" href="#add-up-hours" aria-label="Link to Add up the hours of each client">#</a></div>
   <p>Group the rows by one or more columns. Each group has its name, its number of rows and the totals of its columns, and the line at the foot has those of all rows. Press a group to close it. Then sort by Hours: the groups go by their totals, and the rows in each by their own hours.</p>
@@ -449,8 +575,9 @@
 </section>
 <section class="example" id="load-entries" data-example="load-entries">
   <div class="section-title"><h2>Load entries from a server</h2><a class="permalink" href="#load-entries" aria-label="Link to Load entries from a server">#</a></div>
-  <p>Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: grey bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.</p>
+  <p>Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: pale bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.</p>
 <p>Your app writes <code>load</code>, which answers with some of the rows and how many there are, and <code>save</code>, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where <code>load</code> fails.</p>
+<p>A column of check boxes selects the rows that are loaded, and has no box in its heading. For a choice such as &quot;All 12,400 entries&quot;, put a button beside the grid, and send your server the search in place of the keys.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -619,7 +746,7 @@
   );
 }</code></pre>
 </section><section class="look-facts look-words"><h2>A database on the device</h2>
-<p>It is loaded from in the same way. Answers that take a few milliseconds show no grey bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is <code>load</code> with a <a href="https://pub.dev/packages/drift">drift</a> database.</p>
+<p>It is loaded from in the same way. Answers that take a few milliseconds show no bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is <code>load</code> with a <a href="https://pub.dev/packages/drift">drift</a> database.</p>
 <pre tabindex="0" aria-label="Dart source"><code>load: (request) <span class="hljs-keyword">async</span> {
   <span class="hljs-keyword">final</span> entries = database.entries;
   <span class="hljs-keyword">final</span> isFound = entries.task.contains(request.query);

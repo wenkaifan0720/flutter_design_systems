@@ -14,7 +14,7 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Filter a task list
 
-Not in Polariscope: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Polariscope: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

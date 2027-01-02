@@ -1,1 +1,774 @@
-<p class="gap">Not in Fluent: only Minimal has one so far. Fluent2DataGrid is the table for some dozens of rows, under Data table.</p>
+<section class="example" id="copy-hours" data-example="copy-hours">
+  <div class="section-title"><h2>Copy hours into a spreadsheet</h2><a class="permalink" href="#copy-hours" aria-label="Link to Copy hours into a spreadsheet">#</a></div>
+  <p>Here are 2,000 entries. Sort them by Hours, then drag the mouse over some cells, copy them with Ctrl+C (Command+C on a Mac) and paste them into a spreadsheet. With a finger, tap a cell, pull one of the two dots to take in more, and hold the cells for Copy. The task stays in view while the other columns scroll.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Copy hours into a spreadsheet example">
+      <button type="button" role="tab" id="copy-hours-preview-tab" aria-selected="true" aria-controls="copy-hours-preview">Preview</button>
+      <button type="button" role="tab" id="copy-hours-code-tab" aria-selected="false" aria-controls="copy-hours-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="copy-hours-preview" aria-labelledby="copy-hours-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="copy-hours-code" aria-labelledby="copy-hours-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>copy_hours.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">String</span> task, <span class="hljs-built_in">String</span> person, <span class="hljs-built_in">DateTime</span> day, <span class="hljs-built_in">double</span> hours});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CopyHours</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CopyHours({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;CopyHours&gt; createState() =&gt; _CopyHoursState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CopyHoursState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CopyHours</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> people = [<span class="hljs-string">'Sam Okafor'</span>, <span class="hljs-string">'Inez Park'</span>, <span class="hljs-string">'Leo Silva'</span>];
+
+  <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;(
+    rows: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2000</span>; i++)
+        (
+          task: tasks[i % <span class="hljs-number">3</span>],
+          person: people[i % <span class="hljs-number">3</span>],
+          day: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span> - i ~/ <span class="hljs-number">9</span>),
+          hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>,
+        ),
+    ],
+    columns: [
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        width: <span class="hljs-number">150</span>,
+        pinned: RawDataGridPin.start,
+        valueOf: (entry) =&gt; entry.task,
+      ),
+      RawDataGridColumn.date(
+        id: <span class="hljs-string">'day'</span>,
+        label: <span class="hljs-string">'Day'</span>,
+        width: <span class="hljs-number">130</span>,
+        valueOf: (entry) =&gt; entry.day,
+      ),
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'person'</span>,
+        label: <span class="hljs-string">'Person'</span>,
+        minWidth: <span class="hljs-number">130</span>,
+        valueOf: (entry) =&gt; entry.person,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">96</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        valueOf: (entry) =&gt; entry.hours,
+      ),
+    ],
+  );
+  RawTableLayout layout = <span class="hljs-keyword">const</span> RawTableLayout();
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">620</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Fluent2TableView(
+      controller: entries,
+      semanticLabel: <span class="hljs-string">'Time entries'</span>,
+      layout: layout,
+      onLayoutChanged: (now) =&gt; setState(() =&gt; layout = now),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: CopyHours()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="change-hours" data-example="change-hours">
+  <div class="section-title"><h2>Change the hours</h2><a class="permalink" href="#change-hours" aria-label="Link to Change the hours">#</a></div>
+  <p>Type over a cell, or open it with Enter, a double click or a second tap, and go on with Enter or Tab. Paste a column from your spreadsheet into Hours: the grid reads numbers, money and dates in the language of the app and says how many values didn't fit. Your app gets all rows that changed at once, so that one press of Undo takes them back.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Change the hours example">
+      <button type="button" role="tab" id="change-hours-preview-tab" aria-selected="true" aria-controls="change-hours-preview">Preview</button>
+      <button type="button" role="tab" id="change-hours-code-tab" aria-selected="false" aria-controls="change-hours-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="change-hours-preview" aria-labelledby="change-hours-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="change-hours-code" aria-labelledby="change-hours-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>change_hours.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">int</span> id, <span class="hljs-built_in">String</span> task, <span class="hljs-built_in">double</span> hours, <span class="hljs-built_in">bool</span> isBilled});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChangeHours</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ChangeHours({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ChangeHours&gt; createState() =&gt; _ChangeHoursState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChangeHoursState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChangeHours</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+
+  <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;(
+    rows: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2000</span>; i++)
+        (
+          id: i,
+          task: tasks[i % <span class="hljs-number">3</span>],
+          hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>,
+          isBilled: i % <span class="hljs-number">4</span> == <span class="hljs-number">0</span>,
+        ),
+    ],
+    rowKey: (entry) =&gt; entry.id,
+    columns: [
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        minWidth: <span class="hljs-number">150</span>,
+        valueOf: (entry) =&gt; entry.task,
+        withValue: (entry, task) =&gt; (
+          id: entry.id,
+          task: task,
+          hours: entry.hours,
+          isBilled: entry.isBilled,
+        ),
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">96</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        valueOf: (entry) =&gt; entry.hours,
+        withValue: (entry, hours) =&gt; hours != <span class="hljs-keyword">null</span> &amp;&amp; hours &gt; <span class="hljs-number">24</span>
+            ? <span class="hljs-keyword">throw</span> <span class="hljs-keyword">const</span> FormatException(<span class="hljs-string">'24 hours at most'</span>)
+            : (
+                id: entry.id,
+                task: entry.task,
+                hours: hours?.toDouble() ?? <span class="hljs-number">0</span>,
+                isBilled: entry.isBilled,
+              ),
+      ),
+      RawDataGridColumn.yesNo(
+        id: <span class="hljs-string">'billed'</span>,
+        label: <span class="hljs-string">'Billed'</span>,
+        width: <span class="hljs-number">96</span>,
+        valueOf: (entry) =&gt; entry.isBilled,
+        withValue: (entry, isBilled) =&gt; (
+          id: entry.id,
+          task: entry.task,
+          hours: entry.hours,
+          isBilled: isBilled,
+        ),
+      ),
+    ],
+  );
+  <span class="hljs-keyword">final</span> changed = &lt;<span class="hljs-built_in">List</span>&lt;RawDataGridChange&lt;Entry&gt;&gt;&gt;[];
+
+  <span class="hljs-keyword">void</span> put(<span class="hljs-built_in">Iterable</span>&lt;Entry&gt; rows) {
+    <span class="hljs-keyword">final</span> now = {<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> rows) entry.id: entry};
+    setState(
+      () =&gt; entries.rows = [
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> entries.rows) now[entry.id] ?? entry,
+      ],
+    );
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        Expanded(
+          child: Fluent2TableView(
+            controller: entries,
+            semanticLabel: <span class="hljs-string">'Time entries'</span>,
+            onRowsChanged: (changes) {
+              changed.add(changes);
+              put([<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> change <span class="hljs-keyword">in</span> changes) change.after]);
+            },
+          ),
+        ),
+        Fluent2Button(
+          onPressed: changed.isEmpty
+              ? <span class="hljs-keyword">null</span>
+              : () =&gt; put([
+                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> change <span class="hljs-keyword">in</span> changed.removeLast()) change.before,
+                ]),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Undo'</span>),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: ChangeHours()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="bill-entries" data-example="bill-entries">
+  <div class="section-title"><h2>Select entries and bill them</h2><a class="permalink" href="#bill-entries" aria-label="Link to Select entries and bill them">#</a></div>
+  <p>A column of check boxes selects rows. Tick some, and the button bills them all. With Shift a click takes all rows from the last box, and the box in the heading selects every row of the grid.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Select entries and bill them example">
+      <button type="button" role="tab" id="bill-entries-preview-tab" aria-selected="true" aria-controls="bill-entries-preview">Preview</button>
+      <button type="button" role="tab" id="bill-entries-code-tab" aria-selected="false" aria-controls="bill-entries-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="bill-entries-preview" aria-labelledby="bill-entries-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="bill-entries-code" aria-labelledby="bill-entries-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>bill_entries.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">int</span> id, <span class="hljs-built_in">String</span> task, <span class="hljs-built_in">double</span> hours, <span class="hljs-built_in">bool</span> isBilled});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BillEntries</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BillEntries({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;BillEntries&gt; createState() =&gt; _BillEntriesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_BillEntriesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">BillEntries</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+
+  <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;(
+    rows: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">300</span>; i++)
+        (
+          id: i,
+          task: tasks[i % <span class="hljs-number">3</span>],
+          hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>,
+          isBilled: <span class="hljs-keyword">false</span>,
+        ),
+    ],
+    rowKey: (entry) =&gt; entry.id,
+    columns: [
+      <span class="hljs-keyword">const</span> RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        minWidth: <span class="hljs-number">130</span>,
+        valueOf: (entry) =&gt; entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">96</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        valueOf: (entry) =&gt; entry.hours,
+      ),
+      RawDataGridColumn.yesNo(
+        id: <span class="hljs-string">'billed'</span>,
+        label: <span class="hljs-string">'Billed'</span>,
+        width: <span class="hljs-number">96</span>,
+        valueOf: (entry) =&gt; entry.isBilled,
+      ),
+    ],
+  );
+
+  <span class="hljs-keyword">void</span> bill() {
+    <span class="hljs-keyword">final</span> chosen = entries.selectedKeys;
+    entries
+      ..rows = [
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> entries.rows)
+          (
+            id: entry.id,
+            task: entry.task,
+            hours: entry.hours,
+            isBilled: entry.isBilled || chosen.contains(entry.id),
+          ),
+      ]
+      ..clearSelection();
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        Expanded(
+          child: Fluent2TableView(
+            controller: entries,
+            semanticLabel: <span class="hljs-string">'Time entries'</span>,
+          ),
+        ),
+        ListenableBuilder(
+          listenable: entries,
+          builder: (context, _) =&gt; Fluent2Button(
+            appearance: Fluent2ButtonAppearance.primary,
+            onPressed: entries.selectedCount == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : bill,
+            child: Text(<span class="hljs-string">'Bill <span class="hljs-subst">${entries.selectedCount}</span> entries'</span>),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: BillEntries()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="add-up-hours" data-example="add-up-hours">
+  <div class="section-title"><h2>Add up the hours of each client</h2><a class="permalink" href="#add-up-hours" aria-label="Link to Add up the hours of each client">#</a></div>
+  <p>Group the rows by one or more columns. Each group has its name, its number of rows and the totals of its columns, and the line at the foot has those of all rows. Press a group to close it. Then sort by Hours: the groups go by their totals, and the rows in each by their own hours.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Add up the hours of each client example">
+      <button type="button" role="tab" id="add-up-hours-preview-tab" aria-selected="true" aria-controls="add-up-hours-preview">Preview</button>
+      <button type="button" role="tab" id="add-up-hours-code-tab" aria-selected="false" aria-controls="add-up-hours-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="add-up-hours-preview" aria-labelledby="add-up-hours-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="add-up-hours-code" aria-labelledby="add-up-hours-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>add_up_hours.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">String</span> client, <span class="hljs-built_in">String</span> task, <span class="hljs-built_in">double</span> hours, <span class="hljs-built_in">int</span> rate});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AddUpHours</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> AddUpHours({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;AddUpHours&gt; createState() =&gt; _AddUpHoursState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_AddUpHoursState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">AddUpHours</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> clients = [<span class="hljs-string">'Harbour Museum'</span>, <span class="hljs-string">'Café Almeida'</span>, <span class="hljs-string">'City Library'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+
+  <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;(
+    rows: [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">600</span>; i++)
+        (
+          client: clients[i * <span class="hljs-number">5</span> % <span class="hljs-number">7</span> % <span class="hljs-number">3</span>],
+          task: tasks[i % <span class="hljs-number">3</span>],
+          hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>,
+          rate: <span class="hljs-number">80</span> + i % <span class="hljs-number">4</span> * <span class="hljs-number">5</span>,
+        ),
+    ],
+    groupBy: [<span class="hljs-string">'client'</span>],
+    columns: [
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        minWidth: <span class="hljs-number">150</span>,
+        valueOf: (entry) =&gt; entry.task,
+      ),
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'client'</span>,
+        label: <span class="hljs-string">'Client'</span>,
+        width: <span class="hljs-number">160</span>,
+        valueOf: (entry) =&gt; entry.client,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">100</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        hasTotal: <span class="hljs-keyword">true</span>,
+        valueOf: (entry) =&gt; entry.hours,
+      ),
+      RawDataGridColumn.money(
+        id: <span class="hljs-string">'amount'</span>,
+        label: <span class="hljs-string">'Amount'</span>,
+        width: <span class="hljs-number">130</span>,
+        hasTotal: <span class="hljs-keyword">true</span>,
+        valueOf: (entry) =&gt;
+            RawMoney((entry.hours * entry.rate * <span class="hljs-number">100</span>).round(), <span class="hljs-string">'EUR'</span>),
+      ),
+    ],
+  );
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">640</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Fluent2TableView(
+      controller: entries,
+      semanticLabel: <span class="hljs-string">'Hours of each client'</span>,
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: AddUpHours()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="open-projects" data-example="open-projects">
+  <div class="section-title"><h2>Open a project</h2><a class="permalink" href="#open-projects" aria-label="Link to Open a project">#</a></div>
+  <p>A row can hold others, such as a project and its parts. Press the arrow to open it, or Enter in its first cell. People copy and change these rows like any others.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Open a project example">
+      <button type="button" role="tab" id="open-projects-preview-tab" aria-selected="true" aria-controls="open-projects-preview">Preview</button>
+      <button type="button" role="tab" id="open-projects-code-tab" aria-selected="false" aria-controls="open-projects-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="open-projects-preview" aria-labelledby="open-projects-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="open-projects-code" aria-labelledby="open-projects-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>open_projects.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Work</span> </span>{
+  <span class="hljs-keyword">const</span> Work(<span class="hljs-keyword">this</span>.name, <span class="hljs-keyword">this</span>.hours, [<span class="hljs-keyword">this</span>.parts = <span class="hljs-keyword">const</span> []]);
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> name;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">double</span> hours;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">List</span>&lt;Work&gt; parts;
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OpenProjects</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> OpenProjects({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;OpenProjects&gt; createState() =&gt; _OpenProjectsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_OpenProjectsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">OpenProjects</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> projects = RawDataGridController&lt;Work&gt;.tree(
+    roots: <span class="hljs-keyword">const</span> [
+      Work(<span class="hljs-string">'Harbour Museum'</span>, <span class="hljs-number">41</span>, [
+        Work(<span class="hljs-string">'Ship room'</span>, <span class="hljs-number">26.5</span>, [
+          Work(<span class="hljs-string">'Draw the map'</span>, <span class="hljs-number">18</span>),
+          Work(<span class="hljs-string">'Write captions'</span>, <span class="hljs-number">8.5</span>),
+        ]),
+        Work(<span class="hljs-string">'Tickets'</span>, <span class="hljs-number">14.5</span>),
+      ]),
+      Work(<span class="hljs-string">'Café Almeida'</span>, <span class="hljs-number">12.25</span>, [Work(<span class="hljs-string">'Menu'</span>, <span class="hljs-number">9</span>), Work(<span class="hljs-string">'Window'</span>, <span class="hljs-number">3.25</span>)]),
+      Work(<span class="hljs-string">'City Library'</span>, <span class="hljs-number">7.5</span>),
+    ],
+    childrenOf: (work) =&gt; work.parts,
+    columns: [
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'name'</span>,
+        label: <span class="hljs-string">'Project'</span>,
+        minWidth: <span class="hljs-number">200</span>,
+        valueOf: (work) =&gt; work.name,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">100</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        hasTotal: <span class="hljs-keyword">true</span>,
+        valueOf: (work) =&gt; work.hours,
+      ),
+    ],
+  );
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    projects.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Fluent2TableView(controller: projects, semanticLabel: <span class="hljs-string">'Projects'</span>),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: OpenProjects()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="load-entries" data-example="load-entries">
+  <div class="section-title"><h2>Load entries from a server</h2><a class="permalink" href="#load-entries" aria-label="Link to Load entries from a server">#</a></div>
+  <p>Here are 20,000 entries on a pretended server, which takes half a second to answer. Drag the scroll bar: pale bars stand for rows on their way, as high as the rows, so that nothing moves when they come. Sort by Hours, and the server sorts. Then type 13 into Hours: the server refuses it, the old value comes back, and a tooltip at the cell says why. Enter opens it again with the 13.</p>
+<p>Your app writes <code>load</code>, which answers with some of the rows and how many there are, and <code>save</code>, if people may change them. The grid asks for the rows that people stop at and for those a screen further on. It uses no answer that comes after another sort or search, and shows a button to try again where <code>load</code> fails.</p>
+<p>A column of check boxes selects the rows that are loaded, and has no box in its heading. For a choice such as &quot;All 12,400 entries&quot;, put a button beside the grid, and send your server the search in place of the keys.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Load entries from a server example">
+      <button type="button" role="tab" id="load-entries-preview-tab" aria-selected="true" aria-controls="load-entries-preview">Preview</button>
+      <button type="button" role="tab" id="load-entries-code-tab" aria-selected="false" aria-controls="load-entries-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="load-entries-preview" aria-labelledby="load-entries-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="380"><div class="frame"><iframe loading="lazy" title="Fluent Data grid interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="load-entries-code" aria-labelledby="load-entries-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;data-grid&#47;fluent2&#47;</span>load_entries.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Entry = ({<span class="hljs-built_in">int</span> id, <span class="hljs-built_in">String</span> task, <span class="hljs-built_in">double</span> hours});
+
+<span class="hljs-comment">/// <span class="markdown">In place of your server: it has 20,000 entries and takes half a second.</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Server</span> </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> tasks = [<span class="hljs-string">'Draw the map'</span>, <span class="hljs-string">'Press check'</span>, <span class="hljs-string">'Write captions'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> pause = <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">500</span>);
+
+  <span class="hljs-keyword">final</span> all = &lt;Entry&gt;[
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">20000</span>; i++)
+      (id: i, task: tasks[i % <span class="hljs-number">3</span>], hours: (i * <span class="hljs-number">7</span> % <span class="hljs-number">15</span> + <span class="hljs-number">1</span>) / <span class="hljs-number">4</span>),
+  ];
+
+  Future&lt;(<span class="hljs-built_in">List</span>&lt;Entry&gt;, <span class="hljs-built_in">int</span>)&gt; entries({
+    required <span class="hljs-built_in">int</span> from,
+    required <span class="hljs-built_in">int</span> count,
+    required <span class="hljs-built_in">String</span>? sortBy,
+    required <span class="hljs-built_in">bool</span> descending,
+  }) <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">await</span> Future&lt;<span class="hljs-keyword">void</span>&gt;.delayed(pause);
+    <span class="hljs-keyword">final</span> sorted = [...all];
+    <span class="hljs-keyword">if</span> (sortBy != <span class="hljs-keyword">null</span>) {
+      sorted.sort((a, b) {
+        <span class="hljs-keyword">final</span> order = sortBy == <span class="hljs-string">'task'</span>
+            ? a.task.compareTo(b.task)
+            : a.hours.compareTo(b.hours);
+        <span class="hljs-keyword">if</span> (order == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> a.id.compareTo(b.id);
+        <span class="hljs-keyword">return</span> descending ? -order : order;
+      });
+    }
+    <span class="hljs-keyword">return</span> (sorted.skip(from).take(count).toList(), all.length);
+  }
+
+  <span class="hljs-comment">/// <span class="markdown">Gives the reasons for those it refuses.</span></span>
+  Future&lt;<span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">int</span>, <span class="hljs-built_in">String</span>&gt;&gt; save(<span class="hljs-built_in">Iterable</span>&lt;Entry&gt; entries) <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">await</span> Future&lt;<span class="hljs-keyword">void</span>&gt;.delayed(pause);
+    <span class="hljs-keyword">final</span> refused = &lt;<span class="hljs-built_in">int</span>, <span class="hljs-built_in">String</span>&gt;{};
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> entries) {
+      <span class="hljs-keyword">if</span> (entry.hours &gt; <span class="hljs-number">12</span>) {
+        refused[entry.id] = <span class="hljs-string">'12 hours at most'</span>;
+      } <span class="hljs-keyword">else</span> {
+        all[entry.id] = entry;
+      }
+    }
+    <span class="hljs-keyword">return</span> refused;
+  }
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">LoadEntries</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> LoadEntries({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;LoadEntries&gt; createState() =&gt; _LoadEntriesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_LoadEntriesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">LoadEntries</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> server = Server();
+
+  late <span class="hljs-keyword">final</span> entries = RawDataGridController&lt;Entry&gt;.lazy(
+    rowKey: (entry) =&gt; entry.id,
+    load: (request) <span class="hljs-keyword">async</span> {
+      <span class="hljs-keyword">final</span> (rows, count) = <span class="hljs-keyword">await</span> server.entries(
+        from: request.first,
+        count: request.count,
+        sortBy: request.sortColumn,
+        descending: request.sortDirection == RawSortDirection.descending,
+      );
+      <span class="hljs-keyword">return</span> RawDataGridResponse(rows: rows, rowCount: count);
+    },
+    save: (changes) <span class="hljs-keyword">async</span> {
+      <span class="hljs-keyword">final</span> refused = <span class="hljs-keyword">await</span> server.save([
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> change <span class="hljs-keyword">in</span> changes) change.after,
+      ]);
+      <span class="hljs-keyword">return</span> RawDataGridSaved(refused: refused);
+    },
+    columns: [
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'id'</span>,
+        label: <span class="hljs-string">'No.'</span>,
+        width: <span class="hljs-number">96</span>,
+        valueOf: (entry) =&gt; entry.id + <span class="hljs-number">1</span>,
+      ),
+      RawDataGridColumn.text(
+        id: <span class="hljs-string">'task'</span>,
+        label: <span class="hljs-string">'Task'</span>,
+        minWidth: <span class="hljs-number">150</span>,
+        valueOf: (entry) =&gt; entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: <span class="hljs-string">'hours'</span>,
+        label: <span class="hljs-string">'Hours'</span>,
+        width: <span class="hljs-number">96</span>,
+        fractionDigits: <span class="hljs-number">2</span>,
+        valueOf: (entry) =&gt; entry.hours,
+        withValue: (entry, hours) =&gt;
+            (id: entry.id, task: entry.task, hours: hours?.toDouble() ?? <span class="hljs-number">0</span>),
+      ),
+    ],
+  );
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    entries.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>, maxHeight: <span class="hljs-number">340</span>),
+    child: Fluent2TableView(controller: entries, semanticLabel: <span class="hljs-string">'Time entries'</span>),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: LoadEntries()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="look-facts look-words"><h2>Groups from a server</h2>
+<p>With <code>groupBy</code> the grid first asks for the groups, and for the rows in one once people open it. <code>totals</code> in an answer are the sums of the last line.</p>
+<pre tabindex="0" aria-label="Dart source"><code>load: (request) <span class="hljs-keyword">async</span> {
+  <span class="hljs-keyword">if</span> (request.groupColumn == <span class="hljs-string">'client'</span>) {
+    <span class="hljs-keyword">final</span> answer = <span class="hljs-keyword">await</span> api.clients();
+    <span class="hljs-keyword">return</span> RawDataGridResponse.groups([
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> client <span class="hljs-keyword">in</span> answer.clients)
+        RawDataGridGroup(
+          client.id,
+          label: client.name,
+          rowCount: client.entries,
+          totals: {<span class="hljs-string">'hours'</span>: client.hours},
+        ),
+    ], totals: {<span class="hljs-string">'hours'</span>: answer.hours});
+  }
+  <span class="hljs-keyword">final</span> answer = <span class="hljs-keyword">await</span> api.entries(
+    client: request.group[<span class="hljs-string">'client'</span>],
+    from: request.first,
+    count: request.count,
+  );
+  <span class="hljs-keyword">return</span> RawDataGridResponse(
+    rows: answer.entries,
+    rowCount: answer.count,
+  );
+}</code></pre>
+</section><section class="look-facts look-words"><h2>A database on the device</h2>
+<p>It is loaded from in the same way. Answers that take a few milliseconds show no bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is <code>load</code> with a <a href="https://pub.dev/packages/drift">drift</a> database.</p>
+<pre tabindex="0" aria-label="Dart source"><code>load: (request) <span class="hljs-keyword">async</span> {
+  <span class="hljs-keyword">final</span> entries = database.entries;
+  <span class="hljs-keyword">final</span> isFound = entries.task.contains(request.query);
+  <span class="hljs-keyword">final</span> rows = database.select(entries)
+    ..where((_) =&gt; isFound)
+    ..orderBy([
+      <span class="hljs-keyword">if</span> (request.sortColumn <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> column?)
+        (_) =&gt; OrderingTerm(
+          expression: entries.columnsByName[column]!,
+          mode: request.sortDirection == RawSortDirection.descending
+              ? OrderingMode.desc
+              : OrderingMode.asc,
+        ),
+      (_) =&gt; OrderingTerm(expression: entries.id),
+    ])
+    ..limit(request.count, offset: request.first);
+  <span class="hljs-keyword">return</span> RawDataGridResponse(
+    rows: <span class="hljs-keyword">await</span> rows.<span class="hljs-keyword">get</span>(),
+    rowCount: <span class="hljs-keyword">await</span> entries.count(where: (_) =&gt; isFound).getSingle(),
+  );
+}</code></pre>
+</section><section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2TableView-class.html">Fluent2TableView API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>Holds the rows and the columns.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the grid.</dd></div><div><dt><code>layout</code></dt><dd>The widths and the order people chose, and the columns they hid, as <code>onLayoutChanged</code> gave them.</dd></div><div><dt><code>on<wbr>Layout<wbr>Changed</code></dt><dd>Called with the new layout when people have changed it.</dd></div><div><dt><code>on<wbr>Rows<wbr>Changed</code></dt><dd>Called with the rows that people have changed, all at once for what they paste.</dd></div><div><dt><code>cell<wbr>Builder</code></dt><dd>Builds a cell in place of its text, such as a <code>Fluent2Badge</code>; return null for a cell with its text.</dd></div><div><dt><code>size</code></dt><dd>The height of the rows: 44, 34 or 24; on Windows 40, 32 or 24.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>Fluent2ComponentThemes<wbr>.dataGrid</code>.</dd></div></dl>
+</section>

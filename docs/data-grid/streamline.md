@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/streamline.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/streamline.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/streamline.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/streamline.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Copy hours into a spreadsheet
 
-Not in Streamline: only Minimal has one so far. A data table sorts and selects some dozens of rows.
+Not in Streamline: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 
 ## Shared behaviour
 

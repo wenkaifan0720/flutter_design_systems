@@ -62,7 +62,7 @@ void main() => runApp(
 - `value`: The selected day.
 - `firstDate`: The first day that can be selected; null for no limit.
 - `lastDate`: The last day that can be selected; null for no limit.
-- `onChanged`: Called with the pressed day; null disables it.
+- `onChanged`: Called with the pressed day, or with the first day of the pressed week, month, quarter or year; null disables it.
 
 API: [FrostedDatePicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDatePicker-class.html)
 

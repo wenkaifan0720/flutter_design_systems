@@ -14,7 +14,7 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ## Filter a task list
 
-Not in Retro Desktop: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Retro Desktop: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

@@ -101,7 +101,9 @@
       senderOf: (m) =&gt; m.sender,
       timeOf: (m) =&gt; m.time,
     );
+    <span class="hljs-comment">// Room for the shadows, which the scroll view would cut.</span>
     <span class="hljs-keyword">return</span> SingleChildScrollView(
+      padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">16</span>),
       child: ConstrainedBox(
         constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>),
         child: Column(

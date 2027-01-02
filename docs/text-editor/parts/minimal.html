@@ -1,0 +1,499 @@
+<section class="example" id="write-note" data-example="write-note">
+  <div class="section-title"><h2>Write a note</h2><a class="permalink" href="#write-note" aria-label="Link to Write a note">#</a></div>
+  <p>Press / for a heading or a list, and @ to name someone. At the start of a line, a hyphen and a space begin a list, and # and a space a heading. Select some text and press Link, or Ctrl+K (Command+K on a Mac).</p>
+<p>The editor is <a href="https://pub.dev/packages/flutter_quill">flutter_quill</a>, a package by others, in the colours and type of the design system. Add it to your app and copy the code: it is yours to change.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Write a note example">
+      <button type="button" role="tab" id="write-note-preview-tab" aria-selected="true" aria-controls="write-note-preview">Preview</button>
+      <button type="button" role="tab" id="write-note-code-tab" aria-selected="false" aria-controls="write-note-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="write-note-preview" aria-labelledby="write-note-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="400" data-phone-height="400"><div class="frame"><iframe loading="lazy" title="Minimal Text editor interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="write-note-code" aria-labelledby="write-note-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;text-editor&#47;minimal&#47;</span>write_note.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// quill may still change how it takes keys.</span>
+<span class="hljs-comment">// ignore_for_file: experimental_member_use</span>
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/foundation.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/material.dart'</span> <span class="hljs-keyword">show</span> TextSelectionThemeData;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/services.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter_quill/flutter_quill.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_parts.dart'</span> <span class="hljs-keyword">show</span> MinimalEdgeFade;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">WriteNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> WriteNote({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;WriteNote&gt; createState() =&gt; _WriteNoteState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_WriteNoteState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">WriteNote</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> team = [<span class="hljs-string">'Ada Moss'</span>, <span class="hljs-string">'Ben Okafor'</span>, <span class="hljs-string">'Chloe Park'</span>];
+
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> letters = [
+    (<span class="hljs-string">'Bold'</span>, LucideIcons.bold, Attribute.bold),
+    (<span class="hljs-string">'Italic'</span>, LucideIcons.italic, Attribute.italic),
+    (<span class="hljs-string">'Strikethrough'</span>, LucideIcons.strikethrough, Attribute.strikeThrough),
+  ];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> lines = [
+    (<span class="hljs-string">'Heading'</span>, LucideIcons.heading1, Attribute.h1),
+    (<span class="hljs-string">'Subheading'</span>, LucideIcons.heading2, Attribute.h2),
+    (<span class="hljs-string">'Bulleted list'</span>, LucideIcons.list, Attribute.ul),
+    (<span class="hljs-string">'Numbered list'</span>, LucideIcons.listOrdered, Attribute.ol),
+    (<span class="hljs-string">'Quote'</span>, LucideIcons.textQuote, Attribute.blockQuote),
+  ];
+
+  <span class="hljs-comment">// Save it as jsonEncode(note.document.toDelta().toJson()).</span>
+  <span class="hljs-keyword">final</span> note = QuillController(
+    <span class="hljs-built_in">document</span>: Document.fromJson([
+      {<span class="hljs-string">'insert'</span>: <span class="hljs-string">'Call with the printer'</span>},
+      {
+        <span class="hljs-string">'insert'</span>: <span class="hljs-string">'\n'</span>,
+        <span class="hljs-string">'attributes'</span>: {<span class="hljs-string">'header'</span>: <span class="hljs-number">1</span>},
+      },
+      {<span class="hljs-string">'insert'</span>: <span class="hljs-string">'The cover is '</span>},
+      {
+        <span class="hljs-string">'insert'</span>: <span class="hljs-string">'two days late'</span>,
+        <span class="hljs-string">'attributes'</span>: {<span class="hljs-string">'bold'</span>: <span class="hljs-keyword">true</span>},
+      },
+      {<span class="hljs-string">'insert'</span>: <span class="hljs-string">'. They print the inside first.\nAsk '</span>},
+      {
+        <span class="hljs-string">'insert'</span>: {<span class="hljs-string">'mention'</span>: <span class="hljs-string">'Ada Moss'</span>},
+      },
+      {<span class="hljs-string">'insert'</span>: <span class="hljs-string">' for the new date'</span>},
+      {
+        <span class="hljs-string">'insert'</span>: <span class="hljs-string">'\n'</span>,
+        <span class="hljs-string">'attributes'</span>: {<span class="hljs-string">'list'</span>: <span class="hljs-string">'bullet'</span>},
+      },
+      {<span class="hljs-string">'insert'</span>: <span class="hljs-string">'Send the corrected cover'</span>},
+      {
+        <span class="hljs-string">'insert'</span>: <span class="hljs-string">'\n'</span>,
+        <span class="hljs-string">'attributes'</span>: {<span class="hljs-string">'list'</span>: <span class="hljs-string">'bullet'</span>},
+      },
+    ]),
+    selection: <span class="hljs-keyword">const</span> TextSelection.collapsed(offset: <span class="hljs-number">0</span>),
+  );
+  <span class="hljs-keyword">final</span> focusNode = FocusNode();
+  <span class="hljs-keyword">final</span> scrollController = ScrollController();
+  <span class="hljs-keyword">final</span> editorKey = GlobalKey&lt;EditorState&gt;();
+  <span class="hljs-built_in">bool</span> tabLeaves = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    note.dispose();
+    focusNode.dispose();
+    scrollController.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-built_in">bool</span> isOn(Attribute&lt;<span class="hljs-built_in">Object</span>?&gt; format) =&gt;
+      note.getSelectionStyle().attributes[format.key]?.value == format.value;
+
+  <span class="hljs-keyword">void</span> toggle(Attribute&lt;<span class="hljs-built_in">Object</span>?&gt; format) =&gt; note.formatSelection(
+    isOn(format) ? Attribute.clone(format, <span class="hljs-keyword">null</span>) : format,
+  );
+
+  Future&lt;<span class="hljs-keyword">void</span>&gt; editLink() <span class="hljs-keyword">async</span> {
+    <span class="hljs-keyword">final</span> link = note.getSelectionStyle().attributes[Attribute.link.key];
+    <span class="hljs-keyword">var</span> range = TextRange(start: note.selection.start, end: note.selection.end);
+    <span class="hljs-keyword">if</span> (link != <span class="hljs-keyword">null</span> &amp;&amp; range.isCollapsed) {
+      range = getLinkRange(
+        note.<span class="hljs-built_in">document</span>.querySegmentLeafNode(range.start).leaf!,
+      );
+    }
+    <span class="hljs-keyword">var</span> address = <span class="hljs-string">'<span class="hljs-subst">${link?.value ?? <span class="hljs-string">''</span>}</span>'</span>;
+    <span class="hljs-keyword">void</span> save() =&gt; Navigator.of(context, rootNavigator: <span class="hljs-keyword">true</span>).pop(<span class="hljs-keyword">true</span>);
+    <span class="hljs-keyword">final</span> saved = <span class="hljs-keyword">await</span> showMinimalBottomSheet&lt;<span class="hljs-built_in">bool</span>&gt;(
+      context,
+      title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Link'</span>),
+      leading: <span class="hljs-keyword">const</span> MinimalSheetAction.cancel(Text(<span class="hljs-string">'Cancel'</span>)),
+      trailing: MinimalSheetAction(
+        <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Save'</span>),
+        isDefaultAction: <span class="hljs-keyword">true</span>,
+        onPressed: save,
+      ),
+      builder: (context) =&gt; MinimalTextFormField(
+        labelText: <span class="hljs-string">'Address'</span>,
+        hintText: <span class="hljs-string">'https://'</span>,
+        helperText: <span class="hljs-string">'Leave it empty for no link.'</span>,
+        initialValue: address,
+        autofocus: <span class="hljs-keyword">true</span>,
+        keyboardType: TextInputType.url,
+        onChanged: (value) =&gt; address = value.trim(),
+        onFieldSubmitted: (_) =&gt; save(),
+      ),
+    );
+    focusNode.requestFocus();
+    <span class="hljs-keyword">if</span> (saved != <span class="hljs-keyword">true</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">if</span> (range.isCollapsed) {
+      range = TextRange(start: range.start, end: range.start + address.length);
+      note.replaceText(
+        range.start,
+        <span class="hljs-number">0</span>,
+        address,
+        TextSelection.collapsed(offset: range.end),
+      );
+    }
+    note.formatText(
+      range.start,
+      range.end - range.start,
+      LinkAttribute(address.isEmpty ? <span class="hljs-keyword">null</span> : address),
+    );
+  }
+
+  <span class="hljs-comment">// In the text Tab writes a tab. Escape lets the next one leave.</span>
+  KeyEventResult? onKey(KeyEvent event, Node? node) {
+    <span class="hljs-keyword">if</span> (event <span class="hljs-keyword">is</span>! KeyDownEvent) <span class="hljs-keyword">return</span> <span class="hljs-keyword">null</span>;
+    <span class="hljs-keyword">final</span> keys = HardwareKeyboard.instance;
+    <span class="hljs-keyword">final</span> isCommand = <span class="hljs-keyword">switch</span> (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS =&gt; keys.isMetaPressed,
+      _ =&gt; keys.isControlPressed,
+    };
+    <span class="hljs-keyword">switch</span> (event.logicalKey) {
+      <span class="hljs-keyword">case</span> LogicalKeyboardKey.escape:
+        tabLeaves = <span class="hljs-keyword">true</span>;
+      <span class="hljs-keyword">case</span> LogicalKeyboardKey.tab when tabLeaves:
+        tabLeaves = <span class="hljs-keyword">false</span>;
+        keys.isShiftPressed ? focusNode.previousFocus() : focusNode.nextFocus();
+        <span class="hljs-keyword">return</span> KeyEventResult.handled;
+      <span class="hljs-keyword">case</span> LogicalKeyboardKey.keyK when isCommand:
+        editLink();
+        <span class="hljs-keyword">return</span> KeyEventResult.handled;
+      <span class="hljs-keyword">case</span> LogicalKeyboardKey.keyF when isCommand:
+        <span class="hljs-comment">// Not quill's own search.</span>
+        <span class="hljs-keyword">return</span> KeyEventResult.skipRemainingHandlers;
+      <span class="hljs-keyword">case</span> LogicalKeyboardKey.shiftLeft || LogicalKeyboardKey.shiftRight:
+        <span class="hljs-keyword">break</span>;
+      <span class="hljs-keyword">default</span>:
+        tabLeaves = <span class="hljs-keyword">false</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">null</span>;
+  }
+
+  <span class="hljs-comment">// Where a part of the text is on the screen.</span>
+  Rect? rectOf(TextRange range) {
+    <span class="hljs-keyword">final</span> editor = editorKey.currentState?.renderEditor;
+    <span class="hljs-keyword">if</span> (editor == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-keyword">null</span>;
+    <span class="hljs-keyword">final</span> [start, end] = [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> offset <span class="hljs-keyword">in</span> [range.start, range.end])
+        editor.getLocalRectForCaret(TextPosition(offset: offset)),
+    ];
+    <span class="hljs-keyword">return</span> start.expandToInclude(end).shift(editor.localToGlobal(Offset.zero));
+  }
+
+  <span class="hljs-keyword">void</span> replace(TextRange range, RawMention? mention) {
+    <span class="hljs-keyword">final</span> length = range.end - range.start;
+    TextSelection cursor(<span class="hljs-built_in">int</span> at) =&gt; TextSelection.collapsed(offset: at);
+    <span class="hljs-keyword">if</span> (mention == <span class="hljs-keyword">null</span>) {
+      note.replaceText(range.start, length, <span class="hljs-string">''</span>, cursor(range.start));
+      <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-keyword">final</span> name = Embeddable(<span class="hljs-string">'mention'</span>, mention.value);
+    note
+      ..replaceText(range.start, length, name, cursor(range.start + <span class="hljs-number">1</span>))
+      ..replaceText(range.start + <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-string">' '</span>, cursor(range.start + <span class="hljs-number">2</span>));
+  }
+
+  Widget button(<span class="hljs-built_in">String</span> name, IconData icon, <span class="hljs-built_in">bool</span>? <span class="hljs-keyword">on</span>, VoidCallback onPressed) =&gt;
+      MinimalTooltip(
+        message: name,
+        child: MinimalIconButton(
+          Icon(icon),
+          semanticLabel: name,
+          selected: <span class="hljs-keyword">on</span>,
+          onPressed: onPressed,
+        ),
+      );
+
+  Widget toolbar({required <span class="hljs-built_in">bool</span> onPhone}) =&gt; ListenableBuilder(
+    listenable: note,
+    builder: (context, _) =&gt; TextFieldTapRegion(
+      child: RawToolbar(
+        semanticLabel: <span class="hljs-string">'Format'</span>,
+        child: Row(
+          children: [
+            Flexible(
+              child: MinimalEdgeFade(
+                axis: Axis.horizontal,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">4</span>),
+                  child: Row(
+                    spacing: <span class="hljs-number">2</span>,
+                    children: [
+                      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (name, icon, format) <span class="hljs-keyword">in</span> letters)
+                        button(name, icon, isOn(format), () =&gt; toggle(format)),
+                      button(
+                        <span class="hljs-string">'Link'</span>,
+                        LucideIcons.link,
+                        QuillTextLink.isSelected(note),
+                        editLink,
+                      ),
+                      <span class="hljs-keyword">const</span> SizedBox(
+                        height: <span class="hljs-number">20</span>,
+                        child: MinimalDivider.vertical(),
+                      ),
+                      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (name, icon, format) <span class="hljs-keyword">in</span> lines)
+                        button(name, icon, isOn(format), () =&gt; toggle(format)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            <span class="hljs-keyword">if</span> (onPhone)
+              button(
+                <span class="hljs-string">'Hide the keyboard'</span>,
+                LucideIcons.keyboardOff,
+                <span class="hljs-keyword">null</span>,
+                focusNode.unfocus,
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> theme = context.minimalTheme;
+    <span class="hljs-keyword">final</span> onPhone = <span class="hljs-keyword">switch</span> (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android =&gt; <span class="hljs-keyword">true</span>,
+      _ =&gt; <span class="hljs-keyword">false</span>,
+    };
+    <span class="hljs-keyword">return</span> ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, child) =&gt; ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">640</span>, maxHeight: <span class="hljs-number">360</span>),
+        child: MinimalCard(
+          padding: EdgeInsets.zero,
+          style: focusNode.hasFocus
+              ? MinimalStyle(sideColor: WidgetStatePropertyAll(theme.primary))
+              : <span class="hljs-keyword">null</span>,
+          child: child!,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          <span class="hljs-keyword">if</span> (!onPhone) ...[
+            toolbar(onPhone: <span class="hljs-keyword">false</span>),
+            <span class="hljs-keyword">const</span> MinimalDivider(space: <span class="hljs-number">1</span>),
+          ],
+          Expanded(child: editor(theme)),
+          <span class="hljs-comment">// Where the note fills the screen, this is right above the keyboard.</span>
+          <span class="hljs-keyword">if</span> (onPhone) ...[
+            <span class="hljs-keyword">const</span> MinimalDivider(space: <span class="hljs-number">1</span>),
+            toolbar(onPhone: <span class="hljs-keyword">true</span>),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget editor(MinimalThemeData theme) =&gt; MinimalMentions(
+    triggers: [
+      RawMentionTrigger(
+        <span class="hljs-string">'@'</span>,
+        label: <span class="hljs-string">'People'</span>,
+        options: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> team)
+            RawMentionOption(<span class="hljs-string">'@<span class="hljs-subst">$name</span>'</span>, title: name, value: name),
+        ],
+      ),
+      RawMentionTrigger(
+        <span class="hljs-string">'/'</span>,
+        label: <span class="hljs-string">'Insert'</span>,
+        options: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (name, _, format) <span class="hljs-keyword">in</span> lines)
+            RawMentionOption.action(
+              name,
+              onSelected: () =&gt; note.formatSelection(format),
+            ),
+        ],
+      ),
+    ],
+    editor: RawMentionsEditor(
+      changes: note,
+      focusNode: focusNode,
+      value: () =&gt; note.plainTextEditingValue.copyWith(
+        composing: editorKey.currentState?.textEditingValue.composing,
+      ),
+      rectOf: rectOf,
+      replace: replace,
+    ),
+    <span class="hljs-comment">// quill tells a screen reader nothing, and in a browser it would get no</span>
+    <span class="hljs-comment">// letters while one is on.</span>
+    child: ListenableBuilder(
+      listenable: Listenable.merge([note, focusNode]),
+      builder: (context, child) =&gt; Semantics(
+        container: <span class="hljs-keyword">true</span>,
+        textField: <span class="hljs-keyword">true</span>,
+        multiline: <span class="hljs-keyword">true</span>,
+        enabled: <span class="hljs-keyword">true</span>,
+        label: <span class="hljs-string">'Note'</span>,
+        hint: <span class="hljs-string">'Escape, then Tab leaves the text'</span>,
+        value: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> <span class="hljs-keyword">part</span> <span class="hljs-keyword">in</span> note.<span class="hljs-built_in">document</span>.toDelta().toList())
+            <span class="hljs-keyword">switch</span> (<span class="hljs-keyword">part</span>.data) {
+              <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> text =&gt; text,
+              {<span class="hljs-string">'mention'</span>: <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> name} =&gt; <span class="hljs-string">'@<span class="hljs-subst">$name</span>'</span>,
+              _ =&gt; <span class="hljs-string">''</span>,
+            },
+        ].join().trim(),
+        focused: focusNode.hasFocus,
+        onFocus: focusNode.requestFocus,
+        excludeSemantics: <span class="hljs-keyword">true</span>,
+        child: child,
+      ),
+      child: DefaultTextStyle(
+        style: theme.bodyLarge.copyWith(color: theme.foreground),
+        child: QuillEditor(
+          controller: note,
+          focusNode: focusNode,
+          scrollController: scrollController,
+          config: config(theme),
+        ),
+      ),
+    ),
+  );
+
+  QuillEditorConfig config(MinimalThemeData theme) {
+    <span class="hljs-keyword">final</span> text = theme.bodyLarge.copyWith(color: theme.foreground);
+    DefaultTextBlockStyle block(
+      TextStyle style,
+      <span class="hljs-built_in">double</span> above, {
+      BoxDecoration? decoration,
+    }) =&gt; DefaultTextBlockStyle(
+      style,
+      HorizontalSpacing(decoration == <span class="hljs-keyword">null</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">12</span>, <span class="hljs-number">0</span>),
+      VerticalSpacing(above, <span class="hljs-number">0</span>),
+      <span class="hljs-keyword">const</span> VerticalSpacing(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>),
+      decoration,
+    );
+
+    <span class="hljs-keyword">return</span> QuillEditorConfig(
+      editorKey: editorKey,
+      placeholder: <span class="hljs-string">'Write, or press / for more'</span>,
+      padding: <span class="hljs-keyword">const</span> EdgeInsets.fromLTRB(<span class="hljs-number">16</span>, <span class="hljs-number">4</span>, <span class="hljs-number">16</span>, <span class="hljs-number">16</span>),
+      expands: <span class="hljs-keyword">true</span>,
+      <span class="hljs-comment">// "- " and "1. " begin a list, and "# " a heading.</span>
+      spaceShortcutEvents: standardSpaceShorcutEvents,
+      onKeyPressed: onKey,
+      embedBuilders: <span class="hljs-keyword">const</span> [_Mention()],
+      linkActionPickerDelegate: (context, link, node) <span class="hljs-keyword">async</span> =&gt;
+          LinkMenuAction.launch,
+      textSelectionThemeData: TextSelectionThemeData(
+        cursorColor: theme.primary,
+        <span class="hljs-comment">// quill draws it over the text.</span>
+        selectionColor: theme.primary.withValues(alpha: <span class="hljs-number">.2</span>),
+        selectionHandleColor: theme.primary,
+      ),
+      textSelectionControls: MinimalTextSelectionControls.forPlatform(
+        defaultTargetPlatform,
+      ),
+      contextMenuBuilder: (context, editor) =&gt; MinimalTextSelectionMenu(
+        anchors: editor.contextMenuAnchors,
+        buttonItems: editor.contextMenuButtonItems,
+      ),
+      customStyles: DefaultStyles(
+        paragraph: block(text, <span class="hljs-number">6</span>),
+        placeHolder: block(text.copyWith(color: theme.mutedForeground), <span class="hljs-number">6</span>),
+        h1: block(theme.h1, <span class="hljs-number">12</span>),
+        h2: block(theme.h2, <span class="hljs-number">12</span>),
+        lists: DefaultListBlockStyle(
+          text,
+          <span class="hljs-keyword">const</span> HorizontalSpacing(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>),
+          <span class="hljs-keyword">const</span> VerticalSpacing(<span class="hljs-number">6</span>, <span class="hljs-number">0</span>),
+          <span class="hljs-keyword">const</span> VerticalSpacing(<span class="hljs-number">0</span>, <span class="hljs-number">4</span>),
+          <span class="hljs-keyword">null</span>,
+          <span class="hljs-keyword">null</span>,
+        ),
+        leading: block(text, <span class="hljs-number">0</span>),
+        quote: block(
+          text.copyWith(color: theme.mutedForeground),
+          <span class="hljs-number">6</span>,
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: theme.border, width: <span class="hljs-number">2</span>),
+            ),
+          ),
+        ),
+        link: TextStyle(
+          color: theme.primaryText,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-comment">// A name in the text, which one Backspace deletes.</span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_Mention</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">EmbedBuilder</span> </span>{
+  <span class="hljs-keyword">const</span> _Mention();
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">String</span> <span class="hljs-keyword">get</span> key =&gt; <span class="hljs-string">'mention'</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">bool</span> <span class="hljs-keyword">get</span> expanded =&gt; <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  WidgetSpan buildWidgetSpan(Widget widget) =&gt; WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: widget,
+  );
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">String</span> toPlainText(Embed node) =&gt; <span class="hljs-string">'@<span class="hljs-subst">${node.value.data}</span>'</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context, EmbedContext embed) {
+    <span class="hljs-keyword">final</span> theme = context.minimalTheme;
+    <span class="hljs-keyword">return</span> DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.primarySubtle,
+        borderRadius: BorderRadius.circular(<span class="hljs-number">4</span>),
+      ),
+      child: Text(
+        toPlainText(embed.node),
+        <span class="hljs-comment">// It grows with the text round it.</span>
+        textScaler: TextScaler.noScaling,
+        style: embed.textStyle.copyWith(color: theme.primaryText),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: WriteNote()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="look-facts look-words"><h2>Save the note</h2>
+<pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">final</span> json = jsonEncode(note.<span class="hljs-built_in">document</span>.toDelta().toJson());
+<span class="hljs-keyword">final</span> <span class="hljs-built_in">document</span> = Document.fromJson(jsonDecode(json) <span class="hljs-keyword">as</span> <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Object</span>?&gt;);</code></pre>
+</section><section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalMentions-class.html">MinimalMentions API ↗</a></div>
+  <dl><div><dt><code>triggers</code></dt><dd>The characters that open a list, such as @, and what each list offers.</dd></div><div><dt><code>editor</code></dt><dd>The text editor in <code>child</code>, such as one for formatted text; null for a field of this package.</dd></div><div><dt><code>child</code></dt><dd>The text field, or a widget around it.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of RawMentionsEditor</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;RawMentionsEditor-class.html">RawMentionsEditor API ↗</a></div>
+  <dl><div><dt><code>changes</code></dt><dd>Notifies when the text or the cursor changes.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node of the editor.</dd></div><div><dt><code>value</code></dt><dd>The text without its formats, and the cursor.</dd></div><div><dt><code>rect<wbr>Of</code></dt><dd>Where a part of the text is, in global coordinates; null before it is laid out.</dd></div><div><dt><code>replace</code></dt><dd>Puts a mention in place of a part of the text, or nothing if it is null.</dd></div></dl>
+</section>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdfcf9">
+  
+  <title>Coming from fluent_ui · Flutter Design Systems</title>
+  <meta name="description" content="Coming from fluent_ui, a guide to Fluent.">
+  <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../site.css?v=9691463111cdf">
+  <script defer src="../../../navigation.js?v=a8855725bac09"></script>
+  
+</head>
+<body tabindex="-1" data-root="../../../" data-page="looks/fluent2/coming-from-fluent-ui" data-default-look="ant" data-fixed-look="fluent2" data-build="205f6b369e0b">
+  <a class="skip" href="#main">Skip to content</a>
+  <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
+  <header class="mast">
+    <a href="../../../" class="brand" data-follow-look aria-label="Flutter Design Systems documentation"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Flutter Design Systems</span></a>
+    <nav class="mast-nav" aria-label="Main"><a href="../../../" data-follow-look aria-current="true">Documentation</a><a href="../../../presets/">Presets</a><a href="../../../stint/" data-follow-look>Stint</a></nav>
+    <a href="https://github.com/wenkaifan0720/flutter_design_systems" class="repo-link">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path class="bars" d="M2 4.5h12M2 8h12M2 11.5h12"/><path class="cross" d="m3.5 3.5 9 9m0-9-9 9"/></svg>Menu</button>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <nav aria-label="Documentation directory">
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" autocomplete="off" placeholder="Search" aria-label="Search documentation" aria-controls="directory-links"><kbd aria-hidden="true">/</kbd></label>
+        <p id="empty" hidden>No matching pages.</p>
+        <div id="directory-links" class="nav-list"><section class="nav-group"><h3>Start here</h3><a data-follow-look href="../../../">Overview</a><a href="../../../presets/">Presets</a><a data-follow-look href="../../../stint/">Stint team planner</a><a class="in-menu" href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a></section><section class="nav-group"><h3>Actions</h3><a data-component="button" href="../../../button/">Button</a><a data-component="icon-button" href="../../../icon-button/">Icon button</a><a data-component="floating-action-button" href="../../../floating-action-button/">Floating action button</a><a data-component="button-group" href="../../../button-group/">Button group</a><a data-component="toolbar" href="../../../toolbar/">Toolbar</a><a data-component="toggle-group" href="../../../toggle-group/">Toggle group</a><a data-component="split-button" href="../../../split-button/">Split button</a><a data-component="slide-to-confirm" href="../../../slide-to-confirm/">Slide to confirm</a><a data-component="link" href="../../../link/">Link</a><a data-component="keyboard-key" href="../../../keyboard-key/">Keyboard key</a></section><section class="nav-group"><h3>Inputs</h3><a data-component="text-field" href="../../../text-field/">Text field</a><a data-component="text-area" href="../../../text-area/">Text area</a><a data-component="mentions" href="../../../mentions/">Mentions</a><a data-component="text-editor" href="../../../text-editor/">Text editor</a><a data-component="search-field" href="../../../search-field/">Search field</a><a data-component="password-field" href="../../../password-field/">Password field</a><a data-component="input-group" href="../../../input-group/">Input group</a><a data-component="one-time-code" href="../../../one-time-code/">One-time code</a><a data-component="number-field" href="../../../number-field/">Number field</a><a data-component="money-field" href="../../../money-field/">Money field</a><a data-component="phone-field" href="../../../phone-field/">Phone field</a><a data-component="select" href="../../../select/">Select</a><a data-component="combobox" href="../../../combobox/">Combobox</a><a data-component="multi-select" href="../../../multi-select/">Multi-select</a><a data-component="checkbox" href="../../../checkbox/">Checkbox</a><a data-component="checkbox-group" href="../../../checkbox-group/">Checkbox group</a><a data-component="radio-group" href="../../../radio-group/">Radio group</a><a data-component="switch" href="../../../switch/">Switch</a><a data-component="slider" href="../../../slider/">Slider</a><a data-component="range-slider" href="../../../range-slider/">Range slider</a><a data-component="segmented-control" href="../../../segmented-control/">Segmented control</a><a data-component="chips" href="../../../chips/">Chips</a><a data-component="filter-editor" href="../../../filter-editor/">Filter editor</a><a data-component="rating" href="../../../rating/">Rating</a><a data-component="file-upload" href="../../../file-upload/">File upload</a><a data-component="image-cropper" href="../../../image-cropper/">Image cropper</a><a data-component="date-picker" href="../../../date-picker/">Date picker</a><a data-component="date-range-picker" href="../../../date-range-picker/">Date range picker</a><a data-component="month-picker" href="../../../month-picker/">Month picker</a><a data-component="time-picker" href="../../../time-picker/">Time picker</a><a data-component="time-range-picker" href="../../../time-range-picker/">Time range picker</a><a data-component="date-time-picker" href="../../../date-time-picker/">Date-time picker</a><a data-component="calendar" href="../../../calendar/">Inline calendar</a><a data-component="wheel-picker" href="../../../wheel-picker/">Wheel picker</a><a data-component="ruler-picker" href="../../../ruler-picker/">Ruler picker</a><a data-component="dial-picker" href="../../../dial-picker/">Dial picker</a><a data-component="color-picker" href="../../../color-picker/">Colour picker</a><a data-component="form-field" href="../../../form-field/">Form field</a><a data-component="wizard" href="../../../wizard/">Wizard</a></section><section class="nav-group"><h3>Navigation</h3><a data-component="app-bar" href="../../../app-bar/">App bar</a><a data-component="navigation-bar" href="../../../navigation-bar/">Bottom navigation bar</a><a data-component="navigation-rail" href="../../../navigation-rail/">Navigation rail</a><a data-component="navigation-drawer" href="../../../navigation-drawer/">Navigation drawer</a><a data-component="tabs" href="../../../tabs/">Tabs</a><a data-component="breadcrumbs" href="../../../breadcrumbs/">Breadcrumbs</a><a data-component="pagination" href="../../../pagination/">Pagination</a><a data-component="table-of-contents" href="../../../table-of-contents/">Table of contents</a><a data-component="step-progress" href="../../../step-progress/">Step progress</a><a data-component="page-dots" href="../../../page-dots/">Page indicator dots</a><a data-component="menu-bar" href="../../../menu-bar/">Menu bar</a><a data-component="command-palette" href="../../../command-palette/">Command palette</a><a data-component="app-shell" href="../../../app-shell/">App shell</a></section><section class="nav-group"><h3>Containers</h3><a data-component="card" href="../../../card/">Card</a><a data-component="list-row" href="../../../list-row/">List row</a><a data-component="grouped-list" href="../../../grouped-list/">Grouped list</a><a data-component="section-header" href="../../../section-header/">Section header</a><a data-component="disclosure" href="../../../disclosure/">Disclosure</a><a data-component="accordion" href="../../../accordion/">Accordion</a><a data-component="table" href="../../../table/">Table</a><a data-component="data-table" href="../../../data-table/">Data table</a><a data-component="data-grid" href="../../../data-grid/">Data grid</a><a data-component="divider" href="../../../divider/">Divider</a><a data-component="scroll-area" href="../../../scroll-area/">Scroll area</a><a data-component="resizable-panels" href="../../../resizable-panels/">Resizable panels</a><a data-component="docked-panels" href="../../../docked-panels/">Docked panels</a><a data-component="carousel" href="../../../carousel/">Carousel</a><a data-component="reorderable-list" href="../../../reorderable-list/">Reorderable list</a><a data-component="board" href="../../../board/">Board</a><a data-component="schedule" href="../../../schedule/">Schedule</a><a data-component="animated-rows" href="../../../animated-rows/">Animated rows</a><a data-component="swipe-actions" href="../../../swipe-actions/">Swipe actions</a><a data-component="pull-to-refresh" href="../../../pull-to-refresh/">Pull to refresh</a><a data-component="tree-view" href="../../../tree-view/">Tree view</a><a data-component="timeline" href="../../../timeline/">Timeline</a><a data-component="chat-bubble" href="../../../chat-bubble/">Chat bubble</a><a data-component="go-to-row" href="../../../go-to-row/">Go to a row</a><a data-component="drag-and-drop" href="../../../drag-and-drop/">Drag and drop</a><a data-component="follow-end" href="../../../follow-end/">Followed list</a><a data-component="arriving-text" href="../../../arriving-text/">Arriving text</a><a data-component="code-block" href="../../../code-block/">Code block</a><a data-component="sound-bars" href="../../../sound-bars/">Sound bars</a><a data-component="player-controls" href="../../../player-controls/">Player controls</a><a data-component="avatar" href="../../../avatar/">Avatar</a><a data-component="avatar-group" href="../../../avatar-group/">Avatar group</a><a data-component="badge" href="../../../badge/">Count badge</a><a data-component="tag" href="../../../tag/">Tag</a><a data-component="media" href="../../../media/">Media with fallback</a><a data-component="empty-state" href="../../../empty-state/">Empty state</a><a data-component="description-list" href="../../../description-list/">Description list</a></section><section class="nav-group"><h3>Overlays</h3><a data-component="dialog" href="../../../dialog/">Dialog</a><a data-component="bottom-sheet" href="../../../bottom-sheet/">Bottom sheet</a><a data-component="side-sheet" href="../../../side-sheet/">Side sheet</a><a data-component="action-sheet" href="../../../action-sheet/">Action sheet</a><a data-component="popover" href="../../../popover/">Popover</a><a data-component="hover-card" href="../../../hover-card/">Hover card</a><a data-component="tooltip" href="../../../tooltip/">Tooltip</a><a data-component="tour" href="../../../tour/">Tour</a><a data-component="image-viewer" href="../../../image-viewer/">Image viewer</a><a data-component="menu" href="../../../menu/">Menu</a><a data-component="toast" href="../../../toast/">Toast or snackbar</a><a data-component="banner" href="../../../banner/">Banner</a></section><section class="nav-group"><h3>Feedback</h3><a data-component="linear-progress" href="../../../linear-progress/">Linear progress</a><a data-component="circular-progress" href="../../../circular-progress/">Circular progress</a><a data-component="skeleton" href="../../../skeleton/">Skeleton</a><a data-component="status-view" href="../../../status-view/">Status view</a><a data-component="work-mark" href="../../../work-mark/">Work mark</a><a data-component="swap" href="../../../swap/">Swap</a><a data-component="meter" href="../../../meter/">Meter</a></section><section class="nav-group"><h3>Charts</h3><a data-component="line-chart" href="../../../line-chart/">Line chart</a><a data-component="bar-chart" href="../../../bar-chart/">Bar chart</a><a data-component="area-chart" href="../../../area-chart/">Area chart</a><a data-component="chart-overview" href="../../../chart-overview/">Chart overview</a><a data-component="scatter-chart" href="../../../scatter-chart/">Scatter chart</a><a data-component="pie-chart" href="../../../pie-chart/">Pie or donut chart</a><a data-component="heatmap" href="../../../heatmap/">Heatmap</a><a data-component="gauge" href="../../../gauge/">Gauge</a><a data-component="sparkline" href="../../../sparkline/">Sparkline</a><a data-component="stat-tile" href="../../../stat-tile/">Stat tile</a><a data-component="counter" href="../../../counter/">Counter</a></section><section class="nav-group"><h3>Design systems</h3><div class="nav-part"><h4>General</h4><a href="../../../looks/spectrum/">Adobe Spectrum</a><a href="../../../looks/ant/">Ant Design</a><a href="../../../looks/fluent2/">Fluent</a><a href="../../../looks/frosted/">Frosted Glass</a><a href="../../../looks/hyper/">HyperOS</a><a href="../../../looks/carbon/">IBM Carbon</a><a href="../../../looks/liquid_glass/">Liquid Glass</a><a href="../../../looks/material_expressive/">Material 3 Expressive</a><a href="../../../looks/minimal/">Minimal</a><a href="../../../looks/nothing/">Nothing OS</a><a href="../../../looks/one_ui/">One UI</a><a href="../../../looks/weui/">WeUI</a></div><div class="nav-part"><h4>Distinctive</h4><a href="../../../looks/appliance/">Appliance</a><a href="../../../looks/lacquer/">Art Deco</a><a href="../../../looks/brutal/">Brutalism</a><a href="../../../looks/civic/">Civic</a><a href="../../../looks/clay/">Claymorphism</a><a href="../../../looks/gloss/">Gloss</a><a href="../../../looks/ledger/">Ledger</a><a href="../../../looks/neumorphism/">Neumorphism</a><a href="../../../looks/northern_lights/">Northern Lights</a></div><div class="nav-part"><h4>Themed</h4><a href="../../../looks/comic/">Comic</a><a href="../../../looks/cyberdeck/">Cyberpunk</a><a href="../../../looks/hologram/">Hologram</a><a href="../../../looks/keycap/">Keycap</a><a href="../../../looks/mac_os_9/">Mac OS 9</a><a href="../../../looks/pixel_art/">Pixel</a><a href="../../../looks/polariscope/">Polariscope</a><a href="../../../looks/retro_desktop/">Retro Desktop</a><a href="../../../looks/sketch/">Sketch</a><a href="../../../looks/streamline/">Streamline</a><a href="../../../looks/studio/">Studio</a><a href="../../../looks/terminal/">Terminal</a><a href="../../../looks/windows_95/">Windows 95</a></div></section><section class="nav-group"><h3>Flutter’s own libraries</h3><a href="../../../looks/material/">Material (Flutter)</a><a href="../../../looks/cupertino/">Cupertino (Flutter)</a></section></div>
+        <p class="sr-only" role="status" id="search-count"></p>
+      </nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="breadcrumb"><a href="../../">Design systems</a> <span aria-hidden="true">/</span> <a href="../">Fluent</a></div>
+      <div class="page-head"><h1>Coming from fluent_ui</h1><div class="page-text"><button type="button" class="copy-page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="sheets" d="M10.5 5.5V3.4a.9.9 0 0 0-.9-.9H3.4a.9.9 0 0 0-.9.9v6.2c0 .5.4.9.9.9h2.1M6.4 5.5h6.2c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H6.4a.9.9 0 0 1-.9-.9V6.4c0-.5.4-.9.9-.9Z"/><path class="tick" d="m3 8.5 3.2 3.2L13 5"/></svg><span class="copy-words"><span>Copy page</span><span aria-hidden="true">Copied</span></span></button><a id="page-text" href="../../../looks/fluent2/coming-from-fluent-ui.md">View as text</a><span class="sr-only" role="status"></span></div>
+      <p class="lead"><a href="https://pub.dev/packages/fluent_ui"><code>fluent_ui</code></a> is a package by other authors with the controls of Windows. If your app uses it and you move to <code>fluent2_design_ui</code>, or use both, this page says what takes the place of each component, what works differently and what we don't have. It was written for fluent_ui 4.18 and fluent2_design_ui 5.16.</p>
+</div>
+      <section class="look-facts look-words"><h2>One page at a time</h2>
+<p>All our components begin with <code>Fluent2</code>, so one file can import both packages. Keep your <code>FluentApp</code> and put a <code>Fluent2Host</code> in its <code>builder</code>. Our components then work on every page, beside those you have:</p>
+<pre tabindex="0" aria-label="Dart source"><code>FluentApp(
+  localizationsDelegates: <span class="hljs-keyword">const</span> [
+    Fluent2Localizations.delegate,
+    RawWidgetsLocalizations.delegate,
+  ],
+  builder: (context, child) =&gt; Fluent2Host(
+    device: Fluent2Device.windows,
+    brightness: FluentTheme.of(context).brightness,
+    child: child!,
+  ),
+  home: <span class="hljs-keyword">const</span> HomePage(),
+)</code></pre><p>The delegates give our components their texts in the app's language, and <code>brightness</code> makes them light or dark with the rest of the app.</p>
+<p>Once nothing of <code>fluent_ui</code> is left, <code>Fluent2App</code> takes the place of <code>FluentApp</code>:</p>
+<pre tabindex="0" aria-label="Dart source"><code>Fluent2App(
+  device: Fluent2Device.windows,
+  light: Fluent2ThemeData.from(
+    brand: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF038387</span>),
+  ),
+  dark: Fluent2ThemeData.from(
+    brand: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF038387</span>),
+    brightness: Brightness.dark,
+  ),
+  home: <span class="hljs-keyword">const</span> HomePage(),
+)</code></pre><p><code>Fluent2Device<wbr>.windows</code> gives the components the sizes and colours of Windows 11. Without it they have those of Fluent on the web. <code>brand</code> is the accent colour; its shades are made from it.</p>
+</section>
+<section class="look-facts look-words"><h2>App and navigation</h2>
+<table>
+<thead>
+<tr>
+<th>fluent_ui</th>
+<th>Here</th>
+<th>What differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FluentApp</code>, <code>FluentTheme</code></td>
+<td><code>Fluent2App</code>, <code>Fluent2Theme</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>AccentColor</code></td>
+<td><code>Fluent2ThemeData<wbr>.from(brand: …)</code></td>
+<td>One colour, not one for each shade.</td>
+</tr>
+<tr>
+<td><code>NavigationView</code>, <code>NavigationPane</code></td>
+<td><a href="../../../app-shell/fluent2/"><code>Fluent2AppShell</code></a>, or <a href="../../../navigation-drawer/fluent2/"><code>Fluent2NavigationDrawer</code></a> for the pane alone</td>
+<td>The shell goes by the width: a pane at the side, a rail, or a bar at the bottom of a phone. There is no pane at the top.</td>
+</tr>
+<tr>
+<td><code>PaneItem</code>, <code>PaneItemHeader</code>, <code>PaneItemExpander</code></td>
+<td><code>Fluent2NavDestination</code></td>
+<td>One class: <code>heading</code> is the text above it, <code>children</code> are the items in it, and <code>badge</code> shows a count.</td>
+</tr>
+<tr>
+<td><code>TitleBar</code></td>
+<td><a href="../../../app-bar/fluent2/#window-title-bar"><code>Fluent2TitleBar</code></a></td>
+<td>It draws the window's buttons too and calls back; a plugin moves the window.</td>
+</tr>
+<tr>
+<td><code>TabView</code>, <code>Tab</code></td>
+<td><a href="../../../tabs/fluent2/#document-tabs"><code>Fluent2TabView</code></a>, <code>Fluent2TabViewItem</code></td>
+<td>No controller. <code>selected</code> is the value of the open tab, such as the id of a document, and not its index.</td>
+</tr>
+<tr>
+<td><code>ScaffoldPage</code>, <code>PageHeader</code></td>
+<td><code>Fluent2Scaffold</code>, <a href="../../../app-bar/fluent2/"><code>Fluent2AppBar</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>BreadcrumbBar</code></td>
+<td><a href="../../../breadcrumbs/fluent2/"><code>Fluent2Breadcrumb</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>FluentPageRoute</code></td>
+<td><code>Fluent2PageRoute</code></td>
+<td>One page transition, not several to choose from.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="look-facts look-words"><h2>Buttons and commands</h2>
+<table>
+<thead>
+<tr>
+<th>fluent_ui</th>
+<th>Here</th>
+<th>What differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Button</code>, <code>FilledButton</code>, <code>OutlinedButton</code></td>
+<td><a href="../../../button/fluent2/"><code>Fluent2Button</code></a></td>
+<td>One class. <code>appearance</code> is <code>secondary</code>, <code>primary</code> or <code>outline</code>.</td>
+</tr>
+<tr>
+<td><code>IconButton</code>, <code>SmallIconButton</code></td>
+<td><a href="../../../icon-button/fluent2/"><code>Fluent2IconButton</code></a></td>
+<td><code>size</code> makes it small. It needs a <code>semanticLabel</code>.</td>
+</tr>
+<tr>
+<td><code>HyperlinkButton</code></td>
+<td><a href="../../../link/fluent2/"><code>Fluent2Link</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ToggleButton</code></td>
+<td><code>Fluent2ToggleButton</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>SplitButton</code>, <code>SplitButton<wbr>.toggle</code></td>
+<td><a href="../../../split-button/fluent2/"><code>Fluent2SplitButton</code></a></td>
+<td>With <code>selected</code> it is on or off.</td>
+</tr>
+<tr>
+<td><code>DropDownButton</code></td>
+<td><a href="../../../menu/fluent2/"><code>Fluent2MenuButton</code></a></td>
+<td>Its <code>onPressed</code> opens the menu, with <code>showFluent2Menu</code>.</td>
+</tr>
+<tr>
+<td><code>MenuFlyout</code> and its items</td>
+<td><a href="../../../menu/fluent2/"><code>Fluent2Menu</code></a>, <code>Fluent2MenuItem</code></td>
+<td>One class for the items: <code>checked</code>, <code>isRadio</code>, and <code>children</code> for a submenu. <code>Fluent2ContextMenu</code> opens on a right click.</td>
+</tr>
+<tr>
+<td><code>MenuBar</code>, <code>MenuBarItem</code></td>
+<td><a href="../../../menu-bar/fluent2/"><code>Fluent2MenuBar</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>CommandBar</code>, <code>CommandBarButton</code></td>
+<td><a href="../../../toolbar/fluent2/"><code>Fluent2Toolbar</code></a>, <code>Fluent2ToolbarItem</code></td>
+<td>What doesn't fit goes into the menu of its More button; <code>moreEntries</code> are always there.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="look-facts look-words"><h2>Fields and choices</h2>
+<table>
+<thead>
+<tr>
+<th>fluent_ui</th>
+<th>Here</th>
+<th>What differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TextBox</code>, <code>TextFormBox</code></td>
+<td><a href="../../../text-field/fluent2/"><code>Fluent2TextField</code></a>, <code>Fluent2TextFormField</code></td>
+<td>Several lines are a <a href="../../../text-area/fluent2/"><code>Fluent2TextArea</code></a>.</td>
+</tr>
+<tr>
+<td><code>PasswordBox</code></td>
+<td><a href="../../../password-field/fluent2/"><code>Fluent2PasswordField</code></a></td>
+<td>With <code>Fluent2Device<wbr>.windows</code> the password shows while the button is held, otherwise until the next press.</td>
+</tr>
+<tr>
+<td><code>NumberBox</code></td>
+<td><a href="../../../number-field/fluent2/"><code>Fluent2SpinButton</code></a></td>
+<td>It takes numbers only, no sums such as 2*8.</td>
+</tr>
+<tr>
+<td><code>AutoSuggestBox</code></td>
+<td><a href="../../../search-field/fluent2/"><code>Fluent2SearchBox</code></a></td>
+<td>Give it <code>suggestions</code>.</td>
+</tr>
+<tr>
+<td><code>ComboBox</code></td>
+<td><a href="../../../select/fluent2/"><code>Fluent2Select</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>EditableComboBox</code></td>
+<td><a href="../../../combobox/fluent2/"><code>Fluent2Combobox</code></a></td>
+<td>With <code>onCreate</code> it takes text that is no option.</td>
+</tr>
+<tr>
+<td><code>Checkbox</code>, <code>ToggleSwitch</code></td>
+<td><a href="../../../checkbox/fluent2/"><code>Fluent2Checkbox</code></a>, <a href="../../../switch/fluent2/"><code>Fluent2Switch</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>RadioButton</code> in a <code>RadioGroup</code></td>
+<td><a href="../../../radio-group/fluent2/"><code>Fluent2RadioGroup</code></a>, <code>Fluent2Radio</code></td>
+<td>The group takes the buttons as a list, its <code>options</code>.</td>
+</tr>
+<tr>
+<td><code>Slider</code></td>
+<td><a href="../../../slider/fluent2/"><code>Fluent2Slider</code></a></td>
+<td><code>axis</code> makes it vertical.</td>
+</tr>
+<tr>
+<td><code>RatingControl</code></td>
+<td><a href="../../../rating/fluent2/"><code>Fluent2Rating</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ColorPicker</code></td>
+<td><a href="../../../color-picker/fluent2/"><code>Fluent2ColorPicker</code></a></td>
+<td>With <code>showRgb</code> it has fields for red, green and blue. What it lacks is at the end of this page.</td>
+</tr>
+<tr>
+<td><code>CalendarDatePicker</code></td>
+<td><a href="../../../date-picker/fluent2/"><code>Fluent2DatePicker</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>DatePicker</code>, <code>TimePicker</code></td>
+<td><a href="../../../date-picker/fluent2/"><code>Fluent2DatePicker</code></a>, <a href="../../../time-picker/fluent2/"><code>Fluent2TimePicker</code></a></td>
+<td>They open a calendar and a list of times, not columns that turn. Those are a <a href="../../../wheel-picker/fluent2/"><code>Fluent2WheelPicker</code></a>.</td>
+</tr>
+<tr>
+<td><code>CalendarView</code></td>
+<td><a href="../../../calendar/fluent2/"><code>Fluent2Calendar</code></a></td>
+<td><code>Fluent2Calendar<wbr>.multiple</code> takes several days.</td>
+</tr>
+<tr>
+<td><code>InfoLabel</code>, <code>FormRow</code></td>
+<td><a href="../../../form-field/fluent2/"><code>Fluent2FormField</code></a></td>
+<td>Our <code>Fluent2InfoLabel</code> is something else: a label with an information button.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="look-facts look-words"><h2>Lists, surfaces and messages</h2>
+<table>
+<thead>
+<tr>
+<th>fluent_ui</th>
+<th>Here</th>
+<th>What differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ListTile</code>, <code>ListTile<wbr>.selectable</code></td>
+<td><a href="../../../list-row/fluent2/"><code>Fluent2ListItem</code></a></td>
+<td><code>selected</code> marks the row; <code>checked</code> puts a check box before it.</td>
+</tr>
+<tr>
+<td><code>TreeView</code>, <code>TreeViewItem</code></td>
+<td><a href="../../../tree-view/fluent2/"><code>Fluent2Tree</code></a>, <code>Fluent2TreeItem</code></td>
+<td><code>selected</code> and <code>expanded</code> belong to the tree, not to each item. <code>onLoad</code> loads a folder when it opens.</td>
+</tr>
+<tr>
+<td><code>Expander</code></td>
+<td><a href="../../../disclosure/fluent2/"><code>Fluent2Accordion</code></a></td>
+<td>It opens downwards only.</td>
+</tr>
+<tr>
+<td><code>Card</code>, <code>Divider</code>, <code>Acrylic</code></td>
+<td><a href="../../../card/fluent2/"><code>Fluent2Card</code></a>, <a href="../../../divider/fluent2/"><code>Fluent2Divider</code></a>, <code>Fluent2Acrylic</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>InfoBadge</code></td>
+<td><a href="../../../badge/fluent2/"><code>Fluent2Badge</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ProgressBar</code>, <code>ProgressRing</code></td>
+<td><a href="../../../linear-progress/fluent2/"><code>Fluent2ProgressBar</code></a>, <a href="../../../circular-progress/fluent2/"><code>Fluent2Spinner</code></a></td>
+<td><code>value</code> goes from 0 to 1, not to 100. For a bar <code>max</code> can be another number.</td>
+</tr>
+<tr>
+<td><code>ContentDialog</code></td>
+<td><a href="../../../dialog/fluent2/"><code>Fluent2Dialog</code></a></td>
+<td><code>showFluent2Dialog</code> opens it.</td>
+</tr>
+<tr>
+<td><code>InfoBar</code>, <code>displayInfoBar</code></td>
+<td><a href="../../../banner/fluent2/"><code>Fluent2MessageBar</code></a>, <a href="../../../toast/fluent2/"><code>showFluent2Toast</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>FlyoutTarget</code>, <code>FlyoutContent</code></td>
+<td><a href="../../../popover/fluent2/"><code>Fluent2Popover</code></a></td>
+<td>It has its own button, the <code>trigger</code>, and needs no controller.</td>
+</tr>
+<tr>
+<td><code>TeachingTip</code></td>
+<td><code>Fluent2TeachingPopover</code>, <a href="../../../tour/fluent2/"><code>Fluent2Tour</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Tooltip</code></td>
+<td><a href="../../../tooltip/fluent2/"><code>Fluent2Tooltip</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>HoverButton</code></td>
+<td><code>Fluent2Pressable</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>FluentIcons</code>, <code>WindowsIcons</code></td>
+<td><code>Fluent2Icons</code></td>
+<td>The icons have other names.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="look-facts look-words"><h2>What we don't have</h2>
+<ul>
+<li>In the colour picker, the ring of colours, fields for hue, saturation and value, and the button that shows more or less.</li>
+<li>Sums in a number field.</li>
+<li>Navigation across the top of a window. <a href="../../../tabs/fluent2/"><code>Fluent2TabList</code></a> is a row of tabs for a few pages.</li>
+<li>An expander that opens upwards.</li>
+<li>A choice of page transitions.</li>
+<li>Texts in Amharic, Belarusian, Burmese, Catalan, Croatian, Hungarian, Kurdish, Nepali, Slovak, Tamil, Uyghur and Uzbek. A class that extends <code>Fluent2LocalizationsEn</code> can add a language.</li>
+</ul>
+</section>
+<section class="look-facts look-words"><h2>What takes a plugin</h2>
+<p>Flutter doesn't move, close or size a window. <a href="https://pub.dev/packages/window_manager"><code>window_manager</code></a> does, for example, and the buttons of a <code>Fluent2TitleBar</code> call it.</p>
+<p>Mica comes from the window too. Turn it on with a plugin and make the <code>background</code> of the <code>Fluent2ThemeData</code> transparent.</p>
+</section>
+    </main>
+    <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
+  </div>
+</body>
+</html>

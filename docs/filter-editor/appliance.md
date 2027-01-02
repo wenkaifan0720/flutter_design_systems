@@ -14,7 +14,7 @@ Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `fl
 
 ## Filter a task list
 
-Not in Appliance: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Appliance: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

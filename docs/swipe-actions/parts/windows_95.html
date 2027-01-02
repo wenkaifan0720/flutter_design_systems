@@ -1,0 +1,76 @@
+<section class="example" id="archive-note" data-example="archive-note">
+  <div class="section-title"><h2>Archive a note</h2><a class="permalink" href="#archive-note" aria-label="Link to Archive a note">#</a></div>
+  <p>Swipe the row Route note to the left, or in right-to-left text to the right, and Archive shows. Archive the note, then bring it back with Restore note.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Archive a note example">
+      <button type="button" role="tab" id="archive-note-preview-tab" aria-selected="true" aria-controls="archive-note-preview">Preview</button>
+      <button type="button" role="tab" id="archive-note-code-tab" aria-selected="false" aria-controls="archive-note-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="archive-note-preview" aria-labelledby="archive-note-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Windows 95 Swipe actions interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="archive-note-code" aria-labelledby="archive-note-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;swipe-actions&#47;windows_95&#47;</span>archive_note.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:windows_95_ui/windows_95_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ArchiveNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ArchiveNote({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ArchiveNote&gt; createState() =&gt; _ArchiveNoteState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ArchiveNoteState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ArchiveNote</span>&gt; </span>{
+  <span class="hljs-built_in">bool</span> archived = <span class="hljs-keyword">false</span>;
+  <span class="hljs-built_in">bool</span> read = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: archived
+        ? Win95Button(
+            onPressed: () =&gt; setState(() {
+              archived = <span class="hljs-keyword">false</span>;
+              read = <span class="hljs-keyword">false</span>;
+            }),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Restore note'</span>),
+          )
+        : Win95SwipeActions(
+            endActions: [
+              Win95SwipeAction(
+                label: <span class="hljs-string">'Archive'</span>,
+                onPressed: () =&gt; setState(() =&gt; archived = <span class="hljs-keyword">true</span>),
+              ),
+            ],
+            child: Win95ListTile(
+              title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Route note'</span>),
+              description: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
+              onPressed: () =&gt; setState(() =&gt; read = !read),
+            ),
+          ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Win95App(
+    home: Center(child: ArchiveNote()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;windows_95_ui&#47;latest&#47;windows_95_ui&#47;Win95SwipeActions-class.html">Win95SwipeActions API ↗</a></div>
+  <dl><div><dt><code>child</code></dt><dd>The row.</dd></div><div><dt><code>start<wbr>Actions</code></dt><dd>The buttons at the start of the row.</dd></div><div><dt><code>end<wbr>Actions</code></dt><dd>The buttons at the end of the row.</dd></div><div><dt><code>full<wbr>Swipe</code></dt><dd>Whether a swipe over the whole row presses the outermost button.</dd></div><div><dt><code>initially<wbr>Open</code></dt><dd>Whether the buttons at the end show at first.</dd></div><div><dt><code>controller</code></dt><dd>Opens and closes the row from elsewhere.</dd></div><div><dt><code>on<wbr>Open<wbr>Changed</code></dt><dd>Called when the buttons show or hide.</dd></div></dl>
+</section>

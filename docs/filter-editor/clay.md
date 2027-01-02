@@ -14,7 +14,7 @@ Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub 
 
 ## Filter a task list
 
-Not in Claymorphism: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Claymorphism: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

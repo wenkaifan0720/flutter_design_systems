@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Filter a task list
 
-Not in Nothing OS: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Nothing OS: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

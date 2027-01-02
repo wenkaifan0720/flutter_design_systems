@@ -58,7 +58,7 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The selected day.
-- `onChanged`: Called with the selected day.
+- `onChanged`: Called with the selected day, or with the first day of the selected week, month, quarter or year.
 - `firstDate`: The first day that can be selected.
 - `lastDate`: The last day that can be selected.
 

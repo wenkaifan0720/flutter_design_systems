@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/gloss.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/gloss.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/gloss.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/gloss.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,7 @@ Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pu
 
 ## Copy hours into a spreadsheet
 
-Not in Gloss: only Minimal has one so far. A data table sorts and selects some dozens of rows.
+Not in Gloss: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 
 ## Shared behaviour
 

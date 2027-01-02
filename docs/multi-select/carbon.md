@@ -64,8 +64,11 @@ void main() => runApp(
 - `onCreate`: Makes a value from a typed text; null allows only the `options`.
 - `displayStringForOption`: The text of a value.
 - `optionBuilder`: Builds what the list shows for an option, in place of its text.
+- `search`: Finds the options for what is typed, in place of `options`, such as on a server.
+- `debounceDuration`: How long typing must pause before `search` runs; null runs it at once.
 - `labelText`: The label above it.
 - `label`: The label above it, in place of `labelText`.
+- `semanticLabel`: The name for a screen reader; null uses `labelText`.
 - `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
 - `helperText`: The help text under it.

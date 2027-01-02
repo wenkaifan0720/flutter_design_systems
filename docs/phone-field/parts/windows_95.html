@@ -1,0 +1,72 @@
+<section class="example" id="add-phone-number" data-example="add-phone-number">
+  <div class="section-title"><h2>Add a phone number</h2><a class="permalink" href="#add-phone-number" aria-label="Link to Add a phone number">#</a></div>
+  <p>Type 020 7946 0018. Then type +49 30 23125 014 in its place, and the country changes to Germany. The button opens the list of countries, which you can search by name, by code or by what a number begins with.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Add a phone number example">
+      <button type="button" role="tab" id="add-phone-number-preview-tab" aria-selected="true" aria-controls="add-phone-number-preview">Preview</button>
+      <button type="button" role="tab" id="add-phone-number-code-tab" aria-selected="false" aria-controls="add-phone-number-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="add-phone-number-preview" aria-labelledby="add-phone-number-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="480" data-phone-height="640"><div class="frame"><iframe loading="lazy" title="Windows 95 Phone field interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="add-phone-number-code" aria-labelledby="add-phone-number-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;phone-field&#47;windows_95&#47;</span>add_phone_number.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:windows_95_ui/windows_95_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AddPhoneNumber</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> AddPhoneNumber({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;AddPhoneNumber&gt; createState() =&gt; _AddPhoneNumberState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_AddPhoneNumberState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">AddPhoneNumber</span>&gt; </span>{
+  RawPhoneNumber? phone;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Win95PhoneField(
+            labelText: <span class="hljs-string">'Phone'</span>,
+            helperText: <span class="hljs-string">'For a text when your parcel is near.'</span>,
+            value: phone,
+            initialCountry: <span class="hljs-string">'GB'</span>,
+            onChanged: (value) =&gt; setState(() =&gt; phone = value),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(
+            phone == <span class="hljs-keyword">null</span> ? <span class="hljs-string">'No number yet'</span> : <span class="hljs-string">'Your app gets <span class="hljs-subst">${phone!.number}</span>'</span>,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Win95App(
+    home: Center(child: AddPhoneNumber()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;windows_95_ui&#47;latest&#47;windows_95_ui&#47;Win95PhoneField-class.html">Win95PhoneField API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The number; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the number as it changes, and with null when the field is cleared; null disables it.</dd></div><div><dt><code>initial<wbr>Country</code></dt><dd>The ISO 3166 code of the country of an empty field, such as <code>GB</code>; the user&#39;s own when null.</dd></div><div><dt><code>text<wbr>Input<wbr>Action</code></dt><dd>What the button for done on an on-screen keyboard says and does.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Grey text in it while it is empty.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>What helps to fill in the field, below it.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>What is wrong with the value, in red below the field instead of <code>helperText</code>.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader, when there is no <code>labelText</code>.</dd></div></dl>
+</section>

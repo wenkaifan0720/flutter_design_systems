@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Filter a task list
 
-Not in One UI: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in One UI: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

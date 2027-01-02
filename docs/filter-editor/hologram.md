@@ -14,7 +14,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Filter a task list
 
-Not in Hologram: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Hologram: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

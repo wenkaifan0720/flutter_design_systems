@@ -14,7 +14,122 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Choose a month
 
-Not in Ledger: only Minimal has it so far; a select takes a month from a list.
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class ChooseMonth extends StatefulWidget {
+  const ChooseMonth({super.key});
+  @override
+  State<ChooseMonth> createState() => _ChooseMonthState();
+}
+
+class _ChooseMonthState extends State<ChooseMonth> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var month = DateTime(2026, 10);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LedgerDateField(
+            labelText: 'Invoice month',
+            calendarUnit: RawCalendarUnit.month,
+            firstDate: DateTime(2022),
+            lastDate: today,
+            currentDate: today,
+            value: month,
+            onChanged: (next) => setState(() => month = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Your app gets ${RawWidgetsLocalizations.of(context).formatMediumDate(month)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: ChooseMonth()),
+  ),
+);
+```
+
+## Choose a week
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class ChooseWeek extends StatefulWidget {
+  const ChooseWeek({super.key});
+  @override
+  State<ChooseWeek> createState() => _ChooseWeekState();
+}
+
+class _ChooseWeekState extends State<ChooseWeek> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var week = DateTime(2026, 11, 9);
+
+  String days(BuildContext context) {
+    final dates = RawWidgetsLocalizations.of(context);
+    final last = DateTime(week.year, week.month, week.day + 6);
+    return '${dates.formatMediumDate(week)} – ${dates.formatMediumDate(last)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LedgerDateField(
+            labelText: 'Timesheet week',
+            calendarUnit: RawCalendarUnit.week,
+            firstWeekday: DateTime.monday,
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: week,
+            onChanged: (next) => setState(() => week = next),
+          ),
+          const SizedBox(height: 12),
+          Text(days(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: ChooseWeek()),
+  ),
+);
+```
+
+## Parameters
+
+- `calendarUnit`: What is chosen: a day, or a whole week, month, quarter or year.
+- `value`: The day; null for none yet.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `showWeekNumbers`: Whether the number of each week is beside it.
+- `onChanged`: Called with the new day; null disables it.
+
+API: [LedgerDateField](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDateField-class.html)
 
 ## Shared behaviour
 

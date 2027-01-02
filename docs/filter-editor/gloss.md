@@ -14,7 +14,7 @@ Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pu
 
 ## Filter a task list
 
-Not in Gloss: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Gloss: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

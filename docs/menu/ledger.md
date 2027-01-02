@@ -30,26 +30,16 @@ class _SortFilesState extends State<SortFiles> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      LedgerButton(
-        Text('Sort files'),
-        onPressed: () async {
-          final sort = await LedgerSheet.show<String>(
-            context,
-            title: 'Sort files',
-            builder: (sheet) => [
-              LedgerMenu<String>(
-                value: order,
-                onChanged: (sort) => Navigator.pop(sheet, sort),
-                semanticLabel: 'Sort order',
-                items: [
-                  for (final sort in ['Name', 'Date'])
-                    LedgerMenuItem(value: sort, label: sort),
-                ],
-              ),
-            ],
-          );
-          if (mounted && sort != null) setState(() => order = sort);
-        },
+      LedgerMenuAnchor<String>(
+        semanticLabel: 'Sort files',
+        value: order,
+        onChanged: (sort) => setState(() => order = sort),
+        items: [
+          for (final sort in ['Name', 'Date'])
+            LedgerMenuItem(value: sort, label: sort),
+        ],
+        anchor: (_, menu) =>
+            LedgerButton(Text('Sort files'), onPressed: menu.toggle),
       ),
       const SizedBox(height: 12),
       Text('Sort order: $order'),
@@ -67,12 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The value of the chosen entry; null checks none.
+- `anchor`: Builds the button that opens it.
 - `items`: The entries.
-- `semanticLabel`: The name for a screen reader.
+- `value`: The value of the chosen entry; null checks none.
+- `onChanged`: Called with the value of the entry that is pressed, also of the chosen one, as the menu closes; null disables its entries.
+- `alignEnd`: Whether it is aligned with the end of the button instead of the start.
 - `head`: The heading; it is shown in capitals.
 
-API: [LedgerMenu](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMenu-class.html)
+API: [LedgerMenuAnchor](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMenuAnchor-class.html)
 
 ## Shared behaviour
 

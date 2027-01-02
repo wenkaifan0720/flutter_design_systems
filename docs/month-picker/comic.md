@@ -14,7 +14,120 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 
 ## Choose a month
 
-Not in Comic: only Minimal has it so far; a select takes a month from a list.
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class ChooseMonth extends StatefulWidget {
+  const ChooseMonth({super.key});
+  @override
+  State<ChooseMonth> createState() => _ChooseMonthState();
+}
+
+class _ChooseMonthState extends State<ChooseMonth> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var month = DateTime(2026, 10);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ComicDateField(
+            labelText: 'Invoice month',
+            unit: RawCalendarUnit.month,
+            firstDate: DateTime(2022),
+            lastDate: today,
+            currentDate: today,
+            value: month,
+            onChanged: (next) => setState(() => month = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Your app gets ${RawWidgetsLocalizations.of(context).formatMediumDate(month)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ComicApp(
+    home: Center(child: ChooseMonth()),
+  ),
+);
+```
+
+## Choose a week
+
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class ChooseWeek extends StatefulWidget {
+  const ChooseWeek({super.key});
+  @override
+  State<ChooseWeek> createState() => _ChooseWeekState();
+}
+
+class _ChooseWeekState extends State<ChooseWeek> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var week = DateTime(2026, 11, 9);
+
+  String days(BuildContext context) {
+    final dates = RawWidgetsLocalizations.of(context);
+    final last = DateTime(week.year, week.month, week.day + 6);
+    return '${dates.formatMediumDate(week)} – ${dates.formatMediumDate(last)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ComicDateField(
+            labelText: 'Timesheet week',
+            unit: RawCalendarUnit.week,
+            firstWeekday: DateTime.monday,
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: week,
+            onChanged: (next) => setState(() => week = next),
+          ),
+          const SizedBox(height: 12),
+          Text(days(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ComicApp(
+    home: Center(child: ChooseWeek()),
+  ),
+);
+```
+
+## Parameters
+
+- `unit`: What is chosen: a day, or a whole week, month, quarter or year.
+- `value`: The chosen date; null shows `hintText`.
+- `firstDate`: The first day that can be chosen; null for no limit.
+- `lastDate`: The last day that can be chosen; null for no limit.
+- `firstWeekday`: The first day of the week, from 1 for Monday to 7 for Sunday; that of the app's language when null.
+- `showWeekNumbers`: Whether the number of each week is beside it in the calendar.
+- `onChanged`: Called with the date that is chosen in the calendar; null disables it.
+
+API: [ComicDateField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDateField-class.html)
 
 ## Shared behaviour
 

@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/spectrum.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/spectrum.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/spectrum.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/spectrum.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,664 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Copy hours into a spreadsheet
 
-Not in Adobe Spectrum: only Minimal has one so far. A data table sorts and selects some dozens of rows.
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+typedef Entry = ({String task, String person, DateTime day, double hours});
+
+class CopyHours extends StatefulWidget {
+  const CopyHours({super.key});
+  @override
+  State<CopyHours> createState() => _CopyHoursState();
+}
+
+class _CopyHoursState extends State<CopyHours> {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+  static const people = ['Sam Okafor', 'Inez Park', 'Leo Silva'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 2000; i++)
+        (
+          task: tasks[i % 3],
+          person: people[i % 3],
+          day: DateTime(2026, 12, 18 - i ~/ 9),
+          hours: (i * 7 % 15 + 1) / 4,
+        ),
+    ],
+    columns: [
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        width: 150,
+        pinned: RawDataGridPin.start,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.date(
+        id: 'day',
+        label: 'Day',
+        width: 130,
+        valueOf: (entry) => entry.day,
+      ),
+      RawDataGridColumn.text(
+        id: 'person',
+        label: 'Person',
+        minWidth: 130,
+        valueOf: (entry) => entry.person,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+      ),
+    ],
+  );
+  RawTableLayout layout = const RawTableLayout();
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 340),
+    child: SpectrumDataGrid(
+      controller: entries,
+      semanticLabel: 'Time entries',
+      layout: layout,
+      onLayoutChanged: (now) => setState(() => layout = now),
+    ),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: CopyHours()),
+  ),
+);
+```
+
+## Change the hours
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+typedef Entry = ({int id, String task, double hours, bool isBilled});
+
+class ChangeHours extends StatefulWidget {
+  const ChangeHours({super.key});
+  @override
+  State<ChangeHours> createState() => _ChangeHoursState();
+}
+
+class _ChangeHoursState extends State<ChangeHours> {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 2000; i++)
+        (
+          id: i,
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: i % 4 == 0,
+        ),
+    ],
+    rowKey: (entry) => entry.id,
+    columns: [
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+        withValue: (entry, task) => (
+          id: entry.id,
+          task: task,
+          hours: entry.hours,
+          isBilled: entry.isBilled,
+        ),
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+        withValue: (entry, hours) => hours != null && hours > 24
+            ? throw const FormatException('24 hours at most')
+            : (
+                id: entry.id,
+                task: entry.task,
+                hours: hours?.toDouble() ?? 0,
+                isBilled: entry.isBilled,
+              ),
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 90,
+        valueOf: (entry) => entry.isBilled,
+        withValue: (entry, isBilled) => (
+          id: entry.id,
+          task: entry.task,
+          hours: entry.hours,
+          isBilled: isBilled,
+        ),
+      ),
+    ],
+  );
+  final changed = <List<RawDataGridChange<Entry>>>[];
+
+  void put(Iterable<Entry> rows) {
+    final now = {for (final entry in rows) entry.id: entry};
+    setState(
+      () => entries.rows = [
+        for (final entry in entries.rows) now[entry.id] ?? entry,
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: SpectrumDataGrid(
+            controller: entries,
+            semanticLabel: 'Time entries',
+            onRowsChanged: (changes) {
+              changed.add(changes);
+              put([for (final change in changes) change.after]);
+            },
+          ),
+        ),
+        SpectrumButton(
+          onPressed: changed.isEmpty
+              ? null
+              : () => put([
+                  for (final change in changed.removeLast()) change.before,
+                ]),
+          variant: SpectrumButtonVariant.secondary,
+          child: const Text('Undo'),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: ChangeHours()),
+  ),
+);
+```
+
+## Select entries and bill them
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+typedef Entry = ({int id, String task, double hours, bool isBilled});
+
+class BillEntries extends StatefulWidget {
+  const BillEntries({super.key});
+  @override
+  State<BillEntries> createState() => _BillEntriesState();
+}
+
+class _BillEntriesState extends State<BillEntries> {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 300; i++)
+        (
+          id: i,
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: false,
+        ),
+    ],
+    rowKey: (entry) => entry.id,
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 130,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 90,
+        valueOf: (entry) => entry.isBilled,
+      ),
+    ],
+  );
+
+  void bill() {
+    final chosen = entries.selectedKeys;
+    entries
+      ..rows = [
+        for (final entry in entries.rows)
+          (
+            id: entry.id,
+            task: entry.task,
+            hours: entry.hours,
+            isBilled: entry.isBilled || chosen.contains(entry.id),
+          ),
+      ]
+      ..clearSelection();
+  }
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: SpectrumDataGrid(
+            controller: entries,
+            semanticLabel: 'Time entries',
+          ),
+        ),
+        ListenableBuilder(
+          listenable: entries,
+          builder: (context, _) => SpectrumButton(
+            onPressed: entries.selectedCount == 0 ? null : bill,
+            variant: SpectrumButtonVariant.accent,
+            child: Text('Bill ${entries.selectedCount} entries'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: BillEntries()),
+  ),
+);
+```
+
+## Add up the hours of each client
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+typedef Entry = ({String client, String task, double hours, int rate});
+
+class AddUpHours extends StatefulWidget {
+  const AddUpHours({super.key});
+  @override
+  State<AddUpHours> createState() => _AddUpHoursState();
+}
+
+class _AddUpHoursState extends State<AddUpHours> {
+  static const clients = ['Harbour Museum', 'Café Almeida', 'City Library'];
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+
+  final entries = RawDataGridController<Entry>(
+    rows: [
+      for (var i = 0; i < 600; i++)
+        (
+          client: clients[i * 5 % 7 % 3],
+          task: tasks[i % 3],
+          hours: (i * 7 % 15 + 1) / 4,
+          rate: 80 + i % 4 * 5,
+        ),
+    ],
+    groupBy: ['client'],
+    columns: [
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.text(
+        id: 'client',
+        label: 'Client',
+        width: 140,
+        valueOf: (entry) => entry.client,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 100,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (entry) => entry.hours,
+      ),
+      RawDataGridColumn.money(
+        id: 'amount',
+        label: 'Amount',
+        width: 130,
+        hasTotal: true,
+        valueOf: (entry) =>
+            RawMoney((entry.hours * entry.rate * 100).round(), 'EUR'),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 640, maxHeight: 340),
+    child: SpectrumDataGrid(
+      controller: entries,
+      semanticLabel: 'Hours of each client',
+    ),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: AddUpHours()),
+  ),
+);
+```
+
+## Open a project
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+class Work {
+  const Work(this.name, this.hours, [this.parts = const []]);
+
+  final String name;
+  final double hours;
+  final List<Work> parts;
+}
+
+class OpenProjects extends StatefulWidget {
+  const OpenProjects({super.key});
+  @override
+  State<OpenProjects> createState() => _OpenProjectsState();
+}
+
+class _OpenProjectsState extends State<OpenProjects> {
+  final projects = RawDataGridController<Work>.tree(
+    roots: const [
+      Work('Harbour Museum', 41, [
+        Work('Ship room', 26.5, [
+          Work('Draw the map', 18),
+          Work('Write captions', 8.5),
+        ]),
+        Work('Tickets', 14.5),
+      ]),
+      Work('Café Almeida', 12.25, [Work('Menu', 9), Work('Window', 3.25)]),
+      Work('City Library', 7.5),
+    ],
+    childrenOf: (work) => work.parts,
+    columns: [
+      RawDataGridColumn.text(
+        id: 'name',
+        label: 'Project',
+        minWidth: 200,
+        valueOf: (work) => work.name,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 100,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (work) => work.hours,
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    projects.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: SpectrumDataGrid(controller: projects, semanticLabel: 'Projects'),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: OpenProjects()),
+  ),
+);
+```
+
+## Load entries from a server
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+typedef Entry = ({int id, String task, double hours});
+
+/// In place of your server: it has 20,000 entries and takes half a second.
+class Server {
+  static const tasks = ['Draw the map', 'Press check', 'Write captions'];
+  static const pause = Duration(milliseconds: 500);
+
+  final all = <Entry>[
+    for (var i = 0; i < 20000; i++)
+      (id: i, task: tasks[i % 3], hours: (i * 7 % 15 + 1) / 4),
+  ];
+
+  Future<(List<Entry>, int)> entries({
+    required int from,
+    required int count,
+    required String? sortBy,
+    required bool descending,
+  }) async {
+    await Future<void>.delayed(pause);
+    final sorted = [...all];
+    if (sortBy != null) {
+      sorted.sort((a, b) {
+        final order = sortBy == 'task'
+            ? a.task.compareTo(b.task)
+            : a.hours.compareTo(b.hours);
+        if (order == 0) return a.id.compareTo(b.id);
+        return descending ? -order : order;
+      });
+    }
+    return (sorted.skip(from).take(count).toList(), all.length);
+  }
+
+  /// Gives the reasons for those it refuses.
+  Future<Map<int, String>> save(Iterable<Entry> entries) async {
+    await Future<void>.delayed(pause);
+    final refused = <int, String>{};
+    for (final entry in entries) {
+      if (entry.hours > 12) {
+        refused[entry.id] = '12 hours at most';
+      } else {
+        all[entry.id] = entry;
+      }
+    }
+    return refused;
+  }
+}
+
+class LoadEntries extends StatefulWidget {
+  const LoadEntries({super.key});
+  @override
+  State<LoadEntries> createState() => _LoadEntriesState();
+}
+
+class _LoadEntriesState extends State<LoadEntries> {
+  final server = Server();
+
+  late final entries = RawDataGridController<Entry>.lazy(
+    rowKey: (entry) => entry.id,
+    load: (request) async {
+      final (rows, count) = await server.entries(
+        from: request.first,
+        count: request.count,
+        sortBy: request.sortColumn,
+        descending: request.sortDirection == RawSortDirection.descending,
+      );
+      return RawDataGridResponse(rows: rows, rowCount: count);
+    },
+    save: (changes) async {
+      final refused = await server.save([
+        for (final change in changes) change.after,
+      ]);
+      return RawDataGridSaved(refused: refused);
+    },
+    columns: [
+      RawDataGridColumn.number(
+        id: 'id',
+        label: 'No.',
+        width: 90,
+        valueOf: (entry) => entry.id + 1,
+      ),
+      RawDataGridColumn.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 150,
+        valueOf: (entry) => entry.task,
+      ),
+      RawDataGridColumn.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 90,
+        fractionDigits: 2,
+        valueOf: (entry) => entry.hours,
+        withValue: (entry, hours) =>
+            (id: entry.id, task: entry.task, hours: hours?.toDouble() ?? 0),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    entries.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 480, maxHeight: 340),
+    child: SpectrumDataGrid(controller: entries, semanticLabel: 'Time entries'),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: LoadEntries()),
+  ),
+);
+```
+
+## Groups from a server
+
+With `groupBy` the grid first asks for the groups, and for the rows in one once people open it. `totals` in an answer are the sums of the last line.
+
+```dart
+load: (request) async {
+  if (request.groupColumn == 'client') {
+    final answer = await api.clients();
+    return RawDataGridResponse.groups([
+      for (final client in answer.clients)
+        RawDataGridGroup(
+          client.id,
+          label: client.name,
+          rowCount: client.entries,
+          totals: {'hours': client.hours},
+        ),
+    ], totals: {'hours': answer.hours});
+  }
+  final answer = await api.entries(
+    client: request.group['client'],
+    from: request.first,
+    count: request.count,
+  );
+  return RawDataGridResponse(
+    rows: answer.entries,
+    rowCount: answer.count,
+  );
+}
+```
+
+## A database on the device
+
+It is loaded from in the same way. Answers that take a few milliseconds show no bars, not even while people drag the scroll bar over a million rows. Give the columns that people sort by an index, so that the answers stay quick. This is `load` with a [drift](https://pub.dev/packages/drift) database.
+
+```dart
+load: (request) async {
+  final entries = database.entries;
+  final isFound = entries.task.contains(request.query);
+  final rows = database.select(entries)
+    ..where((_) => isFound)
+    ..orderBy([
+      if (request.sortColumn case final column?)
+        (_) => OrderingTerm(
+          expression: entries.columnsByName[column]!,
+          mode: request.sortDirection == RawSortDirection.descending
+              ? OrderingMode.desc
+              : OrderingMode.asc,
+        ),
+      (_) => OrderingTerm(expression: entries.id),
+    ])
+    ..limit(request.count, offset: request.first);
+  return RawDataGridResponse(
+    rows: await rows.get(),
+    rowCount: await entries.count(where: (_) => isFound).getSingle(),
+  );
+}
+```
+
+## Parameters
+
+- `controller`: Holds the rows and the columns.
+- `semanticLabel`: What a screen reader calls the grid.
+- `layout`: The widths and the order people chose, and the columns they hid, as `onLayoutChanged` gave them.
+- `onLayoutChanged`: Called with the new layout when people have changed it.
+- `onRowsChanged`: Called with the rows that people have changed, all at once for what they paste.
+- `cellBuilder`: Builds a cell in place of its text, such as a `SpectrumBadge`; return null for a cell with its text.
+- `density`: The height of the rows.
+- `quiet`: Whether it has no border at the sides.
+- `style`: Its style, over `SpectrumThemeData.tableStyle`.
+
+API: [SpectrumDataGrid](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDataGrid-class.html)
 
 ## Shared behaviour
 

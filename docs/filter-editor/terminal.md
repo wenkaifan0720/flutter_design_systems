@@ -14,7 +14,7 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ## Filter a task list
 
-Not in Terminal: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Terminal: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

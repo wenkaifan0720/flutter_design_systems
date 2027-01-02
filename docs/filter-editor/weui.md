@@ -14,7 +14,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Filter a task list
 
-Not in WeUI: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in WeUI: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

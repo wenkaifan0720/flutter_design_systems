@@ -62,12 +62,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The date; null while it isn't complete.
+- `value`: The date, or any day of the chosen `unit`; null while it isn't complete.
 - `onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
 - `labelText`: The label.
-- `hintText`: Shown on a phone while it is empty; "Select date" in the app's language when null.
+- `hintText`: Shown while it is empty where nothing is typed, as on a phone; "Select date" in the app's language when null.
 - `helperText`: The help text under it.
 - `errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `currentDate`: The day marked as today; the device's date when null.

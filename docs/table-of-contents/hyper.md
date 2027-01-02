@@ -14,7 +14,203 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read a guide
 
-Not in HyperOS: only Minimal has it so far. RawContents of ui_core finds the headings and goes to them; draw the list with your design system's text and colours.
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+class ReadGuide extends StatelessWidget {
+  const ReadGuide({super.key});
+
+  static const guide = [
+    (
+      level: 1,
+      title: 'Start a timer',
+      text:
+          'Choose a project and press Start. The timer goes on when you close '
+          'the app, and on your other devices too. Stop it when you take a '
+          'break: the pause is no work, and your client sees that.',
+    ),
+    (
+      level: 1,
+      title: 'Write time down later',
+      text:
+          'Nobody starts a timer every time. In the evening, look at the day '
+          'and fill its gaps while you still know what was in them.',
+    ),
+    (
+      level: 2,
+      title: 'From your calendar',
+      text:
+          'Each meeting of the day is a suggestion. Accept it with one press, '
+          'and change its project or its length first if they are wrong.',
+    ),
+    (
+      level: 2,
+      title: 'On the way',
+      text:
+          'On a phone, hold the plus to say what you did. "Two hours for '
+          'Lisbon, yesterday" is enough.',
+    ),
+    (
+      level: 1,
+      title: 'Send an invoice',
+      text:
+          'An invoice takes the open hours of a project. Look through them, '
+          'round them if you agreed on it, and send it. What is on an invoice '
+          'can no longer be changed.',
+    ),
+    (
+      level: 2,
+      title: 'Different rates',
+      text:
+          'A project has one rate, and a person or a task can have another. '
+          'The rate of the task counts before that of the person.',
+    ),
+    (
+      level: 1,
+      title: 'When something is wrong',
+      text:
+          'Undo takes back the last change, also that of a whole week. For '
+          'anything older, the history of a project has every change and who '
+          'made it.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = HyperTheme.of(context).textTheme;
+    return HyperContents(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (:level, :title, :text) in guide)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    RawContentsHeading(
+                      label: title,
+                      level: level,
+                      child: Text(
+                        title,
+                        style: level == 1 ? t.title : t.bodyStrong,
+                      ),
+                    ),
+                    Text(text, style: t.body),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() => runApp(
+  const HyperApp(
+    home: Center(child: ReadGuide()),
+  ),
+);
+```
+
+## Show the sections as tabs
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class SectionsAsTabs extends StatelessWidget {
+  const SectionsAsTabs({super.key});
+
+  static const sections = [
+    (
+      title: 'Room',
+      text:
+          'Twenty people sit round one table, or forty in rows. The windows '
+          'look to the harbour and open. Blinds and a screen come down at the '
+          'press of one button, and the floor is level from the street to the '
+          'last seat.',
+    ),
+    (
+      title: 'Prices',
+      text:
+          'A morning is €120, a whole day €200. Evenings and weekends are '
+          '€160. Clubs of the quarter pay half. The price has the cleaning in '
+          'it, and no deposit is asked.',
+    ),
+    (
+      title: 'Food',
+      text:
+          'The bakery next door brings bread, soup and coffee for €14 a '
+          'person. You can also bring your own, or cook: the kitchen has four '
+          'plates, an oven and dishes for forty.',
+    ),
+    (
+      title: 'Getting here',
+      text:
+          'Tram 4 stops at the door. Two parking places are free for people '
+          'who need them; the next garage is at the station, five minutes on '
+          'foot.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = HyperTheme.of(context).textTheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: RawContents(
+        topBuilder: (context, contents) => HyperTabBar(
+          tabs: [
+            for (final entry in contents.entries) HyperTab(label: entry.label),
+          ],
+          selectedIndex: contents.currentIndex,
+          onChanged: (index) => contents.show(contents.entries[index]),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 24,
+            children: [
+              for (final (:title, :text) in sections)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.bodyStrong),
+                    ),
+                    Text(text, style: t.body),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() => runApp(
+  const HyperApp(
+    home: Center(child: SectionsAsTabs()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: Goes to a heading by its id, such as for a link, and knows which one is read.
+- `onChanged`: Called with the heading that is read when people rest at another one, such as to put it in the address of the page.
+- `maxPageWidth`: How wide the page is at most.
+- `child`: The page, with its scroll view.
+
+API: [HyperContents](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperContents-class.html)
 
 ## Shared behaviour
 

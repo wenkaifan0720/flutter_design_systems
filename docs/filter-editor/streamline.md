@@ -14,7 +14,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Filter a task list
 
-Not in Streamline: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Streamline: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

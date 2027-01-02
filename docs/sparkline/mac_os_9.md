@@ -1,0 +1,83 @@
+# Sparkline in Mac OS 9
+
+A sparkline is a small line without axes that shows where a value is heading.
+
+**Use it** beside a figure or a name.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/mac_os_9.md) when people need to read the values.
+- [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/mac_os_9.md) for the figure itself.
+
+Package: [`mac_os_9_ui`](https://pub.dev/packages/mac_os_9_ui), added with `flutter pub add mac_os_9_ui`. Setup, styles and palettes: [Mac OS 9](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9.md).
+
+## Read a five-day trend
+
+```dart
+import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+
+class ReadDailyTrend extends StatefulWidget {
+  const ReadDailyTrend({super.key});
+  @override
+  State<ReadDailyTrend> createState() => _ReadDailyTrendState();
+}
+
+class _ReadDailyTrendState extends State<ReadDailyTrend> {
+  bool alternate = false;
+  String get period => alternate ? 'Week 2' : 'Week 1';
+  List<double> get requests =>
+      alternate ? const [9, 8, 6, 7, 4] : const [3, 5, 4, 6, 8];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$period · ${requests.first.toInt()} requests on Monday, '
+            '${requests.last.toInt()} on Friday',
+          ),
+          const SizedBox(height: 8),
+          MacOs9Sparkline(
+            width: 120,
+            height: 32,
+            data: requests,
+            semanticLabel:
+                '$period daily requests: '
+                '${requests.map((v) => v.round()).join(', ')}',
+          ),
+          const SizedBox(height: 12),
+          MacOs9Button(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Week 1' : 'Show Week 2'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const MacOs9App(
+    home: Center(child: ReadDailyTrend()),
+  ),
+);
+```
+
+## Parameters
+
+- `data`: The numbers, oldest first.
+- `semanticLabel`: What a screen reader says about it.
+- `width`: Its width, or null for all the room there is.
+- `height`: Its height.
+- `area`: Whether the area below the line is filled.
+
+API: [MacOs9Sparkline](https://pub.dev/documentation/mac_os_9_ui/latest/mac_os_9_ui/MacOs9Sparkline-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** In most design systems it takes no focus.
+- **Screen readers.** Give it a description that says what the line shows, and put the figures that matter in words beside it.
+- **Direction and type.** The words beside it follow the reading direction and the text size.

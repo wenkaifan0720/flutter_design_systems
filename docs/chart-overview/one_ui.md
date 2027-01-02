@@ -17,7 +17,7 @@ Not in One UI: only Minimal has it so far.
 
 ## Shared behaviour
 
-- **One range.** Charts and overview with the same controller show the same part. Whoever gives a chart a range also gives it an overview or a few spans to choose from like those above, as a finger doesn’t find the way back to everything by itself.
+- **One range.** Charts and overview with the same controller show the same part. Where people point in one of the charts, the others show the same place. Whoever gives a chart a range also gives it an overview or a few spans to choose from like those above, as a finger doesn’t find the way back to everything by itself.
 - **Mouse.** In a chart, drag over a part to zoom to it, and double-click for everything. Control or Command with the wheel zooms, and a sideways wheel or a drag on the labels moves the chart. The wheel alone scrolls the page.
 - **Touch.** Two fingers zoom. Then one finger moves the chart, and reads it after a short hold. At the end of the data the drag goes on to the page around it.
 - **Keyboard and focus.** In a chart + and − zoom, 0 shows everything, and Shift with an arrow key moves it. In the overview the window and its two ends are Tab stops, which the arrow keys move.

@@ -54,7 +54,7 @@ void main() => runApp(
 ## Parameters
 
 - `showTime`: Whether a time is chosen too.
-- `value`: The date; null while it isn't complete.
+- `value`: The date, or any day of the chosen `unit`; null while it isn't complete.
 - `onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.

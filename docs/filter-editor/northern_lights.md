@@ -14,7 +14,7 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Filter a task list
 
-Not in Northern Lights: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Northern Lights: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

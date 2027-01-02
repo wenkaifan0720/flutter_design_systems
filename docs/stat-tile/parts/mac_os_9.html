@@ -1,0 +1,71 @@
+<section class="example" id="read-weekly-figures" data-example="read-weekly-figures">
+  <div class="section-title"><h2>Read the week&#39;s figures</h2><a class="permalink" href="#read-weekly-figures" aria-label="Link to Read the week&#39;s figures">#</a></div>
+  <p>Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read the week&#39;s figures example">
+      <button type="button" role="tab" id="read-weekly-figures-preview-tab" aria-selected="true" aria-controls="read-weekly-figures-preview">Preview</button>
+      <button type="button" role="tab" id="read-weekly-figures-code-tab" aria-selected="false" aria-controls="read-weekly-figures-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-weekly-figures-preview" aria-labelledby="read-weekly-figures-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="540"><div class="frame"><iframe loading="lazy" title="Mac OS 9 Stat tile interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-weekly-figures-code" aria-labelledby="read-weekly-figures-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;stat-tile&#47;mac_os_9&#47;</span>read_weekly_figures.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:mac_os_9_ui/mac_os_9_ui.dart'</span>;
+
+<span class="hljs-comment">// Beside each other while they have room, else under each other.</span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadWeeklyFigures</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadWeeklyFigures({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; <span class="hljs-keyword">const</span> Wrap(
+    spacing: <span class="hljs-number">40</span>,
+    runSpacing: <span class="hljs-number">20</span>,
+    children: [
+      MacOs9Stat(
+        label: <span class="hljs-string">'Revenue'</span>,
+        value: <span class="hljs-string">r'$12,400'</span>,
+        change: <span class="hljs-string">'12%'</span>,
+        trend: MacOs9StatTrend.up,
+        comparison: <span class="hljs-string">'vs last month'</span>,
+      ),
+      MacOs9Stat(
+        label: <span class="hljs-string">'Refunds'</span>,
+        value: <span class="hljs-string">r'$310'</span>,
+        change: <span class="hljs-string">'25%'</span>,
+        trend: MacOs9StatTrend.down,
+        increaseIsPositive: <span class="hljs-keyword">false</span>,
+        comparison: <span class="hljs-string">'vs last month'</span>,
+      ),
+      MacOs9Stat(
+        label: <span class="hljs-string">'Focus time'</span>,
+        value: <span class="hljs-string">'15h 45m'</span>,
+        comparison: <span class="hljs-string">'this week'</span>,
+      ),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MacOs9App(
+    home: Center(child: ReadWeeklyFigures()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;mac_os_9_ui&#47;latest&#47;mac_os_9_ui&#47;MacOs9Stat-class.html">MacOs9Stat API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>What the number is.</dd></div><div><dt><code>value</code></dt><dd>The number, written out.</dd></div><div><dt><code>change</code></dt><dd>By how much it changed, without a sign.</dd></div><div><dt><code>trend</code></dt><dd>Which way it went.</dd></div><div><dt><code>increase<wbr>Is<wbr>Positive</code></dt><dd>Whether more is good.</dd></div><div><dt><code>comparison</code></dt><dd>What it is compared with, such as &quot;than last week&quot;.</dd></div><div><dt><code>footnote</code></dt><dd>A line below it.</dd></div><div><dt><code>history</code></dt><dd>The numbers before, oldest first, for a small line.</dd></div><div><dt><code>history<wbr>Summary</code></dt><dd>What a screen reader says about <code>history</code>.</dd></div></dl>
+</section>

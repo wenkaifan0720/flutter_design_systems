@@ -1,0 +1,25 @@
+# Text editor
+
+A text editor lets people write text with headings, lists and links.
+
+**Use it** for notes, descriptions and articles that others read.
+
+**Use instead:**
+
+- [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area.md) for text without formats.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions.md) for a comment that only names people.
+
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/lacquer.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/keycap.md), [Mac OS 9](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/mac_os_9.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/terminal.md), [Windows 95](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/windows_95.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-editor/cupertino.md).
+
+## Write a note
+
+Not in Ant Design: only Minimal has an example so far. A text area takes text without formats.
+
+## Shared behaviour
+
+- **Keyboard and focus.** The buttons are one Tab stop, and the text is the next. In the text Tab writes a tab or indents a list. Escape, then Tab goes on to the next control.
+- **Mentions.** A name is one piece: one Backspace deletes it.
+- **On a phone.** The buttons are below the text. Where the note fills the screen, they are right above the keyboard. The last one hides the keyboard.
+- **Screen readers.** They read the note, but don't say which lines are headings. flutter_quill doesn't tell them yet.
+- **Japanese on a Mac.** Phrases can come twice, which is [a known fault of flutter_quill](https://github.com/singerdmx/flutter-quill/issues/2178).
+- **Direction and type.** The note begins at the reading start, and grows with larger text.

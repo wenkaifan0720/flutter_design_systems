@@ -1,0 +1,76 @@
+<section class="example" id="set-hourly-rate" data-example="set-hourly-rate">
+  <div class="section-title"><h2>Set an hourly rate</h2><a class="permalink" href="#set-hourly-rate" aria-label="Link to Set an hourly rate">#</a></div>
+  <p>Change the rate to 1250 and leave the field: it becomes 1,250.00. Then choose another currency with the button beside it.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Set an hourly rate example">
+      <button type="button" role="tab" id="set-hourly-rate-preview-tab" aria-selected="true" aria-controls="set-hourly-rate-preview">Preview</button>
+      <button type="button" role="tab" id="set-hourly-rate-code-tab" aria-selected="false" aria-controls="set-hourly-rate-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="set-hourly-rate-preview" aria-labelledby="set-hourly-rate-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="260"><div class="frame"><iframe loading="lazy" title="Mac OS 9 Money field interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="set-hourly-rate-code" aria-labelledby="set-hourly-rate-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;money-field&#47;mac_os_9&#47;</span>set_hourly_rate.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:mac_os_9_ui/mac_os_9_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetHourlyRate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SetHourlyRate({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SetHourlyRate&gt; createState() =&gt; _SetHourlyRateState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SetHourlyRateState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SetHourlyRate</span>&gt; </span>{
+  RawMoney? rate = <span class="hljs-keyword">const</span> RawMoney(<span class="hljs-number">8500</span>, <span class="hljs-string">'EUR'</span>);
+
+  <span class="hljs-comment">// What eight hours cost.</span>
+  <span class="hljs-built_in">String</span> day(BuildContext context) =&gt; <span class="hljs-keyword">switch</span> (rate) {
+    <span class="hljs-keyword">null</span> =&gt; <span class="hljs-string">'Enter a rate'</span>,
+    RawMoney(:<span class="hljs-keyword">final</span> minorUnits, :<span class="hljs-keyword">final</span> currency) =&gt;
+      <span class="hljs-string">'Eight hours: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMoney(RawMoney(minorUnits * <span class="hljs-number">8</span>, currency))}</span>'</span>,
+  };
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MacOs9MoneyField(
+            labelText: <span class="hljs-string">'Hourly rate'</span>,
+            value: rate,
+            currencies: <span class="hljs-keyword">const</span> [<span class="hljs-string">'EUR'</span>, <span class="hljs-string">'GBP'</span>, <span class="hljs-string">'USD'</span>],
+            onChanged: (value) =&gt; setState(() =&gt; rate = value),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(day(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MacOs9App(
+    home: Center(child: SetHourlyRate()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;mac_os_9_ui&#47;latest&#47;mac_os_9_ui&#47;MacOs9MoneyField-class.html">MacOs9MoneyField API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The amount; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the amount as it changes, and with null when the field is cleared or can&#39;t be read, such as &quot;1.234&quot; in English; null disables it.</dd></div><div><dt><code>currencies</code></dt><dd>The currencies to choose from, by their ISO 4217 codes.</dd></div><div><dt><code>min</code></dt><dd>The lowest amount, which counts for its own currency.</dd></div><div><dt><code>max</code></dt><dd>The highest amount, which counts for its own currency.</dd></div><div><dt><code>controller</code></dt><dd>The controller of the text; null creates one.</dd></div><div><dt><code>text<wbr>Input<wbr>Action</code></dt><dd>What the button for done on an on-screen keyboard says and does.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Pale text in it while it is empty.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>What helps to fill in the field, below it.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>What is wrong with the value, below the field instead of <code>helperText</code>.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader, when there is no <code>labelText</code>.</dd></div></dl>
+</section>

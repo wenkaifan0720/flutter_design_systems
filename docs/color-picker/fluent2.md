@@ -36,7 +36,7 @@ class _ChooseInkState extends State<ChooseInk> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Fluent2ColorPicker(controller: color),
+          Fluent2ColorPicker(controller: color, showRgb: true),
           const SizedBox(height: 12),
           ListenableBuilder(
             listenable: color,
@@ -61,6 +61,7 @@ void main() => runApp(
 
 - `controller`: The selected colour.
 - `showAlpha`: Whether the opacity can be chosen too.
+- `showRgb`: Whether red, green and blue have fields too, from 0 to 255.
 
 API: [Fluent2ColorPicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ColorPicker-class.html)
 

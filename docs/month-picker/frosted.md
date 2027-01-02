@@ -14,7 +14,120 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Choose a month
 
-Not in Frosted Glass: only Minimal has it so far; a select takes a month from a list.
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+class ChooseMonth extends StatefulWidget {
+  const ChooseMonth({super.key});
+  @override
+  State<ChooseMonth> createState() => _ChooseMonthState();
+}
+
+class _ChooseMonthState extends State<ChooseMonth> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var month = DateTime(2026, 10);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FrostedDateField(
+            labelText: 'Invoice month',
+            unit: RawCalendarUnit.month,
+            firstDate: DateTime(2022),
+            lastDate: today,
+            currentDate: today,
+            value: month,
+            onChanged: (next) => setState(() => month = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Your app gets ${RawWidgetsLocalizations.of(context).formatMediumDate(month)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const FrostedApp(
+    home: Center(child: ChooseMonth()),
+  ),
+);
+```
+
+## Choose a week
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+class ChooseWeek extends StatefulWidget {
+  const ChooseWeek({super.key});
+  @override
+  State<ChooseWeek> createState() => _ChooseWeekState();
+}
+
+class _ChooseWeekState extends State<ChooseWeek> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+
+  var week = DateTime(2026, 11, 9);
+
+  String days(BuildContext context) {
+    final dates = RawWidgetsLocalizations.of(context);
+    final last = DateTime(week.year, week.month, week.day + 6);
+    return '${dates.formatMediumDate(week)} – ${dates.formatMediumDate(last)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FrostedDateField(
+            labelText: 'Timesheet week',
+            unit: RawCalendarUnit.week,
+            firstWeekday: DateTime.monday,
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: week,
+            onChanged: (next) => setState(() => week = next),
+          ),
+          const SizedBox(height: 12),
+          Text(days(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const FrostedApp(
+    home: Center(child: ChooseWeek()),
+  ),
+);
+```
+
+## Parameters
+
+- `unit`: What is selected: a day, or a whole week, month, quarter or year.
+- `value`: The day; null shows the hint.
+- `firstDate`: The first day that can be selected; null for no limit.
+- `lastDate`: The last day that can be selected; null for no limit.
+- `firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the reader's language.
+- `showWeekNumbers`: Whether the number of each week is beside it in the calendar.
+- `onChanged`: Called with the selected day; null disables it.
+
+API: [FrostedDateField](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDateField-class.html)
 
 ## Shared behaviour
 

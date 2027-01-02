@@ -14,7 +14,7 @@ Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter 
 
 ## Filter a task list
 
-Not in Sketch: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Sketch: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

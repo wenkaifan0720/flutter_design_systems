@@ -14,7 +14,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Filter a task list
 
-Not in Ledger: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Ledger: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

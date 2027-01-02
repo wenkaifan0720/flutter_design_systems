@@ -1,0 +1,285 @@
+<section class="example" id="put-files-away" data-example="put-files-away">
+  <div class="section-title"><h2>Put files into folders</h2><a class="permalink" href="#put-files-away" aria-label="Link to Put files into folders">#</a></div>
+  <p>Drag a file to a folder. Or press two files to select them, then drag one: both go. With the keyboard, Tab goes to a file, Space picks it up, the arrow keys choose the folder and Enter puts it there. Undo brings the files back.</p>
+<p>Put a <code>RawDragArea</code> round all that belongs together, one widget round each thing and one round each place. A place takes what has data of its type.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Put files into folders example">
+      <button type="button" role="tab" id="put-files-away-preview-tab" aria-selected="true" aria-controls="put-files-away-preview">Preview</button>
+      <button type="button" role="tab" id="put-files-away-code-tab" aria-selected="false" aria-controls="put-files-away-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="put-files-away-preview" aria-labelledby="put-files-away-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="440"><div class="frame"><iframe loading="lazy" title="Minimal Drag and drop interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="put-files-away-code" aria-labelledby="put-files-away-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;drag-and-drop&#47;minimal&#47;</span>put_files_away.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PutFilesAway</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> PutFilesAway({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;PutFilesAway&gt; createState() =&gt; _PutFilesAwayState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_PutFilesAwayState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">PutFilesAway</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> folders = {<span class="hljs-string">'Bills'</span>: <span class="hljs-number">2</span>, <span class="hljs-string">'House'</span>: <span class="hljs-number">5</span>, <span class="hljs-string">'Travel'</span>: <span class="hljs-number">0</span>};
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">String</span>&gt; files = [<span class="hljs-string">'Invoice 31.pdf'</span>, <span class="hljs-string">'Invoice 32.pdf'</span>, <span class="hljs-string">'Tickets.pdf'</span>];
+  <span class="hljs-built_in">Set</span>&lt;<span class="hljs-built_in">String</span>&gt; selected = {};
+
+  <span class="hljs-keyword">void</span> put(<span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">String</span>&gt; moved, <span class="hljs-built_in">String</span> folder) {
+    <span class="hljs-keyword">final</span> before = files;
+    setState(() {
+      files = [...files]..removeWhere(moved.contains);
+      selected = selected.difference({...moved});
+      folders[folder] = folders[folder]! + moved.length;
+    });
+    showMinimalSnackBar(
+      context,
+      <span class="hljs-string">'Put in <span class="hljs-subst">$folder</span>'</span>,
+      actionLabel: <span class="hljs-string">'Undo'</span>,
+      onAction: () =&gt; setState(() {
+        files = before;
+        folders[folder] = folders[folder]! - moved.length;
+      }),
+    );
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: RawDragArea(
+      <span class="hljs-comment">// Drag one of them, and all go along.</span>
+      selected: selected,
+      child: SingleChildScrollView(
+        child: Column(
+          spacing: <span class="hljs-number">16</span>,
+          children: [
+            MinimalCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: folder, value: count)
+                      <span class="hljs-keyword">in</span> folders.entries)
+                    MinimalDragTarget&lt;<span class="hljs-built_in">String</span>&gt;(
+                      label: folder,
+                      onAccept: (drag) =&gt; put(drag.items, folder),
+                      child: MinimalListTile(
+                        icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.folder),
+                        title: Text(folder),
+                        meta: Text(<span class="hljs-string">'<span class="hljs-subst">$count</span>'</span>),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            <span class="hljs-keyword">if</span> (files.isNotEmpty)
+              MinimalCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> file <span class="hljs-keyword">in</span> files)
+                      MinimalDraggable&lt;<span class="hljs-built_in">String</span>&gt;(
+                        data: file,
+                        label: file,
+                        icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.file),
+                        onPressed: () =&gt; setState(() {
+                          selected = selected.contains(file)
+                              ? selected.difference({file})
+                              : {...selected, file};
+                        }),
+                        child: MinimalListTile(
+                          icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.file),
+                          title: Text(file),
+                          selected: selected.contains(file),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: PutFilesAway()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="sort-a-folder" data-example="sort-a-folder">
+  <div class="section-title"><h2>Drag from a list into a tree</h2><a class="permalink" href="#sort-a-folder" aria-label="Link to Drag from a list into a tree">#</a></div>
+  <p>Drag a file from the list to a folder, or from one folder to another. A file that rests on a closed folder opens it. The tree and the list have dragging of their own; the <code>RawDragArea</code> round both lets things go from one to the other.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Drag from a list into a tree example">
+      <button type="button" role="tab" id="sort-a-folder-preview-tab" aria-selected="true" aria-controls="sort-a-folder-preview">Preview</button>
+      <button type="button" role="tab" id="sort-a-folder-code-tab" aria-selected="false" aria-controls="sort-a-folder-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="sort-a-folder-preview" aria-labelledby="sort-a-folder-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="440"><div class="frame"><iframe loading="lazy" title="Minimal Drag and drop interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="sort-a-folder-code" aria-labelledby="sort-a-folder-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;drag-and-drop&#47;minimal&#47;</span>sort_a_folder.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortAFolder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SortAFolder({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;SortAFolder&gt; createState() =&gt; _SortAFolderState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SortAFolderState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SortAFolder</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> folders = {
+    <span class="hljs-string">'Bills'</span>: [<span class="hljs-string">'Invoice 30.pdf'</span>],
+    <span class="hljs-string">'House'</span>: [<span class="hljs-string">'Plan.png'</span>],
+    <span class="hljs-string">'Travel'</span>: &lt;<span class="hljs-built_in">String</span>&gt;[],
+  };
+  <span class="hljs-keyword">final</span> downloads = [<span class="hljs-string">'Invoice 31.pdf'</span>, <span class="hljs-string">'Tickets.pdf'</span>, <span class="hljs-string">'Garden.jpg'</span>];
+
+  <span class="hljs-built_in">bool</span> isFolder(<span class="hljs-built_in">String</span>? name) =&gt; folders.containsKey(name);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: RawDragArea(
+      child: SingleChildScrollView(
+        child: Column(
+          spacing: <span class="hljs-number">16</span>,
+          children: [
+            MinimalCard(
+              padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">4</span>),
+              child: MinimalTreeView&lt;<span class="hljs-built_in">String</span>&gt;(
+                semanticLabel: <span class="hljs-string">'Folders'</span>,
+                roots: [...folders.keys],
+                childrenOf: (name) =&gt; folders[name] ?? <span class="hljs-keyword">const</span> [],
+                labelOf: (name) =&gt; name,
+                initiallyExpanded: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Bills'</span>],
+                iconBuilder: (context, name, open) =&gt; Icon(
+                  isFolder(name) ? LucideIcons.folder : LucideIcons.file,
+                ),
+                <span class="hljs-comment">// From one folder to another.</span>
+                canMove: (move) =&gt;
+                    isFolder(move.parent) &amp;&amp; !isFolder(move.node),
+                onMove: (move) =&gt; setState(() {
+                  folders[move.fromParent]!.removeAt(move.fromIndex);
+                  folders[move.parent]!.insert(move.index, move.node);
+                }),
+                <span class="hljs-comment">// From the list below.</span>
+                onWillAccept: (name, drag) =&gt; isFolder(name),
+                onAccept: (folder, drag) =&gt; setState(() {
+                  downloads.removeWhere(drag.items.contains);
+                  folders[folder]!.addAll(drag.items.cast());
+                }),
+              ),
+            ),
+            <span class="hljs-keyword">if</span> (downloads.isNotEmpty)
+              MinimalCard(
+                padding: EdgeInsets.zero,
+                child: MinimalReorderableListView&lt;<span class="hljs-built_in">String</span>&gt;(
+                  items: downloads,
+                  labelOf: (file) =&gt; file,
+                  dragWithMouse: <span class="hljs-keyword">true</span>,
+                  onReorder: (from, to) =&gt; setState(
+                    () =&gt; downloads.insert(to, downloads.removeAt(from)),
+                  ),
+                  itemBuilder: (context, file) =&gt; Text(file),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(
+    home: Center(child: SortAFolder()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="look-facts look-words"><h2>What can be dragged already</h2>
+<p>These need no widget round their items. In a <code>RawDragArea</code> their items go to all other places of the page too, and the selected ones together.</p>
+<ul>
+<li><strong><a href="../board/">Board</a>.</strong> Cards go to another place or another column. Your app gets one <code>onMove</code> for each card.</li>
+<li><strong><a href="../reorderable-list/">Reorderable list</a>.</strong> Rows go to another place by their handle, and by a mouse from anywhere on them with <code>dragWithMouse</code>.</li>
+<li><strong><a href="../tree-view/">Tree view</a>.</strong> Items go into a folder or between two others with <code>onMove</code>. <code>onAccept</code> takes what comes from elsewhere.</li>
+</ul>
+<p>These keep to themselves:</p>
+<ul>
+<li><strong><a href="../schedule/">Schedule</a>.</strong> People draw an event over free time with <code>onCreate</code>. With <code>onMove</code> they drag one to another time, or its edge to make it longer.</li>
+<li><strong><a href="../docked-panels/">Docked panels</a>.</strong> Tabs go to another group, to a side of a panel or to an edge.</li>
+</ul>
+</section><section class="look-facts look-words"><h2>Files from another app</h2>
+<p>Flutter needs a plugin for that, such as <a href="https://pub.dev/packages/desktop_drop">desktop_drop</a>, which works on the web, on computers and on phones. Hand its steps on to the <code>RawDragArea</code>, and your folders are marked and take the files as they take anything else.</p>
+<pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// What the folders get: MinimalDragTarget&lt;Dropped&gt;(...).</span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Dropped</span> </span>{
+  <span class="hljs-built_in">List</span>&lt;XFile&gt; files = <span class="hljs-keyword">const</span> [];
+}
+
+Dropped dropped = Dropped();
+Drag? drag;
+
+<span class="hljs-meta">@override</span>
+Widget build(BuildContext context) =&gt; DropTarget(
+  onDragEntered: (at) {
+    dropped = Dropped();
+    drag = RawDragArea.of(context).startDrag([dropped], at.globalPosition);
+  },
+  onDragUpdated: (at) =&gt;
+      drag?.update(DragUpdateDetails(globalPosition: at.globalPosition)),
+  onDragExited: (_) =&gt; scheduleMicrotask(() {
+    drag?.cancel();
+    drag = <span class="hljs-keyword">null</span>;
+  }),
+  onDragDone: (at) {
+    dropped.files = at.files;
+    drag?.end(DragEndDetails());
+    drag = <span class="hljs-keyword">null</span>;
+  },
+  child: widget.child,
+);</code></pre><p>Two things are easy to get wrong:</p>
+<ul>
+<li><strong>Nobody knows the files before they are let go of</strong>, but a drag needs its things as it begins. So give it an object of your own and put the files into it at the end.</li>
+<li><strong><code>onDragExited</code> also comes right before <code>onDragDone</code>.</strong> Cancel the drag a moment later, as here. Cancelled at once, no file ever arrives.</li>
+</ul>
+<p>Keep a button that opens the device's own window for choosing files, as the <a href="../file-upload/">file upload</a> has one. Nobody can drag a file from another app with the keyboard.</p>
+</section><section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalDraggable-class.html">MinimalDraggable API ↗</a></div>
+  <dl><div><dt><code>data</code></dt><dd>What the place gets.</dd></div><div><dt><code>label</code></dt><dd>Its name, on the card that goes along and for a screen reader.</dd></div><div><dt><code>icon</code></dt><dd>The icon on the card that goes along; null for none.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when it is pressed, such as to open or to select it.</dd></div><div><dt><code>shape</code></dt><dd>The shape of the highlight and the focus ring, for a <code>child</code> with rounded corners.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of MinimalDragTarget</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalDragTarget-class.html">MinimalDragTarget API ↗</a></div>
+  <dl><div><dt><code>label</code></dt><dd>Its name, which a screen reader says as something comes there.</dd></div><div><dt><code>on<wbr>Accept</code></dt><dd>Called once with everything that was put there.</dd></div><div><dt><code>on<wbr>Will<wbr>Accept</code></dt><dd>Whether it takes a drag; null takes each one with data of the type <code>T</code>.</dd></div><div><dt><code>on<wbr>Open</code></dt><dd>Opens a closed folder: called when something has rested on it for half a second, and for the arrow key into it.</dd></div><div><dt><code>shape</code></dt><dd>The shape of the mark, for a <code>child</code> with rounded corners.</dd></div></dl>
+</section><section class="reference" id="parameters-3">
+  <div class="section-title"><h2>Parameters of RawDragArea</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;RawDragArea-class.html">RawDragArea API ↗</a></div>
+  <dl><div><dt><code>selected</code></dt><dd>The <code>RawDraggable<wbr>.data</code> of the things that are selected.</dd></div><div><dt><code>use<wbr>Root<wbr>Overlay</code></dt><dd>Whether what is dragged is shown in the root overlay and not in the nearest one.</dd></div></dl>
+</section>

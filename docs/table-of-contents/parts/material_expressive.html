@@ -1,1 +1,241 @@
-<p class="gap">Not in Material 3 Expressive: only Minimal has it so far. RawContents of ui_core finds the headings and goes to them; draw the list with your design system&#39;s text and colours.</p>
+<section class="example" id="read-guide" data-example="read-guide">
+  <div class="section-title"><h2>Read a guide</h2><a class="permalink" href="#read-guide" aria-label="Link to Read a guide">#</a></div>
+  <p>Scroll, and the mark goes along. Press &quot;When something is wrong&quot; in the list: the page goes there. Make the window narrow, and a button with the name of the section takes the place of the list.</p>
+<p>The headings of the design system's sections are found by themselves. Put a heading of your own in a <code>RawContentsHeading</code>, as here.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read a guide example">
+      <button type="button" role="tab" id="read-guide-preview-tab" aria-selected="true" aria-controls="read-guide-preview">Preview</button>
+      <button type="button" role="tab" id="read-guide-code-tab" aria-selected="false" aria-controls="read-guide-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-guide-preview" aria-labelledby="read-guide-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="480" data-phone-height="480"><div class="frame"><iframe loading="lazy" title="Material 3 Expressive Table of contents interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-guide-code" aria-labelledby="read-guide-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;table-of-contents&#47;material_expressive&#47;</span>read_guide.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadGuide</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadGuide({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> guide = [
+    (
+      level: <span class="hljs-number">1</span>,
+      title: <span class="hljs-string">'Start a timer'</span>,
+      text:
+          <span class="hljs-string">'Choose a project and press Start. The timer goes on when you close '</span>
+          <span class="hljs-string">'the app, and on your other devices too. Stop it when you take a '</span>
+          <span class="hljs-string">'break: the pause is no work, and your client sees that.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">1</span>,
+      title: <span class="hljs-string">'Write time down later'</span>,
+      text:
+          <span class="hljs-string">'Nobody starts a timer every time. In the evening, look at the day '</span>
+          <span class="hljs-string">'and fill its gaps while you still know what was in them.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">2</span>,
+      title: <span class="hljs-string">'From your calendar'</span>,
+      text:
+          <span class="hljs-string">'Each meeting of the day is a suggestion. Accept it with one press, '</span>
+          <span class="hljs-string">'and change its project or its length first if they are wrong.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">2</span>,
+      title: <span class="hljs-string">'On the way'</span>,
+      text:
+          <span class="hljs-string">'On a phone, hold the plus to say what you did. "Two hours for '</span>
+          <span class="hljs-string">'Lisbon, yesterday" is enough.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">1</span>,
+      title: <span class="hljs-string">'Send an invoice'</span>,
+      text:
+          <span class="hljs-string">'An invoice takes the open hours of a project. Look through them, '</span>
+          <span class="hljs-string">'round them if you agreed on it, and send it. What is on an invoice '</span>
+          <span class="hljs-string">'can no longer be changed.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">2</span>,
+      title: <span class="hljs-string">'Different rates'</span>,
+      text:
+          <span class="hljs-string">'A project has one rate, and a person or a task can have another. '</span>
+          <span class="hljs-string">'The rate of the task counts before that of the person.'</span>,
+    ),
+    (
+      level: <span class="hljs-number">1</span>,
+      title: <span class="hljs-string">'When something is wrong'</span>,
+      text:
+          <span class="hljs-string">'Undo takes back the last change, also that of a whole week. For '</span>
+          <span class="hljs-string">'anything older, the history of a project has every change and who '</span>
+          <span class="hljs-string">'made it.'</span>,
+    ),
+  ];
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> t = context.expressiveTheme.type;
+    <span class="hljs-keyword">return</span> ExpressiveContents(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (:level, :title, :text) <span class="hljs-keyword">in</span> guide)
+              Padding(
+                padding: <span class="hljs-keyword">const</span> EdgeInsets.fromLTRB(<span class="hljs-number">16</span>, <span class="hljs-number">16</span>, <span class="hljs-number">16</span>, <span class="hljs-number">28</span>),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: <span class="hljs-number">8</span>,
+                  children: [
+                    RawContentsHeading(
+                      label: title,
+                      level: level,
+                      child: Text(
+                        title,
+                        style: level == <span class="hljs-number">1</span> ? t.titleLarge : t.titleMedium,
+                      ),
+                    ),
+                    Text(text, style: t.bodyLarge),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: ReadGuide()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="example" id="sections-as-tabs" data-example="sections-as-tabs">
+  <div class="section-title"><h2>Show the sections as tabs</h2><a class="permalink" href="#sections-as-tabs" aria-label="Link to Show the sections as tabs">#</a></div>
+  <p>The same headings, drawn as tabs above the page. They need the width of a phone only. <code>RawContents</code> of <code>ui_core</code> finds the headings, and what you build above the page shows them.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Show the sections as tabs example">
+      <button type="button" role="tab" id="sections-as-tabs-preview-tab" aria-selected="true" aria-controls="sections-as-tabs-preview">Preview</button>
+      <button type="button" role="tab" id="sections-as-tabs-code-tab" aria-selected="false" aria-controls="sections-as-tabs-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="sections-as-tabs-preview" aria-labelledby="sections-as-tabs-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="330" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Material 3 Expressive Table of contents interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="sections-as-tabs-code" aria-labelledby="sections-as-tabs-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;table-of-contents&#47;material_expressive&#47;</span>sections_as_tabs.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/material_expressive_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SectionsAsTabs</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SectionsAsTabs({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> sections = [
+    (
+      title: <span class="hljs-string">'Room'</span>,
+      text:
+          <span class="hljs-string">'Twenty people sit round one table, or forty in rows. The windows '</span>
+          <span class="hljs-string">'look to the harbour and open. Blinds and a screen come down at the '</span>
+          <span class="hljs-string">'press of one button, and the floor is level from the street to the '</span>
+          <span class="hljs-string">'last seat.'</span>,
+    ),
+    (
+      title: <span class="hljs-string">'Prices'</span>,
+      text:
+          <span class="hljs-string">'A morning is €120, a whole day €200. Evenings and weekends are '</span>
+          <span class="hljs-string">'€160. Clubs of the quarter pay half. The price has the cleaning in '</span>
+          <span class="hljs-string">'it, and no deposit is asked.'</span>,
+    ),
+    (
+      title: <span class="hljs-string">'Food'</span>,
+      text:
+          <span class="hljs-string">'The bakery next door brings bread, soup and coffee for €14 a '</span>
+          <span class="hljs-string">'person. You can also bring your own, or cook: the kitchen has four '</span>
+          <span class="hljs-string">'plates, an oven and dishes for forty.'</span>,
+    ),
+    (
+      title: <span class="hljs-string">'Getting here'</span>,
+      text:
+          <span class="hljs-string">'Tram 4 stops at the door. Two parking places are free for people '</span>
+          <span class="hljs-string">'who need them; the next garage is at the station, five minutes on '</span>
+          <span class="hljs-string">'foot.'</span>,
+    ),
+  ];
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> t = context.expressiveTheme.type;
+    <span class="hljs-keyword">return</span> ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">560</span>),
+      child: RawContents(
+        topBuilder: (context, contents) =&gt; ExpressiveTabBar(
+          tabs: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> entry <span class="hljs-keyword">in</span> contents.entries)
+              ExpressiveTab(label: Text(entry.label)),
+          ],
+          selectedIndex: contents.currentIndex,
+          onChanged: (index) =&gt; contents.<span class="hljs-keyword">show</span>(contents.entries[index]),
+        ),
+        child: SingleChildScrollView(
+          padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(horizontal: <span class="hljs-number">16</span>, vertical: <span class="hljs-number">20</span>),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: <span class="hljs-number">24</span>,
+            children: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (:title, :text) <span class="hljs-keyword">in</span> sections)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: <span class="hljs-number">8</span>,
+                  children: [
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.titleMedium),
+                    ),
+                    Text(text, style: t.bodyLarge),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(
+    home: Center(child: SectionsAsTabs()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;material_expressive_ui&#47;latest&#47;material_expressive_ui&#47;ExpressiveContents-class.html">ExpressiveContents API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>Goes to a heading by its id, such as for a link, and knows which one is read.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the heading that is read when people rest at another one, such as to put it in the address of the page.</dd></div><div><dt><code>max<wbr>Page<wbr>Width</code></dt><dd>How wide the page is at most.</dd></div><div><dt><code>child</code></dt><dd>The page, with its scroll view.</dd></div></dl>
+</section>

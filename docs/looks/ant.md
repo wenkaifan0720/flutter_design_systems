@@ -62,9 +62,22 @@ AntLayout.branches(
 
 Keep a page at most 1200 wide, and a form at most 760. To check fields, put Flutter's `Form` around an `AntForm`. Say what happened with `showAntMessage`, keep `AntAlert` for what must stay on the page, and ask with `showAntConfirm` before something that can't be undone.
 
-## A computer and a phone
+## On a computer, a tablet and a phone
 
-Ant Design has one library for the web and another for phones. This package has both. A window under 600 logical pixels wide gets the phone's components: larger rows, a bar at the bottom, wheels to choose from and sheets. From 600 on you get the computer's. The code is the same:
+Ant Design has one library for the web and another for phones. This package has both, and a tablet gets the web's in its large size. Say once that each device gets its own:
+
+```dart
+AntApp(
+  device: AntDevice.adaptive(context),
+  home: const OrdersPage(),
+)
+```
+
+- `AntDevice.desktop` has the web's components: controls 32 high, words of 14, menus and calendars at their button.
+- `AntDevice.tablet` has the same components with controls 40 high, as a finger needs them, and words of 16 in fields and buttons.
+- `AntDevice.mobile` has those of Ant Design Mobile: larger rows, wheels to choose from, and sheets.
+
+The code is the same for all three:
 
 ```dart
 AntSelect<String>(
@@ -78,11 +91,9 @@ AntSelect<String>(
 )
 ```
 
-To keep one of the two at every width, set it in the theme:
+A phone's browser is a phone, and a narrow window on a computer is still a computer's. Without `device` the width of the window decides: under 600 logical pixels the components are the phone's, above them the computer's. To keep one of the three everywhere, set it on the app or in the theme, `AntThemeData.light(device: AntDevice.desktop)`.
 
-```dart
-AntThemeData.light(formFactor: AntFormFactor.desktop)
-```
+Above every preview on these pages are all three. Here is the example app [on a tablet](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&width=834) and [on a phone](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=ant&width=390).
 
 ## Choose the colour
 
@@ -253,7 +264,7 @@ void main() => runApp(
 
 ## Components
 
-The text of each, with its code in Ant Design, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/ant.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `slide-to-confirm`, `link`, `keyboard-key`, `text-field`, `text-area`, `mentions`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `menu-bar`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `board`, `animated-rows`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `go-to-row`, `follow-end`, `arriving-text`, `code-block`, `sound-bars`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `image-viewer`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `work-mark`, `swap`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`, `counter`.
+The text of each, with its code in Ant Design, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/ant.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `slide-to-confirm`, `link`, `keyboard-key`, `text-field`, `text-area`, `mentions`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `filter-editor`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `month-picker`, `time-picker`, `time-range-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `table-of-contents`, `step-progress`, `page-dots`, `menu-bar`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `data-grid`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `board`, `animated-rows`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `go-to-row`, `follow-end`, `arriving-text`, `code-block`, `sound-bars`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `image-viewer`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `work-mark`, `swap`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`, `counter`.
 
 ## More in Ant Design
 

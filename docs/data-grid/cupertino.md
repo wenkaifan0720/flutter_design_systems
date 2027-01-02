@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/cupertino.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/cupertino.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/cupertino.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/cupertino.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,7 @@ Package: [`cupertino_ui`](https://pub.dev/packages/cupertino_ui), added with `fl
 
 ## Copy hours into a spreadsheet
 
-only Minimal has one so far.
+only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far.
 
 ## Shared behaviour
 

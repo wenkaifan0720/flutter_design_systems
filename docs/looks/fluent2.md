@@ -102,16 +102,19 @@ Fluent2App(
 ```
 
 `Fluent2Device.web`, `windows` or `mobile` sets one of them for every device. Above every preview on these pages are all
-three, and Stint, our example app, shows them in full: [on the web](../../stint/?look=fluent2),
-[on Windows](../../stint/?look=fluent2&adjust=device-windows) and [on a phone](../../stint/?look=fluent2&width=390).
+three, and Stint, our example app, shows them in full: [on the web](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2),
+[on Windows](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&adjust=device-windows) and [on a phone](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=fluent2&width=390).
 
 On a phone the text is larger and in the phone's own font, and a text field is a line under its text. The sizes are those
 of Microsoft's Fluent UI Apple on iOS and of its Fluent UI Android on Android. In Microsoft's pictures of Android the
 floating button is a square with round corners and the large button is rounder; its code draws them as here.
 
+If your app uses `fluent_ui` today, [Coming from fluent_ui](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/coming-from-fluent-ui.md) says which of its components is which
+here.
+
 ### A title bar
 
-An app that draws its own title bar has [`Fluent2TitleBar`](../../app-bar/fluent2/#window-title-bar) for it. Flutter can't
+An app that draws its own title bar has [`Fluent2TitleBar`](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/fluent2.md) for it. Flutter can't
 move or close a window, so take a plugin such as [`window_manager`](https://pub.dev/packages/window_manager) for that:
 
 ```dart
@@ -136,7 +139,7 @@ Fluent2App(
 
 ### Documents in tabs
 
-[`Fluent2TabView`](../../tabs/fluent2/#document-tabs) shows the documents that are open as tabs, in the sizes and colours
+[`Fluent2TabView`](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/fluent2.md) shows the documents that are open as tabs, in the sizes and colours
 of Windows 11. Microsoft has such tabs only there: on the web and on a phone they have the same shape in Fluent's own
 colours. Without a `child` they go into the title bar, as in Notepad:
 
@@ -158,14 +161,14 @@ Put a `RawDragArea` round two of them and give both an `onAccept`, and a tab can
 
 ### Menus
 
-[`Fluent2MenuBar`](../../menu-bar/fluent2/) has the sizes and colours of Windows 11. Microsoft has a menu bar only
+[`Fluent2MenuBar`](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/fluent2.md) has the sizes and colours of Windows 11. Microsoft has a menu bar only
 there: on the web it is drawn like its buttons without a background, and its menus like the other menus. Give a menu an
 `accessKey`, and Alt with that letter opens it in an app on Windows. The letters are shown while you hold Alt, as in
 Windows, and then those of the menu that is open.
 
 ### Trees
 
-[`Fluent2Tree`](../../tree-view/fluent2/#check-several-items) has the rows of Windows 11: a line at the start of the
+[`Fluent2Tree`](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/fluent2.md) has the rows of Windows 11: a line at the start of the
 selected one, and check boxes before the arrows. On the web they stand after them. Microsoft's tree has no sign for a
 folder that loads on Windows, so that is Fluent's spinner there too.
 
@@ -329,7 +332,7 @@ void main() => runApp(
 
 ## Components
 
-The text of each, with its code in Fluent, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/fluent2.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `slide-to-confirm`, `link`, `keyboard-key`, `text-field`, `text-area`, `mentions`, `search-field`, `password-field`, `input-group`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `menu-bar`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `board`, `animated-rows`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `go-to-row`, `follow-end`, `arriving-text`, `code-block`, `sound-bars`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `image-viewer`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `work-mark`, `swap`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`, `counter`.
+The text of each, with its code in Fluent, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/fluent2.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `slide-to-confirm`, `link`, `keyboard-key`, `text-field`, `text-area`, `mentions`, `search-field`, `password-field`, `input-group`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `filter-editor`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `month-picker`, `time-picker`, `time-range-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `table-of-contents`, `step-progress`, `page-dots`, `menu-bar`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `data-grid`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `board`, `animated-rows`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `go-to-row`, `follow-end`, `arriving-text`, `code-block`, `sound-bars`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `image-viewer`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `work-mark`, `swap`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`, `counter`.
 
 ## More in Fluent
 

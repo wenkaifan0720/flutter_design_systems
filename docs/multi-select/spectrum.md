@@ -69,6 +69,7 @@ void main() => runApp(
 - `controller`: The controller of the text; null creates one.
 - `focusNode`: The focus node; null creates one.
 - `labelText`: The label.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 - `hintText`: Shown while it is empty.
 - `helperText`: The help text under it.
 - `errorText`: The error text, shown instead of `helperText`; null when there is no error.

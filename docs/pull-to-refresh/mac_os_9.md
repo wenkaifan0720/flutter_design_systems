@@ -1,0 +1,89 @@
+# Pull to refresh in Mac OS 9
+
+Pull to refresh loads a list again when people pull it down from the top.
+
+**Use it** on a phone, for a list that changes while people are away.
+
+**Use instead:**
+
+- [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/mac_os_9.md) on a desktop, where nobody pulls a page.
+
+Package: [`mac_os_9_ui`](https://pub.dev/packages/mac_os_9_ui), added with `flutter pub add mac_os_9_ui`. Setup, styles and palettes: [Mac OS 9](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9.md).
+
+## Update the board
+
+```dart
+import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+
+class UpdateBoard extends StatefulWidget {
+  const UpdateBoard({super.key});
+  @override
+  State<UpdateBoard> createState() => _UpdateBoardState();
+}
+
+class _UpdateBoardState extends State<UpdateBoard> {
+  int issue = 1;
+  bool loading = false;
+
+  Future<void> refresh() async {
+    if (loading) return;
+    setState(() => loading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    setState(() {
+      issue++;
+      loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 120,
+          child: MacOs9RefreshIndicator(
+            onRefresh: refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [MacOs9ListTile(title: Text('Issue $issue'))],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Lines up with the text of the rows.
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4),
+          child: MacOs9Button(
+            onPressed: loading ? null : refresh,
+            child: Text(loading ? 'Updating' : 'Refresh'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const MacOs9App(
+    home: Center(child: UpdateBoard()),
+  ),
+);
+```
+
+## Parameters
+
+- `onRefresh`: Loads the list.
+- `refreshLabel`: What a screen reader calls the action.
+- `child`: The list.
+
+API: [MacOs9RefreshIndicator](https://pub.dev/documentation/mac_os_9_ui/latest/mac_os_9_ui/MacOs9RefreshIndicator-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** A pull needs a finger or a mouse. Give the page a button that does the same.
+- **Screen readers.** The list offers an action named Refresh, and the start and the end of it are read out.
+- **Direction and type.** The pull starts at the top in both reading directions.

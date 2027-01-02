@@ -202,7 +202,7 @@ class _CompareAnswersState extends State<CompareAnswers> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               CarbonIconButton(
-                icon: const Icon(CarbonIcons.chevronLeft),
+                icon: carbonGlyph(context, RawGlyph.chevronStart),
                 semanticLabel: 'Previous answer',
                 onPressed: shown == 0 ? null : () => setState(() => shown--),
               ),
@@ -215,7 +215,7 @@ class _CompareAnswersState extends State<CompareAnswers> {
                 ),
               ),
               CarbonIconButton(
-                icon: const Icon(CarbonIcons.chevronRight),
+                icon: carbonGlyph(context, RawGlyph.chevronEnd),
                 semanticLabel: 'Next answer',
                 onPressed: shown == count - 1
                     ? null

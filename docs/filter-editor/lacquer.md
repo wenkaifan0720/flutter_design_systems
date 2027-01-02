@@ -14,7 +14,7 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 
 ## Filter a task list
 
-Not in Art Deco: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Art Deco: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

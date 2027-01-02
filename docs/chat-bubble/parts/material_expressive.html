@@ -38,48 +38,50 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: <span class="hljs-number">4</span>,
-      children: [
-        ExpressiveMessageBubble(
-          text: Text(<span class="hljs-string">'Are we still on for tonight?'</span>),
-          semanticText: <span class="hljs-string">'Are we still on for tonight?'</span>,
-          side: ExpressiveMessageSide.incoming,
-          position: ExpressiveMessagePosition.first,
-          author: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Ana'</span>),
-          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>),
-        ),
-        ExpressiveMessageBubble(
-          text: Text(<span class="hljs-string">'I booked the table for six.'</span>),
-          semanticText: <span class="hljs-string">'I booked the table for six.'</span>,
-          side: ExpressiveMessageSide.incoming,
-          position: ExpressiveMessagePosition.last,
-          author: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Ana'</span>),
-          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">2</span>),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
-        ExpressiveMessageBubble(
-          text: Text(<span class="hljs-string">'Yes, see you at six'</span>),
-          semanticText: <span class="hljs-string">'Yes, see you at six'</span>,
-          side: ExpressiveMessageSide.outgoing,
-          position: ExpressiveMessagePosition.first,
-          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">4</span>),
-          status: ExpressiveMessageStatus.read,
-        ),
-        ExpressiveMessageBubble(
-          text: Text(<span class="hljs-string">"I'll bring the tickets"</span>),
-          semanticText: <span class="hljs-string">"I'll bring the tickets"</span>,
-          side: ExpressiveMessageSide.outgoing,
-          position: ExpressiveMessagePosition.last,
-          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">5</span>),
-          status: sent
-              ? ExpressiveMessageStatus.sent
-              : ExpressiveMessageStatus.failed,
-          onRetry: () =&gt; setState(() =&gt; sent = <span class="hljs-keyword">true</span>),
-        ),
-      ],
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: <span class="hljs-number">4</span>,
+        children: [
+          ExpressiveMessageBubble(
+            text: Text(<span class="hljs-string">'Are we still on for tonight?'</span>),
+            semanticText: <span class="hljs-string">'Are we still on for tonight?'</span>,
+            side: ExpressiveMessageSide.incoming,
+            position: ExpressiveMessagePosition.first,
+            author: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Ana'</span>),
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>),
+          ),
+          ExpressiveMessageBubble(
+            text: Text(<span class="hljs-string">'I booked the table for six.'</span>),
+            semanticText: <span class="hljs-string">'I booked the table for six.'</span>,
+            side: ExpressiveMessageSide.incoming,
+            position: ExpressiveMessagePosition.last,
+            author: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Ana'</span>),
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">2</span>),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
+          ExpressiveMessageBubble(
+            text: Text(<span class="hljs-string">'Yes, see you at six'</span>),
+            semanticText: <span class="hljs-string">'Yes, see you at six'</span>,
+            side: ExpressiveMessageSide.outgoing,
+            position: ExpressiveMessagePosition.first,
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">4</span>),
+            status: ExpressiveMessageStatus.read,
+          ),
+          ExpressiveMessageBubble(
+            text: Text(<span class="hljs-string">"I'll bring the tickets"</span>),
+            semanticText: <span class="hljs-string">"I'll bring the tickets"</span>,
+            side: ExpressiveMessageSide.outgoing,
+            position: ExpressiveMessagePosition.last,
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">5</span>),
+            status: sent
+                ? ExpressiveMessageStatus.sent
+                : ExpressiveMessageStatus.failed,
+            onRetry: () =&gt; setState(() =&gt; sent = <span class="hljs-keyword">true</span>),
+          ),
+        ],
+      ),
     ),
   );
 }

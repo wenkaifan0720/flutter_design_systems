@@ -59,8 +59,8 @@ void main() => runApp(
 
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `onDateChanged`: Called with the selected day; null disables it.
-- `selectedDate`: The selected day; null for none.
+- `onDateChanged`: Called with the selected day, or the first day of the selected `unit`; null disables it.
+- `selectedDate`: The selected day, or any day of the selected `unit`; null for none.
 - `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `months`: How many months are side by side.

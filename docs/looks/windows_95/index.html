@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdfcf9">
+  
+  <title>Windows 95 · Flutter Design Systems</title>
+  <meta name="description" content="Explore Flutter components and examples in Windows 95.">
+  <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css?v=9691463111cdf">
+  <script defer src="../../navigation.js?v=a8855725bac09"></script>
+  <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
+  <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
+  <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
+</head>
+<body tabindex="-1" data-root="../../" data-page="looks/windows_95" data-default-look="ant" data-fixed-look="windows_95" data-build="205f6b369e0b">
+  <a class="skip" href="#main">Skip to content</a>
+  <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
+  <header class="mast">
+    <a href="../../" class="brand" data-follow-look aria-label="Flutter Design Systems documentation"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Flutter Design Systems</span></a>
+    <nav class="mast-nav" aria-label="Main"><a href="../../" data-follow-look aria-current="true">Documentation</a><a href="../../presets/">Presets</a><a href="../../stint/" data-follow-look>Stint</a></nav>
+    <a href="https://github.com/wenkaifan0720/flutter_design_systems" class="repo-link">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path class="bars" d="M2 4.5h12M2 8h12M2 11.5h12"/><path class="cross" d="m3.5 3.5 9 9m0-9-9 9"/></svg>Menu</button>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <nav aria-label="Documentation directory">
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" autocomplete="off" placeholder="Search" aria-label="Search documentation" aria-controls="directory-links"><kbd aria-hidden="true">/</kbd></label>
+        <p id="empty" hidden>No matching pages.</p>
+        <div id="directory-links" class="nav-list"><section class="nav-group"><h3>Start here</h3><a data-follow-look href="../../">Overview</a><a href="../../presets/">Presets</a><a data-follow-look href="../../stint/">Stint team planner</a><a class="in-menu" href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a></section><section class="nav-group"><h3>Actions</h3><a data-component="button" href="../../button/">Button</a><a data-component="icon-button" href="../../icon-button/">Icon button</a><a data-component="floating-action-button" href="../../floating-action-button/">Floating action button</a><a data-component="button-group" href="../../button-group/">Button group</a><a data-component="toolbar" href="../../toolbar/">Toolbar</a><a data-component="toggle-group" href="../../toggle-group/">Toggle group</a><a data-component="split-button" href="../../split-button/">Split button</a><a data-component="slide-to-confirm" href="../../slide-to-confirm/">Slide to confirm</a><a data-component="link" href="../../link/">Link</a><a data-component="keyboard-key" href="../../keyboard-key/">Keyboard key</a></section><section class="nav-group"><h3>Inputs</h3><a data-component="text-field" href="../../text-field/">Text field</a><a data-component="text-area" href="../../text-area/">Text area</a><a data-component="mentions" href="../../mentions/">Mentions</a><a data-component="text-editor" href="../../text-editor/">Text editor</a><a data-component="search-field" href="../../search-field/">Search field</a><a data-component="password-field" href="../../password-field/">Password field</a><a data-component="input-group" href="../../input-group/">Input group</a><a data-component="one-time-code" href="../../one-time-code/">One-time code</a><a data-component="number-field" href="../../number-field/">Number field</a><a data-component="money-field" href="../../money-field/">Money field</a><a data-component="phone-field" href="../../phone-field/">Phone field</a><a data-component="select" href="../../select/">Select</a><a data-component="combobox" href="../../combobox/">Combobox</a><a data-component="multi-select" href="../../multi-select/">Multi-select</a><a data-component="checkbox" href="../../checkbox/">Checkbox</a><a data-component="checkbox-group" href="../../checkbox-group/">Checkbox group</a><a data-component="radio-group" href="../../radio-group/">Radio group</a><a data-component="switch" href="../../switch/">Switch</a><a data-component="slider" href="../../slider/">Slider</a><a data-component="range-slider" href="../../range-slider/">Range slider</a><a data-component="segmented-control" href="../../segmented-control/">Segmented control</a><a data-component="chips" href="../../chips/">Chips</a><a data-component="filter-editor" href="../../filter-editor/">Filter editor</a><a data-component="rating" href="../../rating/">Rating</a><a data-component="file-upload" href="../../file-upload/">File upload</a><a data-component="image-cropper" href="../../image-cropper/">Image cropper</a><a data-component="date-picker" href="../../date-picker/">Date picker</a><a data-component="date-range-picker" href="../../date-range-picker/">Date range picker</a><a data-component="month-picker" href="../../month-picker/">Month picker</a><a data-component="time-picker" href="../../time-picker/">Time picker</a><a data-component="time-range-picker" href="../../time-range-picker/">Time range picker</a><a data-component="date-time-picker" href="../../date-time-picker/">Date-time picker</a><a data-component="calendar" href="../../calendar/">Inline calendar</a><a data-component="wheel-picker" href="../../wheel-picker/">Wheel picker</a><a data-component="ruler-picker" href="../../ruler-picker/">Ruler picker</a><a data-component="dial-picker" href="../../dial-picker/">Dial picker</a><a data-component="color-picker" href="../../color-picker/">Colour picker</a><a data-component="form-field" href="../../form-field/">Form field</a><a data-component="wizard" href="../../wizard/">Wizard</a></section><section class="nav-group"><h3>Navigation</h3><a data-component="app-bar" href="../../app-bar/">App bar</a><a data-component="navigation-bar" href="../../navigation-bar/">Bottom navigation bar</a><a data-component="navigation-rail" href="../../navigation-rail/">Navigation rail</a><a data-component="navigation-drawer" href="../../navigation-drawer/">Navigation drawer</a><a data-component="tabs" href="../../tabs/">Tabs</a><a data-component="breadcrumbs" href="../../breadcrumbs/">Breadcrumbs</a><a data-component="pagination" href="../../pagination/">Pagination</a><a data-component="table-of-contents" href="../../table-of-contents/">Table of contents</a><a data-component="step-progress" href="../../step-progress/">Step progress</a><a data-component="page-dots" href="../../page-dots/">Page indicator dots</a><a data-component="menu-bar" href="../../menu-bar/">Menu bar</a><a data-component="command-palette" href="../../command-palette/">Command palette</a><a data-component="app-shell" href="../../app-shell/">App shell</a></section><section class="nav-group"><h3>Containers</h3><a data-component="card" href="../../card/">Card</a><a data-component="list-row" href="../../list-row/">List row</a><a data-component="grouped-list" href="../../grouped-list/">Grouped list</a><a data-component="section-header" href="../../section-header/">Section header</a><a data-component="disclosure" href="../../disclosure/">Disclosure</a><a data-component="accordion" href="../../accordion/">Accordion</a><a data-component="table" href="../../table/">Table</a><a data-component="data-table" href="../../data-table/">Data table</a><a data-component="data-grid" href="../../data-grid/">Data grid</a><a data-component="divider" href="../../divider/">Divider</a><a data-component="scroll-area" href="../../scroll-area/">Scroll area</a><a data-component="resizable-panels" href="../../resizable-panels/">Resizable panels</a><a data-component="docked-panels" href="../../docked-panels/">Docked panels</a><a data-component="carousel" href="../../carousel/">Carousel</a><a data-component="reorderable-list" href="../../reorderable-list/">Reorderable list</a><a data-component="board" href="../../board/">Board</a><a data-component="schedule" href="../../schedule/">Schedule</a><a data-component="animated-rows" href="../../animated-rows/">Animated rows</a><a data-component="swipe-actions" href="../../swipe-actions/">Swipe actions</a><a data-component="pull-to-refresh" href="../../pull-to-refresh/">Pull to refresh</a><a data-component="tree-view" href="../../tree-view/">Tree view</a><a data-component="timeline" href="../../timeline/">Timeline</a><a data-component="chat-bubble" href="../../chat-bubble/">Chat bubble</a><a data-component="go-to-row" href="../../go-to-row/">Go to a row</a><a data-component="drag-and-drop" href="../../drag-and-drop/">Drag and drop</a><a data-component="follow-end" href="../../follow-end/">Followed list</a><a data-component="arriving-text" href="../../arriving-text/">Arriving text</a><a data-component="code-block" href="../../code-block/">Code block</a><a data-component="sound-bars" href="../../sound-bars/">Sound bars</a><a data-component="player-controls" href="../../player-controls/">Player controls</a><a data-component="avatar" href="../../avatar/">Avatar</a><a data-component="avatar-group" href="../../avatar-group/">Avatar group</a><a data-component="badge" href="../../badge/">Count badge</a><a data-component="tag" href="../../tag/">Tag</a><a data-component="media" href="../../media/">Media with fallback</a><a data-component="empty-state" href="../../empty-state/">Empty state</a><a data-component="description-list" href="../../description-list/">Description list</a></section><section class="nav-group"><h3>Overlays</h3><a data-component="dialog" href="../../dialog/">Dialog</a><a data-component="bottom-sheet" href="../../bottom-sheet/">Bottom sheet</a><a data-component="side-sheet" href="../../side-sheet/">Side sheet</a><a data-component="action-sheet" href="../../action-sheet/">Action sheet</a><a data-component="popover" href="../../popover/">Popover</a><a data-component="hover-card" href="../../hover-card/">Hover card</a><a data-component="tooltip" href="../../tooltip/">Tooltip</a><a data-component="tour" href="../../tour/">Tour</a><a data-component="image-viewer" href="../../image-viewer/">Image viewer</a><a data-component="menu" href="../../menu/">Menu</a><a data-component="toast" href="../../toast/">Toast or snackbar</a><a data-component="banner" href="../../banner/">Banner</a></section><section class="nav-group"><h3>Feedback</h3><a data-component="linear-progress" href="../../linear-progress/">Linear progress</a><a data-component="circular-progress" href="../../circular-progress/">Circular progress</a><a data-component="skeleton" href="../../skeleton/">Skeleton</a><a data-component="status-view" href="../../status-view/">Status view</a><a data-component="work-mark" href="../../work-mark/">Work mark</a><a data-component="swap" href="../../swap/">Swap</a><a data-component="meter" href="../../meter/">Meter</a></section><section class="nav-group"><h3>Charts</h3><a data-component="line-chart" href="../../line-chart/">Line chart</a><a data-component="bar-chart" href="../../bar-chart/">Bar chart</a><a data-component="area-chart" href="../../area-chart/">Area chart</a><a data-component="chart-overview" href="../../chart-overview/">Chart overview</a><a data-component="scatter-chart" href="../../scatter-chart/">Scatter chart</a><a data-component="pie-chart" href="../../pie-chart/">Pie or donut chart</a><a data-component="heatmap" href="../../heatmap/">Heatmap</a><a data-component="gauge" href="../../gauge/">Gauge</a><a data-component="sparkline" href="../../sparkline/">Sparkline</a><a data-component="stat-tile" href="../../stat-tile/">Stat tile</a><a data-component="counter" href="../../counter/">Counter</a></section><section class="nav-group"><h3>Design systems</h3><div class="nav-part"><h4>General</h4><a href="../../looks/spectrum/">Adobe Spectrum</a><a href="../../looks/ant/">Ant Design</a><a href="../../looks/fluent2/">Fluent</a><a href="../../looks/frosted/">Frosted Glass</a><a href="../../looks/hyper/">HyperOS</a><a href="../../looks/carbon/">IBM Carbon</a><a href="../../looks/liquid_glass/">Liquid Glass</a><a href="../../looks/material_expressive/">Material 3 Expressive</a><a href="../../looks/minimal/">Minimal</a><a href="../../looks/nothing/">Nothing OS</a><a href="../../looks/one_ui/">One UI</a><a href="../../looks/weui/">WeUI</a></div><div class="nav-part"><h4>Distinctive</h4><a href="../../looks/appliance/">Appliance</a><a href="../../looks/lacquer/">Art Deco</a><a href="../../looks/brutal/">Brutalism</a><a href="../../looks/civic/">Civic</a><a href="../../looks/clay/">Claymorphism</a><a href="../../looks/gloss/">Gloss</a><a href="../../looks/ledger/">Ledger</a><a href="../../looks/neumorphism/">Neumorphism</a><a href="../../looks/northern_lights/">Northern Lights</a></div><div class="nav-part"><h4>Themed</h4><a href="../../looks/comic/">Comic</a><a href="../../looks/cyberdeck/">Cyberpunk</a><a href="../../looks/hologram/">Hologram</a><a href="../../looks/keycap/">Keycap</a><a href="../../looks/mac_os_9/">Mac OS 9</a><a href="../../looks/pixel_art/">Pixel</a><a href="../../looks/polariscope/">Polariscope</a><a href="../../looks/retro_desktop/">Retro Desktop</a><a href="../../looks/sketch/">Sketch</a><a href="../../looks/streamline/">Streamline</a><a href="../../looks/studio/">Studio</a><a href="../../looks/terminal/">Terminal</a><a href="../../looks/windows_95/" aria-current="page">Windows 95</a></div></section><section class="nav-group"><h3>Flutter’s own libraries</h3><a href="../../looks/material/">Material (Flutter)</a><a href="../../looks/cupertino/">Cupertino (Flutter)</a></section></div>
+        <p class="sr-only" role="status" id="search-count"></p>
+      </nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="breadcrumb"><a href="../">Design systems</a> <span aria-hidden="true">/</span> Themed</div>
+      <div class="page-head"><h1>Windows 95</h1><div class="page-text"><button type="button" class="copy-page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="sheets" d="M10.5 5.5V3.4a.9.9 0 0 0-.9-.9H3.4a.9.9 0 0 0-.9.9v6.2c0 .5.4.9.9.9h2.1M6.4 5.5h6.2c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H6.4a.9.9 0 0 1-.9-.9V6.4c0-.5.4-.9.9-.9Z"/><path class="tick" d="m3 8.5 3.2 3.2L13 5"/></svg><span class="copy-words"><span>Copy page</span><span aria-hidden="true">Copied</span></span></button><a id="page-text" href="../../looks/windows_95.md">View as text</a><span class="sr-only" role="status"></span></div>
+      <p class="lead">A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made of pixels. Every line is a whole number of device pixels, so it is sharp on every screen. One accent is yours: it colours the title bar, what is chosen and the progress bars. It suits a tool with windows, lists and menus, and an app or a game set in those years.</p>
+      <p class="look-note">Drawn anew for Flutter. It is not made by Microsoft and has no connection with it. Windows is a trademark of Microsoft.</p></div>
+      <div class="look-bar"><div class="look-pick"><label for="look-directory">Design system</label><div class="look-select"><span id="swatch" class="swatch" style="background:#000080" aria-hidden="true"></span><select id="look-directory"><optgroup label="General"><option value="spectrum" data-name="Adobe Spectrum" data-swatch="#3b63fb" data-package="spectrum_ui" data-study="true" data-density="false">Adobe Spectrum</option><option value="ant" data-name="Ant Design" data-swatch="#1677ff" data-package="ant_design_ui" data-study="true">Ant Design</option><option value="fluent2" data-name="Fluent" data-swatch="#2468ad" data-package="fluent2_design_ui" data-study="true" data-tap-floor="Fluent’s own">Fluent</option><option value="frosted" data-name="Frosted Glass" data-swatch="#2a2935" data-package="frosted_ui" data-study="true">Frosted Glass</option><option value="hyper" data-name="HyperOS" data-swatch="#3482ff" data-package="hyper_design_ui" data-study="true">HyperOS</option><option value="carbon" data-name="IBM Carbon" data-swatch="#0f62fe" data-package="carbon_ui" data-study="true">IBM Carbon</option><option value="liquid_glass" data-name="Liquid Glass" data-swatch="#0088ff" data-package="liquid_glass_design_ui" data-study="true" data-examples="examples-wasm">Liquid Glass</option><option value="material_expressive" data-name="Material 3 Expressive" data-swatch="#728044" data-package="material_expressive_ui" data-study="true" data-tap-floor="Compose’s minimum">Material 3 Expressive</option><option value="minimal" data-name="Minimal" data-swatch="#4f5c57" data-package="minimal_ui" data-study="true">Minimal</option><option value="nothing" data-name="Nothing OS" data-swatch="#1c1c1c" data-package="nothing_ui" data-study="true">Nothing OS</option><option value="one_ui" data-name="One UI" data-swatch="#387aff" data-package="one_design_ui" data-study="true">One UI</option><option value="weui" data-name="WeUI" data-swatch="#07c160" data-package="we_design_ui" data-study="true" data-density="false">WeUI</option></optgroup><optgroup label="Distinctive"><option value="appliance" data-name="Appliance" data-swatch="#df6428" data-package="appliance_ui" data-study="true">Appliance</option><option value="lacquer" data-name="Art Deco" data-swatch="#c9a35b" data-package="lacquer_ui" data-study="true">Art Deco</option><option value="brutal" data-name="Brutalism" data-swatch="#dc5145" data-package="brutal_ui" data-study="true">Brutalism</option><option value="civic" data-name="Civic" data-swatch="#24784b" data-package="civic_ui" data-study="true" data-density="false">Civic</option><option value="clay" data-name="Claymorphism" data-swatch="#ff7a5c" data-package="clay_ui" data-study="true">Claymorphism</option><option value="gloss" data-name="Gloss" data-swatch="#0e7652" data-package="gloss_ui" data-study="true">Gloss</option><option value="ledger" data-name="Ledger" data-swatch="#945942" data-package="ledger_ui" data-study="true">Ledger</option><option value="neumorphism" data-name="Neumorphism" data-swatch="#2e46d0" data-package="neumorphism_ui" data-study="true">Neumorphism</option><option value="northern_lights" data-name="Northern Lights" data-swatch="#df48e8" data-package="northern_lights_ui" data-study="true">Northern Lights</option></optgroup><optgroup label="Themed"><option value="comic" data-name="Comic" data-swatch="#ce3d56" data-package="comic_ui" data-study="true">Comic</option><option value="cyberdeck" data-name="Cyberpunk" data-swatch="#cdbd00" data-package="cyberdeck_ui" data-study="true">Cyberpunk</option><option value="hologram" data-name="Hologram" data-swatch="#61def6" data-package="hologram_ui" data-study="true" data-density="false">Hologram</option><option value="keycap" data-name="Keycap" data-swatch="#2f59cf" data-package="keycap_ui" data-study="true">Keycap</option><option value="mac_os_9" data-name="Mac OS 9" data-swatch="#9999ff" data-package="mac_os_9_ui" data-study="true">Mac OS 9</option><option value="pixel_art" data-name="Pixel" data-swatch="#4660e6" data-package="pixel_art_ui" data-study="true">Pixel</option><option value="polariscope" data-name="Polariscope" data-swatch="#16191c" data-package="polariscope_ui" data-study="true">Polariscope</option><option value="retro_desktop" data-name="Retro Desktop" data-swatch="#4b3fd6" data-package="retro_desktop_ui" data-study="true">Retro Desktop</option><option value="sketch" data-name="Sketch" data-swatch="#2453c0" data-package="sketch_ui" data-study="true">Sketch</option><option value="streamline" data-name="Streamline" data-swatch="#ae2529" data-package="streamline_ui" data-study="true">Streamline</option><option value="studio" data-name="Studio" data-swatch="#aa650e" data-package="studio_ui" data-study="true">Studio</option><option value="terminal" data-name="Terminal" data-swatch="#0b6870" data-package="terminal_ui" data-study="true">Terminal</option><option value="windows_95" selected data-styles="{&quot;default&quot;:&quot;Default&quot;,&quot;y1995&quot;:&quot;1995&quot;}" data-palettes="[{&quot;id&quot;:&quot;navy&quot;,&quot;name&quot;:&quot;Navy&quot;,&quot;day&quot;:[&quot;#000080&quot;,&quot;#008080&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#000080&quot;,&quot;#0b3536&quot;,&quot;#3b3b3d&quot;]},{&quot;id&quot;:&quot;maroon&quot;,&quot;name&quot;:&quot;Maroon&quot;,&quot;day&quot;:[&quot;#800000&quot;,&quot;#8c7b6b&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#800000&quot;,&quot;#2f2722&quot;,&quot;#3b3b3d&quot;]},{&quot;id&quot;:&quot;green&quot;,&quot;name&quot;:&quot;Green&quot;,&quot;day&quot;:[&quot;#006000&quot;,&quot;#5b8266&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#006000&quot;,&quot;#1a2c20&quot;,&quot;#3b3b3d&quot;]},{&quot;id&quot;:&quot;olive&quot;,&quot;name&quot;:&quot;Olive&quot;,&quot;day&quot;:[&quot;#606000&quot;,&quot;#8a8a5c&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#606000&quot;,&quot;#2a2a1a&quot;,&quot;#3b3b3d&quot;]},{&quot;id&quot;:&quot;purple&quot;,&quot;name&quot;:&quot;Purple&quot;,&quot;day&quot;:[&quot;#800080&quot;,&quot;#7a7398&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#800080&quot;,&quot;#282438&quot;,&quot;#3b3b3d&quot;]},{&quot;id&quot;:&quot;teal&quot;,&quot;name&quot;:&quot;Teal&quot;,&quot;day&quot;:[&quot;#006868&quot;,&quot;#4a7a94&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#006868&quot;,&quot;#16303c&quot;,&quot;#3b3b3d&quot;]}]" data-style-colours="{&quot;default&quot;:{&quot;day&quot;:[&quot;#000080&quot;,&quot;#008080&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#000080&quot;,&quot;#0b3536&quot;,&quot;#3b3b3d&quot;]},&quot;y1995&quot;:{&quot;day&quot;:[&quot;#000080&quot;,&quot;#008080&quot;,&quot;#c0c0c0&quot;],&quot;night&quot;:[&quot;#000080&quot;,&quot;#0b3536&quot;,&quot;#3b3b3d&quot;]}}" data-adjust="true" data-name="Windows 95" data-swatch="#000080" data-package="windows_95_ui" data-study="true">Windows 95</option></optgroup><optgroup label="Flutter’s own libraries"><option value="material" data-name="Material (Flutter)" data-swatch="#6750a4" data-package="material_ui" data-study="true">Material (Flutter)</option><option value="cupertino" data-name="Cupertino (Flutter)" data-swatch="#007aff" data-package="cupertino_ui" data-study="true">Cupertino (Flutter)</option></optgroup></select><span class="chevron" aria-hidden="true"></span></div></div></div>
+      <div class="home-actions"><a class="primary-link" data-follow-look href="../../stint/?look=windows_95">Try Stint <span aria-hidden="true">→</span></a><div class="look-links"><a href="https://pub.dev/packages/windows_95_ui">On pub.dev&nbsp;<span aria-hidden="true">↗</span></a><a href="https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/windows_95_ui">Source on GitHub&nbsp;<span aria-hidden="true">↗</span></a></div></div>
+      <section class="look-facts" id="styles"><h2>Style presets</h2>
+<p>Compare Stint, a team planner, in Windows 95’s default style and in a preset. Choose a palette for both, or keep each preset’s own colours.</p>
+<div class="rows gallery-rows"><div class="prow" hidden><span class="prow-label" id="label-gallery-style">Style</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-style" data-set="preset"></div><a class="preset-link" href="../../presets/">About this style</a></div><div class="prow" hidden><span class="prow-label" id="label-gallery-palette">Palette</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-palette" data-set="palette"></div></div><div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div><div class="segc" role="radiogroup" aria-labelledby="label-brightness" data-set="brightness"><button type="button" class="opt" role="radio" data-value="day" aria-checked="false" tabindex="0"><span class="lbl" data-t="Light">Light</span></button><button type="button" class="opt" role="radio" data-value="night" aria-checked="false" tabindex="-1"><span class="lbl" data-t="Dark">Dark</span></button></div></div></div></div>
+<div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Default Stint workspace"></iframe></div></div></div></figure>
+<figure><figcaption id="preset-name"></figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Selected preset in Stint"></iframe></div></div></div></figure></div>
+<p><a class="second-link" id="gallery-stint" href="../../stint/?look=windows_95">Open this style in Stint →</a></p>
+<h3>Use this preset</h3><pre tabindex="0"><code id="preset-code"></code></pre><template data-sample="default/preset">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData.light(),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/navy">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData.light(),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/maroon">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF800000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF8C7B6B,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF800000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF2F2722,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/green">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF006000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF5B8266,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF006000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF1A2C20,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/olive">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF606000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF8A8A5C,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF606000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF2A2A1A,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/purple">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF800080),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF7A7398,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF800080),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF282438,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="default/teal">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF006868),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF4A7A94,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF006868),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF16303C,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/preset">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/navy">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/maroon">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF800000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF8C7B6B,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF800000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF2F2722,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/green">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF006000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF5B8266,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF006000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF1A2C20,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/olive">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF606000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF8A8A5C,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF606000),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF2A2A1A,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/purple">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF800080),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF7A7398,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF800080),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF282438,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template><template data-sample="y1995/teal">import &#39;package:windows_95_ui&#47;<wbr>windows_95_ui.dart&#39;;
+
+void main() =&gt; runApp(
+  Win95App(
+    theme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.light()
+          .withAccent(
+            const Color(0xFF006868),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF4A7A94,
+            ),
+          ),
+    ),
+    darkTheme: Win95ThemeData(
+      year: Win95Year.y1995,
+      colors: const Win95Colors.dark()
+          .withAccent(
+            const Color(0xFF006868),
+          )
+          .copyWith(
+            desktop: const Color(
+              0xFF16303C,
+            ),
+          ),
+    ),
+    home: const Center(
+      child: Text(&#39;Hello&#39;),
+    ),
+  ),
+);</template>
+<details id="style-recipe"><summary>See the style’s Dart code</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>
+<details><summary>Download the Dart files</summary><ul><li><a href="code/palettes.dart" download>palettes.dart</a></li><li><a href="code/settings.dart" download>settings.dart</a></li></ul></details>
+
+</section>
+<section class="look-facts" id="palettes"><h2>Palettes</h2><p>Windows 95 comes with its own palette. The five others are Dart code to copy into your app. Select a swatch to preview it above.</p>
+<div id="palette-swatches" class="swatch-grid"></div>
+<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">import &#39;package:windows_95_ui&#47;windows_95_ui.dart&#39;;
+
+&#47;&#47;&#47; The accents beside the design system&#39;s own navy, and the colour of the desktop that goes
+&#47;&#47;&#47; with each: the dark colours of a screen with sixteen of them.
+const List&lt;(String, String, Color, Color, Color)&gt; win95Palettes = [
+  (&#39;navy&#39;, &#39;Navy&#39;, Color(0xFF000080), Color(0xFF008080), Color(0xFF0B3536)),
+  (&#39;maroon&#39;, &#39;Maroon&#39;, Color(0xFF800000), Color(0xFF8C7B6B), Color(0xFF2F2722)),
+  (&#39;green&#39;, &#39;Green&#39;, Color(0xFF006000), Color(0xFF5B8266), Color(0xFF1A2C20)),
+  (&#39;olive&#39;, &#39;Olive&#39;, Color(0xFF606000), Color(0xFF8A8A5C), Color(0xFF2A2A1A)),
+  (&#39;purple&#39;, &#39;Purple&#39;, Color(0xFF800080), Color(0xFF7A7398), Color(0xFF282438)),
+  (&#39;teal&#39;, &#39;Teal&#39;, Color(0xFF006868), Color(0xFF4A7A94), Color(0xFF16303C)),
+];
+</code></pre></details></section>
+
+      <section class="look-facts" id="add"><h2>Add it to your app</h2><div class="pub-add"><code>flutter pub add windows_95_ui</code><button type="button" class="copy">Copy</button></div><p>It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.</p><p>The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.</p><div class="pub-add"><code>dart run skills@ get --skill windows-95-ui-screens</code><button type="button" class="copy">Copy</button></div><p>If your app has no folder for your agent yet, add <code>--agent</code> with its name: <code>claude</code>, <code>cursor</code>, <code>codex</code> or another that the command lists.</p></section>
+      <section class="look-facts look-words"><h2>Build an app</h2>
+<p><code>Win95App</code> takes the place of <code>MaterialApp</code>; for a router there is <code>Win95App<wbr>.router</code>. To keep your <code>MaterialApp</code>, put a <code>Win95Host</code> in its <code>builder:</code>.</p>
+<p>Each page is a <code>Win95Scaffold</code>. <code>Win95Scaffold<wbr>.branches</code> is the frame of an app: it shows the main pages in tabs at the bottom of a phone, in a column of buttons from 600 logical pixels wide and in a list from 1000. Each main page has a <code>Navigator</code> of its own, so the pages opened from it stay open.</p>
+<p>Put fields that belong together in a <code>Win95GroupBox</code>. In a window or a dialog Enter presses the button with <code>isDefault</code>, which has a black frame, and Escape closes the dialog.</p>
+</section>
+<section class="look-facts look-words"><h2>Windows and menus</h2>
+<p>A <code>Win95Window</code> moves by its title bar and changes its size at its edges. Your app keeps its place, so it can have as many as it likes:</p>
+<pre tabindex="0" aria-label="Dart source"><code>Positioned.fromRect(
+  rect: place,
+  child: Win95Window(
+    title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Notes'</span>),
+    buttons: [Win95TitleButton.close(onPressed: close)],
+    place: place,
+    onPlaceChanged: (now) =&gt; setState(() =&gt; place = now),
+    child: <span class="hljs-keyword">const</span> NoteList(),
+  ),
+)</code></pre><p>Only an outline follows the mouse, and <code>onPlaceChanged</code> comes when it is let go. Give the windows behind <code>isActive: false</code>: their title bars turn grey.</p>
+<p>A <code>Win95MenuBar</code> goes in a window's <code>menuBar</code>, a <code>Win95Toolbar</code> in its <code>toolbar</code> and a <code>Win95StatusBar</code> in its <code>statusBar</code>. The letter after an <code>&amp;</code> in a menu's name or in a <code>Win95AccessText</code> is underlined, and Alt with that letter opens the menu or presses the button.</p>
+</section>
+<section class="look-facts look-words"><h2>On a computer, a tablet and a phone</h2>
+<p>On a computer the controls are small: a button is 23 pixels high and a row of a table 17. On a phone and a tablet the letters are larger, and every control has at least 40 pixels to press. That comes by itself. <code>device</code> sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:</p>
+<pre tabindex="0" aria-label="Dart source"><code>Win95App(
+  device: Win95Device.mobile,
+  home: <span class="hljs-keyword">const</span> HomePage(),
+)</code></pre><p>For a part of a page, set <code>device</code> in a theme around it. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.</p>
+<p>All lines are whole device pixels, so they are sharp on every screen. Give a width of your own in the same pixels with <code>Win95Grid.of(context).size(120)</code>, so that words still fit in it where a pixel is a little larger.</p>
+</section>
+<section class="look-facts look-words"><h2>Change the colours</h2>
+<p>One accent colours the title bar, what is chosen and the progress bars, and <code>desktop</code> what is behind the windows. For colours of your own make a theme for light and one for dark mode:</p>
+<pre tabindex="0" aria-label="Dart source"><code>Win95App(
+  theme: Win95ThemeData(
+    colors: <span class="hljs-keyword">const</span> Win95Colors.light()
+        .withAccent(<span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF800000</span>))
+        .copyWith(desktop: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF8C7B6B</span>)),
+  ),
+  darkTheme: Win95ThemeData(
+    colors: <span class="hljs-keyword">const</span> Win95Colors.dark()
+        .withAccent(<span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF800000</span>))
+        .copyWith(desktop: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF2F2722</span>)),
+  ),
+  home: <span class="hljs-keyword">const</span> HomePage(),
+)</code></pre><p>Choose a dark accent: the words on it are white, and <code>withAccent</code> makes a light one darker for them.</p>
+</section>
+<section class="look-facts look-words"><h2>Change the rest</h2>
+<p><code>Win95ThemeData<wbr>.year</code> chooses between two years. In the later one, which is the default, menus slide open and a title bar goes from one colour to another; with <code>Win95Year<wbr>.y1995</code> menus are there at once and a title bar has one colour.</p>
+<p><code>pixelSize</code> makes every pixel larger, and the letters with it. <code>textTheme</code> takes your own typefaces.</p>
+<p>A component's <code>style</code> changes only that component. In the theme, a style changes all components of its kind, such as <code>buttonStyle</code>, <code>windowStyle</code> or <code>menuStyle</code>.</p>
+</section>
+<section class="look-facts look-words"><h2>Make a component of your own</h2>
+<p><code>Win95Paint</code> draws in whole pixels behind its child, with the edges that the components have, and <code>RawButton</code> makes any widget a button for a mouse, a finger, the keyboard and a screen reader.</p>
+<p>The button of a window in a task bar, which stays down while its window is in front:</p>
+<pre tabindex="0" aria-label="Dart source"><code><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TaskButton</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> TaskButton({
+    <span class="hljs-keyword">super</span>.key,
+    required <span class="hljs-keyword">this</span>.name,
+    required <span class="hljs-keyword">this</span>.isActive,
+    <span class="hljs-keyword">this</span>.onPressed,
+  });
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">String</span> name;
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> isActive;
+  <span class="hljs-keyword">final</span> VoidCallback? onPressed;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> Win95ThemeData(:colors, :textTheme) = Win95Theme.of(context);
+    <span class="hljs-keyword">final</span> size = Win95Grid.of(context).size;
+    <span class="hljs-keyword">return</span> RawButton(
+      selected: isActive,
+      onPressed: onPressed,
+      builder: (context, states, _) {
+        <span class="hljs-keyword">final</span> isDown = isActive || states.contains(WidgetState.pressed);
+        <span class="hljs-keyword">return</span> Win95Paint(
+          minSize: (<span class="hljs-number">160</span>, Win95Theme.isTouched(context) ? <span class="hljs-number">40</span> : <span class="hljs-number">22</span>),
+          painter: (canvas) {
+            <span class="hljs-keyword">if</span> (isActive) {
+              canvas.chequer(
+                <span class="hljs-number">0</span>,
+                <span class="hljs-number">0</span>,
+                canvas.width,
+                canvas.height,
+                colors.face,
+                colors.light,
+              );
+            }
+            canvas.edge(isDown ? Win95Edge.pressed : Win95Edge.button, colors);
+          },
+          child: Padding(
+            padding: EdgeInsets.all(size(<span class="hljs-number">4</span>)),
+            child: Text(
+              name,
+              style: isActive ? textTheme.title : textTheme.body,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}</code></pre>
+</section>
+<section class="look-facts look-words"><h2>Languages and accessibility</h2>
+<ul>
+<li>The components have their texts in 30 languages, and dates and numbers follow. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. Names on this page that begin with <code>Raw</code> are from ui_core and come with the package.</li>
+<li>The pixel typefaces have the Latin, Greek and Cyrillic letters of Europe's languages. Other scripts come in the device's own typeface.</li>
+<li>Give every control without text a <code>semanticLabel</code>.</li>
+<li>A dotted frame shows the focus.</li>
+<li>The area that takes a tap is at least 40 by 40; <code>RawTapTargetScope</code> makes it larger.</li>
+</ul>
+<p>In a widget test that draws text, load the fonts first: <code>setUpAll(win95LoadFonts)</code>.</p>
+</section>
+      <section class="look-facts"><h2>More in Windows 95</h2><ul><li><a href="https://pub.dev/documentation/windows_95_ui/latest/windows_95_ui/Win95Window-class.html"><code>Win95Window</code></a>: A window with a title bar, filling the space it gets.</li><li><a href="https://pub.dev/documentation/windows_95_ui/latest/windows_95_ui/Win95GroupBox-class.html"><code>Win95GroupBox</code></a>: A line round controls that belong together, with a <code>label</code> in it.</li><li><a href="https://pub.dev/documentation/windows_95_ui/latest/windows_95_ui/Win95AccessText-class.html"><code>Win95AccessText</code></a>: A label with an underlined letter, its access key: the one after the <code>&amp;</code>.</li><li><a href="https://pub.dev/documentation/windows_95_ui/latest/windows_95_ui/Win95HelpButton-class.html"><code>Win95HelpButton</code></a>: A small button with a question mark, which opens the help for what is beside it.</li></ul></section>
+      <section class="directory-section"><h2>Components in Windows 95</h2><div class="directory"><section><h3>Actions</h3><ul><li><a data-component="button" href="../../button/windows_95/">Button</a></li><li><a data-component="icon-button" href="../../icon-button/windows_95/">Icon button</a></li><li><a data-component="button-group" href="../../button-group/windows_95/">Button group</a></li><li><a data-component="toolbar" href="../../toolbar/windows_95/">Toolbar</a></li><li><a data-component="toggle-group" href="../../toggle-group/windows_95/">Toggle group</a></li><li><a data-component="split-button" href="../../split-button/windows_95/">Split button</a></li><li><a data-component="slide-to-confirm" href="../../slide-to-confirm/windows_95/">Slide to confirm</a></li><li><a data-component="link" href="../../link/windows_95/">Link</a></li><li><a data-component="keyboard-key" href="../../keyboard-key/windows_95/">Keyboard key</a></li></ul></section><section><h3>Inputs</h3><ul><li><a data-component="text-field" href="../../text-field/windows_95/">Text field</a></li><li><a data-component="text-area" href="../../text-area/windows_95/">Text area</a></li><li><a data-component="mentions" href="../../mentions/windows_95/">Mentions</a></li><li><a data-component="search-field" href="../../search-field/windows_95/">Search field</a></li><li><a data-component="password-field" href="../../password-field/windows_95/">Password field</a></li><li><a data-component="input-group" href="../../input-group/windows_95/">Input group</a></li><li><a data-component="one-time-code" href="../../one-time-code/windows_95/">One-time code</a></li><li><a data-component="number-field" href="../../number-field/windows_95/">Number field</a></li><li><a data-component="money-field" href="../../money-field/windows_95/">Money field</a></li><li><a data-component="phone-field" href="../../phone-field/windows_95/">Phone field</a></li><li><a data-component="select" href="../../select/windows_95/">Select</a></li><li><a data-component="combobox" href="../../combobox/windows_95/">Combobox</a></li><li><a data-component="multi-select" href="../../multi-select/windows_95/">Multi-select</a></li><li><a data-component="checkbox" href="../../checkbox/windows_95/">Checkbox</a></li><li><a data-component="checkbox-group" href="../../checkbox-group/windows_95/">Checkbox group</a></li><li><a data-component="radio-group" href="../../radio-group/windows_95/">Radio group</a></li><li><a data-component="switch" href="../../switch/windows_95/">Switch</a></li><li><a data-component="slider" href="../../slider/windows_95/">Slider</a></li><li><a data-component="range-slider" href="../../range-slider/windows_95/">Range slider</a></li><li><a data-component="segmented-control" href="../../segmented-control/windows_95/">Segmented control</a></li><li><a data-component="chips" href="../../chips/windows_95/">Chips</a></li><li><a data-component="filter-editor" href="../../filter-editor/windows_95/">Filter editor</a></li><li><a data-component="rating" href="../../rating/windows_95/">Rating</a></li><li><a data-component="file-upload" href="../../file-upload/windows_95/">File upload</a></li><li><a data-component="date-picker" href="../../date-picker/windows_95/">Date picker</a></li><li><a data-component="date-range-picker" href="../../date-range-picker/windows_95/">Date range picker</a></li><li><a data-component="month-picker" href="../../month-picker/windows_95/">Month picker</a></li><li><a data-component="time-picker" href="../../time-picker/windows_95/">Time picker</a></li><li><a data-component="time-range-picker" href="../../time-range-picker/windows_95/">Time range picker</a></li><li><a data-component="date-time-picker" href="../../date-time-picker/windows_95/">Date-time picker</a></li><li><a data-component="calendar" href="../../calendar/windows_95/">Inline calendar</a></li><li><a data-component="wheel-picker" href="../../wheel-picker/windows_95/">Wheel picker</a></li><li><a data-component="ruler-picker" href="../../ruler-picker/windows_95/">Ruler picker</a></li><li><a data-component="dial-picker" href="../../dial-picker/windows_95/">Dial picker</a></li><li><a data-component="color-picker" href="../../color-picker/windows_95/">Colour picker</a></li><li><a data-component="form-field" href="../../form-field/windows_95/">Form field</a></li><li><a data-component="wizard" href="../../wizard/windows_95/">Wizard</a></li></ul></section><section><h3>Navigation</h3><ul><li><a data-component="app-bar" href="../../app-bar/windows_95/">App bar</a></li><li><a data-component="navigation-bar" href="../../navigation-bar/windows_95/">Bottom navigation bar</a></li><li><a data-component="navigation-rail" href="../../navigation-rail/windows_95/">Navigation rail</a></li><li><a data-component="navigation-drawer" href="../../navigation-drawer/windows_95/">Navigation drawer</a></li><li><a data-component="tabs" href="../../tabs/windows_95/">Tabs</a></li><li><a data-component="breadcrumbs" href="../../breadcrumbs/windows_95/">Breadcrumbs</a></li><li><a data-component="pagination" href="../../pagination/windows_95/">Pagination</a></li><li><a data-component="table-of-contents" href="../../table-of-contents/windows_95/">Table of contents</a></li><li><a data-component="step-progress" href="../../step-progress/windows_95/">Step progress</a></li><li><a data-component="page-dots" href="../../page-dots/windows_95/">Page indicator dots</a></li><li><a data-component="menu-bar" href="../../menu-bar/windows_95/">Menu bar</a></li><li><a data-component="command-palette" href="../../command-palette/windows_95/">Command palette</a></li><li><a data-component="app-shell" href="../../app-shell/windows_95/">App shell</a></li></ul></section><section><h3>Containers</h3><ul><li><a data-component="card" href="../../card/windows_95/">Card</a></li><li><a data-component="list-row" href="../../list-row/windows_95/">List row</a></li><li><a data-component="grouped-list" href="../../grouped-list/windows_95/">Grouped list</a></li><li><a data-component="section-header" href="../../section-header/windows_95/">Section header</a></li><li><a data-component="disclosure" href="../../disclosure/windows_95/">Disclosure</a></li><li><a data-component="accordion" href="../../accordion/windows_95/">Accordion</a></li><li><a data-component="table" href="../../table/windows_95/">Table</a></li><li><a data-component="data-table" href="../../data-table/windows_95/">Data table</a></li><li><a data-component="data-grid" href="../../data-grid/windows_95/">Data grid</a></li><li><a data-component="divider" href="../../divider/windows_95/">Divider</a></li><li><a data-component="scroll-area" href="../../scroll-area/windows_95/">Scroll area</a></li><li><a data-component="resizable-panels" href="../../resizable-panels/windows_95/">Resizable panels</a></li><li><a data-component="carousel" href="../../carousel/windows_95/">Carousel</a></li><li><a data-component="reorderable-list" href="../../reorderable-list/windows_95/">Reorderable list</a></li><li><a data-component="board" href="../../board/windows_95/">Board</a></li><li><a data-component="schedule" href="../../schedule/windows_95/">Schedule</a></li><li><a data-component="animated-rows" href="../../animated-rows/windows_95/">Animated rows</a></li><li><a data-component="swipe-actions" href="../../swipe-actions/windows_95/">Swipe actions</a></li><li><a data-component="pull-to-refresh" href="../../pull-to-refresh/windows_95/">Pull to refresh</a></li><li><a data-component="tree-view" href="../../tree-view/windows_95/">Tree view</a></li><li><a data-component="timeline" href="../../timeline/windows_95/">Timeline</a></li><li><a data-component="chat-bubble" href="../../chat-bubble/windows_95/">Chat bubble</a></li><li><a data-component="go-to-row" href="../../go-to-row/windows_95/">Go to a row</a></li><li><a data-component="follow-end" href="../../follow-end/windows_95/">Followed list</a></li><li><a data-component="arriving-text" href="../../arriving-text/windows_95/">Arriving text</a></li><li><a data-component="code-block" href="../../code-block/windows_95/">Code block</a></li><li><a data-component="sound-bars" href="../../sound-bars/windows_95/">Sound bars</a></li><li><a data-component="avatar" href="../../avatar/windows_95/">Avatar</a></li><li><a data-component="avatar-group" href="../../avatar-group/windows_95/">Avatar group</a></li><li><a data-component="badge" href="../../badge/windows_95/">Count badge</a></li><li><a data-component="tag" href="../../tag/windows_95/">Tag</a></li><li><a data-component="media" href="../../media/windows_95/">Media with fallback</a></li><li><a data-component="empty-state" href="../../empty-state/windows_95/">Empty state</a></li><li><a data-component="description-list" href="../../description-list/windows_95/">Description list</a></li></ul></section><section><h3>Overlays</h3><ul><li><a data-component="dialog" href="../../dialog/windows_95/">Dialog</a></li><li><a data-component="bottom-sheet" href="../../bottom-sheet/windows_95/">Bottom sheet</a></li><li><a data-component="side-sheet" href="../../side-sheet/windows_95/">Side sheet</a></li><li><a data-component="action-sheet" href="../../action-sheet/windows_95/">Action sheet</a></li><li><a data-component="popover" href="../../popover/windows_95/">Popover</a></li><li><a data-component="hover-card" href="../../hover-card/windows_95/">Hover card</a></li><li><a data-component="tooltip" href="../../tooltip/windows_95/">Tooltip</a></li><li><a data-component="tour" href="../../tour/windows_95/">Tour</a></li><li><a data-component="image-viewer" href="../../image-viewer/windows_95/">Image viewer</a></li><li><a data-component="menu" href="../../menu/windows_95/">Menu</a></li><li><a data-component="toast" href="../../toast/windows_95/">Toast or snackbar</a></li><li><a data-component="banner" href="../../banner/windows_95/">Banner</a></li></ul></section><section><h3>Feedback</h3><ul><li><a data-component="linear-progress" href="../../linear-progress/windows_95/">Linear progress</a></li><li><a data-component="circular-progress" href="../../circular-progress/windows_95/">Circular progress</a></li><li><a data-component="skeleton" href="../../skeleton/windows_95/">Skeleton</a></li><li><a data-component="status-view" href="../../status-view/windows_95/">Status view</a></li><li><a data-component="work-mark" href="../../work-mark/windows_95/">Work mark</a></li><li><a data-component="swap" href="../../swap/windows_95/">Swap</a></li><li><a data-component="meter" href="../../meter/windows_95/">Meter</a></li></ul></section><section><h3>Charts</h3><ul><li><a data-component="line-chart" href="../../line-chart/windows_95/">Line chart</a></li><li><a data-component="bar-chart" href="../../bar-chart/windows_95/">Bar chart</a></li><li><a data-component="area-chart" href="../../area-chart/windows_95/">Area chart</a></li><li><a data-component="scatter-chart" href="../../scatter-chart/windows_95/">Scatter chart</a></li><li><a data-component="pie-chart" href="../../pie-chart/windows_95/">Pie or donut chart</a></li><li><a data-component="heatmap" href="../../heatmap/windows_95/">Heatmap</a></li><li><a data-component="gauge" href="../../gauge/windows_95/">Gauge</a></li><li><a data-component="sparkline" href="../../sparkline/windows_95/">Sparkline</a></li><li><a data-component="stat-tile" href="../../stat-tile/windows_95/">Stat tile</a></li><li><a data-component="counter" href="../../counter/windows_95/">Counter</a></li></ul></section></div></section>
+    </main>
+    <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
+  </div>
+</body>
+</html>

@@ -14,7 +14,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Filter a task list
 
-Not in Civic: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Civic: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

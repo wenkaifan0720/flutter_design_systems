@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/keycap.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/keycap.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/keycap.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/keycap.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,7 @@ Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter 
 
 ## Copy hours into a spreadsheet
 
-Not in Keycap: only Minimal has one so far. A data table sorts and selects some dozens of rows.
+Not in Keycap: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 
 ## Shared behaviour
 

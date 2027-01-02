@@ -1,0 +1,72 @@
+<section class="example" id="choose-layout" data-example="choose-layout">
+  <div class="section-title"><h2>Choose a layout</h2><a class="permalink" href="#choose-layout" aria-label="Link to Choose a layout">#</a></div>
+  <p>Switch between List and Grid. The line below names the one that is on.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Choose a layout example">
+      <button type="button" role="tab" id="choose-layout-preview-tab" aria-selected="true" aria-controls="choose-layout-preview">Preview</button>
+      <button type="button" role="tab" id="choose-layout-code-tab" aria-selected="false" aria-controls="choose-layout-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="choose-layout-preview" aria-labelledby="choose-layout-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Windows 95 Toggle group interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="choose-layout-code" aria-labelledby="choose-layout-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;toggle-group&#47;windows_95&#47;</span>choose_layout.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:windows_95_ui/windows_95_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChooseLayout</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ChooseLayout({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ChooseLayout&gt; createState() =&gt; _ChooseLayoutState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseLayoutState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseLayout</span>&gt; </span>{
+  <span class="hljs-built_in">Set</span>&lt;<span class="hljs-built_in">String</span>&gt; layout = {<span class="hljs-string">'List'</span>};
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Win95ToggleGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+        semanticLabel: <span class="hljs-string">'Layout'</span>,
+        options: <span class="hljs-keyword">const</span> [
+          Win95Segment(value: <span class="hljs-string">'List'</span>, label: <span class="hljs-string">'List'</span>),
+          Win95Segment(value: <span class="hljs-string">'Grid'</span>, label: <span class="hljs-string">'Grid'</span>),
+        ],
+        selected: layout,
+        multiSelectionEnabled: <span class="hljs-keyword">false</span>,
+        emptySelectionAllowed: <span class="hljs-keyword">false</span>,
+        onSelectionChanged: (next) =&gt; setState(() =&gt; layout = next),
+      ),
+      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+      Text(<span class="hljs-string">'Layout: <span class="hljs-subst">${layout.single}</span>'</span>),
+    ],
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Win95App(
+    home: Center(child: ChooseLayout()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;windows_95_ui&#47;latest&#47;windows_95_ui&#47;Win95ToggleGroup-class.html">Win95ToggleGroup API ↗</a></div>
+  <dl><div><dt><code>options</code></dt><dd>The buttons.</dd></div><div><dt><code>selected</code></dt><dd>Those that are pressed.</dd></div><div><dt><code>on<wbr>Selection<wbr>Changed</code></dt><dd>Called with those that are pressed now.</dd></div><div><dt><code>multi<wbr>Selection<wbr>Enabled</code></dt><dd>Whether more than one can be pressed.</dd></div><div><dt><code>empty<wbr>Selection<wbr>Allowed</code></dt><dd>Whether the last one can be let go.</dd></div><div><dt><code>expand</code></dt><dd>Whether the buttons share the whole width.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What the buttons are for, for screen readers.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of Win95Segment</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;windows_95_ui&#47;latest&#47;windows_95_ui&#47;Win95Segment-class.html">Win95Segment API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>What it stands for.</dd></div><div><dt><code>label</code></dt><dd>Its name.</dd></div><div><dt><code>icon</code></dt><dd>A picture before the name, 16 pixels wide.</dd></div><div><dt><code>shows<wbr>Label</code></dt><dd>Whether the name is shown.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader says; null for the <code>label</code>.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be chosen.</dd></div></dl>
+</section>

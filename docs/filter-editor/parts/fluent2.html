@@ -1,1 +1,129 @@
-<p class="gap">Not in Fluent: only Minimal has it so far; chips above a list turn a few filters on and off.</p>
+<section class="example" id="filter-tasks" data-example="filter-tasks">
+  <div class="section-title"><h2>Filter a task list</h2><a class="permalink" href="#filter-tasks" aria-label="Link to Filter a task list">#</a></div>
+  <p>Two tasks are due before Friday. Press the condition and choose another day, or add one for the project or the hours. Remove the condition to see all four tasks.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Filter a task list example">
+      <button type="button" role="tab" id="filter-tasks-preview-tab" aria-selected="true" aria-controls="filter-tasks-preview">Preview</button>
+      <button type="button" role="tab" id="filter-tasks-code-tab" aria-selected="false" aria-controls="filter-tasks-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="filter-tasks-preview" aria-labelledby="filter-tasks-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" data-computer="web" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Web</button><button type="button" data-width="1440" data-computer="windows" aria-pressed="false" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Windows</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="460" data-phone-height="640"><div class="frame"><iframe loading="lazy" title="Fluent Filter editor interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="filter-tasks-code" aria-labelledby="filter-tasks-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;filter-editor&#47;fluent2&#47;</span>filter_tasks.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/fluent2_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Task = ({<span class="hljs-built_in">String</span> title, <span class="hljs-built_in">String</span> project, <span class="hljs-built_in">num</span> hours, <span class="hljs-built_in">DateTime</span> due});
+
+<span class="hljs-keyword">final</span> tasks = &lt;Task&gt;[
+  (
+    title: <span class="hljs-string">'Call the printer'</span>,
+    project: <span class="hljs-string">'guide'</span>,
+    hours: <span class="hljs-number">0.5</span>,
+    due: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">18</span>),
+  ),
+  (
+    title: <span class="hljs-string">'Draw the moss plates'</span>,
+    project: <span class="hljs-string">'guide'</span>,
+    hours: <span class="hljs-number">3.5</span>,
+    due: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">19</span>),
+  ),
+  (
+    title: <span class="hljs-string">'Write the invitation'</span>,
+    project: <span class="hljs-string">'workshop'</span>,
+    hours: <span class="hljs-number">2</span>,
+    due: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">20</span>),
+  ),
+  (
+    title: <span class="hljs-string">'Order the chairs'</span>,
+    project: <span class="hljs-string">'workshop'</span>,
+    hours: <span class="hljs-number">1</span>,
+    due: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">24</span>),
+  ),
+];
+
+<span class="hljs-keyword">final</span> fields = &lt;RawFilterField&lt;Task&gt;&gt;[
+  RawFilterField.date(<span class="hljs-string">'due'</span>, label: <span class="hljs-string">'Due date'</span>, valueOf: (task) =&gt; task.due),
+  RawFilterField.choice(
+    <span class="hljs-string">'project'</span>,
+    label: <span class="hljs-string">'Project'</span>,
+    options: <span class="hljs-keyword">const</span> [
+      RawFilterOption(<span class="hljs-string">'guide'</span>, <span class="hljs-string">'Field guide'</span>),
+      RawFilterOption(<span class="hljs-string">'workshop'</span>, <span class="hljs-string">'Workshop'</span>),
+    ],
+    valueOf: (task) =&gt; task.project,
+  ),
+  RawFilterField.number(<span class="hljs-string">'hours'</span>, label: <span class="hljs-string">'Hours'</span>, valueOf: (task) =&gt; task.hours),
+];
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FilterTasks</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> FilterTasks({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;FilterTasks&gt; createState() =&gt; _FilterTasksState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_FilterTasksState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">FilterTasks</span>&gt; </span>{
+  <span class="hljs-comment">// An app leaves it out: the dates then count from today.</span>
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> today = <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">18</span>);
+
+  RawFilterGroup filter = <span class="hljs-keyword">const</span> RawFilterGroup.all([
+    RawFilterCondition(
+      <span class="hljs-string">'due'</span>,
+      RawFilterOperator.before,
+      RawFilterDate.weekday(<span class="hljs-built_in">DateTime</span>.friday),
+    ),
+  ]);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          Fluent2FilterEditor(
+            fields: fields,
+            filter: filter,
+            today: today,
+            onChanged: (next) =&gt; setState(() =&gt; filter = next),
+          ),
+          Fluent2ListSection(
+            title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Tasks'</span>),
+            rows: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> task <span class="hljs-keyword">in</span> tasks.where(
+                filter.matcher(fields, currentDate: today),
+              ))
+                Fluent2ListItem(title: Text(task.title)),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> Fluent2App(
+    home: Center(child: FilterTasks()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;fluent2_design_ui&#47;latest&#47;fluent2_design_ui&#47;Fluent2FilterEditor-class.html">Fluent2FilterEditor API ↗</a></div>
+  <dl><div><dt><code>fields</code></dt><dd>What people can ask, in the order they see it.</dd></div><div><dt><code>filter</code></dt><dd>The filter.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new filter at each change, once a condition is whole; null disables it.</dd></div><div><dt><code>today</code></dt><dd>The day marked as today; the device&#39;s date when null.</dd></div><div><dt><code>words</code></dt><dd>The texts; those of the app&#39;s language when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader; &quot;Filters&quot; when null.</dd></div></dl>
+</section>

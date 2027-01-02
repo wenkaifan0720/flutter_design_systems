@@ -14,7 +14,7 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 
 ## Filter a task list
 
-Not in Pixel: only Minimal has it so far; chips above a list turn a few filters on and off.
+Not in Pixel: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have it so far; chips above a list turn a few filters on and off.
 
 ## Shared behaviour
 

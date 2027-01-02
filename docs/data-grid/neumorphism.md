@@ -6,7 +6,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 
 **Use instead:**
 
-- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/neumorphism.md) for some dozens of rows, or for rows that open.
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/neumorphism.md) for some dozens of rows, or for rows that open under themselves. In a grid, show the details of a row beside it or in a sheet.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/neumorphism.md) for figures people only read.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/neumorphism.md) for things that only have a name, such as folders.
 
@@ -14,7 +14,7 @@ Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with
 
 ## Copy hours into a spreadsheet
 
-Not in Neumorphism: only Minimal has one so far. A data table sorts and selects some dozens of rows.
+Not in Neumorphism: only Ant Design, Carbon, Fluent, Material Expressive, Minimal and Spectrum have one so far. A data table sorts and selects some dozens of rows.
 
 ## Shared behaviour
 
