@@ -13,6 +13,8 @@
   (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
   start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
 - `RawContentsTitle` has "On this page" and the name of the section in one line, for the button of a `RawContentsMenu`.
+- `RawCalendarBand` cuts the band behind a range at the sides of a day's column. On a narrow phone, where days are wider
+  than their columns, a translucent band then has no darker lines.
 - `RawCalendarDayDetails.isChosen` and `inBand` say how to draw a day of a range, or of a whole week. `isRowStart` and
   `isRowEnd` say where its row begins and ends, for a band with round ends.
 - `RawCalendarController.isSelected` tells whether a date is in what is selected, such as in the week or the month.
@@ -57,6 +59,8 @@
 - A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
   the room for that of the dial.
 - A tap on a row of a `RawPicker` just after another keeps that row. While the wheel was still coming to rest it could go back to the first one.
+- On a narrow phone the band of a range no longer covers the edge of its first day or of today. Today and the selected
+  days lie over the ones beside them.
 
 ## 3.28.0
 

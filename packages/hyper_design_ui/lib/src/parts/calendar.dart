@@ -743,11 +743,13 @@ class _HyperMonthsState extends State<HyperMonths> {
     HyperPart part, {
     required bool first,
     required bool last,
-  }) => CustomPaint(
-    painter: _BandPainter(
-      color: part.accent.withValues(alpha: 0.14),
-      left: !(part.direction == TextDirection.ltr ? first : last),
-      right: !(part.direction == TextDirection.ltr ? last : first),
+  }) => RawCalendarBand(
+    child: CustomPaint(
+      painter: _BandPainter(
+        color: part.accent.withValues(alpha: 0.14),
+        left: !(part.direction == TextDirection.ltr ? first : last),
+        right: !(part.direction == TextDirection.ltr ? last : first),
+      ),
     ),
   );
 
