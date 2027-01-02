@@ -63,11 +63,10 @@ typedef TimeRangePickerCase = ({
 /// Tests the weeks, months, quarters and years of a [picker] and, if given, of a [rangePicker]: what a press gives, the
 /// way over the months to the years, the keyboard, and a phone with large text, also from right to left.
 ///
-/// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
-/// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [weekHasEnds] where a chosen week is drawn by its first and its last day, with the others between
-/// them, and not as one piece. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels]
-/// where a press on the month's name opens wheels for the month and the year.
+/// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button; the
+/// button [confirm] takes what is chosen. Set [isInPage] where the calendar stands in the page, [weekHasEnds] where a
+/// week is drawn by its first and its last day and not as one piece, [hasWheels] where a phone has wheels in place of
+/// the calendar, and [hasMonthWheels] where a press on the month's name opens wheels.
 ///
 /// Set [hasWiderPages] to false where the month's name doesn't lead to the months and the years, and [opensByTab] to
 /// false where the calendar has a key of its own and Tab passes its button, as in Windows. Test those ways yourself.
