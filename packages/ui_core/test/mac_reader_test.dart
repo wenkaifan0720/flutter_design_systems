@@ -109,11 +109,11 @@ class _Mac implements MacElements {
       _all.keys.firstWhere((node) => node.getSemanticsData().label == label);
 
   @override
-  List<Object> get pages {
+  List<Object> pagesOf(int number) {
     times++;
     if (keepsUp) catchUp();
-    // Another view's pages come first: one that is empty, and one with as many
-    // parts.
+    if (number != 0) return const [];
+    // Others come first: one that is empty, and one with as many parts.
     return [
       if (_page case final page?) ...[_Element(page.node, ''), _others(page)],
       ?_page,
@@ -130,14 +130,21 @@ class _Mac implements MacElements {
   @override
   Object? get view {
     looks++;
-    return _view;
+    return isInMenu ? null : _view;
   }
 
+  @override
+  bool isInMenu = false;
+
+  @override
+  int? numberOf(Object view) => view == 'The first' ? 0 : null;
+
+  // Another window may well look the same.
   @override
   List<Object> pagesIn(Object view) {
     times++;
     if (keepsUp) catchUp();
-    return [if (view == 'The first') ?_page];
+    return [?_page];
   }
 
   @override
@@ -165,7 +172,9 @@ class _Mac implements MacElements {
 
   @override
   void answer(Object? element) {
-    if (_view == null && element != null) throw StateError('Not ours to say');
+    if (element != null && (_view == null || isInMenu)) {
+      throw StateError('Not ours to say');
+    }
     said = element as _Element?;
     hasAnswered = true;
     if (element == null) left++;
@@ -193,7 +202,7 @@ class _Mac implements MacElements {
   bool hasKeyboard = false;
 
   @override
-  bool takeKeyboard() {
+  bool takeKeyboard(int number) {
     final had = hasKeyboard;
     hasKeyboard = false;
     return had;
@@ -274,7 +283,8 @@ class _Mac implements MacElements {
     filled.add(text);
     final node = _all.keys.where((node) => _all[node] == element).first;
     final hasKeyboard = node.flagsCollection.isFocused == ui.Tristate.isTrue;
-    if (element == typedIn && (hasKeyboard || _isTyping)) filledTyped = true;
+    if (element == _all[client] && (hasKeyboard || _isTyping))
+      filledTyped = true;
     (element as _Element).text = text;
   }
 
@@ -285,7 +295,7 @@ class _Mac implements MacElements {
   bool filledTyped = false;
 
   @override
-  Object? get typedIn => _all[client];
+  Object? typedIn(int number) => _all[client];
 
   @override
   String get secureField => 'secure text field';
@@ -1470,6 +1480,31 @@ void main() {
       mac.hasVoiceOver = true;
       await _rest(tester, 1100);
       expect(await looks(), greaterThan(80));
+    });
+
+    test('also under a menu, which has the keyboard for a moment', (
+      tester,
+    ) async {
+      await tester.pumpWidget(page([_button('Save'), _button('Send')]));
+      await _rest(tester);
+      await tab(tester);
+      expect(mac.take(), ['Save']);
+      mac.isInMenu = true;
+      await _rest(tester, 3000);
+      expect(mac.answered, 'Save');
+      expect(mac.take(), isEmpty);
+      // Then VoiceOver is back with it.
+      mac.isInMenu = false;
+      await _rest(tester);
+      expect(mac.answered, 'Save');
+      expect(mac.take(), ['Save']);
+      // What goes meanwhile isn't named any more, and nothing else is.
+      mac.isInMenu = true;
+      await _rest(tester);
+      await tester.pumpWidget(page([_button('Send')]));
+      await _rest(tester);
+      expect(mac.said, isNull);
+      expect(mac.take(), isEmpty);
     });
 
     test('and says nothing that the system knows, without VoiceOver', (
