@@ -7,7 +7,7 @@
   places itself has to leave that out.
 - **Text fields have their names and their text for VoiceOver on a Mac.** Each was "edit text", and its text was there only once somebody had typed
   in it.
-- What ui_core tells VoiceOver is tried on macOS 15 and 26 whenever that part changes, and not on macOS 14.
+- What ui_core tells VoiceOver was tried on macOS 15, 26 and 27, and not on macOS 14.
 
 ### Fixed
 
