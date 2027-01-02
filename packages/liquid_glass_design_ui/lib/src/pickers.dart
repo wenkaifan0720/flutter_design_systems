@@ -1808,7 +1808,7 @@ class _Wheels extends StatelessWidget {
     );
     TextStyle style(Color color) => _words(size * magnification, color);
     String local(String digits) =>
-        // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+        // toList: a web build can crash on a loop over the characters themselves.
         [
           for (final c in digits.characters.toList())
             loc.formatDecimal(int.parse(c)),
@@ -2284,7 +2284,7 @@ class _TypedWheelsState extends State<_TypedWheels> {
               inputFormatters: [
                 TextInputFormatter.withFunction((_, next) {
                   final text = _typed(
-                    // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+                    // toList: a web build can crash on a loop over the characters themselves.
                     [for (final c in next.text.characters.toList()) ?digit[c]]
                         .join(),
                   ).digits;
