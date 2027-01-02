@@ -822,6 +822,17 @@ final _parts = <String, _Part>{
         ComicTimePicker(value: const ComicTime(19, 30), onChanged: _on(hit)),
     keys: false,
   ),
+  'ComicTimeRangePicker': _Part(
+    (hit) => ComicTimeRangePicker(
+      labelText: 'Doors',
+      value: const RawTimeRange(
+        RawTimeOfDay(hour: 9, minute: 0),
+        RawTimeOfDay(hour: 17, minute: 0),
+      ),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+  ),
 };
 
 Future<void> _tab(WidgetTester tester) async {
@@ -852,6 +863,8 @@ Set<String> _interactive() {
       // A one-line field an app builds on the text field (where it carries one) is pressed through the text field's
       // row.
       if (m[1] == 'ComicInput') continue;
+      // The month over a calendar is pressed through the calendar's row.
+      if (m[1] == 'ComicMonthName') continue;
       if (cb.hasMatch(m[2]!)) found.add(m[1]!);
     }
   }

@@ -2,6 +2,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../chrome_metrics.dart';
 import '../press.dart';
 import '../theme.dart';
 import '../tokens.dart';
@@ -50,12 +51,22 @@ class RetroDesktopMonthName extends StatelessWidget {
         child: retroDesktopHeldWell(
           t,
           held: states.contains(WidgetState.pressed),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: RetroDesktopSpacing.s6,
-              vertical: RetroDesktopSpacing.s4,
+          child: ConstrainedBox(
+            // As high as the arrows beside it.
+            constraints: BoxConstraints(
+              minHeight: RetroDesktopChromeMetrics.targetOf(context),
             ),
-            child: name,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: RetroDesktopSpacing.s6,
+                  vertical: RetroDesktopSpacing.s4,
+                ),
+                child: name,
+              ),
+            ),
           ),
         ),
       ),

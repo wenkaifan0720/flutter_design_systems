@@ -230,7 +230,10 @@ void main() {
 
   test('every part that takes a callback is named in the table', () {
     // RetroDesktopInput is a code generator's glue, not the package's: it builds a RetroDesktopTextField, named here.
-    final found = _interactive()..remove('RetroDesktopInput');
+    // RetroDesktopMonthName stands over a calendar and is pressed in its sample.
+    final found = _interactive()
+      ..remove('RetroDesktopInput')
+      ..remove('RetroDesktopMonthName');
     // A sample may show one class another way ('RetroDesktopButton (wide)', 'RetroDesktopButton.text'): its class
     // is the name before the first space or dot.
     final named = {
