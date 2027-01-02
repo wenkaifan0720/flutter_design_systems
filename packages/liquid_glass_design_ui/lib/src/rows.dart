@@ -384,6 +384,9 @@ class _GlassRowState extends State<GlassRow> {
 class OpenedRows {
   final _all = <_GlassRowsState>{};
 
+  /// Whether there are none.
+  bool get isEmpty => _all.isEmpty;
+
   /// That finger is at [at] on the screen.
   void point(Offset at) {
     for (final rows in _all) {

@@ -291,7 +291,8 @@ class _WalksPageState extends State<WalksPage> {
 - A long menu is in groups: `GlassMenuItem.heading` over each, which brings the line that sets it apart, and at the top the two to four
   acts it is opened for most, side by side in `GlassMenuItem.icons`, each with an `icon:` and a `label:`. A check that one may want to
   try out, or one of several to set at once, has `closeOnActivate: false`: the menu stays open and shows the new `checked:`. A menu
-  from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`.
+  from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`. A row for several things of which only some are on has
+  `mixed: true`.
 - A `GlassBarItem` is no widget and takes no key: a test finds its button with `find.bySemanticsLabel`.
 
 Read [references/form.md](references/form.md) before you write a page whose answers are sent together.
@@ -356,6 +357,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | Several cards of a grid, chosen with a mouse | `RawListSelection` with `multiple: true`, `grid: true` and a `GlassSelectionFrame` from its `frameBuilder` | a box to tick on every card |
 | A table whose columns people widen, move and hide | `GlassTable` with `layout:` and `onLayoutChanged:`; keep the `GlassTableLayout` with `toJson`. The menu that hides and shows columns comes with it: `GlassTableColumn(hideable: false)` for one that stays, `GlassTableColumn(startsHidden: true)` for one that is asked for | a menu of widths, or of columns beside the table |
 | Kinds of one value, on a desktop | `menus:` of a `GlassSegmentedControl`, and the same rows in a menu of the bar on a phone | a second `GlassSegmentedControl` |
+| One act mostly, and a few beside it | `onPressed:` of a `GlassMenu` or a `GlassBarItem.menu`: a tap does it, a hold opens the menu; have what stands in it in a place of its own, too | a menu whose first row is that act |
 | A second act beside a command, for those who know it | `alternate:` of a `GlassMenuItem`, shown while Option is held on a desktop; have it in a place of its own, too | a row more in every menu |
 | A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 

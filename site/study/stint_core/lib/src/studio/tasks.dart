@@ -889,7 +889,7 @@ List<StudioChoice<VoidCallback>> taskChoices(StudioHost host, Task task) {
   ];
 }
 
-/// What the menu of [task]'s row is called: as the task, or how many are picked
+/// What the menu of [task]'s row is called: as the task, or how many are chosen
 /// with it.
 String rowMenuName(StudioHost host, Task task) =>
     switch (_chosenWith(host.c, task)) {
