@@ -4,6 +4,9 @@
   the others still. With Reduce Motion the new time is there at once.
 - **`GlassSilhouette` makes glass of a symbol, a logo or a drawing.** Give it a new `value` as the drawing changes and play can flow into pause.
   In one `GlassGroup` the signs and words turn light or dark together.
+- **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
+  the page's words, and a tap on them does nothing. Upright the one for the most is on top.
+- **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
 - **Changed: with a Mac's sizes Return gives an alert's suggested answer**, wherever the keyboard is in it. Return chooses the answer marked
   `isDefaultAction` even when it is red. `GlassConfirmationDialog` used to ignore that mark. If you set both `isDestructiveAction` and
   `isDefaultAction` on Delete, remove `isDefaultAction` to keep Return from deleting. With no mark, the first answer that is neither red nor
@@ -22,12 +25,6 @@
 - **Two quick clicks on Back go back two pages with a Mac's sizes**, as on a Mac. The second one was lost while the page was still on its way.
 - **Escape gives up what a `GlassDraggable` carries**, as on a Mac: it goes back to its place and `onDraggableCanceled` is called. Escape did nothing, and the
   target under the pointer still got it.
-
-## 1.10.0
-
-- **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
-  the page's words, and a tap on them does nothing. Upright the one for the most is on top.
-- **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
 - **Changed: menus with a Mac's sizes do what a Mac's do under a mouse and the keys**, as measured beside AppKit's own. A submenu comes a quarter of a
   second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
   go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
