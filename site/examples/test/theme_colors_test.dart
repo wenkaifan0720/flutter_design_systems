@@ -30,6 +30,7 @@ import 'package:streamline_ui/streamline_ui.dart' show StreamlineThemeData;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
 import 'package:ui_core/ui_core.dart' show RawTypeface;
 import 'package:we_design_ui/we_design_ui.dart' show WeThemeData;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95ThemeData;
 
 /// The type an app sets.
 const _own = TextStyle(fontSize: 21, fontWeight: FontWeight.w800);
@@ -197,6 +198,14 @@ void main() {
     },
     'we_design': () {
       final light = WeThemeData.light(), dark = WeThemeData.dark();
+      final own = light.textTheme.copyWith(
+        body: light.textTheme.body.merge(_own),
+      );
+      final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
+      return (own.body, now.textTheme.body, dark.textTheme.body);
+    },
+    'windows_95': () {
+      final light = Win95ThemeData.light(), dark = Win95ThemeData.dark();
       final own = light.textTheme.copyWith(
         body: light.textTheme.body.merge(_own),
       );

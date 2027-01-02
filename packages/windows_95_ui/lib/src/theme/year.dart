@@ -1,7 +1,7 @@
 import 'theme.dart';
 
-/// The two years of the system that this package follows, which differ in what moves
-/// and in the title bars ([Win95ThemeData.year]).
+/// Whether an app looks like Windows 95 or 98, which differ in what moves and in
+/// the title bars ([Win95ThemeData.year]).
 ///
 /// {@category Theme}
 enum Win95Year {

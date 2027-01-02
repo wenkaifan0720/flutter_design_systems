@@ -1,0 +1,8 @@
+{
+  "widget": "Win95RefreshIndicator",
+  "parameters": [
+    "onRefresh",
+    "refreshLabel",
+    "child"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "widget": "showWin95Toast",
+  "parameters": [
+    "message",
+    "title",
+    "actionLabel",
+    "onAction",
+    "semanticLabel",
+    "duration",
+    "persist"
+  ],
+  "keyboardNote": "`Win95App` shows them. In an app without it, put a `Win95Host` or a `Win95Toaster` above the pages."
+}

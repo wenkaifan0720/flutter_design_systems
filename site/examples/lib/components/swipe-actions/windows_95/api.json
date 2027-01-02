@@ -1,0 +1,12 @@
+{
+  "widget": "Win95SwipeActions",
+  "parameters": [
+    "child",
+    "startActions",
+    "endActions",
+    "fullSwipe",
+    "initiallyOpen",
+    "controller",
+    "onOpenChanged"
+  ]
+}

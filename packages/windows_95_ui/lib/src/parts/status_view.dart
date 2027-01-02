@@ -6,13 +6,14 @@ import '../grid/grid.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'picture.dart';
 
 /// What a page or a list shows when there is nothing in it or something went
 /// wrong, with buttons for what to do.
 ///
 /// ```dart
 /// Win95StatusView(
-///   picture: const EmptyFolder(),
+///   picture: const Win95Picture(Win95Pictures.folder),
 ///   title: const Text('No tasks yet'),
 ///   message: const Text('What has to happen before the market opens?'),
 ///   actions: [
@@ -37,10 +38,11 @@ class Win95StatusView extends StatelessWidget {
     this.style,
   });
 
-  /// The picture above the title, of any size; null for none.
+  /// The picture above the title, usually a [Win95Picture], which is twice as
+  /// large here with a finger; null for none.
   final Widget? picture;
 
-  /// What happened, in a few words. For a screen reader it is a heading.
+  /// What happened, in short. For a screen reader it is a heading.
   final Widget title;
 
   /// More text below the title.
@@ -85,7 +87,12 @@ class Win95StatusView extends StatelessWidget {
                 if (picture != null)
                   win95Padding(
                     context,
-                    Win95Align(child: ExcludeSemantics(child: picture)),
+                    Win95PictureTimes(
+                      times: touched ? 2 : 1,
+                      child: Win95Align(
+                        child: ExcludeSemantics(child: picture),
+                      ),
+                    ),
                     bottom: touched ? 12 : 8,
                   ),
                 Semantics(

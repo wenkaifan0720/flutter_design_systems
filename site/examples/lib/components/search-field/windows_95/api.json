@@ -1,0 +1,12 @@
+{
+  "widget": "Win95SearchField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "semanticLabel",
+    "onChanged",
+    "onSubmitted",
+    "enabled"
+  ]
+}

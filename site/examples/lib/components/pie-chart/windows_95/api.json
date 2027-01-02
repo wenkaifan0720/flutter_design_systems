@@ -1,0 +1,13 @@
+{
+  "widget": "Win95PieChart",
+  "parameters": [
+    "slices",
+    "semanticLabel",
+    "size",
+    "legend",
+    "valueFormat",
+    "semanticSummary",
+    "onActiveSliceChanged",
+    "onShowTable"
+  ]
+}

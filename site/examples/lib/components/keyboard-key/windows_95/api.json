@@ -1,0 +1,7 @@
+{
+  "widget": "Win95Kbd",
+  "parameters": [
+    "label",
+    "semanticLabel"
+  ]
+}

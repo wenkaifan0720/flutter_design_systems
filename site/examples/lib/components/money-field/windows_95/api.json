@@ -1,0 +1,17 @@
+{
+  "widget": "Win95MoneyField",
+  "parameters": [
+    "value",
+    "onChanged",
+    "currencies",
+    "min",
+    "max",
+    "controller",
+    "textInputAction",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

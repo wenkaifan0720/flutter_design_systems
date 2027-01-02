@@ -39,6 +39,8 @@ class Win95Field extends StatefulWidget {
     required this.child,
     this.labelText,
     this.labelWidth,
+    this.helperText,
+    this.errorText,
     this.enabled = true,
     this.focusNode,
   });
@@ -54,6 +56,13 @@ class Win95Field extends StatefulWidget {
   /// the letters (see [Win95Grid]); null puts it above. It grows with the user's
   /// text size.
   final double? labelWidth;
+
+  /// What helps to fill in the control, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the control instead of
+  /// [helperText]. A screen reader says it when it appears.
+  final String? errorText;
 
   /// Whether the label looks enabled. Disable the control itself too.
   final bool enabled;
@@ -71,6 +80,8 @@ class Win95Field extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DoubleProperty('labelWidth', labelWidth, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -81,6 +92,9 @@ class _Win95FieldState extends State<Win95Field> {
     canRequestFocus: false,
     skipTraversal: true,
   );
+
+  // The control keeps its state when an error or a label appears.
+  final GlobalKey _child = GlobalKey();
 
   @override
   void dispose() {
@@ -94,10 +108,13 @@ class _Win95FieldState extends State<Win95Field> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.labelText;
-    if (label == null) return widget.child;
+    final Win95Field(labelText: label, helperText: help, errorText: error) =
+        widget;
+    final child = KeyedSubtree(key: _child, child: widget.child);
     return RawInputDecorator(
       labelText: Win95AccessWords.plain(label),
+      helperText: help,
+      errorText: error,
       enabled: widget.enabled,
       builder: (context, parts) {
         final theme = Win95Theme.of(context);
@@ -107,32 +124,64 @@ class _Win95FieldState extends State<Win95Field> {
         final style = width == null
             ? theme.textTheme.caption
             : theme.textTheme.body;
-        final words = Win95AccessTarget(
-          node: _control,
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              excludeFromSemantics: true,
-              onTap: widget.enabled ? _focus : null,
-              child: win95Label(
-                context,
-                Win95AccessText(label),
-                style: style,
-                color: widget.enabled ? c.text : c.disabledText,
-                maxLines: null,
-              ),
+        final words = label == null
+            ? null
+            : Win95AccessTarget(
+                node: _control,
+                child: ExcludeSemantics(
+                  child: GestureDetector(
+                    excludeFromSemantics: true,
+                    onTap: widget.enabled ? _focus : null,
+                    child: win95Label(
+                      context,
+                      Win95AccessText(label),
+                      style: style,
+                      color: widget.enabled ? c.text : c.disabledText,
+                      maxLines: null,
+                    ),
+                  ),
+                ),
+              );
+        final note = parts.error ?? parts.helper;
+        // As wide as it likes, in a row too.
+        if (words == null && note == null && width == null) {
+          return parts.control;
+        }
+        final Widget control = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Focus(
+              focusNode: _control,
+              includeSemantics: false,
+              child: parts.control,
             ),
-          ),
-        );
-        final control = Focus(
-          focusNode: _control,
-          includeSemantics: false,
-          child: parts.control,
+            if (note != null)
+              win95Padding(
+                context,
+                win95Label(
+                  context,
+                  note,
+                  style: theme.textTheme.caption,
+                  color: error != null
+                      ? c.error
+                      : widget.enabled
+                      ? c.secondaryText
+                      : c.disabledText,
+                  maxLines: null,
+                ),
+                top: 3,
+              ),
+          ],
         );
         if (width == null) {
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [win95Padding(context, words, bottom: 3), control],
+            children: [
+              if (words != null) win95Padding(context, words, bottom: 3),
+              control,
+            ],
           );
         }
         // The first line of the label beside the first one of the control.
@@ -145,23 +194,25 @@ class _Win95FieldState extends State<Win95Field> {
                     style.fontSize! /
                     (Win95Theme.isTouched(context) ? 15 : 11),
               ),
-              child: win95Padding(
-                context,
-                words,
-                top: win95RoomAbout(
-                  context,
-                  win95LineOf(context, style),
-                  4,
-                  4,
-                ).$1,
-                end: 4,
-              ),
+              child: words == null
+                  ? null
+                  : win95Padding(
+                      context,
+                      words,
+                      top: win95RoomAbout(
+                        context,
+                        win95LineOf(context, style),
+                        4,
+                        4,
+                      ).$1,
+                      end: 4,
+                    ),
             ),
             Expanded(child: control),
           ],
         );
       },
-      child: widget.child,
+      child: child,
     );
   }
 }

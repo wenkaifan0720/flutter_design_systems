@@ -130,6 +130,8 @@ import 'package:studio_ui/studio_ui.dart'
 import 'package:terminal_ui/terminal_ui.dart' show TermLineChart, TermSeries;
 import 'package:we_design_ui/we_design_ui.dart'
     show WeBarChart, WeDonutChart, WeLineChart;
+import 'package:windows_95_ui/windows_95_ui.dart'
+    show Win95LineChart, Win95PieChart;
 
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
@@ -167,6 +169,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 import '../tool/site_swatches.dart' as site show looks;
 
@@ -719,6 +722,17 @@ final Map<String, _Look> _looks = {
       series: _raw(series),
     ),
     lines: (series) => WeLineChart(
+      semanticLabel: 'Visits',
+      categories: _names(series.first),
+      series: _raw(series),
+    ),
+  ),
+  'windows_95': (
+    wrap: windows_95.wrapLook,
+    pie: (shares) =>
+        Win95PieChart(semanticLabel: 'Spent', slices: _slices(shares)),
+    bars: null,
+    lines: (series) => Win95LineChart(
       semanticLabel: 'Visits',
       categories: _names(series.first),
       series: _raw(series),

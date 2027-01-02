@@ -128,7 +128,7 @@ class Win95Canvas {
   final TextDirection textDirection;
 
   /// The column of [origin] in the control that this is a part of, so that the
-  /// dots of its parts fit together; 0 when it is the whole control.
+  /// dots of its pieces fit together; 0 when it is the whole control.
   final int column;
 
   /// The row of [origin] in that control.
@@ -210,26 +210,49 @@ class Win95Canvas {
     final rtl = textDirection == TextDirection.rtl;
     final left = rtl ? width - x - w : x;
     final start = column + (rtl ? width - 1 - left : left) + row + y;
+    final key = (w, h, start.isOdd, u);
+    final nets = _nets.remove(key) ?? _net(w, h, start, u);
+    _nets[key] = nets;
+    canvas
+      ..save()
+      ..translate(origin.dx + left * u, origin.dy + y * u);
+    for (final net in nets) {
+      canvas.drawVertices(net, BlendMode.src, _paint..color = color);
+    }
+    canvas.restore();
+    if (_nets.length > 32) {
+      for (final net in _nets.remove(_nets.keys.first)!) {
+        net.dispose();
+      }
+    }
+  }
+
+  // The dots of the areas drawn last, by their size, their first dot and how large
+  // a pixel is: while a page scrolls, each frame draws the same ones.
+  static final Map<(int, int, bool, double), List<ui.Vertices>> _nets = {};
+
+  static List<ui.Vertices> _net(int w, int h, int start, double u) {
+    final nets = <ui.Vertices>[];
     final corners = <double>[];
     final order = <int>[];
     void draw() {
       if (order.isEmpty) return;
-      final dots = ui.Vertices.raw(
-        VertexMode.triangles,
-        Float32List.fromList(corners),
-        indices: Uint16List.fromList(order),
+      nets.add(
+        ui.Vertices.raw(
+          VertexMode.triangles,
+          Float32List.fromList(corners),
+          indices: Uint16List.fromList(order),
+        ),
       );
-      canvas.drawVertices(dots, BlendMode.src, _paint..color = color);
-      dots.dispose();
       corners.clear();
       order.clear();
     }
 
     for (var j = 0; j < h; j++) {
-      final top = origin.dy + (y + j) * u;
+      final top = j * u;
       final first = (start + j).isOdd ? 0 : 1;
       for (var i = first; i < w; i += 2) {
-        final at = corners.length ~/ 2, start = origin.dx + (left + i) * u;
+        final at = corners.length ~/ 2, start = i * u;
         corners.addAll([
           start, top, start + u, top, //
           start, top + u, start + u, top + u,
@@ -240,6 +263,7 @@ class Win95Canvas {
       }
     }
     draw();
+    return nets;
   }
 
   /// Draws [bitmap] at [x], [y] in [color], [times] as large. It isn't turned

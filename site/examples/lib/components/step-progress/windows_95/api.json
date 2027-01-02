@@ -1,0 +1,7 @@
+{
+  "widget": "Win95StepProgress",
+  "parameters": [
+    "steps",
+    "currentStep"
+  ]
+}

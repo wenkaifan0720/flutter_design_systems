@@ -134,7 +134,7 @@ class Win95Window extends StatelessWidget {
           children: [
             if (menuBar != null) win95Padding(context, menuBar!, bottom: 1),
             ?toolbar,
-            Expanded(child: child),
+            Expanded(child: ClipRect(child: child)),
             if (statusBar != null) win95Padding(context, statusBar!, top: 2),
           ],
         ),

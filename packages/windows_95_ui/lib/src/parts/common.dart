@@ -29,6 +29,17 @@ final Win95Bitmap _largeArrowDown = Win95Bitmap(const [
   '....#....',
 ]);
 
+/// The arrow of a row that opens another list.
+final Win95Bitmap win95ArrowBeside = Win95Bitmap(const [
+  '#...',
+  '##..',
+  '###.',
+  '####',
+  '###.',
+  '##..',
+  '#...',
+]);
+
 /// Whether marks are drawn in their larger form, for a finger. Beside the
 /// smallest letters, which are enlarged for some text sizes, they aren't: they are
 /// enlarged with them.
@@ -169,6 +180,7 @@ void win95TickBox(
   Win95Colors c, {
   (int, int) at = (0, 0),
   required int size,
+  int times = 1,
   required bool checked,
   bool mixed = false,
   bool flat = false,
@@ -176,6 +188,31 @@ void win95TickBox(
   Color? tick,
 }) {
   final (x, y) = at;
+  if (times > 1) {
+    final wide = size * times;
+    final isLeft = canvas.textDirection == TextDirection.ltr;
+    return win95TickBox(
+      Win95Canvas(
+        canvas.canvas,
+        canvas.origin +
+            Offset(
+              canvas.grid.size(isLeft ? x : canvas.width - x - wide),
+              canvas.grid.size(y),
+            ),
+        canvas.grid.enlarged(times),
+        width: size,
+        height: size,
+        textDirection: canvas.textDirection,
+      ),
+      c,
+      size: size,
+      checked: checked,
+      mixed: mixed,
+      flat: flat,
+      surface: surface,
+      tick: tick,
+    );
+  }
   canvas.rect(x, y, size, size, surface ?? c.field);
   if (mixed) {
     // Between on and off: every second pixel is white.
@@ -214,6 +251,34 @@ int win95WidthOf(BuildContext context, String words, TextStyle style) {
   return (width - 1e-6).ceil();
 }
 
+/// The letters of one width, for code, as large as text in [style] looks.
+TextStyle win95Mono(BuildContext context, TextStyle style) {
+  final unit = Win95Grid.of(context).unit;
+  final drawn = win95LetterSizeOf(style.fontFamily) ?? win95FontSize;
+  // The smallest letters of text are smaller for their height than these.
+  final size = style.fontSize! / unit * (drawn == win95FontSize ? 13 / 11 : 1);
+  var best = (win95MonoLetterSizes.keys.first, 1);
+  for (final letters in win95MonoLetterSizes.keys) {
+    final times = math.max(1, (size / letters).round());
+    if ((letters * times - size).abs() < (best.$1 * best.$2 - size).abs()) {
+      best = (letters, times);
+    }
+  }
+  final (letters, times) = best;
+  return style.copyWith(
+    fontFamily: win95RegisteredFamily(win95MonoFamilyOf(letters)),
+    fontSize: letters * times * unit,
+    height: win95MonoLetterSizes[letters]! / letters,
+  );
+}
+
+/// Draws a white field that lies in the surface round it, over the whole
+/// [canvas], as round a list.
+void win95ListFrame(Win95Canvas canvas, Win95Colors c, {Color? ground}) =>
+    canvas
+      ..rect(0, 0, canvas.width, canvas.height, ground ?? c.field)
+      ..edge(Win95Edge.field, c);
+
 /// How far the line that letters stand on is from the top of a line in [style],
 /// in pixels.
 int win95BaselineOf(BuildContext context, TextStyle style) {
@@ -233,17 +298,21 @@ int win95BaselineOf(BuildContext context, TextStyle style) {
   return (base / grid.devicePixels).round();
 }
 
-/// [style] in this package's largest letters, as many times as large as its own are.
-TextStyle win95Largest(BuildContext context, TextStyle style) {
-  if (win95LetterSizeOf(style.fontFamily) == null) return style;
-  final MapEntry(key: letters, value: line) = win95LetterSizes.entries.last;
-  return style.copyWith(
-    fontFamily: win95RegisteredFamily(win95FamilyOf(letters)),
-    fontSize:
-        letters * win95TimesOf(context, style) * Win95Grid.of(context).unit,
-    height: line / letters,
-  );
-}
+/// [style] in the largest letters, as many times as large as its own are.
+TextStyle win95Largest(BuildContext context, TextStyle style) =>
+    win95LettersOf(context, style, win95LetterSizes.keys.last);
+
+/// [style] in the letters drawn for a size of [letters], one of
+/// [win95LetterSizes], as many times as large as its own are.
+TextStyle win95LettersOf(BuildContext context, TextStyle style, int letters) =>
+    win95LetterSizeOf(style.fontFamily) == null
+    ? style
+    : style.copyWith(
+        fontFamily: win95RegisteredFamily(win95FamilyOf(letters)),
+        fontSize:
+            letters * win95TimesOf(context, style) * Win95Grid.of(context).unit,
+        height: win95LetterSizes[letters]! / letters,
+      );
 
 /// [style], or the largest letters below its own in which [words] are at most
 /// [width] pixels wide.
@@ -254,7 +323,7 @@ TextStyle win95Fitting(
   int width,
 ) {
   if (win95LetterSizeOf(style.fontFamily) == null) return style;
-  final unit = Win95Grid.of(context).unit;
+  final grid = Win95Grid.of(context), unit = grid.unit;
   final own = style.fontSize!;
   final others = [
     for (final MapEntry(key: letters, value: line) in win95LetterSizes.entries)
@@ -264,6 +333,17 @@ TextStyle win95Fitting(
           fontSize: letters * times * unit,
           height: line / letters,
         ),
+    // With large pixels, letters in smaller ones, before a word is cut.
+    for (
+      var pixel = grid.devicePixels - 1;
+      pixel >= grid.devicePixelRatio;
+      pixel--
+    )
+      style.copyWith(
+        fontFamily: win95RegisteredFamily(win95FontFamily),
+        fontSize: win95FontSize * pixel / grid.devicePixelRatio,
+        height: win95Line / win95FontSize,
+      ),
   ]..sort((a, b) => b.fontSize!.compareTo(a.fontSize!));
   return [style, ...others].firstWhere(
     (style) => win95WidthOf(context, words, style) <= width,
@@ -300,12 +380,14 @@ int win95TimesOf(BuildContext context, TextStyle style) => math.max(
   ).round((style.fontSize ?? 11) / (win95LetterSizeOf(style.fontFamily) ?? 11)),
 );
 
-/// An icon of 16 pixels, [times] as large, and grey when it is [disabled].
+/// An icon of 16 pixels, [times] as large, and grey when it is [disabled]. One of
+/// a single color is drawn in [color].
 Widget win95Icon(
   BuildContext context,
   Widget icon, {
   int times = 1,
   bool disabled = false,
+  Color? color,
 }) {
   final c = Win95Theme.of(context).colors;
   final grid = Win95Grid.of(context);
@@ -320,9 +402,27 @@ Widget win95Icon(
                   : _grey(c.shadow, c.face),
               child: icon,
             )
-          : icon,
+          : Win95IconColor(color: color, child: icon),
     ),
   );
+}
+
+/// The color of the icons in [child] that have none of their own, such as that of
+/// the text in a highlighted row.
+class Win95IconColor extends InheritedWidget {
+  /// Draws the icons in [child] in [color].
+  const Win95IconColor({super.key, required this.color, required super.child});
+
+  /// The color; null for that of text.
+  final Color? color;
+
+  /// The color for [context].
+  static Color of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Win95IconColor>()?.color ??
+      Win95Theme.of(context).colors.text;
+
+  @override
+  bool updateShouldNotify(Win95IconColor oldWidget) => color != oldWidget.color;
 }
 
 // From [dark] for black to [light] for white.
@@ -419,7 +519,7 @@ Widget win95Shift(BuildContext context, int x, int y, Widget child) {
   return Transform.translate(offset: Offset(x * unit, y * unit), child: child);
 }
 
-/// What stands out on [color]: each of its parts the other way round.
+/// What stands out on [color]: its red, green and blue the other way round.
 Color win95Opposite(Color color) => Color.from(
   alpha: 1,
   red: 1 - color.r,
@@ -447,3 +547,106 @@ Widget win95Padding(
     child: child,
   );
 }
+
+/// How wide [row] of a disc of [size] pixels is.
+int win95DiscWidth(int size, int row) {
+  final up = (2 * row + 1 - size) / size;
+  final wide = size * math.sqrt(1 - up * up);
+  return size - 2 * ((size - wide) / 2).round();
+}
+
+/// Fills a circle of [size] pixels at [x], [y].
+void win95Disc(Win95Canvas canvas, int x, int y, int size, Color color) {
+  for (var row = 0; row < size; row++) {
+    final wide = win95DiscWidth(size, row);
+    canvas.rect(x + (size - wide) ~/ 2, y + row, wide, 1, color);
+  }
+}
+
+/// Draws the edge of a disc of [size] pixels, one pixel wide and lit from the
+/// corner at the top: [light] on that side and [dark] on the other.
+void win95Ring(
+  Win95Canvas canvas,
+  int x,
+  int y,
+  int size,
+  Color light,
+  Color dark,
+) {
+  int inset(int row) => (size - win95DiscWidth(size, row)) ~/ 2;
+  for (var row = 0; row < size; row++) {
+    final beyond = 2 * row < size ? row - 1 : row + 1;
+    final end = beyond < 0 || beyond >= size
+        ? (size + 1) ~/ 2
+        : math.max(inset(row) + 1, inset(beyond));
+    for (var i = inset(row); i < end; i++) {
+      for (final at in {i, size - 1 - i}) {
+        canvas.rect(x + at, y + row, 1, 1, at + row < size - 1 ? light : dark);
+      }
+    }
+  }
+}
+
+final Win95Bitmap _sortedUp = Win95Bitmap(const [
+  '...#...',
+  '..###..',
+  '.#####.',
+  '#######',
+]);
+
+/// The arrow after the name of the column that a table is sorted by.
+Widget win95SortArrow(
+  BuildContext context, {
+  required bool ascending,
+  required int times,
+}) {
+  final ink = Win95Theme.of(context).colors.text;
+  return win95Padding(
+    context,
+    Win95Paint(
+      size: (7 * times, 4 * times),
+      painter: (canvas) => canvas.bitmap(
+        ascending ? _sortedUp : win95ArrowDown,
+        0,
+        0,
+        ink,
+        times: times,
+      ),
+    ),
+    start: 6,
+  );
+}
+
+/// Draws the box before something that opens: a plus while it is closed, and a
+/// minus while it [isOpen].
+void win95PlusBox(
+  Win95Canvas canvas,
+  Win95Colors c, {
+  required (int, int) at,
+  required bool isOpen,
+  int times = 1,
+  Color? ink,
+}) {
+  void box(int left, int above, int w, int h, Color color) => canvas.rect(
+    at.$1 + left * times,
+    at.$2 + above * times,
+    w * times,
+    h * times,
+    color,
+  );
+  box(0, 0, 9, 9, c.treeLine);
+  box(1, 1, 7, 7, c.field);
+  box(2, 4, 5, 1, ink ?? c.fieldText);
+  if (!isOpen) box(4, 2, 1, 5, ink ?? c.fieldText);
+}
+
+/// Draws the dots of the focus round an area of a field, in two colors in turn,
+/// so that they show on every other one.
+void win95FocusDots(
+  Win95Canvas canvas,
+  Win95Colors c,
+  int x,
+  int y,
+  int w,
+  int h,
+) => canvas.dots(x, y, w, h, c.fieldText, c.field);

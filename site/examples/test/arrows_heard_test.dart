@@ -280,14 +280,23 @@ import 'package:design_system_examples/components/combobox/terminal/find_city.da
 import 'package:design_system_examples/components/command-palette/terminal/find_command.dart'
     as terminal_command_palette;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/components/menu/weui/sort_files.dart'
     as weui_menu;
+import 'package:design_system_examples/components/menu/windows_95/sort_files.dart'
+    as windows_95_menu;
 import 'package:design_system_examples/components/select/weui/choose_paper.dart'
     as weui_select;
+import 'package:design_system_examples/components/select/windows_95/choose_paper.dart'
+    as windows_95_select;
 import 'package:design_system_examples/components/combobox/weui/find_city.dart'
     as weui_combobox;
+import 'package:design_system_examples/components/combobox/windows_95/find_city.dart'
+    as windows_95_combobox;
 import 'package:design_system_examples/components/command-palette/weui/find_command.dart'
     as weui_command_palette;
+import 'package:design_system_examples/components/command-palette/windows_95/find_command.dart'
+    as windows_95_command_palette;
 
 final _looks = {
   'ant': (
@@ -573,6 +582,15 @@ final _looks = {
       'a select': weui_select.ChoosePaper.new,
       'a combobox': weui_combobox.FindCity.new,
       'a command palette': weui_command_palette.FindCommand.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a menu': windows_95_menu.SortFiles.new,
+      'a select': windows_95_select.ChoosePaper.new,
+      'a combobox': windows_95_combobox.FindCity.new,
+      'a command palette': windows_95_command_palette.FindCommand.new,
     },
   ),
 };

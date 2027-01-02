@@ -50,32 +50,57 @@ Future<T?> showWin95BottomSheet<T>({
   String? semanticLabel,
   Win95Style? style,
 }) {
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    win95SheetRoute<T>(
+      context: context,
+      builder: builder,
+      title: title,
+      actions: actions,
+      snapSizes: snapSizes,
+      barrierDismissible: barrierDismissible,
+      showCloseButton: showCloseButton,
+      semanticLabel: semanticLabel,
+      style: style,
+    ),
+  );
+}
+
+/// The route of [showWin95BottomSheet], for what pushes it itself.
+RawBottomSheetRoute<T> win95SheetRoute<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Widget? title,
+  List<Widget> actions = const [],
+  List<double>? snapSizes,
+  bool barrierDismissible = true,
+  bool showCloseButton = true,
+  String? semanticLabel,
+  Win95Style? style,
+}) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  return navigator.push<T>(
-    RawBottomSheetRoute<T>(
-      snapSizes: snapSizes,
-      useSafeArea: true,
-      coversNavigationBar: true,
-      dialogFrom: 600,
-      constraints: const BoxConstraints(maxWidth: 560),
-      motion: win95MotionOf(context),
-      closeMotion: RawMotion.none,
-      transitionBuilder: (context, _, _, child) => child,
-      barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          themes.wrap(Win95Dim(animation: animation)),
-      semanticLabel: semanticLabel,
-      builder: (context, details) => themes.wrap(
-        Win95Sheet(
-          title: title,
-          actions: actions,
-          onClose: showCloseButton ? details.close : null,
-          scrollController: details.scrollController,
-          fillsHeight: details.snapSizes.isNotEmpty && !details.isDialog,
-          style: style,
-          child: Builder(builder: builder),
-        ),
+  return RawBottomSheetRoute<T>(
+    snapSizes: snapSizes,
+    useSafeArea: true,
+    coversNavigationBar: true,
+    dialogFrom: 600,
+    constraints: const BoxConstraints(maxWidth: 560),
+    motion: win95MotionOf(context),
+    closeMotion: RawMotion.none,
+    transitionBuilder: (context, _, _, child) => child,
+    barrierDismissible: barrierDismissible,
+    barrierBuilder: (context, animation) =>
+        themes.wrap(Win95Dim(animation: animation)),
+    semanticLabel: semanticLabel,
+    builder: (context, details) => themes.wrap(
+      Win95Sheet(
+        title: title,
+        actions: actions,
+        onClose: showCloseButton ? details.close : null,
+        scrollController: details.scrollController,
+        fillsHeight: details.snapSizes.isNotEmpty && !details.isDialog,
+        style: style,
+        child: Builder(builder: builder),
       ),
     ),
   );

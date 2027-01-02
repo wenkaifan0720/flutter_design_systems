@@ -1,7 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// This package's colours, by what they are for.
+/// The colours of this design system, by what they are for.
 ///
 /// Every surface is [face], with lines in [light], [shadow] and [darkShadow] that
 /// make it stand out or sink in.
@@ -39,7 +41,7 @@ class Win95Colors with Diagnosticable {
     required this.divider,
   });
 
-  /// This package's own colours in light mode.
+  /// The design system's own colours in light mode.
   const Win95Colors.light()
     : this(
         face: const Color(0xFFC0C0C0),
@@ -70,7 +72,7 @@ class Win95Colors with Diagnosticable {
         divider: const Color(0xFFDCDCDC),
       );
 
-  /// This package's own colours in dark mode.
+  /// The design system's own colours in dark mode.
   const Win95Colors.dark()
     : this(
         face: const Color(0xFF3B3B3D),
@@ -182,6 +184,65 @@ class Win95Colors with Diagnosticable {
 
   /// The line between two rows of a [Win95List].
   final Color divider;
+
+  /// These colours with [accent] instead of blue: on the title bar of the active
+  /// window, on what is chosen and in progress bars.
+  ///
+  /// White text is on the first two, so a light [accent] is made darker for them.
+  ///
+  /// ```dart
+  /// const Win95Colors.light().withAccent(const Color(0xFF800000))
+  /// ```
+  Win95Colors withAccent(Color accent) {
+    final hsl = HSLColor.fromColor(accent);
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
+      return x > y ? x / y : y / x;
+    }
+
+    // The colour of [accent] on which white text has the contrast [ratio], no
+    // darker than it has to be.
+    Color under(double ratio, {required double from}) {
+      var lightness = from;
+      Color color() => hsl.withLightness(lightness).toColor();
+      while (lightness > 0 && contrast(color(), onTitle) < ratio) {
+        lightness = math.max(0, lightness - .005);
+      }
+      return color();
+    }
+
+    // The colour of [accent] that can be seen on a dark [field].
+    Color onDark() {
+      var lightness = math.max(hsl.lightness, .5);
+      Color color() => hsl.withLightness(lightness).toColor();
+      while (lightness < 1 && contrast(color(), field) < 3.4) {
+        lightness = math.min(1, lightness + .005);
+      }
+      return color();
+    }
+
+    final chosen = under(4.6, from: isDark ? .55 : hsl.lightness);
+    final title = under(4.6, from: math.min(hsl.lightness, .25));
+    // As Windows inverts it.
+    final inverted = Color.from(
+      alpha: 1,
+      red: 1 - chosen.r,
+      green: 1 - chosen.g,
+      blue: 1 - chosen.b,
+    );
+    return copyWith(
+      title: title,
+      titleEnd: under(3.9, from: .6),
+      selection: chosen,
+      onSelection: const Color(0xFFFFFFFF),
+      focusOnSelection: isDark
+          ? focusOnSelection
+          : contrast(inverted, chosen) < 3
+          ? onTitle
+          : inverted,
+      progress: isDark ? onDark() : chosen,
+    );
+  }
 
   /// A copy with the given colours replaced.
   Win95Colors copyWith({

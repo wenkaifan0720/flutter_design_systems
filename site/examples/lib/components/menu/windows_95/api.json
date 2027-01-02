@@ -1,0 +1,34 @@
+{
+  "widget": "Win95Menu",
+  "parameters": [
+    "entries",
+    "builder",
+    "banner",
+    "onOpenChanged",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95ContextMenu",
+      "parameters": [
+        "entries",
+        "semanticLabel",
+        "regionLabel",
+        "child"
+      ]
+    },
+    {
+      "widget": "Win95MenuEntry",
+      "parameters": [
+        "label",
+        "icon",
+        "shortcut",
+        "checked",
+        "isRadio",
+        "children",
+        "onPressed"
+      ]
+    }
+  ],
+  "keyboardNote": "With a mouse, press, drag to a command and let go, or click and choose. A letter after `&` in a label is underlined and runs the command."
+}

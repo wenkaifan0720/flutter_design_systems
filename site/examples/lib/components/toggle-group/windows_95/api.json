@@ -1,0 +1,25 @@
+{
+  "widget": "Win95ToggleGroup",
+  "parameters": [
+    "options",
+    "selected",
+    "onSelectionChanged",
+    "multiSelectionEnabled",
+    "emptySelectionAllowed",
+    "expand",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95Segment",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "showsLabel",
+        "semanticLabel",
+        "enabled"
+      ]
+    }
+  ]
+}

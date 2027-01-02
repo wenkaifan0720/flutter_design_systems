@@ -1,0 +1,14 @@
+{
+  "widget": "Win95BarChart",
+  "parameters": [
+    "values",
+    "categories",
+    "semanticLabel",
+    "highlighted",
+    "valueFormat",
+    "height",
+    "semanticSummary",
+    "onActiveChanged",
+    "onShowTable"
+  ]
+}

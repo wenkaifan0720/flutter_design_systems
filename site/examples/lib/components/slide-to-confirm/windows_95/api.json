@@ -1,0 +1,25 @@
+{
+  "widget": "Win95SlideToConfirm",
+  "parameters": [
+    "label",
+    "onConfirm",
+    "workingLabel",
+    "doneLabel",
+    "isDestructiveAction",
+    "onError"
+  ],
+  "also": [
+    {
+      "widget": "Win95HoldToConfirm",
+      "parameters": [
+        "label",
+        "onConfirm",
+        "duration",
+        "workingLabel",
+        "doneLabel",
+        "isDestructiveAction",
+        "onError"
+      ]
+    }
+  ]
+}

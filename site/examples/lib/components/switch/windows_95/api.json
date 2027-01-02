@@ -1,0 +1,12 @@
+{
+  "widget": "Win95Switch",
+  "parameters": [
+    "value",
+    "onChanged",
+    "label",
+    "onText",
+    "offText",
+    "semanticLabel"
+  ],
+  "keyboardNote": "In a form with an OK button use a `Win95Checkbox`: a switch works at once."
+}

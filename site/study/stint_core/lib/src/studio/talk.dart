@@ -535,7 +535,7 @@ class MessageLine extends StatelessWidget {
         spacing: kit.along(context.isPhone ? 10 : 14),
         children: [
           SizedBox(
-            width: kit.along(36),
+            width: kit.along(36) * kit.faceGrowth(context),
             // The name stands beside it.
             child: follows ? null : kit.quietFace(context, m.who),
           ),

@@ -1,0 +1,24 @@
+{
+  "widget": "Win95List",
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95ListTile",
+      "parameters": [
+        "title",
+        "description",
+        "leading",
+        "trailing",
+        "onPressed",
+        "onLongPress",
+        "isSelected",
+        "onSelectedChanged",
+        "enabled",
+        "semanticLabel"
+      ]
+    }
+  ]
+}

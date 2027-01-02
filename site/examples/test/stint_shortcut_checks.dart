@@ -18,8 +18,14 @@ import 'open_plain.dart';
 const references = {'material', 'cupertino'};
 
 /// These name their keys only in the hover label of the button that opens the
-/// search.
-const keysOnHover = {'frosted', 'material_expressive', 'mac_os_9', 'weui'};
+/// search. Windows 95 also has them in its menus.
+const keysOnHover = {
+  'frosted',
+  'mac_os_9',
+  'material_expressive',
+  'weui',
+  'windows_95',
+};
 
 /// Terminal shows no key hints on touch input (`termKeysShown`).
 const noKeysOnTouch = {'terminal'};

@@ -1,0 +1,7 @@
+{
+  "widget": "Win95Toolbar",
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "Win95PageDots",
+  "parameters": [
+    "pageCount",
+    "page",
+    "onPageChanged",
+    "pageLabel"
+  ]
+}

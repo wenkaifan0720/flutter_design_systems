@@ -1,0 +1,23 @@
+{
+  "widget": "Win95SegmentedControl",
+  "parameters": [
+    "segments",
+    "value",
+    "onChanged",
+    "expand",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95Segment",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "showsLabel",
+        "semanticLabel",
+        "enabled"
+      ]
+    }
+  ]
+}

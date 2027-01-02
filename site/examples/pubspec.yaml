@@ -49,6 +49,7 @@ dependencies:
   studio_ui: ^5.8.1
   terminal_ui: ^5.11.0
   we_design_ui: ^1.0.2
+  windows_95_ui: ^0.2.0
   carbon_ui: ^5.9.1
   pixel_art_ui: ^5.7.2
   polariscope_ui: ^5.8.0
@@ -109,6 +110,8 @@ dependencies:
     path: ../study/terminal_ui
   stint_we_design:
     path: ../study/we_design_ui
+  stint_windows_95:
+    path: ../study/windows_95_ui
   stint_carbon:
     path: ../study/carbon_ui
   stint_liquid_glass_design:

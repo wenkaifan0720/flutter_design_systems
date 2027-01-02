@@ -56,8 +56,11 @@ class Win95ListRow extends StatelessWidget {
     required this.label,
     required this.states,
     this.icon,
+    this.detail,
     this.style,
     this.dotted = false,
+    this.isChosen = false,
+    this.opens = false,
   });
 
   /// The text.
@@ -65,6 +68,9 @@ class Win95ListRow extends StatelessWidget {
 
   /// A picture before it.
   final Widget? icon;
+
+  /// What is less important, after it.
+  final String? detail;
 
   /// The states it shows. Under the pointer or the keys it is highlighted.
   final Set<WidgetState> states;
@@ -76,6 +82,12 @@ class Win95ListRow extends StatelessWidget {
   /// without a field to type in.
   final bool dotted;
 
+  /// Whether it is the chosen one, which stays highlighted.
+  final bool isChosen;
+
+  /// Whether another list opens from it.
+  final bool opens;
+
   @override
   Widget build(BuildContext context) {
     final theme = Win95Theme.of(context);
@@ -85,18 +97,50 @@ class Win95ListRow extends StatelessWidget {
     final lit =
         states.contains(WidgetState.focused) ||
         states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.pressed);
+        states.contains(WidgetState.pressed) ||
+        isChosen;
     final disabled = states.contains(WidgetState.disabled);
     final touched = Win95Theme.isTouched(context);
     final words = look.text(theme.textTheme.body);
-    final text = win95Label(
-      context,
-      Text(label),
-      style: words,
-      color: disabled
-          ? c.disabledText
-          : look.foregroundColor ?? (lit ? c.onSelection : c.fieldText),
-    );
+    final ink = disabled
+        ? c.disabledText
+        : look.foregroundColor ?? (lit ? c.onSelection : c.fieldText);
+    Widget text = win95Label(context, Text(label), style: words, color: ink);
+    final times = win95TimesOf(context, words);
+    if (detail != null || opens) {
+      text = Row(
+        children: [
+          Flexible(child: text),
+          if (detail case final detail?)
+            Expanded(
+              child: win95Padding(
+                context,
+                win95Label(
+                  context,
+                  Text(detail),
+                  style: words,
+                  color: lit || disabled ? ink : c.secondaryText,
+                ),
+                start: 8 * times,
+              ),
+            )
+          else
+            const Spacer(),
+          if (opens)
+            Win95Paint(
+              size: (8 * times, 7 * times),
+              painter: (canvas) => canvas.bitmap(
+                win95ArrowBeside,
+                2 * times,
+                0,
+                ink,
+                times: times,
+                directional: true,
+              ),
+            ),
+        ],
+      );
+    }
     final picture = icon;
     return Win95Paint(
       painter: (canvas) {
@@ -120,7 +164,9 @@ class Win95ListRow extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: win95Beside(
                     context,
-                    ExcludeSemantics(child: picture),
+                    ExcludeSemantics(
+                      child: Win95IconColor(color: ink, child: picture),
+                    ),
                     text,
                     words,
                     gap: touched ? 8 : 4,

@@ -1,16 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'access_text.dart';
 import 'common.dart';
+import 'drop_down.dart';
 import 'field.dart';
-import 'held_mouse.dart';
-import 'list_surface.dart';
 import 'select_face.dart';
-import 'unroll.dart';
 
 /// An option of a [Win95Select].
 ///
@@ -63,6 +60,8 @@ class Win95Select<T extends Object> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.focusNode,
     this.statesController,
@@ -82,6 +81,13 @@ class Win95Select<T extends Object> extends StatelessWidget {
   /// The label above it. The letter after an `&` is its access key, as in a
   /// [Win95AccessText].
   final String? labelText;
+
+  /// What helps to fill in the field, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the field instead of
+  /// [helperText].
+  final String? errorText;
 
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -104,91 +110,33 @@ class Win95Select<T extends Object> extends StatelessWidget {
   /// `textStyle`.
   final Win95Style? listStyle;
 
-  Win95SelectItem<T>? _item(T option) {
-    for (final item in items) {
-      if (item.value == option) return item;
-    }
-    return null;
-  }
-
-  String _label(T option) => _item(option)?.label ?? '$option';
-
   @override
   Widget build(BuildContext context) {
-    final theme = Win95Theme.of(context);
-    final layers = [style, theme.selectStyle];
-    // Chooses in the open list, for a mouse that is let go on a row.
-    ValueChanged<T>? choose;
+    final layers = [style, Win95Theme.of(context).selectStyle];
     return Win95Field(
       labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
       enabled: onChanged != null,
       focusNode: focusNode,
-      child: RawSelect<T>(
-        options: [for (final item in items) item.value],
+      child: Win95DropDown<T>(
+        items: items,
         value: value,
         onChanged: onChanged,
-        focusNode: focusNode,
         semanticLabel: semanticLabel ?? Win95AccessWords.plain(labelText),
-        displayStringForOption: _label,
-        isOptionEnabled: (option) => _item(option)?.enabled ?? true,
-        pointerOpenPlace: RawSelectOpenPlace.chosen,
-        presentation: RawSelectPopover<T>(
-          motion: win95MotionOf(context),
-          closeMotion: RawMotion.none,
-          placement: const RawPopoverPlacement(gap: 0, margin: 0),
-          surfaceBuilder: (context, info, menu) {
-            choose = menu.choose;
-            return Win95Unroll(
-              animation: info.animation,
-              from: () => win95EdgeAt(info.side),
-              child: Win95ListSurface(
-                style: listStyle,
-                child: menu.buildList(context),
-              ),
-            );
-          },
-        ),
-        fieldBuilder: (context, field) => Win95HeldMouse(
-          isOpen: field.isOpen,
-          isList: true,
-          toggle: onChanged == null ? null : ([_]) => field.toggle?.call(),
-          builder: (context, toggle) => RawTapTargetPadding(
-            child: RawButton(
-              focusNode: field.focusNode,
-              statesController: statesController,
-              onPressed: toggle,
-              focusOnClick: true,
-              expanded: field.isOpen,
-              semanticLabel: labelText == null ? semanticLabel : null,
-              semanticValue: field.label,
-              mouseCursor: win95Cursor(layers),
-              builder: (context, states, _) {
-                final chosen = value;
-                return Win95SelectFace(
-                  label: field.label,
-                  icon: chosen is T ? _item(chosen)?.icon : null,
-                  isOpen: field.isOpen,
-                  states: states,
-                  layers: layers,
-                );
-              },
+        isNamedOutside: labelText != null,
+        focusNode: focusNode,
+        statesController: statesController,
+        mouseCursor: win95Cursor(layers),
+        listStyle: listStyle,
+        faceBuilder: (context, states, chosen, {required isOpen}) =>
+            Win95SelectFace(
+              label: chosen?.label,
+              icon: chosen?.icon,
+              isOpen: isOpen,
+              states: states,
+              layers: layers,
             ),
-          ),
-        ),
-        optionBuilder: (context, option, states) => MetaData(
-          metaData: Win95HeldRow(
-            states.contains(WidgetState.disabled)
-                ? null
-                : () => choose?.call(option),
-          ),
-          child: Win95ListRow(
-            label: _label(option),
-            icon: _item(option)?.icon,
-            states: states,
-            style: listStyle,
-            dotted: !Win95Theme.isTouched(context),
-          ),
-        ),
       ),
     );
   }
@@ -198,6 +146,7 @@ class Win95Select<T extends Object> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T?>('value', value))
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }

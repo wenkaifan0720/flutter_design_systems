@@ -76,6 +76,8 @@ import 'package:design_system_examples/components/calendar/terminal/pick_day.dar
     as terminal_calendar;
 import 'package:design_system_examples/components/calendar/weui/pick_day.dart'
     as weui_calendar;
+import 'package:design_system_examples/components/calendar/windows_95/pick_day.dart'
+    as windows_95_calendar;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -105,6 +107,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -155,6 +158,7 @@ const Map<String, (_Wrap, Widget)> _looks = {
   'studio': (studio.wrapLook, studio_calendar.PickDay()),
   'terminal': (terminal.wrapLook, terminal_calendar.PickDay()),
   'weui': (weui.wrapLook, weui_calendar.PickDay()),
+  'windows_95': (windows_95.wrapLook, windows_95_calendar.PickDay()),
 };
 
 void main() {

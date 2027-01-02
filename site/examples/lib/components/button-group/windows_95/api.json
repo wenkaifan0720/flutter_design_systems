@@ -1,0 +1,7 @@
+{
+  "widget": "Win95ButtonGroup",
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ]
+}

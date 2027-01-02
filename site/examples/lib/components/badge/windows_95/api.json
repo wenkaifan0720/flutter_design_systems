@@ -1,0 +1,7 @@
+{
+  "widget": "Win95Badge",
+  "parameters": [
+    "text",
+    "semanticLabel"
+  ]
+}

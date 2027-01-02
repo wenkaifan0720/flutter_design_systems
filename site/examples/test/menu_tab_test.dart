@@ -76,6 +76,8 @@ import 'package:design_system_examples/components/menu/terminal/sort_files.dart'
     as terminal_menu;
 import 'package:design_system_examples/components/menu/weui/sort_files.dart'
     as weui_menu;
+import 'package:design_system_examples/components/menu/windows_95/sort_files.dart'
+    as windows_95_menu;
 import 'package:design_system_examples/components/select/ant/choose_paper.dart'
     as ant_select;
 import 'package:design_system_examples/components/select/appliance/choose_paper.dart'
@@ -140,6 +142,8 @@ import 'package:design_system_examples/components/select/terminal/choose_paper.d
     as terminal_select;
 import 'package:design_system_examples/components/select/weui/choose_paper.dart'
     as weui_select;
+import 'package:design_system_examples/components/select/windows_95/choose_paper.dart'
+    as windows_95_select;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -168,6 +172,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -398,6 +403,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
     {
       'a menu': weui_menu.SortFiles.new,
       'a select': weui_select.ChoosePaper.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a menu': windows_95_menu.SortFiles.new,
+      'a select': windows_95_select.ChoosePaper.new,
     },
   ),
 };

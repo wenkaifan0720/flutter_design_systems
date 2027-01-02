@@ -75,6 +75,8 @@ import 'package:design_system_examples/components/slider/terminal/set_volume.dar
     as terminal_set_volume;
 import 'package:design_system_examples/components/slider/weui/set_volume.dart'
     as weui_set_volume;
+import 'package:design_system_examples/components/slider/windows_95/set_volume.dart'
+    as windows_95_set_volume;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -104,6 +106,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -166,6 +169,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   'studio': (studio.wrapLook, const studio_set_volume.SetVolume()),
   'terminal': (terminal.wrapLook, const terminal_set_volume.SetVolume()),
   'weui': (weui.wrapLook, const weui_set_volume.SetVolume()),
+  'windows_95': (windows_95.wrapLook, const windows_95_set_volume.SetVolume()),
 };
 
 void main() {

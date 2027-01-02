@@ -95,15 +95,16 @@ class Win95WorkMark extends StatelessWidget {
     final own = color;
     final l = RawWidgetsLocalizations.of(context);
     final label = semanticLabel ?? l.workStateLabel(state);
+    final n = win95TimesOf(context, theme.textTheme.body);
     return Semantics(
       label: label.isEmpty ? null : label,
       child: Win95Paint(
-        size: const (16, 16),
+        size: (16 * n, 16 * n),
         painter: (canvas) {
           switch (state) {
             case RawWorkState.waiting:
               for (final x in const [3, 7, 11]) {
-                canvas.rect(x, 7, 2, 2, own ?? c.secondaryText);
+                canvas.rect(x * n, 7 * n, 2 * n, 2 * n, own ?? c.secondaryText);
               }
             case RawWorkState.working:
               for (final (letter, color) in [
@@ -111,18 +112,18 @@ class Win95WorkMark extends StatelessWidget {
                 ('s', c.shadow),
                 ('k', own ?? c.text),
               ]) {
-                canvas.bitmap(_hourglass[letter]!, 2, 1, color);
+                canvas.bitmap(_hourglass[letter]!, 2 * n, n, color, times: n);
               }
             case RawWorkState.needsYou:
-              canvas.bitmap(_question, 4, 3, own ?? c.link);
+              canvas.bitmap(_question, 4 * n, 3 * n, own ?? c.link, times: n);
             case RawWorkState.paused:
               for (final x in const [4, 9]) {
-                canvas.rect(x, 3, 3, 10, own ?? c.text);
+                canvas.rect(x * n, 3 * n, 3 * n, 10 * n, own ?? c.text);
               }
             case RawWorkState.done:
-              canvas.bitmap(_tick, 3, 4, own ?? c.done);
+              canvas.bitmap(_tick, 3 * n, 4 * n, own ?? c.done, times: n);
             case RawWorkState.failed:
-              canvas.bitmap(_cross, 3, 3, own ?? c.error);
+              canvas.bitmap(_cross, 3 * n, 3 * n, own ?? c.error, times: n);
           }
         },
       ),

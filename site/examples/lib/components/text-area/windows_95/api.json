@@ -1,0 +1,31 @@
+{
+  "widget": "Win95TextField",
+  "parameters": [
+    "controller",
+    "labelText",
+    "hintText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "leading",
+    "trailing",
+    "onChanged",
+    "onSubmitted",
+    "onEditingComplete",
+    "keyboardType",
+    "textInputAction",
+    "textCapitalization",
+    "textAlign",
+    "obscureText",
+    "autofillHints",
+    "inputFormatters",
+    "enabled",
+    "readOnly",
+    "maxLines",
+    "minLines",
+    "maxLength",
+    "suggestion",
+    "contextMenuBuilder"
+  ],
+  "keyboardNote": "With more than one of `maxLines` the field takes lines."
+}

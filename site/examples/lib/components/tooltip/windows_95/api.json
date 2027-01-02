@@ -1,0 +1,8 @@
+{
+  "widget": "Win95Tooltip",
+  "parameters": [
+    "message",
+    "child"
+  ],
+  "keyboardNote": "It opens after half a second, under the pointer."
+}

@@ -6,7 +6,8 @@
   "opener": "country",
   "scrollsIn": [
     "mac_os_9",
-    "minimal"
+    "minimal",
+    "windows_95"
   ],
   "previewHeight": 480,
   "examples": {

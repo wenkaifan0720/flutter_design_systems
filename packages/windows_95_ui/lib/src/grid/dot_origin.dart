@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Says that the [Win95Paint]s in it are parts of one control, such as the rows
+/// Says that the [Win95Paint]s in it are pieces of one control, such as the rows
 /// of a list, so that their dots are counted from the corner of that control.
 /// Elsewhere each counts from its own corner.
 class Win95DotOrigin extends InheritedWidget {

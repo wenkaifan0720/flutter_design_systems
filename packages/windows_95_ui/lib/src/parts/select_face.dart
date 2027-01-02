@@ -91,8 +91,11 @@ class Win95SelectFace extends StatelessWidget {
       },
       child: Stack(
         children: [
-          SizedBox(
-            width: double.infinity,
+          // All the room there is; as wide as its words where that has no end, as
+          // in a row.
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: 1,
             child: win95Padding(
               context,
               icon == null
@@ -110,7 +113,7 @@ class Win95SelectFace extends StatelessWidget {
                   ? 12
                   : 6,
               top: above,
-              end: button + 4,
+              end: button + (touched ? 10 : 4),
               bottom: below,
             ),
           ),

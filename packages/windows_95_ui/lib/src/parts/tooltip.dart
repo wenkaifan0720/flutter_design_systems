@@ -88,10 +88,12 @@ class _Win95TooltipState extends State<Win95Tooltip> {
       above = tip.dy - grid.size(2);
     }
     final Size(:width, :height) = at.overlaySize;
-    final low = corner.dy + at.tooltipSize.height > height;
+    // At the edge of the screen on a desktop, and a little beside it on a phone.
+    final edge = Win95Theme.isTouched(context) ? grid.size(8) : 0.0;
+    final low = corner.dy + at.tooltipSize.height > height - edge;
     return Offset(
-      math.max(0, math.min(corner.dx, width - at.tooltipSize.width)),
-      math.max(0, low ? above - at.tooltipSize.height : corner.dy),
+      math.max(edge, math.min(corner.dx, width - edge - at.tooltipSize.width)),
+      math.max(edge, low ? above - at.tooltipSize.height : corner.dy),
     );
   }
 

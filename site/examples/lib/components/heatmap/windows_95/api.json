@@ -1,0 +1,18 @@
+{
+  "widget": "Win95Heatmap",
+  "parameters": [
+    "values",
+    "rowLabels",
+    "columnLabels",
+    "semanticLabel",
+    "min",
+    "max",
+    "cellHeight",
+    "legend",
+    "valueFormat",
+    "highlighted",
+    "semanticSummary",
+    "onActiveCellChanged",
+    "onShowTable"
+  ]
+}

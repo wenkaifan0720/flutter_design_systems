@@ -61,11 +61,11 @@ For apps with a creative or fun theme.
 | Streamline | [`streamline_ui`](packages/streamline_ui) | A design system for Flutter like a machine of the 1930s: cream enamel, polished chrome, heavy buttons that go down and one warm lamp. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [pub.dev](https://pub.dev/packages/streamline_ui) |
 | Studio | [`studio_ui`](packages/studio_ui) | A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters and numbers behind glass. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | Terminal | [`terminal_ui`](packages/terminal_ui) | A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines and buttons in brackets. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
-| Windows 95 | [`windows_95_ui`](packages/windows_95_ui) | A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made of pixels. [pub.dev](https://pub.dev/packages/windows_95_ui) |
+| Windows 95 | [`windows_95_ui`](packages/windows_95_ui) | A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made of pixels. Not made by or connected with Microsoft. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/windows_95/) · [pub.dev](https://pub.dev/packages/windows_95_ui) |
 | Windows XP | [`windows_xp_ui`](packages/windows_xp_ui) | A design system for Flutter in the style of Windows XP: blue and green, soft light on every button and small pixel letters. [pub.dev](https://pub.dev/packages/windows_xp_ui) |
 
 36 design systems are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
-behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one. Windows 95, Windows XP and Mac OS X
+behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one. Windows XP and Mac OS X
 are first versions: their pages and skills follow.
 
 Every design system carries a skill that tells a coding agent which component to use and what makes a screen look right:

@@ -87,7 +87,7 @@ class Win95Button extends StatelessWidget {
     return Win95DefaultButton(
       isDefault: isDefault,
       onPressed: onPressed,
-      builder: (context, framed, onStatesChanged) => RawTapTargetPadding(
+      builder: (context, framed) => RawTapTargetPadding(
         child: RawButton(
           onPressed: onPressed,
           onLongPress: onLongPress,
@@ -97,7 +97,6 @@ class Win95Button extends StatelessWidget {
           autofocus: autofocus,
           focusOnClick: true,
           statesController: statesController,
-          onStatesChanged: onStatesChanged,
           mouseCursor: win95Cursor(layers),
           builder: (context, states, _) {
             final disabled = states.contains(WidgetState.disabled);
@@ -138,6 +137,7 @@ class Win95Button extends StatelessWidget {
                         picture,
                         times: win95TimesOf(context, text),
                         disabled: disabled,
+                        color: look.foregroundColor,
                       ),
                       words,
                       text,

@@ -80,6 +80,50 @@ void main() {
     });
   }
 
+  for (final (name, own) in const [
+    ('light', Win95Colors.light()),
+    ('dark', Win95Colors.dark()),
+  ]) {
+    test('an accent can be read on in $name mode', () {
+      for (final accent in const [
+        0xFF000080,
+        0xFF800000,
+        0xFF808000,
+        0xFFFFE000,
+        0xFFFFFFFF,
+        0xFF000000,
+      ]) {
+        final c = own.withAccent(Color(accent)),
+            said = accent.toRadixString(16);
+        expect(_contrast(c.onTitle, c.title), greaterThan(4.5), reason: said);
+        expect(_contrast(c.onTitle, c.titleEnd), greaterThan(3), reason: said);
+        expect(
+          _contrast(c.onSelection, c.selection),
+          greaterThan(4.5),
+          reason: said,
+        );
+        expect(
+          _contrast(c.focusOnSelection, c.selection),
+          greaterThan(3),
+          reason: said,
+        );
+        expect(
+          _contrast(c.progress, c.field),
+          greaterThan(name == 'dark' ? 3 : 4.5),
+          reason: said,
+        );
+        expect(c.face, own.face);
+      }
+      // A dark one stays as it is on what is chosen.
+      if (name == 'light') {
+        const navy = Color(0xFF000080);
+        expect(own.withAccent(navy).selection, navy);
+        expect(own.withAccent(navy).title, navy);
+        expect(own.withAccent(navy).focusOnSelection, own.focusOnSelection);
+      }
+    });
+  }
+
   group('can be seen in dark mode:', () {
     final picture = GlobalKey();
     Future<Color Function(int x, int y)> draw(

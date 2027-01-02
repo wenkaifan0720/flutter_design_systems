@@ -37,6 +37,7 @@ import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2MenuBar;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedMenuBar;
 import 'package:hyper_design_ui/hyper_design_ui.dart' show HyperMenuBar;
@@ -61,6 +62,8 @@ import 'package:streamline_ui/streamline_ui.dart'
     show StreamlineMenuBar, StreamlineMenuEntry;
 import 'package:terminal_ui/terminal_ui.dart' show TermMenuBar;
 import 'package:we_design_ui/we_design_ui.dart' show WeMenuBar;
+import 'package:windows_95_ui/windows_95_ui.dart'
+    show Win95MenuBar, Win95MenuEntry;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -254,6 +257,26 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'terminal': (terminal.wrapLook, TermMenuBar(menus: _raw)),
   'weui': (weui.wrapLook, WeMenuBar(menus: _raw)),
+  'windows_95': (
+    windows_95.wrapLook,
+    Win95MenuBar(
+      menus: [
+        Win95MenuEntry(
+          label: 'Edit',
+          children: [
+            Win95MenuEntry(
+              label: 'Send to',
+              children: [
+                for (final name in _places)
+                  Win95MenuEntry(label: name, onPressed: () {}),
+              ],
+            ),
+            Win95MenuEntry(label: 'Copy', onPressed: () {}),
+          ],
+        ),
+      ],
+    ),
+  ),
 };
 
 void main() {

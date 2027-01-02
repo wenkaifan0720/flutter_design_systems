@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../grid/canvas.dart';
-import '../theme/theme.dart';
+import 'common.dart';
 
 /// A small drawing of one colour in the middle of 16 by 16 pixels.
 ///
@@ -22,19 +22,22 @@ class Win95Icon extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Win95Paint(
-    size: (16, 16),
-    painter: (canvas) {
-      final drawing = icon.bitmap;
-      canvas.bitmap(
-        drawing,
-        (canvas.width - drawing.width) ~/ 2,
-        (canvas.height - drawing.height) ~/ 2,
-        color ?? Win95Theme.of(context).colors.text,
-        directional: icon.matchTextDirection,
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    final ink = color ?? Win95IconColor.of(context);
+    return Win95Paint(
+      size: (16, 16),
+      painter: (canvas) {
+        final drawing = icon.bitmap;
+        canvas.bitmap(
+          drawing,
+          (canvas.width - drawing.width) ~/ 2,
+          (canvas.height - drawing.height) ~/ 2,
+          ink,
+          directional: icon.matchTextDirection,
+        );
+      },
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -66,7 +69,8 @@ class Win95IconData {
   Win95Bitmap get bitmap => _drawings[this] ??= Win95Bitmap(rows);
 }
 
-/// This package's icons.
+/// The signs that the components and most apps need. Draw the others as a
+/// [Win95IconData], or show an `Icon` of any typeface of icons in their place.
 ///
 /// {@category Icons}
 abstract final class Win95Icons {
@@ -100,6 +104,12 @@ abstract final class Win95Icons {
     '....##..',
     '.....##.',
   ], matchTextDirection: true);
+
+  /// A minus, to take away or to make smaller.
+  static const Win95IconData remove = Win95IconData([
+    '##############',
+    '##############',
+  ]);
 
   /// A cross.
   static const Win95IconData close = Win95IconData([
@@ -154,4 +164,196 @@ abstract final class Win95Icons {
     '##...',
     '#....',
   ], matchTextDirection: true);
+
+  /// A house, for the first page.
+  static const Win95IconData home = Win95IconData([
+    '......##........',
+    '.....#..#.##....',
+    '....#....###....',
+    '...#......##....',
+    '..#........#....',
+    '.#..........#...',
+    '##############..',
+    '..#........#....',
+    '..#..####..#....',
+    '..#..#..#..#....',
+    '..#..#..#..#....',
+    '..#..#..#..#....',
+    '..##########....',
+  ]);
+
+  /// A magnifying glass, to look for something.
+  static const Win95IconData search = Win95IconData([
+    '...####......',
+    '.##....##....',
+    '.#......#....',
+    '#........#...',
+    '#........#...',
+    '#........#...',
+    '#........#...',
+    '.#......#....',
+    '.##....###...',
+    '...####.###..',
+    '.........###.',
+    '..........###',
+    '...........##',
+  ]);
+
+  /// A folder.
+  static const Win95IconData folder = Win95IconData([
+    '.#####........',
+    '#.....#.......',
+    '#......######.',
+    '#............#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '##############',
+  ]);
+
+  /// A sheet with its corner folded, for a document.
+  static const Win95IconData file = Win95IconData([
+    '#######...',
+    '#.....##..',
+    '#.....#.#.',
+    '#.....####',
+    '#........#',
+    '#.#####..#',
+    '#........#',
+    '#.######.#',
+    '#........#',
+    '#.####...#',
+    '#........#',
+    '#........#',
+    '##########',
+  ]);
+
+  /// A tray, for what has come in.
+  static const Win95IconData inbox = Win95IconData([
+    '......##......',
+    '......##......',
+    '......##......',
+    '...########...',
+    '....######....',
+    '.....####.....',
+    '......##......',
+    '..............',
+    '####......####',
+    '#..#......#..#',
+    '#..########..#',
+    '#............#',
+    '##############',
+  ]);
+
+  /// An envelope.
+  static const Win95IconData mail = Win95IconData([
+    '##############',
+    '##..........##',
+    '#.##......##.#',
+    '#...##..##...#',
+    '#.....##.....#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '#............#',
+    '##############',
+  ]);
+
+  /// A sheet of a calendar.
+  static const Win95IconData calendar = Win95IconData([
+    '#############',
+    '#############',
+    '#############',
+    '#...........#',
+    '#.##.##.##..#',
+    '#.##.##.##..#',
+    '#...........#',
+    '#.##.##.##..#',
+    '#.##.##.##..#',
+    '#...........#',
+    '#.##.##.....#',
+    '#.##.##.....#',
+    '#...........#',
+    '#############',
+  ]);
+
+  /// A head and shoulders, for a person.
+  static const Win95IconData person = Win95IconData([
+    '....####....',
+    '...#....#...',
+    '...#....#...',
+    '...#....#...',
+    '...#....#...',
+    '....####....',
+    '............',
+    '..########..',
+    '.#........#.',
+    '#..........#',
+    '#..........#',
+    '############',
+  ]);
+
+  /// A pencil, to change something.
+  static const Win95IconData edit = Win95IconData([
+    '.........##..',
+    '........#.##.',
+    '.......#...##',
+    '......#...#.#',
+    '.....#...#.#.',
+    '....#...#.#..',
+    '...#...#.#...',
+    '..#...#.#....',
+    '.#...#.#.....',
+    '.##.#.#......',
+    '#..###.......',
+    '##.#.........',
+    '###..........',
+  ]);
+
+  /// A bin, to throw something away.
+  static const Win95IconData trash = Win95IconData([
+    '....####....',
+    '############',
+    '#..........#',
+    '############',
+    '.#........#.',
+    '.#.#.##.#.#.',
+    '.#.#.##.#.#.',
+    '.#.#.##.#.#.',
+    '.#.#.##.#.#.',
+    '.#.#.##.#.#.',
+    '.#.#.##.#.#.',
+    '.#........#.',
+    '.##########.',
+  ]);
+
+  /// A triangle, to play a sound or a film.
+  static const Win95IconData play = Win95IconData([
+    '##.......',
+    '####.....',
+    '######...',
+    '########.',
+    '#########',
+    '########.',
+    '######...',
+    '####.....',
+    '##.......',
+  ]);
+
+  /// Two bars, to pause it.
+  static const Win95IconData pause = Win95IconData([
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+    '###..###',
+  ]);
 }

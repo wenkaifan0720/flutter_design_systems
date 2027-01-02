@@ -1,0 +1,24 @@
+{
+  "widget": "Win95Select",
+  "parameters": [
+    "items",
+    "value",
+    "onChanged",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "listStyle"
+  ],
+  "also": [
+    {
+      "widget": "Win95SelectItem",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "enabled"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 // In every look, a menu, a list and a popover go as they came: with a movement if they came with one, and without standing
 // still first. Material's and Cupertino's are Flutter's own.
 //
-// Not here: the date pickers of Civic and of Liquid Glass, whose fields to type in open nothing in a wide window.
+// Not here: the date pickers of Civic and of Liquid Glass, whose fields to type in open nothing in a wide window. Nor
+// the menus, lists and popovers of `windows_95`, which slide open and are gone at once, as on the computers it follows.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/closing.dart';
@@ -75,6 +76,8 @@ import 'package:design_system_examples/components/date-picker/terminal/set_due_d
     as terminal_date_picker;
 import 'package:design_system_examples/components/date-picker/weui/set_due_date.dart'
     as weui_date_picker;
+import 'package:design_system_examples/components/date-picker/windows_95/set_due_date.dart'
+    as windows_95_date_picker;
 import 'package:design_system_examples/components/menu-bar/ant/edit_note.dart'
     as ant_menu_bar;
 import 'package:design_system_examples/components/menu-bar/appliance/edit_note.dart'
@@ -428,6 +431,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -796,6 +800,10 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a popover': weui_popover.ReadSharingDetails.new,
       'a date picker': weui_date_picker.SetDueDate.new,
     },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {'a date picker': windows_95_date_picker.SetDueDate.new},
   ),
 };
 

@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// An app of nothing but [part], in the left top corner of the window.
 Widget app(
   Widget part, {
+  Key? key,
   double textScale = 1,
   Win95Year year = Win95Year.y1998,
   bool reduceMotion = false,
   Locale? locale,
 }) => WidgetsApp(
+  key: key,
   color: const Color(0xFFC0C0C0),
   debugShowCheckedModeBanner: false,
   builder: (context, _) => MediaQuery(
@@ -29,6 +31,17 @@ Widget app(
           ),
         ),
       ),
+    ),
+  ),
+);
+
+/// An app with pages that go over each other, which begins with [home].
+Widget page(Widget home) => Win95App(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  home: Builder(
+    builder: (context) => ColoredBox(
+      color: Win95Theme.of(context).colors.face,
+      child: SizedBox.expand(child: home),
     ),
   ),
 );

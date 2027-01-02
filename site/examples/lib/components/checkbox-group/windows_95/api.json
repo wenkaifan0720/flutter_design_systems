@@ -1,0 +1,15 @@
+{
+  "widget": "Win95CheckboxGroup",
+  "parameters": [
+    "options",
+    "labelOf",
+    "value",
+    "onChanged",
+    "isEnabled",
+    "direction",
+    "labelText",
+    "helperText",
+    "errorText",
+    "selectAllLabel"
+  ]
+}

@@ -346,16 +346,27 @@ import 'package:design_system_examples/components/popover/terminal/read_sharing_
 import 'package:design_system_examples/components/action-sheet/terminal/file_actions.dart'
     as terminal_action_sheet;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/components/dialog/weui/draft_details.dart'
     as weui_dialog;
+import 'package:design_system_examples/components/dialog/windows_95/draft_details.dart'
+    as windows_95_dialog;
 import 'package:design_system_examples/components/bottom-sheet/weui/read_delivery_note.dart'
     as weui_bottom_sheet;
+import 'package:design_system_examples/components/bottom-sheet/windows_95/read_delivery_note.dart'
+    as windows_95_bottom_sheet;
 import 'package:design_system_examples/components/side-sheet/weui/inspect_file.dart'
     as weui_side_sheet;
+import 'package:design_system_examples/components/side-sheet/windows_95/inspect_file.dart'
+    as windows_95_side_sheet;
 import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart'
     as weui_popover;
+import 'package:design_system_examples/components/popover/windows_95/read_sharing_details.dart'
+    as windows_95_popover;
 import 'package:design_system_examples/components/action-sheet/weui/file_actions.dart'
     as weui_action_sheet;
+import 'package:design_system_examples/components/action-sheet/windows_95/file_actions.dart'
+    as windows_95_action_sheet;
 
 final _looks = {
   'ant': (
@@ -675,6 +686,16 @@ final _looks = {
       'a side sheet': weui_side_sheet.InspectFile.new,
       'a popover': weui_popover.ReadSharingDetails.new,
       'an action sheet': weui_action_sheet.FileActions.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a dialog': windows_95_dialog.DraftDetails.new,
+      'a bottom sheet': windows_95_bottom_sheet.ReadDeliveryNote.new,
+      'a side sheet': windows_95_side_sheet.InspectFile.new,
+      'a popover': windows_95_popover.ReadSharingDetails.new,
+      'an action sheet': windows_95_action_sheet.FileActions.new,
     },
   ),
 };

@@ -7,7 +7,7 @@ import 'defaults.dart';
 
 /// A label with an underlined letter, its access key: the one after the `&`.
 ///
-/// Use it where a part takes a [Text] as its label. Write `&&` for an `&`.
+/// Use it where a component takes a [Text] as its label. Write `&&` for an `&`.
 ///
 /// ```dart
 /// Win95Button(onPressed: apply, child: const Win95AccessText('&Apply'))
@@ -26,7 +26,7 @@ class Win95AccessText extends StatefulWidget {
   /// The label, with the `&`.
   final String data;
 
-  /// The words that are shown, without the `&`.
+  /// The text that is shown, without the `&`.
   String get label => _parse(data).$1;
 
   /// The access key, such as "A"; null when no letter has an `&`.
@@ -87,8 +87,8 @@ class _Win95AccessTextState extends State<Win95AccessText>
   Widget build(BuildContext context) => Win95AccessWords(widget.data);
 }
 
-/// The words of a [Win95AccessText] alone, for a menu, which looks after its
-/// access keys itself.
+/// The text of a [Win95AccessText] alone, for a menu, which has access keys of
+/// its own.
 class Win95AccessWords extends StatelessWidget {
   /// The label [data], with an `&` before its access key.
   const Win95AccessWords(this.data, {super.key});

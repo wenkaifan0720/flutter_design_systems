@@ -610,5 +610,23 @@
       "page": "projects",
       "says": "WeUI on a 402 × 874 phone in dark mode: projects on near-black cards, each with a coloured icon, a line for its hours, and its people and agents."
     }
+  },
+  "windows_95": {
+    "desktop_light": {
+      "page": "today",
+      "says": "Stint on a 1024 × 768 desktop in light mode: the Today window with the timer, questions from agents and the day's plan, on a teal desktop."
+    },
+    "phone_light": {
+      "page": "today",
+      "says": "Stint on a 402 × 874 phone in light mode: the running timer in green digits, and a question from an agent in a small window."
+    },
+    "desktop_dark": {
+      "page": "project&id=guide",
+      "says": "Stint on a 1024 × 768 desktop in dark mode: a project's talk with three pictures, beside a tree of projects and chats."
+    },
+    "phone_dark": {
+      "page": "projects",
+      "says": "Stint on a 402 × 874 phone in dark mode: projects as yellow folders with rows of blue blocks for the hours used."
+    }
   }
 }

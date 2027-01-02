@@ -19,6 +19,9 @@ import 'spin.dart';
 import 'title_bar.dart';
 import 'unroll.dart';
 
+/// How wide a month is at most for a finger.
+const int win95MonthMaxWidth = 420;
+
 final Win95Bitmap _back = Win95Bitmap(const [
   '...#..',
   '..##..',
@@ -74,6 +77,7 @@ class Win95MonthController extends RawCalendarController {
   Win95MonthController({
     DateTime? firstDate,
     DateTime? lastDate,
+    super.unit,
     super.mode,
     super.selectedDate,
     super.selectedRange,
@@ -85,7 +89,8 @@ class Win95MonthController extends RawCalendarController {
          lastDate: lastDate ?? DateTime(9999, 12, 31),
        );
 
-  /// Called with the day that is chosen as the keyboard or the month moves.
+  /// Called with the day that is chosen as the keyboard or the month moves, or
+  /// with the first day of another [unit].
   final ValueChanged<DateTime>? onMoved;
 
   /// Whether a month that begins with a week has a week of the month before it.
@@ -94,15 +99,14 @@ class Win95MonthController extends RawCalendarController {
   @override
   void focus(DateTime day, {int months = 1}) {
     super.focus(day, months: months);
-    final chosen = selectedDate;
     if (mode != RawCalendarMode.single ||
-        chosen == null ||
-        chosen == focusedDay ||
+        selectedDate == null ||
+        isSelected(focusedDay) ||
         !isSelectable(focusedDay)) {
       return;
     }
     select(focusedDay);
-    onMoved?.call(focusedDay);
+    onMoved?.call(selectedDate!);
   }
 
   /// Shows the month of [day], which is chosen already.
@@ -124,14 +128,17 @@ class Win95MonthController extends RawCalendarController {
   }
 }
 
-/// A month with its title, without an edge. With a mouse it has the size that
-/// its text needs; with a finger it fills the width up to that of a phone.
+/// A month with its title, or a year or twelve, without an edge. With a mouse it
+/// has the size that its text needs; with a finger it fills the width up to that
+/// of a phone.
 class Win95Month extends StatefulWidget {
   /// Shows what [controller] has.
   const Win95Month({
     super.key,
     required this.controller,
     required this.onPicked,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.isList = false,
     this.autofocus = false,
     this.style,
@@ -142,6 +149,13 @@ class Win95Month extends StatefulWidget {
 
   /// Called with a day that was pressed, or chosen with Enter.
   final ValueChanged<DateTime> onPicked;
+
+  /// The first day of a week; null for the language's.
+  final int? firstWeekday;
+
+  /// Whether the weeks have their numbers; null for weeks from Monday on that are
+  /// chosen whole.
+  final bool? showWeekNumbers;
 
   /// Whether a field opened it. Then it always has the keyboard, and doesn't
   /// show it.
@@ -180,7 +194,7 @@ class _Win95MonthState extends State<Win95Month> {
     super.dispose();
   }
 
-  // Home and End go to the first and the last day of the month.
+  // Home and End go to the first and the last one of the page.
   KeyEventResult _key(KeyEvent event) {
     final keys = HardwareKeyboard.instance;
     if (event is KeyUpEvent ||
@@ -189,10 +203,14 @@ class _Win95MonthState extends State<Win95Month> {
         keys.isMetaPressed) {
       return KeyEventResult.ignored;
     }
-    final month = widget.controller.month;
+    final Win95MonthController(:month, :unit) = widget.controller;
     final day = switch (event.logicalKey) {
       LogicalKeyboardKey.home => month,
-      LogicalKeyboardKey.end => DateTime(month.year, month.month + 1, 0),
+      LogicalKeyboardKey.end => DateTime(
+        month.year,
+        month.month + _monthsOn(unit),
+        0,
+      ),
       _ => null,
     };
     if (day == null) return KeyEventResult.ignored;
@@ -243,7 +261,10 @@ class _Win95MonthState extends State<Win95Month> {
           builder: (context, constraints) => _build(
             context,
             Win95Grid.of(context).round(
-              math.min(constraints.maxWidth, Win95Grid.of(context).size(378)),
+              math.min(
+                constraints.maxWidth,
+                Win95Grid.of(context).size(win95MonthMaxWidth),
+              ),
             ),
           ),
         )
@@ -260,7 +281,14 @@ class _Win95MonthState extends State<Win95Month> {
     final heads = touched
         ? theme.textTheme.caption.copyWith(fontWeight: FontWeight.w700)
         : theme.textTheme.body;
-    final firstWeekday = words.firstDayOfWeek;
+    final unit = widget.controller.unit;
+    final showsDays = _showsDays(unit);
+    final firstWeekday = widget.firstWeekday ?? words.firstDayOfWeek;
+    final numbered =
+        showsDays &&
+        (widget.showWeekNumbers ??
+            unit == RawCalendarUnit.week && firstWeekday == DateTime.monday);
+    final columns = numbered ? 8 : 7;
     final names = [
       for (var i = 0; i < 7; i++)
         _weekday(context, (firstWeekday - 1 + i) % 7 + 1, touched),
@@ -270,20 +298,28 @@ class _Win95MonthState extends State<Win95Month> {
     ].reduce(math.max);
     final line = win95LineOf(context, days);
     final cell = touched
-        ? (room - 12) ~/ 7
+        ? (room - 12) ~/ columns
         : math.max(win95WidthOf(context, '00', days) + 15, widest + 2);
-    final width = touched ? room : 7 * cell - 1;
+    final width = touched ? room : columns * cell - 1;
     final row = touched ? win95RowHeight(context, line) : line + 2;
     final title = touched
-        ? win95RowHeight(context, 40)
+        ? math.max(
+            win95RowHeight(context, 40),
+            win95LineOf(context, theme.textTheme.title) + 8,
+          )
         : win95LineOf(context, theme.textTheme.title) + 17;
     final top = touched ? 0 : 1;
     final headLine = win95LineOf(context, heads);
     final head = touched ? headLine + 9 : headLine + 1;
-    final left = touched ? (width - 7 * cell) ~/ 2 : 1;
-    final weeks = top + title + head + 1 + (touched ? 3 : 0);
-    final end = weeks + 6 * row;
-    final height = touched ? end + 2 : end + line + 2;
+    // Three or four months in a row are equally wide.
+    final page = showsDays ? columns * cell : 7 * cell ~/ 12 * 12;
+    final left = touched || !showsDays ? (width - page) ~/ 2 : 1;
+    // Four rows of months are as high as the days.
+    final height = showsDays
+        ? row
+        : touched
+        ? row + 6
+        : (head + 1 + 6 * row) ~/ 4;
     widget.controller.hasWeekBefore = !touched;
 
     final picker = RawCalendarDatePicker(
@@ -292,6 +328,7 @@ class _Win95MonthState extends State<Win95Month> {
       autofocus: widget.autofocus,
       showOutsideDays: !touched,
       firstWeekday: firstWeekday,
+      showWeekNumbers: numbered,
       mouseCursor: win95Cursor(layers),
       onChanged: _pick,
       // The title itself is above it: it is wider than the days.
@@ -315,6 +352,42 @@ class _Win95MonthState extends State<Win95Month> {
           top: touched ? 5 : 1,
         ),
       ),
+      weekNumberBuilder: (context, _, label) => SizedBox(
+        height: grid.size(row),
+        child: Win95Paint(
+          painter: (canvas) =>
+              canvas.rect(canvas.width - 1, 0, 1, canvas.height, c.fieldText),
+          child: Win95Align(
+            child: win95Label(
+              context,
+              Text(label),
+              style: heads,
+              color: touched || c.isDark ? c.link : c.title,
+            ),
+          ),
+        ),
+      ),
+      weekBuilder: (context, week, states, days) => Win95Paint(
+        foregroundPainter: (canvas) {
+          final held = _held, from = week.date;
+          final isHeld =
+              held != null &&
+              !held.isBefore(from) &&
+              held.isBefore(DateTime(from.year, from.month, from.day + 7));
+          if (isHeld ||
+              touched && states.contains(WidgetState.pressed) ||
+              !widget.isList && states.contains(WidgetState.focused)) {
+            canvas.dots(
+              0,
+              0,
+              canvas.width,
+              canvas.height,
+              week.inRange ? c.onSelection : c.fieldText,
+            );
+          }
+        },
+        child: days,
+      ),
       dayBuilder: (context, day, states) => MetaData(
         metaData: _Day(day.date),
         child: RawGestureDetector(
@@ -334,9 +407,10 @@ class _Win95MonthState extends State<Win95Month> {
           },
           child: _DayFace(
             day: day,
-            height: row,
+            height: height,
             states: states,
-            isHeld: _isHeld && day.date == _held,
+            isHeld:
+                _isHeld && day.date == _held && unit != RawCalendarUnit.week,
             showsFocus: !widget.isList,
             layers: layers,
           ),
@@ -364,46 +438,70 @@ class _Win95MonthState extends State<Win95Month> {
         child: picker,
       ),
       builder: (context, picker) => Win95Paint(
-        painter: (canvas) => canvas.rect(
-          touched ? 8 : 5,
-          top + title + head,
-          width - (touched ? 16 : 7),
-          1,
-          c.fieldText,
-        ),
+        painter: (canvas) {
+          if (!showsDays) return;
+          final from = (touched ? 8 : 5) + (numbered ? cell : 0);
+          canvas.rect(
+            from,
+            top + title + head,
+            width - from - (touched ? 8 : 2),
+            1,
+            c.fieldText,
+          );
+        },
         child: SizedBox(
           width: grid.size(width),
-          height: grid.size(height),
-          child: Stack(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PositionedDirectional(
-                top: grid.size(top),
-                start: grid.size(left),
-                width: grid.size(7 * cell),
-                child: picker!,
-              ),
-              PositionedDirectional(
-                top: grid.size(top),
-                start: grid.size(top),
-                width: grid.size(width - top),
-                height: grid.size(title),
-                child: _Title(
-                  controller: widget.controller,
-                  width: width - top,
-                  height: title,
-                  isTouched: touched,
-                  yearOpen: _yearOpen,
-                  onYear: (open) => setState(() => _yearOpen = open),
-                ),
+              Stack(
+                children: [
+                  win95Padding(
+                    context,
+                    // The last day is cut a little at the end.
+                    ClipRect(
+                      child: OverflowBox(
+                        fit: OverflowBoxFit.deferToChild,
+                        alignment: AlignmentDirectional.topStart,
+                        minWidth: grid.size(page),
+                        maxWidth: grid.size(page),
+                        // Six weeks, also where a finger has fewer.
+                        minHeight: showsDays
+                            ? grid.size(
+                                title + head + 1 + (touched ? 3 : 0) + 6 * row,
+                              )
+                            : 0,
+                        child: picker,
+                      ),
+                    ),
+                    start: left,
+                    top: top,
+                    bottom: touched ? 2 : 0,
+                  ),
+                  PositionedDirectional(
+                    top: grid.size(top),
+                    start: grid.size(top),
+                    width: grid.size(width - top),
+                    height: grid.size(title),
+                    child: _Title(
+                      controller: widget.controller,
+                      width: width - top,
+                      height: title,
+                      isTouched: touched,
+                      yearOpen: _yearOpen,
+                      onYear: (open) => setState(() => _yearOpen = open),
+                    ),
+                  ),
+                ],
               ),
               if (!touched)
-                PositionedDirectional(
-                  top: grid.size(end),
-                  start: 0,
-                  end: 0,
+                SizedBox(
+                  width: double.infinity,
                   height: grid.size(line + 2),
                   child: _Today(
                     day: widget.controller.currentDate,
+                    unit: unit,
                     onPressed:
                         widget.controller.isSelectable(
                           widget.controller.currentDate,
@@ -423,6 +521,16 @@ class _Win95MonthState extends State<Win95Month> {
     );
   }
 }
+
+// Whether a page of the calendar has the days of a month.
+bool _showsDays(RawCalendarUnit unit) => _monthsOn(unit) == 1;
+
+// How many months a page has.
+int _monthsOn(RawCalendarUnit unit) => switch (unit) {
+  RawCalendarUnit.day || RawCalendarUnit.week => 1,
+  RawCalendarUnit.month || RawCalendarUnit.quarter => 12,
+  RawCalendarUnit.year => 144,
+};
 
 // That desktop has three letters in English, where others have two.
 String _weekday(BuildContext context, int weekday, bool touched) {
@@ -465,10 +573,12 @@ class _DayFace extends StatelessWidget {
     final c = theme.colors;
     final touched = Win95Theme.isTouched(context);
     final inMonth = day.inMonth;
+    final isDay = _showsDays(day.unit);
+    // A week is whole, also with days of the month before it.
+    final shows = inMonth || day.unit == RawCalendarUnit.week;
     final isEnd =
-        inMonth &&
-        (day.selected || (day.isPreviewEnd && !day.isRangeStart) || false);
-    final inRange = inMonth && (day.inRange || day.inPreview);
+        shows && (day.selected || day.isPreviewEnd && !day.isRangeStart);
+    final inRange = shows && (day.inRange || day.inPreview);
     final look = Win95StyleOf(layers, {
       ...states.difference({WidgetState.selected}),
       if (isEnd) WidgetState.selected,
@@ -482,25 +592,37 @@ class _DayFace extends StatelessWidget {
         look.foregroundColor ??
         (lit
             ? c.onSelection
-            : day.enabled && inMonth
+            : day.enabled && (inMonth || inRange)
             ? c.fieldText
             : c.disabledText);
     final starts = day.isRangeStart, ends = day.isRangeEnd || day.isPreviewEnd;
+    final line = win95LineOf(context, words);
+    final name = win95WidthOf(context, day.label, words);
     return Win95Paint(
       painter: (canvas) {
         final w = canvas.width, h = canvas.height;
-        if (touched) {
-          final y = (h - 30) ~/ 2;
-          if (inRange) canvas.rect(0, y, w, 30, c.rangeField);
-          if (isEnd) canvas.rect(0, y, w, 30, chosen);
+        if (touched || !isDay) {
+          final side = math.min(
+            isDay ? math.min(w, h) : h - 2,
+            touched ? math.max(30, line + 12) : h,
+          );
+          final y = (h - side) ~/ 2;
+          final ring = isDay ? side : math.min(w, name + side);
+          final band = touched ? c.rangeField : chosen;
+          if (inRange) canvas.rect(0, y, w, side, band);
+          if (isEnd) canvas.rect(0, y, w, side, chosen);
           if (day.isToday && inMonth) {
             _oval(
               canvas,
-              (w - 30) ~/ 2,
+              (w - ring) ~/ 2,
               y,
-              30,
-              30,
-              isEnd ? const Color(0xFFFF6060) : c.error,
+              ring,
+              side,
+              isEnd && touched
+                  ? const Color(0xFFFF6060)
+                  : touched || c.isDark
+                  ? c.error
+                  : _ring,
               2,
             );
           }
@@ -531,11 +653,11 @@ class _DayFace extends StatelessWidget {
         width: double.infinity,
         child: ExcludeSemantics(
           child: Win95Align(
-            child: win95Label(
+            child: win95Padding(
               context,
-              Text(day.label),
-              style: words,
-              color: ink,
+              win95Label(context, Text(day.label), style: words, color: ink),
+              start: isDay ? 0 : 3,
+              end: isDay ? 0 : 3,
             ),
           ),
         ),
@@ -581,9 +703,14 @@ int _rowOf(int w, int h, int row) {
 
 // Today under the days.
 class _Today extends StatelessWidget {
-  const _Today({required this.day, required this.onPressed});
+  const _Today({
+    required this.day,
+    required this.unit,
+    required this.onPressed,
+  });
 
   final DateTime day;
+  final RawCalendarUnit unit;
   final VoidCallback? onPressed;
 
   // In the order of a date field, such as 1/16/2027.
@@ -607,7 +734,10 @@ class _Today extends StatelessWidget {
     final theme = Win95Theme.of(context);
     final c = theme.colors;
     final label = RawWidgetsLocalizations.of(context).currentDateLabel;
-    final text = '$label: ${_write(context, day)}';
+    final now = _showsDays(unit)
+        ? _write(context, day)
+        : RawPeriodWords.of(context).dateLabel(day, unit: unit);
+    final text = '$label: $now';
     return Semantics(
       container: true,
       button: true,
@@ -646,7 +776,8 @@ class _Today extends StatelessWidget {
   }
 }
 
-// The month and the year over the days, with a button on each side.
+// The month and the year over the days, the year over its months, or the first
+// and the last year, with a button on each side.
 class _Title extends StatelessWidget {
   const _Title({
     required this.controller,
@@ -666,12 +797,19 @@ class _Title extends StatelessWidget {
 
   // With a mouse the chosen day goes to the other month. A finger only looks at
   // it.
-  void _go(int months) =>
-      isTouched ? controller.turn(months) : controller.moveFocusMonths(months);
+  void _go(int pages) => isTouched
+      ? controller.turn(pages)
+      : controller.moveFocusMonths(pages * _monthsOn(controller.unit));
 
-  bool _has(DateTime month) =>
-      !month.isAfter(controller.lastDate) &&
-      !DateTime(month.year, month.month + 1, 0).isBefore(controller.firstDate);
+  void _goYears(int years) => _go(years * 12 ~/ _monthsOn(controller.unit));
+
+  bool _has(DateTime page) =>
+      !page.isAfter(controller.lastDate) &&
+      !DateTime(
+        page.year,
+        page.month + _monthsOn(controller.unit),
+        0,
+      ).isBefore(controller.firstDate);
 
   @override
   Widget build(BuildContext context) {
@@ -683,10 +821,22 @@ class _Title extends StatelessWidget {
     final times = win95TimesOf(context, style);
     final line = win95LineOf(context, style);
     final month = controller.month;
+    final unit = controller.unit;
+    final showsDays = _showsDays(unit);
+    final isYears = unit == RawCalendarUnit.year;
+    final periods = RawPeriodWords.of(context);
 
     // Some languages write the year first.
-    final label = words.formatMonthYear(month), year = words.formatYear(month);
-    final at = label.indexOf(year);
+    final year = words.formatYear(month);
+    final label = showsDays
+        ? words.formatMonthYear(month)
+        : isYears
+        ? periods.rangeLabel(
+            RawDateRange(month, DateTime(month.year + 11)),
+            unit: unit,
+          )
+        : year;
+    final at = isYears ? -1 : label.indexOf(year);
     final after = at < 0 ? '' : label.substring(at + year.length).trim();
     final name =
         (at < 0
@@ -729,7 +879,13 @@ class _Title extends StatelessWidget {
           container: true,
           button: true,
           enabled: can,
-          label: isNext ? words.nextMonthTooltip : words.previousMonthTooltip,
+          label: switch ((showsDays, isYears)) {
+            (true, _) =>
+              isNext ? words.nextMonthTooltip : words.previousMonthTooltip,
+            (_, true) =>
+              isNext ? words.nextPageTooltip : words.previousPageTooltip,
+            _ => isNext ? periods.nextYearLabel : periods.previousYearLabel,
+          },
           onTap: can ? step : null,
           child: Win95Repeat(
             onStep: can ? step : null,
@@ -778,7 +934,7 @@ class _Title extends StatelessWidget {
       Widget spin({required bool isNext}) {
         final to = DateTime(month.year + (isNext ? 1 : -1), month.month);
         return Win95Repeat(
-          onStep: _has(to) ? () => _go(isNext ? 12 : -12) : null,
+          onStep: _has(to) ? () => _goYears(isNext ? 1 : -1) : null,
           first: const Duration(milliseconds: 600),
           next: const Duration(milliseconds: 100),
           builder: (context, states) => isTouched
@@ -806,8 +962,8 @@ class _Title extends StatelessWidget {
             value: year,
             increasedValue: words.formatYear(DateTime(month.year + 1)),
             decreasedValue: words.formatYear(DateTime(month.year - 1)),
-            onIncrease: () => _go(12),
-            onDecrease: () => _go(-12),
+            onIncrease: () => _goYears(1),
+            onDecrease: () => _goYears(-1),
             excludeSemantics: true,
             child: Stack(
               children: [
@@ -887,24 +1043,34 @@ class _Title extends StatelessWidget {
           : canvas.rect(0, 0, canvas.width, canvas.height, c.title),
       child: Stack(
         children: [
-          PositionedDirectional(
-            start: grid.size(nameAt),
-            top: 0,
-            bottom: 0,
-            child: _MonthName(
-              entries: [
-                for (var i = 1; i <= 12; i++)
-                  Win95MenuEntry(
-                    label: words.formatMonth(DateTime(month.year, i)),
-                    onPressed: _has(DateTime(month.year, i))
-                        ? () => _go(i - month.month)
-                        : null,
-                  ),
-              ],
-              semanticLabel: name,
-              child: win95Padding(context, word(name), top: textTop),
+          if (isYears)
+            // The days' node says it already.
+            PositionedDirectional(
+              start: grid.size(nameAt),
+              top: 0,
+              child: ExcludeSemantics(
+                child: win95Padding(context, word(label), top: textTop),
+              ),
+            )
+          else if (showsDays)
+            PositionedDirectional(
+              start: grid.size(nameAt),
+              top: 0,
+              bottom: 0,
+              child: _MonthName(
+                entries: [
+                  for (var i = 1; i <= 12; i++)
+                    Win95MenuEntry(
+                      label: words.formatMonth(DateTime(month.year, i)),
+                      onPressed: _has(DateTime(month.year, i))
+                          ? () => _go(i - month.month)
+                          : null,
+                    ),
+                ],
+                semanticLabel: name,
+                child: win95Padding(context, word(name), top: textTop),
+              ),
             ),
-          ),
           if (at >= 0 && !yearOpen)
             PositionedDirectional(
               start: grid.size(yearAt),

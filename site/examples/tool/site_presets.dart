@@ -64,6 +64,7 @@ import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
+import 'package:stint_windows_95/design/theme.dart' as windows_95;
 
 enum _As {
   word,
@@ -506,6 +507,13 @@ const _facts = <String, List<_Fact>>{
     _Fact('grid.lineHeight', 'Line height', as: _As.px),
     _Fact.setting('tube'),
   ],
+  'windows_95': [
+    _Fact(
+      'year',
+      'Menus, lists and tooltips',
+      words: {'y1995': 'open at once', 'y1998': 'slide open'},
+    ),
+  ],
 };
 
 typedef _Theme = Object Function(String? style, Brightness brightness);
@@ -643,6 +651,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'terminal': (
     styles: terminal.siteStyles,
     theme: (style, brightness) => terminal.siteTheme(style, null, brightness),
+  ),
+  'windows_95': (
+    styles: windows_95.siteStyles,
+    theme: (style, brightness) => windows_95.siteTheme(style, null, brightness),
   ),
 };
 

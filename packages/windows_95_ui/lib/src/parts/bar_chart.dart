@@ -8,6 +8,7 @@ import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'chart_parts.dart';
 import 'common.dart';
 
 /// How the values of a chart are written: what is before and after them, and the
@@ -91,6 +92,12 @@ class Win95BarChart extends StatelessWidget {
   // From the edge to the columns.
   static const int _side = 8;
 
+  // Where a name [size] pixels wide starts round [center], and how wide it is.
+  static (int, int) _place(int center, int size, int width) => (
+    math.max(0, math.min(center - size ~/ 2, width - size)),
+    math.min(size, width),
+  );
+
   @override
   Widget build(BuildContext context) {
     assert(
@@ -170,30 +177,51 @@ class Win95BarChart extends StatelessWidget {
             ];
             final fits = widths.every((width) => width <= slot);
             final active = chart.active?.index;
-            Widget name(String text, int i, int y, TextStyle style) =>
-                PositionedDirectional(
-                  start: grid.size(_side + i * slot),
-                  top: grid.size(y),
-                  width: grid.size(slot),
-                  child: win95Label(
+            // Where the names would touch, every second or third is written.
+            final names = [
+              for (final (i, category) in categories.indexed)
+                _place(
+                  _side + i * slot + slot ~/ 2,
+                  win95WidthOf(
                     context,
-                    Text(text),
-                    style: style,
-                    color: c.fieldText,
-                    alignment: Alignment.center,
+                    category,
+                    i == highlighted ? bold : words,
                   ),
-                );
+                  width,
+                ),
+            ];
+            final step = RawScaleTick.labelStep([
+              for (final (start, size) in names)
+                (start.toDouble(), (start + size).toDouble()),
+            ], gap: 3);
+            Widget name(
+              String text,
+              (int, int) place,
+              int y,
+              TextStyle style,
+            ) => PositionedDirectional(
+              start: grid.size(place.$1),
+              top: grid.size(y),
+              width: grid.size(place.$2),
+              child: win95Label(
+                context,
+                Text(text),
+                style: style,
+                color: c.fieldText,
+                alignment: Alignment.center,
+              ),
+            );
             return ExcludeSemantics(
               child: Win95Paint(
                 painter: (canvas) {
                   for (final tick in chart.yTicks) {
                     if (tick.value == 0) continue;
-                    canvas.rect(
+                    win95GridLine(
+                      canvas,
+                      c,
                       _side,
                       top(tick.value),
                       width - 2 * _side,
-                      1,
-                      c.divider,
                     );
                   }
                   // A line stops beside a value.
@@ -241,15 +269,21 @@ class Win95BarChart extends StatelessWidget {
                   children: [
                     const SizedBox.expand(),
                     for (final (i, category) in categories.indexed)
-                      name(
-                        category,
-                        i,
-                        base + 5,
-                        i == highlighted ? bold : words,
-                      ),
+                      if (i % step == 0)
+                        name(
+                          category,
+                          names[i],
+                          base + 5,
+                          i == highlighted ? bold : words,
+                        ),
                     for (final (i, label) in labels.indexed)
                       if (label != null && (fits || i == active))
-                        name(label, i, top(values[i]!) - line - 2, words),
+                        name(
+                          label,
+                          (_side + i * slot, slot),
+                          top(values[i]!) - line - 2,
+                          words,
+                        ),
                   ],
                 ),
               ),

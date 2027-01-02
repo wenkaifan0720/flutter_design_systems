@@ -88,6 +88,7 @@ class Win95SplitView extends StatelessWidget {
             canvas.dots(0, 0, canvas.width, canvas.height, c.text);
           }
         },
+        child: const SizedBox.expand(),
       ),
     );
   }

@@ -12,7 +12,8 @@
     "pixel_art",
     "polariscope",
     "spectrum",
-    "terminal"
+    "terminal",
+    "windows_95"
   ],
   "scrollsIn": ["ant", "fluent2", "hyper"],
   "opener": "hours|time",

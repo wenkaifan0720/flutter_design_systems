@@ -340,8 +340,8 @@ void main() {
       ),
     );
 
-    // Whether what is chosen is blue.
-    Future<bool> isLit(WidgetTester tester) async {
+    // Whether what is chosen is blue, or has the color [lit].
+    Future<bool> isLit(WidgetTester tester, [int lit = 0xFF800000]) async {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(name),
       );
@@ -352,7 +352,7 @@ void main() {
         return bytes!.buffer.asUint32List();
       }))!;
       // As it lies in the memory, from red to alpha.
-      return pixels.contains(0xFF800000);
+      return pixels.contains(lit);
     }
 
     Future<void> menuAt(WidgetTester tester, String row) async {
@@ -380,6 +380,64 @@ void main() {
       await click(tester, tester.getCenter(find.byType(Win95TextField)));
       expect(await isLit(tester), isFalse);
     }, variant: desktop);
+
+    testWidgets('keep what is chosen in gray, when asked to', (tester) async {
+      const gray = 0xFFC0C0C0;
+      final folders = Win95TreeController<String>(
+        roots: const ['Index', 'Map', 'Cover'],
+        childrenOf: (_) => const [],
+        selected: const {'Map'},
+      );
+      addTearDown(folders.dispose);
+      Widget tree({required bool alwaysShows}) => app(
+        page(
+          (_) => Win95Tree<String>(
+            controller: folders,
+            labelOf: (name) => name,
+            alwaysShowsSelection: alwaysShows,
+          ),
+        ),
+      );
+      await tester.pumpWidget(tree(alwaysShows: true));
+      expect(await isLit(tester, gray), isTrue);
+      await click(tester, tester.getCenter(find.text('Cover')));
+      expect(await isLit(tester), isTrue);
+      expect(await isLit(tester, gray), isFalse);
+      await click(tester, tester.getCenter(find.byType(Win95TextField)));
+      expect(await isLit(tester), isFalse);
+      expect(await isLit(tester, gray), isTrue);
+      await tester.pumpWidget(tree(alwaysShows: false));
+      expect(await isLit(tester, gray), isFalse);
+    }, variant: desktop);
+
+    testWidgets(
+      'a tree tells of each press on an item, also on the chosen one',
+      (tester) async {
+        final chosen = <String>[];
+        final folders = Win95TreeController<String>(
+          roots: const ['Cover', 'Pages'],
+          childrenOf: (_) => const [],
+        );
+        addTearDown(folders.dispose);
+        await tester.pumpWidget(
+          app(
+            page(
+              (_) => Win95Tree<String>(
+                controller: folders,
+                labelOf: (name) => name,
+                onSelected: chosen.add,
+              ),
+            ),
+          ),
+        );
+        for (var i = 0; i < 2; i++) {
+          await click(tester, tester.getCenter(find.text('Cover')));
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(chosen, ['Cover', 'Cover']);
+      },
+      variant: desktop,
+    );
 
     testWidgets('have the one chosen that the right button is pressed on', (
       tester,
@@ -1035,6 +1093,207 @@ void main() {
       );
       expect(sorted, isEmpty);
     }, variant: desktop);
+
+    Widget inOrder({required bool up}) => SizedBox(
+      width: 300,
+      height: 90,
+      child: Win95Table<String>(
+        columns: [
+          Win95TableColumn(label: 'Name', textOf: (file) => file),
+          Win95TableColumn(label: 'Size', textOf: (file) => '${file.length}KB'),
+        ],
+        rows: const ['Autoexec', 'Bootlog'],
+        selected: const {},
+        onSelected: (_) {},
+        sortColumnIndex: 1,
+        sortAscending: up,
+        onSort: sorted.add,
+      ),
+    );
+
+    for (final up in [true, false]) {
+      testWidgets('tells a screen reader that it goes ${up ? 'up' : 'down'}, '
+          'and its names can be pressed', (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(app(inOrder(up: up)));
+        final words = RawWidgetsLocalizations.of(
+          tester.element(find.text('Size')),
+        );
+        expect(
+          tester.semantics.find(find.text('Size')),
+          isSemantics(
+            hint: words.dataTableSortedHint(
+              up ? RawSortDirection.ascending : RawSortDirection.descending,
+            ),
+          ),
+        );
+        await click(tester, tester.getCenter(find.text('Size')));
+        await click(tester, tester.getCenter(find.text('Name')));
+        expect(sorted, [1, 0]);
+        handle.dispose();
+      }, variant: desktop);
+    }
+  });
+
+  group('without a height', () {
+    final folders = Win95TreeController<String>(
+      roots: const ['Mail', 'Notes'],
+      childrenOf: (folder) =>
+          folder == 'Mail' ? const ['Inbox', 'Sent'] : const [],
+    );
+    tearDownAll(folders.dispose);
+    final parts = <String, Widget>{
+      'a list': Win95ListBox<String>(
+        items: const ['Mail', 'Notes'],
+        labelOf: (name) => name,
+        selected: const {},
+        onSelected: (_) {},
+      ),
+      'a table': Win95Table<String>(
+        columns: [
+          Win95TableColumn(label: 'Name', textOf: (name) => name),
+          Win95TableColumn(label: 'Size', textOf: (name) => '4KB'),
+        ],
+        rows: const ['Mail', 'Notes'],
+        selected: const {},
+        onSelected: (_) {},
+      ),
+      'a tree': Win95Tree<String>(
+        controller: folders,
+        labelOf: (folder) => folder,
+        onSelected: (_) {},
+      ),
+    };
+    for (final MapEntry(key: name, value: part) in parts.entries) {
+      for (final width in [300.0, 90.0]) {
+        testWidgets('$name ${width.round()} wide is as high as its rows', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            app(
+              SizedBox(
+                width: width,
+                height: 200,
+                child: SingleChildScrollView(child: part),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final rows = find.descendant(
+            of: find.byWidget(part),
+            matching: find.byType(ListView),
+          );
+          final position = tester
+              .state<ScrollableState>(
+                find.descendant(of: rows, matching: find.byType(Scrollable)),
+              )
+              .position;
+          expect(position.maxScrollExtent, 0);
+          expect(
+            tester.getBottomLeft(rows),
+            tester.getBottomLeft(
+              find.descendant(of: rows, matching: find.byType(RawButton)).last,
+            ),
+          );
+        }, variant: both);
+      }
+    }
+  });
+
+  group('a table with rows in rows', () {
+    late Win95TreeController<String> folders;
+    setUp(
+      () => folders = Win95TreeController<String>(
+        roots: const ['Mail', 'Notes'],
+        childrenOf: (folder) =>
+            folder == 'Mail' ? const ['Inbox', 'Sent'] : const [],
+      ),
+    );
+    tearDown(() => folders.dispose());
+    Widget table() => SizedBox(
+      width: 300,
+      height: 160,
+      child: Win95Table<String>.tree(
+        controller: folders,
+        columns: [
+          Win95TableColumn(label: 'Name', textOf: (name) => name),
+          Win95TableColumn(
+            label: 'Letters',
+            textOf: (name) => '${name.length} letters',
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('opens one with its box, and with a double click', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(table()));
+      expect(find.text('Inbox'), findsNothing);
+      final row = tester.getCenter(find.text('Mail'));
+      final start = tester.getTopLeft(find.byType(Win95Table<String>)).dx;
+      await click(tester, Offset(start + 9, row.dy));
+      expect(find.text('Inbox'), findsOne);
+      expect(find.text('5 letters'), findsNWidgets(2));
+      expect(folders.selected, isEmpty);
+      await click(tester, row);
+      await click(tester, row);
+      expect(find.text('Inbox'), findsNothing);
+      expect(folders.selected, {'Mail'});
+    }, variant: desktop);
+
+    testWidgets('opens, closes and goes in with the arrow keys', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(table()));
+      await click(tester, tester.getCenter(find.text('Mail')));
+      await keys(tester, [
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowRight,
+      ]);
+      expect(folders.selected, {'Inbox'});
+      await keys(tester, [
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowLeft,
+      ]);
+      expect(folders.selected, {'Mail'});
+      expect(find.text('Inbox'), findsNothing);
+    }, variant: desktop);
+
+    testWidgets('a finger opens one beside its box too', (tester) async {
+      await tester.pumpWidget(app(table()));
+      final row = tester.getCenter(find.text('Mail'));
+      final start = tester.getTopLeft(find.byType(Win95Table<String>)).dx;
+      await tester.tapAt(Offset(start + 18, row.dy));
+      await tester.pumpAndSettle();
+      expect(find.text('Inbox'), findsOne);
+    }, variant: phone);
+
+    testWidgets(
+      'a screen reader hears how deep a row is and whether it is open',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        folders.toggle('Mail');
+        await tester.pumpWidget(app(table()));
+        final words = RawWidgetsLocalizations.of(
+          tester.element(find.text('Inbox')),
+        );
+        expect(
+          tester.semantics.find(find.text('Mail')),
+          isSemantics(
+            isExpanded: true,
+            hasExpandedState: true,
+            hint: words.treeLevelHint(1, 1, 2),
+          ),
+        );
+        expect(
+          tester.semantics.find(find.text('Sent')),
+          isSemantics(hint: words.treeLevelHint(2, 2, 2)),
+        );
+        handle.dispose();
+      },
+      variant: desktop,
+    );
   });
 
   group('a tree', () {
@@ -1079,6 +1338,20 @@ void main() {
       expect(find.text('Inbox'), findsOneWidget);
       expect(chosen, isEmpty);
       await click(tester, const Offset(10, 10));
+      expect(find.text('Inbox'), findsNothing);
+    }, variant: desktop);
+
+    testWidgets('opens the folder with the focus when nothing is chosen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(tree()));
+      await keys(tester, [
+        LogicalKeyboardKey.tab,
+        LogicalKeyboardKey.arrowRight,
+      ]);
+      expect(find.text('Inbox'), findsOneWidget);
+      expect(chosen, isEmpty);
+      await keys(tester, [LogicalKeyboardKey.arrowLeft]);
       expect(find.text('Inbox'), findsNothing);
     }, variant: desktop);
 

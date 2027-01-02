@@ -81,6 +81,8 @@ import 'package:design_system_examples/components/combobox/terminal/find_city.da
     as terminal_combobox;
 import 'package:design_system_examples/components/combobox/weui/find_city.dart'
     as weui_combobox;
+import 'package:design_system_examples/components/combobox/windows_95/find_city.dart'
+    as windows_95_combobox;
 import 'package:design_system_examples/components/multi-select/ant/tag_draft.dart'
     as ant_multi_select;
 import 'package:design_system_examples/components/multi-select/appliance/tag_draft.dart'
@@ -139,6 +141,8 @@ import 'package:design_system_examples/components/multi-select/terminal/tag_draf
     as terminal_multi_select;
 import 'package:design_system_examples/components/multi-select/weui/tag_draft.dart'
     as weui_multi_select;
+import 'package:design_system_examples/components/multi-select/windows_95/tag_draft.dart'
+    as windows_95_multi_select;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -168,6 +172,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -396,6 +401,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
     {
       'a combobox': weui_combobox.FindCity.new,
       'a field for tags': weui_multi_select.TagDraft.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a combobox': windows_95_combobox.FindCity.new,
+      'a field for tags': windows_95_multi_select.TagDraft.new,
     },
   ),
 };

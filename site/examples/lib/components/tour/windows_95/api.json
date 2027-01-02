@@ -1,0 +1,24 @@
+{
+  "widget": "Win95Tour",
+  "parameters": [
+    "steps",
+    "step",
+    "onStepChanged",
+    "onFinish",
+    "onSkip",
+    "width",
+    "child"
+  ],
+  "also": [
+    {
+      "widget": "Win95TourStep",
+      "parameters": [
+        "target",
+        "title",
+        "body",
+        "semanticLabel",
+        "targetInteractive"
+      ]
+    }
+  ]
+}

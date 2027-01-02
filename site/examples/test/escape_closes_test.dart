@@ -1,6 +1,8 @@
 // Escape closes what a button opens, in every look: a menu, a select, a popover, a
 // date picker and a time picker, whether a finger, a mouse or a key opened them,
 // and the button has the focus then. Material's and Cupertino's are Flutter's own.
+//
+// Not here: the date picker of `windows_95`, a field to type in that has the focus again.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/escape.dart';
@@ -140,6 +142,8 @@ import 'package:design_system_examples/components/menu/terminal/sort_files.dart'
     as terminal_menu;
 import 'package:design_system_examples/components/menu/weui/sort_files.dart'
     as weui_menu;
+import 'package:design_system_examples/components/menu/windows_95/sort_files.dart'
+    as windows_95_menu;
 import 'package:design_system_examples/components/popover/ant/read_sharing_details.dart'
     as ant_popover;
 import 'package:design_system_examples/components/popover/appliance/read_sharing_details.dart'
@@ -204,6 +208,8 @@ import 'package:design_system_examples/components/popover/terminal/read_sharing_
     as terminal_popover;
 import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart'
     as weui_popover;
+import 'package:design_system_examples/components/popover/windows_95/read_sharing_details.dart'
+    as windows_95_popover;
 import 'package:design_system_examples/components/select/ant/choose_paper.dart'
     as ant_select;
 import 'package:design_system_examples/components/select/appliance/choose_paper.dart'
@@ -268,6 +274,8 @@ import 'package:design_system_examples/components/select/terminal/choose_paper.d
     as terminal_select;
 import 'package:design_system_examples/components/select/weui/choose_paper.dart'
     as weui_select;
+import 'package:design_system_examples/components/select/windows_95/choose_paper.dart'
+    as windows_95_select;
 import 'package:design_system_examples/components/time-picker/ant/set_reminder.dart'
     as ant_time_picker;
 import 'package:design_system_examples/components/time-picker/comic/set_reminder.dart'
@@ -320,6 +328,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -629,6 +638,14 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a popover': weui_popover.ReadSharingDetails.new,
       'a date picker': weui_date_picker.SetDueDate.new,
       'a time picker': weui_time_picker.SetReminder.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a menu': windows_95_menu.SortFiles.new,
+      'a select': windows_95_select.ChoosePaper.new,
+      'a popover': windows_95_popover.ReadSharingDetails.new,
     },
   ),
 };

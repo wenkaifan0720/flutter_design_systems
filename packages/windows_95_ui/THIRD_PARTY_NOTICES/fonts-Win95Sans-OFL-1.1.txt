@@ -1,6 +1,7 @@
-Win95 Sans 13, 15 and 18 (assets/fonts/Win95Sans13-400.ttf and the five beside it) are Liberation Sans 2.1.5 redrawn
+Win95 Sans 13, 15 and 18 (assets/fonts/Win95Sans13-400.ttf and the five beside it) are Liberation Sans 2.1.5, and
+Win95 Mono and Win95 Mono 15 (assets/fonts/Win95Mono-400.ttf and Win95Mono15-400.ttf) are Liberation Mono 2.1.5, redrawn
 in whole pixels for these sizes, with fewer characters, under names of their own. They stay under the licence of
-Liberation Sans, which follows. Win95 Sans itself (Win95Sans-400.ttf and Win95Sans-700.ttf) was drawn for this package
+Liberation Fonts, which follows. Win95 Sans itself (Win95Sans-400.ttf and Win95Sans-700.ttf) was drawn for this package
 and comes under its licence.
 
 Digitized data copyright (c) 2010 Google Corporation

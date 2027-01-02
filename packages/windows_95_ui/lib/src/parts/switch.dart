@@ -29,8 +29,8 @@ class Win95Switch extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
-    this.onText = 'On',
-    this.offText = 'Off',
+    this.onText = '',
+    this.offText = '',
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -47,10 +47,11 @@ class Win95Switch extends StatelessWidget {
   /// The label.
   final Widget? label;
 
-  /// The word on it while it is on. Translate it with [offText].
+  /// The word on it while it is on, such as "On". Without one it has the line of a
+  /// power switch, which needs no translation. Give it together with [offText].
   final String onText;
 
-  /// The word on it while it is off.
+  /// The word on it while it is off. Without one it has the ring of a power switch.
   final String offText;
 
   /// The name for a screen reader; the label when null.
@@ -178,6 +179,26 @@ class _Track extends StatelessWidget {
   final bool value, focused;
   final ValueChanged<bool>? onChanged;
   final String onText, offText;
+
+  static final Win95Bitmap _line = Win95Bitmap(const [
+    '##',
+    '##',
+    '##',
+    '##',
+    '##',
+    '##',
+    '##',
+  ]);
+
+  static final Win95Bitmap _ring = Win95Bitmap(const [
+    '..###..',
+    '.#...#.',
+    '#.....#',
+    '#.....#',
+    '#.....#',
+    '.#...#.',
+    '..###..',
+  ]);
   final Win95StyleOf look;
 
   @override
@@ -191,9 +212,10 @@ class _Track extends StatelessWidget {
     final line = win95LineOf(context, plain);
     final disabled = onChanged == null;
     final thumb = touched ? 28 : 16;
+    final times = win95TimesOf(context, plain);
     final words = math.max(
-      win95WidthOf(context, onText, bold),
-      win95WidthOf(context, offText, plain),
+      onText.isEmpty ? 2 * times : win95WidthOf(context, onText, bold),
+      offText.isEmpty ? 7 * times : win95WidthOf(context, offText, plain),
     );
     // The words' side is as wide as the thumb or wider.
     final open = math.max(touched ? 30 : 20, words + 6);
@@ -201,16 +223,27 @@ class _Track extends StatelessWidget {
     final height = math.max(touched ? 30 : 17, line + 4);
     final inner = height - 4;
     final grooves = touched ? 12 : 7;
-    Widget side(String text, TextStyle style, Color color) => SizedBox(
-      width: grid.size(open),
-      child: win95Label(
-        context,
-        Text(text),
-        style: style,
-        color: color,
-        alignment: Alignment.center,
-      ),
-    );
+    Widget side(String text, Win95Bitmap sign, TextStyle style, Color color) =>
+        SizedBox(
+          width: grid.size(open),
+          child: text.isEmpty
+              ? Win95Paint(
+                  painter: (canvas) => canvas.bitmap(
+                    sign,
+                    (canvas.width - sign.width * times) ~/ 2,
+                    (canvas.height - sign.height * times) ~/ 2,
+                    color,
+                    times: times,
+                  ),
+                )
+              : win95Label(
+                  context,
+                  Text(text),
+                  style: style,
+                  color: color,
+                  alignment: Alignment.center,
+                ),
+        );
     return RawSwitchDrag(
       value: value,
       onChanged: onChanged,
@@ -265,6 +298,7 @@ class _Track extends StatelessWidget {
                         at - open,
                         side(
                           onText,
+                          _line,
                           bold,
                           disabled ? c.disabledText : c.onSelection,
                         ),
@@ -273,6 +307,7 @@ class _Track extends StatelessWidget {
                         at + thumb,
                         side(
                           offText,
+                          _ring,
                           plain,
                           disabled ? c.disabledText : c.secondaryText,
                         ),

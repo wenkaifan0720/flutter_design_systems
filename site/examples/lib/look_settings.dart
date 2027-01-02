@@ -84,6 +84,9 @@ import 'package:stint_terminal/design/theme.dart' as terminal;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineThemeData;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
 import 'package:terminal_ui/terminal_ui.dart' show TermThemeData;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95ThemeData;
+import 'package:stint_windows_95/design/settings.dart' as windows_95;
+import 'package:stint_windows_95/design/theme.dart' as windows_95;
 
 /// The design systems whose settings the documentation offers under Adjust, by
 /// id: each its settings, its styles and what a style gives its app.
@@ -223,6 +226,11 @@ final lookSettings = <String, SiteLook>{
     terminal.siteSettings,
     terminal.siteStyles.keys,
     (style, brightness) => terminal.siteTheme(style, null, brightness),
+  ),
+  'windows_95': SiteLook<Win95ThemeData>(
+    windows_95.siteSettings,
+    windows_95.siteStyles.keys,
+    (style, brightness) => windows_95.siteTheme(style, null, brightness),
   ),
 };
 

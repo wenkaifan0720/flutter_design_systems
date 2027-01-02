@@ -192,7 +192,14 @@ class _Balloon extends StatelessWidget {
                 if (action != null && run != null)
                   win95Padding(
                     context,
-                    Win95Link(onPressed: run, child: action),
+                    Win95Link(
+                      onPressed: run,
+                      // As large as the words beside it.
+                      style: Win95Style.from(
+                        textStyle: look.text(theme.textTheme.caption),
+                      ),
+                      child: action,
+                    ),
                     start: 12,
                   ),
               ],

@@ -40,10 +40,10 @@ const WINDOWS = {
   // Low enough that Today scrolls by more than a few steps in every look.
   desktop: {viewport: {width: 1440, height: 800}, deviceScaleFactor: 2},
 };
-// The design systems whose rows are so low on a desktop that Today hardly scrolls in that window.
-const LOW = ['mac_os_9'];
-const windowOf = (look, size) => size === 'desktop' && LOW.includes(look)
-  ? {...WINDOWS.desktop, viewport: {width: 1440, height: 560}} : WINDOWS[size];
+// The design systems whose rows are so low on a desktop that Today hardly scrolls in that window, with the height theirs has.
+const LOW = {mac_os_9: 560, windows_95: 500};
+const windowOf = (look, size) => size === 'desktop' && look in LOW
+  ? {...WINDOWS.desktop, viewport: {width: 1440, height: LOW[look]}} : WINDOWS[size];
 // What a phone draws at most for a frame, on average, so that it scrolls without a stutter and a letter stands as soon
 // as it is typed.
 const SCROLLED = {passes: 12, screens: 2.5};
@@ -118,6 +118,7 @@ const PROGRAMS = {
   studio: [4, 4],
   terminal: [3, 4],
   weui: [3, 4],
+  windows_95: [2, 2],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn, and how long with the page's clocks running, which is the
@@ -307,7 +308,7 @@ const nextSweep = () => 11.6 + 0.0713 * (sweeps++ % 13);
 
 // Puts a finger on Today, or the mouse over it: [by] takes it a step further, [up] lifts it.
 async function reach(tab, size) {
-  const {width, height} = WINDOWS[size].viewport;
+  const {width, height} = tab.viewportSize();
   const x = width * 0.6;
   if (size !== 'phone') {
     await tab.mouse.move(x, height * 0.6);

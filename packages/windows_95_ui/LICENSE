@@ -22,4 +22,5 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
-- fonts-Win95Sans-OFL-1.1.txt (Win95 Sans 13, 15 and 18 are changed copies of Liberation Sans)
+- fonts-Win95Sans-OFL-1.1.txt (Win95 Sans 13, 15 and 18 are changed copies of Liberation Sans, and Win95 Mono
+  and Win95 Mono 15 of Liberation Mono)

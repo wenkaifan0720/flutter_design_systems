@@ -1,0 +1,9 @@
+{
+  "widget": "Win95Avatar",
+  "parameters": [
+    "initials",
+    "image",
+    "size",
+    "semanticLabel"
+  ]
+}

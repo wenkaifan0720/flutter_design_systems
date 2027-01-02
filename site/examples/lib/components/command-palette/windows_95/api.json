@@ -1,0 +1,20 @@
+{
+  "widget": "showWin95CommandPalette",
+  "parameters": [
+    "commands",
+    "hintText"
+  ],
+  "also": [
+    {
+      "widget": "Win95Command",
+      "parameters": [
+        "label",
+        "onPressed",
+        "icon",
+        "group",
+        "keywords",
+        "shortcut"
+      ]
+    }
+  ]
+}

@@ -165,7 +165,7 @@ class Win95ToolButton extends StatelessWidget {
   /// Whether it is switched on; null for a command that can't be.
   final bool? isSelected;
 
-  /// The name for a screen reader; null uses the words.
+  /// The name for a screen reader; null uses the [child].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -179,7 +179,7 @@ class Win95ToolButton extends StatelessWidget {
   /// Uses only `foregroundColor`, `textStyle` and `mouseCursor`.
   final Win95Style? style;
 
-  /// Its words, usually a [Text].
+  /// Its label, usually a [Text].
   final Widget? child;
 
   @override

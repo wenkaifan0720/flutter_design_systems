@@ -9,8 +9,9 @@ import 'rows.dart';
 
 /// A list of lines in a field, to choose one or several of them.
 ///
-/// The arrow keys, Page Up, Page Down and typed letters choose too. Give it a
-/// height.
+/// The arrow keys, Page Up, Page Down and typed letters choose too. It fills the
+/// height that it is given and scrolls in it; where nothing limits its height, as
+/// in a page that scrolls, it is as high as its lines.
 ///
 /// ```dart
 /// Win95ListBox<String>(

@@ -1,0 +1,9 @@
+{
+  "widget": "Win95Pagination",
+  "parameters": [
+    "page",
+    "pageCount",
+    "onChanged",
+    "semanticLabel"
+  ]
+}

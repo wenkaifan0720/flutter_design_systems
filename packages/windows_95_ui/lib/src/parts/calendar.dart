@@ -7,6 +7,9 @@ import '../grid/dot_origin.dart';
 import '../grid/grid.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'chip.dart';
+import 'common.dart';
+import 'list_surface.dart';
 import 'month.dart';
 
 /// A range of days, with its first and its last one.
@@ -35,6 +38,7 @@ class Win95DateRange {
 }
 
 /// A calendar to choose a day, or with [Win95Calendar.range] a range of days.
+/// With another [unit] it is a whole week, month, quarter or year.
 ///
 /// A press on the name of the month opens a menu with all months, and one on the
 /// year two buttons to change it. With a mouse and a keyboard the chosen day
@@ -56,14 +60,18 @@ class Win95Calendar extends StatelessWidget {
     super.key,
     required this.selectedDate,
     required this.onDateChanged,
+    this.unit = RawCalendarUnit.day,
     this.firstDate,
     this.lastDate,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
+       namedRanges = const [],
        _isRange = false;
 
   /// A calendar to choose a range, with a press on its first day and one on its
@@ -72,10 +80,14 @@ class Win95Calendar extends StatelessWidget {
     super.key,
     required this.selectedRange,
     required this.onRangeChanged,
+    this.unit = RawCalendarUnit.day,
     this.firstDate,
     this.lastDate,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   }) : selectedDate = null,
@@ -85,7 +97,8 @@ class Win95Calendar extends StatelessWidget {
   /// The chosen day; null for none.
   final DateTime? selectedDate;
 
-  /// Called with the new day; null disables the calendar.
+  /// Called with the new day, or with the first one of a week, a month, a quarter
+  /// or a year; null disables the calendar.
   final ValueChanged<DateTime>? onDateChanged;
 
   /// The chosen range; null for none.
@@ -94,6 +107,9 @@ class Win95Calendar extends StatelessWidget {
   /// Called with the range when both its days are chosen; null disables the
   /// calendar.
   final ValueChanged<Win95DateRange>? onRangeChanged;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// The first day that can be chosen; null for the year 1753.
   final DateTime? firstDate;
@@ -104,8 +120,20 @@ class Win95Calendar extends StatelessWidget {
   /// The day with a red ring; null for the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null allows all.
+  /// The first day of a week, such as [DateTime.monday]; null for the language's.
+  final int? firstWeekday;
+
+  /// Whether the weeks have their numbers; null for weeks from Monday on that are
+  /// chosen whole.
+  final bool? showWeekNumbers;
+
+  /// Whether a day can be chosen; null allows all. With another [unit] it gets the
+  /// first day.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges that one press chooses, such as the last 7 days, with a mouse in a
+  /// list beside the month and with a finger above it.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
@@ -140,10 +168,14 @@ class Win95Calendar extends StatelessWidget {
                 final DateTime day => onDateChanged?.call(day),
                 _ => null,
               },
+              unit: unit,
               firstDate: firstDate,
               lastDate: lastDate,
               currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               selectableDayPredicate: selectableDayPredicate,
+              namedRanges: namedRanges,
               autofocus: autofocus,
               style: style,
             ),
@@ -172,6 +204,13 @@ class Win95Calendar extends StatelessWidget {
         ),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
         FlagProperty(
           'enabled',
           value: (_isRange ? onRangeChanged : onDateChanged) != null,
@@ -195,10 +234,14 @@ class Win95ChoosingMonth extends StatefulWidget {
     this.isRange = false,
     this.enabled = true,
     this.isList = false,
+    this.unit = RawCalendarUnit.day,
     this.firstDate,
     this.lastDate,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
+    this.namedRanges = const [],
     this.autofocus = false,
     this.style,
   });
@@ -221,6 +264,9 @@ class Win95ChoosingMonth extends StatefulWidget {
   /// As [Win95Month.isList].
   final bool isList;
 
+  /// As [Win95Calendar.unit].
+  final RawCalendarUnit unit;
+
   /// The first day that can be chosen.
   final DateTime? firstDate;
 
@@ -230,8 +276,17 @@ class Win95ChoosingMonth extends StatefulWidget {
   /// Today.
   final DateTime? currentDate;
 
+  /// As [Win95Calendar.firstWeekday].
+  final int? firstWeekday;
+
+  /// As [Win95Calendar.showWeekNumbers].
+  final bool? showWeekNumbers;
+
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Ranges to choose with one press.
+  final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
@@ -247,6 +302,7 @@ class _Win95ChoosingMonthState extends State<Win95ChoosingMonth> {
   late Win95MonthController _controller = _make();
 
   Win95MonthController _make() => Win95MonthController(
+    unit: widget.unit,
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     currentDate: widget.currentDate,
@@ -290,6 +346,7 @@ class _Win95ChoosingMonthState extends State<Win95ChoosingMonth> {
         widget.lastDate == old.lastDate &&
         widget.currentDate == old.currentDate &&
         widget.isRange == old.isRange &&
+        widget.unit == old.unit &&
         (given == _days(old.selected) || given == _chosen)) {
       return;
     }
@@ -304,14 +361,94 @@ class _Win95ChoosingMonthState extends State<Win95ChoosingMonth> {
     super.dispose();
   }
 
+  void _pick() {
+    if (_chosen case final chosen?) widget.onPicked(chosen);
+  }
+
   @override
-  Widget build(BuildContext context) => Win95Month(
-    controller: _controller,
-    onPicked: (_) {
-      if (_chosen case final chosen?) widget.onPicked(chosen);
-    },
-    isList: widget.isList,
-    autofocus: widget.autofocus,
-    style: widget.style,
-  );
+  Widget build(BuildContext context) {
+    final month = Win95Month(
+      controller: _controller,
+      onPicked: (_) => _pick(),
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
+      isList: widget.isList,
+      autofocus: widget.autofocus,
+      style: widget.style,
+    );
+    if (widget.namedRanges.isEmpty) return month;
+    final theme = Win95Theme.of(context);
+    final grid = Win95Grid.of(context);
+    final touched = Win95Theme.isTouched(context);
+    Widget names(Axis direction) => RawNamedDateRanges(
+      controller: _controller,
+      ranges: widget.namedRanges,
+      onChanged: (_) => _pick(),
+      mouseCursor: SystemMouseCursors.basic,
+      direction: direction,
+      spacing: direction == Axis.horizontal ? grid.size(6) : 0,
+      rangeBuilder: direction == Axis.horizontal ? _chip : _row,
+    );
+    Widget beside() => Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IntrinsicWidth(child: names(Axis.vertical)),
+        Flexible(
+          child: Win95Paint(
+            painter: (canvas) =>
+                canvas.rect(0, 0, 1, canvas.height, theme.colors.shadow),
+            child: win95Padding(context, month, start: 1),
+          ),
+        ),
+      ],
+    );
+    if (!touched) return beside();
+    final wide = grid.size(
+      win95MonthMaxWidth + 150 * win95TimesOf(context, theme.textTheme.body),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth >= wide
+          ? beside()
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                win95Padding(
+                  context,
+                  names(Axis.horizontal),
+                  start: 6,
+                  top: 4,
+                  end: 6,
+                  bottom: 4,
+                ),
+                month,
+              ],
+            ),
+    );
+  }
+
+  static Widget _chip(BuildContext context, RawNamedDateRangeDetails range) =>
+      Win95Chip(
+        label: Text(range.label),
+        selected: range.selected,
+        enabled: range.onPressed != null,
+        onSelected: (_) => range.onPressed?.call(),
+        focusNode: range.focusNode,
+      );
+
+  static Widget _row(BuildContext context, RawNamedDateRangeDetails range) =>
+      RawButton(
+        focusNode: range.focusNode,
+        onPressed: range.onPressed,
+        selected: range.selected,
+        semanticSelected: range.selected,
+        mouseCursor: SystemMouseCursors.basic,
+        builder: (context, states, _) => Win95ListRow(
+          label: range.label,
+          states: states,
+          isChosen: range.selected,
+          dotted: true,
+        ),
+      );
 }

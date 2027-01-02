@@ -73,6 +73,8 @@ import 'package:design_system_examples/components/tooltip/terminal/bookmark_hint
     as terminal_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/weui/bookmark_hint.dart'
     as weui_bookmark_hint;
+import 'package:design_system_examples/components/tooltip/windows_95/bookmark_hint.dart'
+    as windows_95_bookmark_hint;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -99,6 +101,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -165,6 +168,10 @@ final Map<String, (_Wrap, Widget)> _looks = {
   'studio': (studio.wrapLook, const studio_bookmark_hint.BookmarkHint()),
   'terminal': (terminal.wrapLook, const terminal_bookmark_hint.BookmarkHint()),
   'weui': (weui.wrapLook, const weui_bookmark_hint.BookmarkHint()),
+  'windows_95': (
+    windows_95.wrapLook,
+    const windows_95_bookmark_hint.BookmarkHint(),
+  ),
 };
 
 void main() {

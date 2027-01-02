@@ -8,6 +8,7 @@ import '../grid/grid.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_button.dart';
 import 'text_field.dart';
 
 /// A text field to search with. Its button, and Escape, clear it.
@@ -118,7 +119,12 @@ class _Win95SearchFieldState extends State<Win95SearchField> {
           leading: const _Glass(),
           trailing: _text.text.isEmpty || !widget.enabled
               ? null
-              : _Clear(label: words.clearButtonTooltip, onPressed: _clear),
+              : Win95AtFieldEdge(
+                  child: _Clear(
+                    label: words.clearButtonTooltip,
+                    onPressed: _clear,
+                  ),
+                ),
           textInputAction: TextInputAction.search,
           enabled: widget.enabled,
           autofocus: widget.autofocus,

@@ -46,6 +46,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2Scaffold;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedScaffold;
 import 'package:gloss_ui/gloss_ui.dart' show GlossScreen;
@@ -130,6 +131,7 @@ final Map<String, (_Wrap, _Page)> _looks = {
     (content) => TermScreen(title: const Text('Tides'), body: content),
   ),
   'weui': (weui.wrapLook, _plain),
+  'windows_95': (windows_95.wrapLook, _plain),
 };
 
 void main() {

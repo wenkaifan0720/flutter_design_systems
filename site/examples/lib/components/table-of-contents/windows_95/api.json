@@ -1,0 +1,9 @@
+{
+  "widget": "Win95Contents",
+  "parameters": [
+    "controller",
+    "onChanged",
+    "maxPageWidth",
+    "child"
+  ]
+}

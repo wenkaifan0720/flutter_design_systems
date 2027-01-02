@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'defaults.dart';
+import 'picture.dart';
 import 'title_bar.dart';
 
 /// Opens a [Win95Dialog] or a [Win95MessageBox] and returns what it is closed
@@ -298,7 +299,7 @@ class Win95MessageBox extends StatelessWidget {
   /// The title, usually the name of the app in a [Text].
   final Widget title;
 
-  /// A picture before the message, 32 pixels large.
+  /// A picture before the message, 32 pixels large, usually a [Win95Picture].
   final Widget? icon;
 
   /// What it says, usually a [Text].
@@ -339,7 +340,10 @@ class Win95MessageBox extends StatelessWidget {
                         context,
                         SizedBox.square(
                           dimension: grid.size(picture),
-                          child: icon,
+                          child: Win95PictureTimes(
+                            times: picture ~/ 32,
+                            child: icon!,
+                          ),
                         ),
                         end: 16,
                       ),

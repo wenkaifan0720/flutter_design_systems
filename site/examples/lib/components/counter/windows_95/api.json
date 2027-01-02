@@ -1,0 +1,8 @@
+{
+  "widget": "Win95Counter",
+  "parameters": [
+    "value",
+    "format",
+    "textStyle"
+  ]
+}

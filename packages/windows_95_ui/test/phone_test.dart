@@ -20,6 +20,30 @@ Widget _wide(Widget child, {double width = 360, TextDirection? direction}) =>
     );
 
 void main() {
+  for (final year in Win95Year.values) {
+    testWidgets('the bar of a page has a title of the year ${year.name}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Win95App(
+          theme: Win95ThemeData(year: year),
+          home: const Column(children: [Win95AppBar(title: Text('Today'))]),
+        ),
+      );
+      // One colour and the line below it, or a step for each colour between two.
+      final plain = paintsExactlyCountTimes(#drawRect, 2);
+      expect(
+        find
+            .descendant(
+              of: find.byType(Win95AppBar),
+              matching: find.byType(Win95Paint),
+            )
+            .first,
+        year == Win95Year.y1995 ? plain : isNot(plain),
+      );
+    });
+  }
+
   useWholePixels();
   void press() {}
 
@@ -125,20 +149,35 @@ void main() {
       );
     }, variant: phone);
 
-    testWidgets('has labels of one size that fit, with any text size', (
-      tester,
-    ) async {
-      for (final (scale, width) in const [
-        (1.0, 402.0),
-        (2.0, 320.0),
-        (3.0, 402.0),
+    testWidgets('has labels of one size that fit, with any text size and any '
+        'size of a pixel', (tester) async {
+      for (final (scale, width, pixels) in const [
+        (1.0, 402.0, 1.0),
+        (2.0, 320.0, 1.0),
+        (3.0, 402.0, 1.0),
+        (1.0, 241.0, 2.0),
       ]) {
-        await tester.pumpWidget(app(bar(0, width: width), textScale: scale));
+        tester.view.devicePixelRatio = pixels > 1 ? 3 : 1;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          app(
+            Win95Theme(
+              data: Win95ThemeData(pixelSize: pixels),
+              child: bar(0, width: width),
+            ),
+            textScale: scale,
+          ),
+        );
         final sizes = {
           for (final label in const ['Today', 'Tasks', 'Time'])
             tester.getSize(find.text(label)).height,
         };
         expect(sizes, hasLength(1), reason: '$scale');
+        expect(
+          tester.getRect(find.text('3')).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text('Today')).top),
+          reason: 'the number is clear of the name at $scale',
+        );
         for (final label in const ['Today', 'Tasks', 'Time']) {
           final paragraph = tester.renderObject<RenderParagraph>(
             find.descendant(

@@ -1,5 +1,5 @@
 name: windows_95_ui_example
-description: Windows 95 examples.
+description: An app with windows_95_ui.
 publish_to: none
 
 environment:

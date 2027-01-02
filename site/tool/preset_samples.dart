@@ -44,6 +44,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'weui') return weuiSample(look, style, palette);
   if (id == 'mac_os_9') return macOs9Sample(palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
+  if (id == 'windows_95') return win95Sample(style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
   if (id == 'streamline') return streamlineSample(look, style, palette);
@@ -825,6 +826,41 @@ void main() => runApp(
   MacOs9App(
     theme: ${theme('light')},
     darkTheme: ${theme('dark')},
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// `windows_95`: a style is a year, a site palette an accent and the colour of the desktop
+// in light and in dark mode.
+String win95Sample(String style, String palette) {
+  const colors = {
+    'maroon': ('0xFF800000', '0xFF8C7B6B', '0xFF2F2722'),
+    'green': ('0xFF006000', '0xFF5B8266', '0xFF1A2C20'),
+    'olive': ('0xFF606000', '0xFF8A8A5C', '0xFF2A2A1A'),
+    'purple': ('0xFF800080', '0xFF7A7398', '0xFF282438'),
+    'teal': ('0xFF006868', '0xFF4A7A94', '0xFF16303C'),
+  };
+  final own = colors[palette];
+  String theme(String brightness, String? desktop) {
+    final values = [
+      if (style == 'y1995') 'year: Win95Year.y1995,',
+      if (own != null)
+        '''
+colors: const Win95Colors.$brightness()
+          .withAccent(const Color(${own.$1}))
+          .copyWith(desktop: const Color($desktop)),''',
+    ];
+    return values.isEmpty
+        ? 'Win95ThemeData.$brightness()'
+        : 'Win95ThemeData(\n${values.map((value) => '      $value\n').join()}    )';
+  }
+
+  return '''import 'package:windows_95_ui/windows_95_ui.dart';
+
+void main() => runApp(
+  Win95App(
+    theme: ${theme('light', own?.$2)},${own == null ? '' : '\n    darkTheme: ${theme('dark', own.$3)},'}
     home: const Center(child: Text('Hello')),
   ),
 );''';

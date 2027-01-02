@@ -1,5 +1,7 @@
 // What windows, dialogs, tool bars, sliders and tooltips do.
 
+import 'dart:math' as math;
+
 import 'package:windows_95_ui/windows_95_ui.dart';
 import 'package:windows_95_ui/src/parts/unroll.dart';
 import 'package:flutter/gestures.dart';
@@ -142,6 +144,71 @@ void main() {
       await tester.pumpAndSettle();
       expect(closed, ['yes', 'no']);
     }, variant: desktop);
+
+    testWidgets(
+      'leaves Enter to a link with the focus, and not to a checkbox',
+      (tester) async {
+        final done = <String>[];
+        await tester.pumpWidget(
+          opener(
+            (_) => Win95Dialog(
+              title: const Text('Save'),
+              actions: [
+                Win95Button(
+                  isDefault: true,
+                  onPressed: () => done.add('OK'),
+                  child: const Text('OK'),
+                ),
+              ],
+              child: Column(
+                children: [
+                  Win95Link(
+                    autofocus: true,
+                    onPressed: () => done.add('link'),
+                    child: const Text('Read more'),
+                  ),
+                  Win95Checkbox(
+                    value: false,
+                    onChanged: (_) => done.add('checkbox'),
+                    label: const Text('All'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        // The frame of the default button is black, its edge white without it.
+        final button = find
+            .descendant(
+              of: find.widgetWithText(Win95Button, 'OK'),
+              matching: find.byType(Win95Paint),
+            )
+            .first;
+        const black = Color(0xFF000000), white = Color(0xFFFFFFFF);
+        await open(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(done, ['link']);
+        expect(
+          button,
+          paints
+            ..rect()
+            ..rect(color: white),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(done, ['link', 'OK']);
+        expect(
+          button,
+          paints
+            ..rect()
+            ..rect(color: black),
+        );
+      },
+      variant: desktop,
+    );
 
     testWidgets('gives Enter in a field to its default button, and keeps it in '
         'a field of several lines', (tester) async {
@@ -755,6 +822,34 @@ void main() {
       }
     }, variant: desktop);
 
+    testWidgets('cuts off what is larger than it', (tester) async {
+      await tester.pumpWidget(
+        app(
+          const SizedBox(
+            width: 200,
+            height: 120,
+            child: Win95Window(
+              title: Text('Notes'),
+              child: OverflowBox(
+                maxWidth: 400,
+                child: SizedBox(width: 400, height: 20, key: Key('wide')),
+              ),
+            ),
+          ),
+        ),
+      );
+      final clip = find.ancestor(
+        of: find.byKey(const Key('wide')),
+        matching: find.byType(ClipRect),
+      );
+      final window = tester.getRect(find.byType(Win95Window));
+      expect(
+        tester.getRect(clip.first),
+        window.intersect(tester.getRect(clip.first)),
+      );
+      expect(tester.getSize(clip.first).width, lessThan(200));
+    }, variant: desktop);
+
     testWidgets('maximizes with a double click on its title', (tester) async {
       var pressed = 0;
       await tester.pumpWidget(
@@ -856,6 +951,42 @@ void main() {
   });
 
   group('a slider', () {
+    for (final (divisions, marks) in const [
+      (null, 2),
+      (4, 5),
+      (20, 21),
+      (50, 2),
+    ]) {
+      testWidgets('has $marks marks for $divisions steps', (tester) async {
+        await tester.pumpWidget(
+          app(
+            SizedBox(
+              width: 200,
+              child: Win95Slider(
+                value: 0,
+                divisions: divisions,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+        // A mark is one pixel wide and two high, below the thumb.
+        final found = <double>[];
+        expect(
+          find.byType(Win95Slider),
+          paints..everything((method, arguments) {
+            if (method == #drawRect &&
+                (arguments.first as Rect).size == const Size(1, 2)) {
+              found.add((arguments.first as Rect).top);
+            }
+            return true;
+          }),
+        );
+        final lowest = found.reduce(math.max);
+        expect(found.where((top) => top == lowest), hasLength(marks));
+      }, variant: desktop);
+    }
+
     Widget slider() => app(
       Kept<double>(
         0.5,

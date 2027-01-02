@@ -139,8 +139,12 @@ import 'package:design_system_examples/components/range-slider/terminal/show_pri
     as terminal_show_prices;
 import 'package:design_system_examples/components/range-slider/weui/choose_price_range.dart'
     as weui_choose_price_range;
+import 'package:design_system_examples/components/range-slider/windows_95/choose_price_range.dart'
+    as windows_95_choose_price_range;
 import 'package:design_system_examples/components/range-slider/weui/show_prices.dart'
     as weui_show_prices;
+import 'package:design_system_examples/components/range-slider/windows_95/show_prices.dart'
+    as windows_95_show_prices;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -170,6 +174,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -410,6 +415,13 @@ final Map<String, (_Wrap, List<Widget>)> _looks = {
     const [
       weui_choose_price_range.ChoosePriceRange(),
       weui_show_prices.ShowPrices(),
+    ],
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    const [
+      windows_95_choose_price_range.ChoosePriceRange(),
+      windows_95_show_prices.ShowPrices(),
     ],
   ),
 };

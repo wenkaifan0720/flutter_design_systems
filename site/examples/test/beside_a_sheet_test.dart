@@ -73,6 +73,8 @@ import 'package:design_system_examples/components/action-sheet/terminal/file_act
     as terminal_actions;
 import 'package:design_system_examples/components/action-sheet/weui/file_actions.dart'
     as weui_actions;
+import 'package:design_system_examples/components/action-sheet/windows_95/file_actions.dart'
+    as windows_95_actions;
 import 'package:design_system_examples/components/bottom-sheet/appliance/read_delivery_note.dart'
     as appliance_sheet;
 import 'package:design_system_examples/components/bottom-sheet/brutal/read_delivery_note.dart'
@@ -137,6 +139,8 @@ import 'package:design_system_examples/components/bottom-sheet/terminal/read_del
     as terminal_sheet;
 import 'package:design_system_examples/components/bottom-sheet/weui/read_delivery_note.dart'
     as weui_sheet;
+import 'package:design_system_examples/components/bottom-sheet/windows_95/read_delivery_note.dart'
+    as windows_95_sheet;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -166,6 +170,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -338,6 +343,11 @@ final Map<String, (_Wrap, Widget?, Widget?)> _looks = {
     weui.wrapLook,
     const weui_sheet.ReadDeliveryNote(),
     const weui_actions.FileActions(),
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    const windows_95_sheet.ReadDeliveryNote(),
+    const windows_95_actions.FileActions(),
   ),
 };
 

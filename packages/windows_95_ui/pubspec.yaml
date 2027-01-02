@@ -2,8 +2,9 @@ name: windows_95_ui
 description: >-
   A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made
   of pixels. Not made by or connected with Microsoft.
-version: 0.1.0
-homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+version: 0.2.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/windows_95/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/windows_95/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/windows_95_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
 topics:
@@ -19,17 +20,27 @@ environment:
 
 resolution: workspace
 
+screenshots:
+  - description: "Stint on a 1024 × 768 desktop in light mode: the Today window with the timer, questions from agents and the day's plan, on a teal desktop."
+    path: screenshots/desktop_light.webp
+  - description: "Stint on a 402 × 874 phone in light mode: the running timer in green digits, and a question from an agent in a small window."
+    path: screenshots/phone_light.webp
+  - description: "Stint on a 1024 × 768 desktop in dark mode: a project's talk with three pictures, beside a tree of projects and chats."
+    path: screenshots/desktop_dark.webp
+  - description: "Stint on a 402 × 874 phone in dark mode: projects as yellow folders with rows of blue blocks for the hours used."
+    path: screenshots/phone_dark.webp
+
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.28.0
+  ui_core: ^3.29.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.16.0
+  ui_core_test: ^2.18.0
 
 flutter:
   fonts:
@@ -37,23 +48,57 @@ flutter:
       fonts:
         - asset: assets/fonts/Win95Sans-400.ttf
           weight: 400
+        - asset: assets/fonts/Win95Sans-400-italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/fonts/Win95Sans-700.ttf
           weight: 700
+        - asset: assets/fonts/Win95Sans-700-italic.ttf
+          weight: 700
+          style: italic
     - family: Win95 Sans 13
       fonts:
         - asset: assets/fonts/Win95Sans13-400.ttf
           weight: 400
+        - asset: assets/fonts/Win95Sans13-400-italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/fonts/Win95Sans13-700.ttf
           weight: 700
+        - asset: assets/fonts/Win95Sans13-700-italic.ttf
+          weight: 700
+          style: italic
     - family: Win95 Sans 15
       fonts:
         - asset: assets/fonts/Win95Sans15-400.ttf
           weight: 400
+        - asset: assets/fonts/Win95Sans15-400-italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/fonts/Win95Sans15-700.ttf
           weight: 700
+        - asset: assets/fonts/Win95Sans15-700-italic.ttf
+          weight: 700
+          style: italic
     - family: Win95 Sans 18
       fonts:
         - asset: assets/fonts/Win95Sans18-400.ttf
           weight: 400
+        - asset: assets/fonts/Win95Sans18-400-italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/fonts/Win95Sans18-700.ttf
           weight: 700
+        - asset: assets/fonts/Win95Sans18-700-italic.ttf
+          weight: 700
+          style: italic
+    - family: Win95 Mono
+      fonts:
+        - asset: assets/fonts/Win95Mono-400.ttf
+        - asset: assets/fonts/Win95Mono-400-italic.ttf
+          style: italic
+    - family: Win95 Mono 15
+      fonts:
+        - asset: assets/fonts/Win95Mono15-400.ttf
+        - asset: assets/fonts/Win95Mono15-400-italic.ttf
+          style: italic

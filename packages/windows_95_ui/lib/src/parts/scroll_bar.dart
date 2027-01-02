@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../grid/canvas.dart';
 import '../grid/dot_origin.dart';
@@ -39,8 +40,8 @@ final Win95Bitmap _arrowForward = Win95Bitmap(const [
   '#...',
 ]);
 
-/// The thickness of a scroll bar and the length of its buttons, in pixels.
-const int _thickness = 16;
+/// The width of a bar, in pixels.
+const int win95ScrollBarWidth = 16;
 
 /// The least length of a thumb, in pixels.
 const int _leastThumb = 8;
@@ -176,7 +177,7 @@ class _Win95ScrollbarState extends State<Win95Scrollbar> {
   };
 
   _Places _places(int length) {
-    final button = math.min(_thickness, length ~/ 2);
+    final button = math.min(win95ScrollBarWidth, length ~/ 2);
     final track = length - 2 * button;
     final position = _position;
     final range = position == null
@@ -362,7 +363,7 @@ class _Win95ScrollbarState extends State<Win95Scrollbar> {
       } else {
         canvas.edge(Win95Edge.window, c, area: at);
       }
-      if (places.button < _thickness) return;
+      if (places.button < win95ScrollBarWidth) return;
       final by = down ? 1 : 0;
       final off = places.thumb == null;
       if (off) {
@@ -408,7 +409,7 @@ class _Win95ScrollbarState extends State<Win95Scrollbar> {
   Widget build(BuildContext context) {
     final theme = Win95Theme.of(context);
     final look = Win95StyleOf([widget.style, theme.scrollbarStyle], const {});
-    final extent = Win95Grid.of(context).size(_thickness);
+    final extent = Win95Grid.of(context).size(win95ScrollBarWidth);
     // A text field keeps the focus while its page is scrolled. The view itself
     // tells a screen reader that it scrolls.
     return TextFieldTapRegion(
@@ -463,6 +464,7 @@ class Win95ScrollArea extends StatefulWidget {
     this.horizontalController,
     this.alwaysShown = false,
     this.step,
+    this.semanticLabel,
     this.style,
     required this.child,
   });
@@ -478,6 +480,9 @@ class Win95ScrollArea extends StatefulWidget {
 
   /// How far a press on a button scrolls up or down ([Win95Scrollbar.step]).
   final double? step;
+
+  /// What screen readers call it; null for no name.
+  final String? semanticLabel;
 
   /// The style of its bars, over [Win95ThemeData.scrollbarStyle].
   ///
@@ -498,6 +503,7 @@ class Win95ScrollArea extends StatefulWidget {
         FlagProperty('alwaysShown', value: alwaysShown, ifTrue: 'always shown'),
       )
       ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Win95Style>('style', style, defaultValue: null),
       );
@@ -522,7 +528,8 @@ class _Win95ScrollAreaState extends State<Win95ScrollArea> {
     final vertical =
         widget.controller ??
         (_own ??= ScrollController(debugLabel: 'Win95ScrollArea'));
-    return Win95ScrollFrame(
+    final name = widget.semanticLabel;
+    final frame = Win95ScrollFrame(
       controller: vertical,
       horizontalController: widget.horizontalController,
       alwaysShown: widget.alwaysShown,
@@ -533,7 +540,7 @@ class _Win95ScrollAreaState extends State<Win95ScrollArea> {
         behavior: ScrollConfiguration.of(context).copyWith(
           scrollbars: false,
           overscroll: false,
-          physics: switch (defaultTargetPlatform) {
+          physics: switch (RawPlatformScope.of(context)) {
             TargetPlatform.iOS => null,
             _ => const ClampingScrollPhysics(),
           },
@@ -547,6 +554,9 @@ class _Win95ScrollAreaState extends State<Win95ScrollArea> {
               ),
       ),
     );
+    return name == null
+        ? frame
+        : Semantics(container: true, label: name, child: frame);
   }
 }
 
@@ -614,7 +624,7 @@ class _Win95ScrollFrameState extends State<Win95ScrollFrame> {
     horizontal: widget.horizontalController,
     alwaysShown: widget.alwaysShown,
     fills: widget.fills,
-    thickness: Win95Grid.of(context).size(_thickness),
+    thickness: Win95Grid.of(context).size(win95ScrollBarWidth),
     corner: Win95Theme.of(context).colors.face,
     textDirection: Directionality.of(context),
     changes: _changes,

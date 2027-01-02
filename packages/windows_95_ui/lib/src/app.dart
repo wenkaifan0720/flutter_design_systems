@@ -7,9 +7,10 @@ import 'page_route.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
+import 'theme/device.dart';
 import 'theme/theme.dart';
 
-/// An app with the theme of this package: a [WidgetsApp] with its pages, its scroll bars,
+/// An app in this design system: a [WidgetsApp] with its pages, its scroll bars,
 /// its background and the messages of [showWin95Toast].
 ///
 /// ```dart
@@ -37,6 +38,7 @@ class Win95App extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -72,6 +74,7 @@ class Win95App extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -161,6 +164,13 @@ class Win95App extends StatefulWidget {
   /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. When null, it is that of the theme, or the one that the app
+  /// runs on.
+  ///
+  /// For a part of a page, set `device` in the theme of a [Win95Theme] around it.
+  final Win95Device? device;
+
   /// The language; the device's when null.
   final Locale? locale;
 
@@ -207,12 +217,18 @@ class Win95App extends StatefulWidget {
       ..add(StringProperty('title', title))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
-      );
+      )
+      ..add(EnumProperty<Win95Device>('device', device, defaultValue: null));
   }
 }
 
 class _Win95AppState extends State<Win95App> {
   final HeroController _heroes = HeroController();
+  final GlobalKey _pages = GlobalKey();
+
+  // Tab goes through a list to its end before it goes on, and scrolls to what it
+  // reaches.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   @override
   void dispose() {
@@ -226,11 +242,32 @@ class _Win95AppState extends State<Win95App> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       scrollBehavior: widget.scrollBehavior,
-      child: builder == null
-          ? child ?? const SizedBox()
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox()
+            : Builder(
+                builder: (context) => builder(
+                  context,
+                  child == null
+                      ? null
+                      : Builder(builder: (context) => _inSize(context, child)),
+                ),
+              ),
+      ),
     );
+  }
+
+  // The pages in a text size that the builder has set, as in an app with a
+  // setting for it. The theme has made the letters as large as the user wants
+  // and asks for no more.
+  Widget _inSize(BuildContext context, Widget child) {
+    final pages = KeyedSubtree(key: _pages, child: child);
+    return MediaQuery.textScalerOf(context) == TextScaler.noScaling
+        ? pages
+        : Win95Theme(data: Win95Theme.of(context), child: pages);
   }
 
   @override
@@ -329,6 +366,7 @@ class Win95Host extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.scrollBehavior = const Win95ScrollBehavior(),
   });
 
@@ -344,6 +382,10 @@ class Win95Host extends StatelessWidget {
   /// Whether it is light or dark; null follows the device.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes. When null, it is
+  /// that of the theme, or the one that the app runs on.
+  final Win95Device? device;
+
   /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
 
@@ -358,7 +400,7 @@ class Win95Host extends StatelessWidget {
     return ScrollConfiguration(
       behavior: scrollBehavior,
       child: Win95Theme(
-        data: data,
+        data: device == null ? data : data.copyWith(device: device),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(data.colors.face),
           child: ColoredBox(

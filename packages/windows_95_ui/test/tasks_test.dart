@@ -84,6 +84,26 @@ void main() {
       }, variant: both);
     }
 
+    testWidgets('stays one text field for a screen reader as its button comes '
+        'and goes', (tester) async {
+      await tester.pumpWidget(field([]));
+      SemanticsNode node() => find.semantics
+          .byPredicate(
+            (node) =>
+                !node.isMergedIntoParent &&
+                node.getSemanticsData().flagsCollection.isTextField,
+          )
+          .evaluate()
+          .single;
+      final first = node().id;
+      for (final typed in ['m', 'map', '']) {
+        await tester.enterText(find.byType(EditableText), typed);
+        await tester.pump();
+        expect(node().id, first, reason: typed);
+        expect(node(), isSemantics(isTextField: true, value: typed));
+      }
+    }, variant: both);
+
     testWidgets('keeps its height when its button comes', (tester) async {
       await tester.pumpWidget(field([]));
       final before = tester.getSize(find.byType(Win95SearchField));
@@ -369,6 +389,17 @@ void main() {
         link.height,
         defaultTargetPlatform == TargetPlatform.android ? 40 : lessThan(20),
       );
+      double lettersOf(String words) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(words),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!
+          .fontSize!;
+      expect(lettersOf('Undo'), lettersOf('Print attendance sheets'));
       await tester.tap(find.byType(Win95Link));
       await tester.pumpAndSettle();
       expect(undone, 1);

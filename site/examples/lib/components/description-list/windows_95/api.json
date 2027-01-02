@@ -1,0 +1,15 @@
+{
+  "widget": "Win95DescriptionList",
+  "parameters": [
+    "entries"
+  ],
+  "also": [
+    {
+      "widget": "Win95Description",
+      "parameters": [
+        "label",
+        "value"
+      ]
+    }
+  ]
+}

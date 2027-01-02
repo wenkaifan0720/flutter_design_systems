@@ -347,6 +347,34 @@ void main() {
       expect(find.text('Nov 17, 2026'), findsOneWidget);
     }, variant: phone);
 
+    testWidgets('on a low phone the calendar covers the field', (tester) async {
+      tester.view
+        ..physicalSize = const Size(716, 1120)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        Win95App(
+          home: Center(
+            child: Win95DateField(
+              value: october3,
+              currentDate: today,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(Win95DateField));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final month = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) => '${widget.runtimeType}' == 'Win95Month',
+        ),
+      );
+      expect(month.top, greaterThanOrEqualTo(0));
+      expect(month.bottom, lessThanOrEqualTo(560));
+    });
+
     testWidgets('the calendar stays clear of the edges', (tester) async {
       for (final width in [320.0, 360.0, 402.0]) {
         tester.view.physicalSize = Size(width, 800);

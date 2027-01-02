@@ -1,0 +1,13 @@
+{
+  "widget": "Win95TimeField",
+  "parameters": [
+    "value",
+    "onChanged",
+    "showSeconds",
+    "onEditingComplete",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

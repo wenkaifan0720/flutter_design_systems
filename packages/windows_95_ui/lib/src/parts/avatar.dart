@@ -61,6 +61,27 @@ class Win95Avatar extends StatelessWidget {
   /// `foregroundColor` and `textStyle`.
   final Win95Style? style;
 
+  // One of the colors by the letters, and the next free one when others stand
+  // beside it in theirs.
+  static Color _colorOf(String initials, [Set<Color> taken = const {}]) {
+    final first =
+        initials.codeUnits.fold(0, (a, b) => (a * 2 + b) % 97) % _colors.length;
+    return [..._colors.skip(first), ..._colors.take(first)].firstWhere(
+      (color) => !taken.contains(color),
+      orElse: () => _colors[first],
+    );
+  }
+
+  // The colors of people who stand side by side, none like another near it.
+  static List<Color> _colorsOf(List<Win95Avatar> people) {
+    final colors = <Color>[];
+    for (final person in people) {
+      final beside = colors.reversed.take(_colors.length - 1).toSet();
+      colors.add(_colorOf(person.initials, beside));
+    }
+    return colors;
+  }
+
   static const List<Color> _colors = [
     Color(0xFF800080),
     Color(0xFF000080),
@@ -81,22 +102,26 @@ class Win95Avatar extends StatelessWidget {
     final grown =
         (plain.fontSize ?? 11) /
         ((Win95Theme.isTouched(context) ? 13 : 11) * theme.pixelSize);
-    final side = math.max(
-      8,
-      grid.round(size * (grown > 1.4 ? grown.roundToDouble() : 1)),
-    );
+    final growth = grown > 1.4 ? grown.round() : 1;
+    final side = math.max(8, grid.round(size * growth));
     final bold = look.text(plain).copyWith(fontWeight: FontWeight.w700);
     final ink = look.foregroundColor ?? c.onSelection;
     final Widget face;
     if (_isAgent) {
       final letter = initials.isEmpty ? '' : initials.characters.first;
-      final times = math.max(1, side ~/ 28);
+      // In larger text it is the same drawing, larger.
+      final own = grid.round(size), isSmall = own < 28;
+      final times = math.max(1, own ~/ (isSmall ? 16 : 28)) * growth;
       face = Win95Paint(
         size: (side, side),
-        painter: (canvas) => side < 28
-            ? _draw(canvas, _small, 16, side ~/ 16, look.backgroundColor)
-            : _draw(canvas, _large, 32, times, look.backgroundColor),
-        child: side < 28
+        painter: (canvas) => _draw(
+          canvas,
+          isSmall ? _small : _large,
+          isSmall ? 16 : 32,
+          times,
+          look.backgroundColor,
+        ),
+        child: isSmall
             ? null
             : Win95Align(
                 child: win95Shift(
@@ -117,8 +142,8 @@ class Win95Avatar extends StatelessWidget {
       final picture = image;
       final ground =
           look.backgroundColor ??
-          _colors[initials.codeUnits.fold(0, (a, b) => (a * 2 + b) % 97) %
-              _colors.length];
+          Win95AvatarColor._maybeOf(context) ??
+          _colorOf(initials);
       face = Win95Paint(
         size: (side, side),
         painter: (canvas) =>
@@ -231,4 +256,24 @@ class Win95Avatar extends StatelessWidget {
         DiagnosticsProperty<Win95Style>('style', style, defaultValue: null),
       );
   }
+}
+
+/// Gives the [Win95Avatar] in it a color that none beside it has.
+class Win95AvatarColor extends InheritedWidget {
+  const Win95AvatarColor._(this._color, {required super.child});
+
+  final Color _color;
+
+  /// [people] with a color each.
+  static List<Widget> each(List<Win95Avatar> people) => [
+    for (final (i, color) in Win95Avatar._colorsOf(people).indexed)
+      Win95AvatarColor._(color, child: people[i]),
+  ];
+
+  static Color? _maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Win95AvatarColor>()?._color;
+
+  @override
+  bool updateShouldNotify(Win95AvatarColor oldWidget) =>
+      _color != oldWidget._color;
 }

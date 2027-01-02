@@ -7,6 +7,7 @@ import '../theme/theme.dart';
 import 'access_text.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_button.dart';
 import 'spin.dart';
 import 'text_field.dart';
 
@@ -41,6 +42,8 @@ class Win95NumberField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.labelText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.semanticFormatterCallback,
     this.style,
@@ -81,6 +84,13 @@ class Win95NumberField extends StatelessWidget {
   /// [Win95AccessText].
   final String? labelText;
 
+  /// What helps to fill in the field, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the field instead of
+  /// [helperText].
+  final String? errorText;
+
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
@@ -101,6 +111,8 @@ class Win95NumberField extends StatelessWidget {
     FocusNode? node;
     return Win95Field(
       labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
       child: RawNumberField(
@@ -121,14 +133,18 @@ class Win95NumberField extends StatelessWidget {
         repeatDelay: const Duration(milliseconds: 440),
         repeatInterval: const Duration(milliseconds: 110),
         repeatSteps: (held) => held < const Duration(seconds: 2) ? 1 : 5,
-        fieldBuilder: (context, field) => Win95TextField(
-          controller: field.controller,
-          focusNode: node = field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          enabled: enabled,
-          trailing: SizedBox(width: Win95Spin.widthOf(context)),
+        fieldBuilder: (context, field) => Win95FieldWithArrows(
+          child: Win95TextField(
+            controller: field.controller,
+            focusNode: node = field.focusNode,
+            keyboardType: field.keyboardType,
+            inputFormatters: field.inputFormatters,
+            onEditingComplete: field.onEditingComplete,
+            enabled: enabled,
+            trailing: Win95AtFieldEdge(
+              child: SizedBox(width: Win95Spin.widthOf(context)),
+            ),
+          ),
         ),
         buttonBuilder: (context, button) => Win95SpinFace(
           isIncrement: button.isIncrement,

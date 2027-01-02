@@ -1,0 +1,14 @@
+{
+  "widget": "showWin95BottomSheet",
+  "parameters": [
+    "context",
+    "builder",
+    "title",
+    "actions",
+    "snapSizes",
+    "barrierDismissible",
+    "showCloseButton",
+    "semanticLabel"
+  ],
+  "keyboardNote": "On a computer it opens as a dialog."
+}

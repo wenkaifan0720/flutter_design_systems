@@ -15,6 +15,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
 import 'field.dart';
+import 'field_button.dart';
 import 'scroll_bar.dart';
 import 'selected_text.dart';
 
@@ -35,6 +36,8 @@ class Win95TextField extends StatefulWidget {
     this.focusNode,
     this.labelText,
     this.hintText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.leading,
     this.trailing,
@@ -54,6 +57,7 @@ class Win95TextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.contextMenuBuilder = Win95TextContextMenu.editable,
     this.statesController,
     this.style,
@@ -72,6 +76,13 @@ class Win95TextField extends StatefulWidget {
   /// Grey text in it while it is empty, such as "Find a task". The fields of a
   /// desktop have a label instead.
   final String? hintText;
+
+  /// What helps to fill in the field, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the field instead of
+  /// [helperText].
+  final String? errorText;
 
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -131,6 +142,12 @@ class Win95TextField extends StatefulWidget {
   /// The most characters; null for no limit.
   final int? maxLength;
 
+  /// How the text could go on, in grey after the typed letters, such as
+  /// `See you on Monday` for `See`: the whole text, as the field shows it only
+  /// while it begins with what is typed. Tab or the button at its end takes it,
+  /// and Escape hides it.
+  final String? suggestion;
+
   /// Builds its menu, for a right click or for selected text; null for none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
@@ -151,6 +168,7 @@ class Win95TextField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
@@ -179,6 +197,30 @@ class _Win95TextFieldState extends State<Win95TextField> {
     super.dispose();
   }
 
+  // What stands beside the text: words, such as a unit, a little quieter than it.
+  Widget _beside(
+    BuildContext context,
+    Widget part,
+    TextStyle style, {
+    required bool disabled,
+    required double above,
+    required double below,
+  }) {
+    if (part is! Text && part is! Win95InFieldLine) return part;
+    final c = Win95Theme.of(context).colors;
+    return Padding(
+      padding: EdgeInsets.only(top: above, bottom: below),
+      child: part is! Text
+          ? part
+          : win95Label(
+              context,
+              part,
+              style: style,
+              color: disabled ? c.disabledText : c.secondaryText,
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Win95Theme.of(context);
@@ -200,12 +242,12 @@ class _Win95TextFieldState extends State<Win95TextField> {
         grid.devicePixelRatio /
         block;
     final sharp = isWin95Font(style.fontFamily) && ink.a == 1;
+    final platform = RawPlatformScope.of(context);
     final apple =
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     final scrolls =
         widget.maxLines != 1 &&
-        switch (defaultTargetPlatform) {
+        switch (platform) {
           TargetPlatform.macOS ||
           TargetPlatform.windows ||
           TargetPlatform.linux => true,
@@ -230,6 +272,9 @@ class _Win95TextFieldState extends State<Win95TextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.secondaryText),
+      suggestionButtonBuilder: (context, take) => _TakeButton(take: take),
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
@@ -260,11 +305,13 @@ class _Win95TextFieldState extends State<Win95TextField> {
       builder: (context, details) {
         final states = details.states;
         final look = Win95StyleOf(layers, states);
-        final room =
-            look.pixelPadding(grid, Directionality.of(context)) ??
-            (touched
-                ? (left: 12, top: 3, right: 12, bottom: 5)
-                : (left: 3, top: 3, right: 3, bottom: 5));
+        final bare = Win95FieldInFrame.isIn(context);
+        final room = bare
+            ? (left: 0, top: 0, right: 0, bottom: 0)
+            : look.pixelPadding(grid, Directionality.of(context)) ??
+                  (touched
+                      ? (left: 12, top: 3, right: 12, bottom: 5)
+                      : (left: 3, top: 3, right: 3, bottom: 5));
         final unit = grid.unit;
         final (above, below) = win95RoomAbout(
           context,
@@ -317,6 +364,17 @@ class _Win95TextFieldState extends State<Win95TextField> {
             ),
           ),
         );
+        // A screen reader finds all of it, not only the line of letters.
+        text = RawTapTargetPadding(
+          minSize: Size.zero,
+          // With something beside it, its name lies on the text alone.
+          mergeSemantics:
+              !Win95FieldWithArrows.isIn(context) &&
+              widget.leading == null &&
+              widget.trailing == null,
+          child: text,
+        );
+        if (bare) return text;
         if (scrolls) {
           text = Padding(
             padding: EdgeInsets.all(edge * unit),
@@ -342,28 +400,160 @@ class _Win95TextFieldState extends State<Win95TextField> {
                     if (leading != null)
                       win95Padding(
                         context,
-                        leading,
-                        start: touched ? 10 : 5,
+                        _beside(
+                          context,
+                          leading,
+                          style,
+                          disabled: disabled,
+                          above: above * unit,
+                          below: below * unit,
+                        ),
+                        start: leading is Win95AtFieldEdge
+                            ? 2
+                            : touched
+                            ? 10
+                            : 5,
                         end: touched ? 8 : 4,
                       ),
                     Expanded(child: text),
-                    ?trailing,
-                    if (trailing != null) SizedBox(width: 2 * unit),
+                    if (trailing is Win95AtFieldEdge) ...[
+                      trailing,
+                      SizedBox(width: 2 * unit),
+                    ] else if (trailing != null)
+                      win95Padding(
+                        context,
+                        _beside(
+                          context,
+                          trailing,
+                          style,
+                          disabled: disabled,
+                          above: above * unit,
+                          below: below * unit,
+                        ),
+                        start: touched ? 8 : 4,
+                        end: touched ? 12 : 5,
+                      ),
                   ],
                 ),
         );
       },
     );
-    final name = widget.semanticLabel;
-    return Win95Field(
-      labelText: widget.labelText,
-      enabled: widget.enabled,
-      focusNode: _focus,
-      child: widget.labelText == null && name != null
-          ? Semantics(label: name, child: field)
-          : field,
+    // Its name and its error are round it.
+    final name = widget.labelText == null ? widget.semanticLabel : null;
+    // The text keeps its node while what stands beside it comes and goes.
+    Widget named(Widget field) => name == null
+        ? field
+        : RawInputDecorator(
+            labelText: name,
+            builder: (context, parts) => parts.control,
+            child: field,
+          );
+    if (Win95FieldWithArrows.isIn(context) &&
+        widget.labelText == null &&
+        widget.helperText == null &&
+        widget.errorText == null) {
+      return named(field);
+    }
+    return named(
+      Win95Field(
+        labelText: widget.labelText,
+        helperText: widget.helperText,
+        errorText: widget.errorText,
+        enabled: widget.enabled,
+        focusNode: _focus,
+        child: field,
+      ),
     );
   }
+}
+
+// What takes the suggested words: the name of the key, or an arrow for a finger.
+class _TakeButton extends StatelessWidget {
+  const _TakeButton({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Win95Theme.of(context);
+    final c = theme.colors;
+    final style = theme.textTheme.body;
+    final line = win95LineOf(context, style);
+    final times = win95TimesOf(context, style);
+    final touched = Win95Theme.isTouched(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: take,
+      child: win95Padding(
+        context,
+        Win95Paint(
+          // No taller than a line of the text.
+          size: (
+            touched ? 36 * times : win95WidthOf(context, 'Tab', style) + 6,
+            line,
+          ),
+          painter: (canvas) {
+            final w = canvas.width, h = canvas.height;
+            canvas
+              ..rect(0, 0, w, h, c.face)
+              ..outline(0, 0, w, h, c.shadow);
+            if (touched) {
+              canvas.bitmap(
+                win95ArrowBeside,
+                (w - win95ArrowBeside.width * times) ~/ 2,
+                (h - win95ArrowBeside.height * times) ~/ 2,
+                c.text,
+                times: times,
+                directional: true,
+              );
+            }
+          },
+          child: touched
+              ? null
+              : win95Padding(
+                  context,
+                  win95Label(
+                    context,
+                    const Text('Tab', textDirection: TextDirection.ltr),
+                    style: style,
+                    color: c.text,
+                  ),
+                  start: 3,
+                ),
+        ),
+        start: 6,
+      ),
+    );
+  }
+}
+
+/// Says that the field in [child] has little arrows beside it, and is one control
+/// with them for a screen reader.
+class Win95FieldWithArrows extends InheritedWidget {
+  /// The field in [child] is a part of another control.
+  const Win95FieldWithArrows({super.key, required super.child});
+
+  /// Whether the field at [context] is one.
+  static bool isIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Win95FieldWithArrows>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(Win95FieldWithArrows oldWidget) => false;
+}
+
+/// Draws the text fields in [child] without an edge, for a field that has one
+/// round more than their text.
+class Win95FieldInFrame extends InheritedWidget {
+  /// Text fields without an edge.
+  const Win95FieldInFrame({super.key, required super.child});
+
+  /// Whether [context] is in one.
+  static bool isIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Win95FieldInFrame>() != null;
+
+  @override
+  bool updateShouldNotify(Win95FieldInFrame oldWidget) => false;
 }
 
 // The field puts its bar beside the text itself.

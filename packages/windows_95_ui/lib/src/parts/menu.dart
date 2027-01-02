@@ -25,15 +25,6 @@ final Win95Bitmap _dot = Win95Bitmap(const [
   '######',
   '.####.',
 ]);
-final Win95Bitmap _beside = Win95Bitmap(const [
-  '#...',
-  '##..',
-  '###.',
-  '####',
-  '###.',
-  '##..',
-  '#...',
-]);
 
 // How long the mouse rests on a row before its submenu opens, and on another one
 // before that closes.
@@ -162,7 +153,7 @@ class Win95MenuBar extends StatelessWidget {
         itemBuilder: (context, entry, level, states) =>
             level == RawMenuLevel.bar
             ? _MenuName(entry: entry, states: states, style: style)
-            : _MenuRow(
+            : Win95MenuRow(
                 entry: entry,
                 column: columns[entry],
                 states: states,
@@ -170,7 +161,7 @@ class Win95MenuBar extends StatelessWidget {
               ),
         dividerBuilder: (context) => const _MenuLine(),
         surfaceBuilder: (context, info, items) =>
-            _MenuSurface(info: info, style: style, rows: items),
+            Win95MenuSurface(info: info, style: style, rows: items),
       ),
     );
   }
@@ -206,6 +197,7 @@ class Win95ContextMenu extends StatelessWidget {
     super.key,
     required this.entries,
     this.semanticLabel,
+    this.regionLabel,
     this.style,
     required this.child,
   });
@@ -213,8 +205,12 @@ class Win95ContextMenu extends StatelessWidget {
   /// The rows, in order.
   final List<Win95MenuEntry> entries;
 
-  /// The name for a screen reader.
+  /// The name of the menu for a screen reader.
   final String? semanticLabel;
+
+  /// The name of [child] for a screen reader, such as "Files"; null uses the text
+  /// in it.
+  final String? regionLabel;
 
   /// Its style, over [Win95ThemeData.menuStyle].
   ///
@@ -232,19 +228,20 @@ class Win95ContextMenu extends StatelessWidget {
       child: RawContextMenu(
         menuChildren: entries,
         semanticLabel: semanticLabel,
+        regionLabel: regionLabel,
         submenuDelay: _submenuDelay,
         motion: win95MotionOf(context),
         closeMotion: RawMotion.none,
         placement: const RawPopoverPlacement(gap: 0, margin: 0),
         mouseCursor: SystemMouseCursors.basic,
-        itemBuilder: (context, entry, level, states) => _MenuRow(
+        itemBuilder: (context, entry, level, states) => Win95MenuRow(
           entry: entry,
           column: columns[entry],
           states: states,
           style: style,
         ),
         dividerBuilder: (context) => const _MenuLine(),
-        surfaceBuilder: (context, info, items) => _MenuSurface(
+        surfaceBuilder: (context, info, items) => Win95MenuSurface(
           info: info,
           style: style,
           isAtPointer: true,
@@ -261,6 +258,7 @@ class Win95ContextMenu extends StatelessWidget {
     properties
       ..add(IntProperty('entries', entries.length))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Win95Style>('style', style, defaultValue: null),
       );
@@ -387,16 +385,19 @@ class Win95MenuAnchor extends StatelessWidget {
               : anchor.toggle(),
           builder: (context, toggle) => Win95Opened(
             isOpen: anchor.isOpen,
-            child: Win95MenuFocus.page(
-              child: Builder(
-                builder: (context) => builder(
-                  context,
-                  RawOverlayAnchor(
-                    controller: anchor.controller,
-                    isOpen: anchor.isOpen,
-                    open: anchor.open,
-                    close: anchor.close,
-                    toggle: toggle!,
+            child: RawOpener(
+              isOpen: anchor.isOpen,
+              child: Win95MenuFocus.page(
+                child: Builder(
+                  builder: (context) => builder(
+                    context,
+                    RawOverlayAnchor(
+                      controller: anchor.controller,
+                      isOpen: anchor.isOpen,
+                      open: anchor.open,
+                      close: anchor.close,
+                      toggle: toggle!,
+                    ),
                   ),
                 ),
               ),
@@ -411,7 +412,7 @@ class Win95MenuAnchor extends StatelessWidget {
           Widget row(RawMenuEntry entry, Set<WidgetState> states) => MetaData(
             // Let go over the row of a submenu, the mouse leaves it open.
             metaData: Win95HeldRow(entry.isSubmenu ? () {} : entry.onPressed),
-            child: _MenuRow(
+            child: Win95MenuRow(
               entry: entry,
               column: columns[entry],
               states: states,
@@ -422,7 +423,7 @@ class Win95MenuAnchor extends StatelessWidget {
           );
           final menu = _MenuLetters(
             entries: rows,
-            builder: (context, submenus) => _MenuSurface(
+            builder: (context, submenus) => Win95MenuSurface(
               info: info,
               style: style,
               banner: banner,
@@ -451,12 +452,13 @@ class Win95MenuAnchor extends StatelessWidget {
                       },
                       dividerBuilder: (context) =>
                           _MenuLine(height: large ? 8 : 9),
-                      surfaceBuilder: (context, info, items) => _MenuSurface(
-                        info: info,
-                        style: style,
-                        hasBanner: large,
-                        rows: items,
-                      ),
+                      surfaceBuilder: (context, info, items) =>
+                          Win95MenuSurface(
+                            info: info,
+                            style: style,
+                            hasBanner: large,
+                            rows: items,
+                          ),
                     )
                   else
                     RawMenuRow(
@@ -703,28 +705,35 @@ class _MenuName extends StatelessWidget {
   }
 }
 
-// A command or a submenu in a menu.
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
+/// A command or a submenu in a menu.
+class Win95MenuRow extends StatelessWidget {
+  /// The row of [entry].
+  const Win95MenuRow({
+    super.key,
     required this.entry,
-    required this.column,
+    this.column,
     required this.states,
     required this.style,
     this.isLarge = false,
     this.isNarrow = false,
   });
 
+  /// What it does.
   final RawMenuEntry entry;
 
-  // How wide the shortcuts of its menu are, in pixels; null when it has none.
+  /// How wide the shortcuts of its menu are, in pixels; null when it has none.
   final int? column;
+
+  /// The states it shows.
   final Set<WidgetState> states;
+
+  /// The style of its menu.
   final Win95Style? style;
 
-  // Whether it is in a menu with a banner.
+  /// Whether it is in a menu with a banner.
   final bool isLarge;
 
-  // Whether it leaves no room for an arrow.
+  /// Whether it leaves no room for an arrow.
   final bool isNarrow;
 
   @override
@@ -779,7 +788,7 @@ class _MenuRow extends StatelessWidget {
         }
         if (entry.isSubmenu) {
           canvas.bitmap(
-            _beside,
+            win95ArrowBeside,
             w - arrow,
             (h - (isLarge ? 7 : 9) * times) ~/ 2,
             ink,
@@ -844,6 +853,7 @@ class _MenuRow extends StatelessWidget {
                   icon,
                   times: times,
                   disabled: disabled,
+                  color: ink,
                 ),
               ),
             ),
@@ -874,9 +884,11 @@ class _MenuLine extends StatelessWidget {
   }
 }
 
-// The surface of a menu that opens as [info] says.
-class _MenuSurface extends StatelessWidget {
-  const _MenuSurface({
+/// The surface of a menu that opens as [info] says.
+class Win95MenuSurface extends StatelessWidget {
+  /// A surface round [rows].
+  const Win95MenuSurface({
+    super.key,
     required this.info,
     required this.style,
     this.banner,
@@ -885,16 +897,23 @@ class _MenuSurface extends StatelessWidget {
     required this.rows,
   });
 
+  /// Where it opens.
   final RawPopoverInfo info;
+
+  /// The style of the menu.
   final Win95Style? style;
+
+  /// The text along its start side.
   final Widget? banner;
 
-  // Whether this is a menu with a banner or a submenu of one: these lie a pixel
-  // further apart and have a free one below their rows.
+  /// Whether this is a menu with a banner or a submenu of one: these lie a pixel
+  /// further apart and have a free one below their rows.
   final bool hasBanner;
 
-  // Whether it is a context menu or a submenu of one.
+  /// Whether it is a context menu or a submenu of one.
   final bool isAtPointer;
+
+  /// The rows.
   final List<Widget> rows;
 
   // A menu slides out of its button, a submenu out of its menu and a context
@@ -1063,7 +1082,7 @@ class _Win95FieldMenuState extends State<Win95FieldMenu>
                     mouseCursor: SystemMouseCursors.basic,
                     semanticLabel: entry.label,
                     excludeSemantics: true,
-                    builder: (context, states, _) => _MenuRow(
+                    builder: (context, states, _) => Win95MenuRow(
                       entry: entry,
                       column: null,
                       states: states,

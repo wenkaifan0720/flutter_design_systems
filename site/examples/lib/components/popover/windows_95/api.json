@@ -1,0 +1,11 @@
+{
+  "widget": "Win95Popover",
+  "parameters": [
+    "builder",
+    "content",
+    "semanticLabel",
+    "side",
+    "alignEnd",
+    "width"
+  ]
+}

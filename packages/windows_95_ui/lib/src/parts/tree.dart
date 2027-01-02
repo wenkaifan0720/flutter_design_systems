@@ -1,16 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
 import '../grid/grid.dart';
+import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'rows.dart';
+import 'tree_keys.dart';
 
 /// The items of a [Win95Tree], and which of them are open and chosen.
 ///
@@ -21,7 +22,10 @@ typedef Win95TreeController<T extends Object> = RawTreeController<T>;
 /// lines.
 ///
 /// A press on the small box, a double click or the right and left arrow keys
-/// open and close an item. Give the tree a height.
+/// open and close an item.
+///
+/// It fills the height that it is given and scrolls in it; where nothing limits
+/// its height, as in a page that scrolls, it is as high as its rows.
 ///
 /// ```dart
 /// Win95Tree<Folder>(
@@ -43,6 +47,7 @@ class Win95Tree<T extends Object> extends StatelessWidget {
     this.iconOf,
     this.isBold,
     this.countOf,
+    this.alwaysShowsSelection = false,
     this.autofocus = false,
     this.semanticLabel,
     this.style,
@@ -54,7 +59,7 @@ class Win95Tree<T extends Object> extends StatelessWidget {
   /// The text of an item.
   final String Function(T node) labelOf;
 
-  /// Called with an item when it is chosen.
+  /// Called with an item as the user chooses it, also when it is chosen already.
   final ValueChanged<T>? onSelected;
 
   /// Called for an item without items in it with a double click or Enter.
@@ -70,6 +75,11 @@ class Win95Tree<T extends Object> extends StatelessWidget {
   /// The number in brackets behind an item, such as how many are new in it; null
   /// for none.
   final int? Function(T node)? countOf;
+
+  /// Whether what is chosen stays visible, in grey, while something else has the
+  /// focus, for a list that decides what stands beside it. Otherwise it shows only
+  /// with the focus.
+  final bool alwaysShowsSelection;
 
   /// Whether it takes the focus when it first appears, on the chosen item: there it
   /// shows what is chosen.
@@ -88,55 +98,8 @@ class Win95Tree<T extends Object> extends StatelessWidget {
   static const int _indent = 19;
 
   void _select(Set<T> next) {
-    final changed = controller.multiSelectionEnabled
-        ? {
-            ...controller.selected.difference(next),
-            ...next.difference(controller.selected),
-          }
-        : next.difference(controller.selected);
-    changed.forEach(controller.select);
-    if (changed.isNotEmpty && next.isNotEmpty) onSelected?.call(next.last);
-  }
-
-  KeyEventResult _key(
-    BuildContext context,
-    KeyEvent event,
-    ValueChanged<T> go,
-  ) {
-    final node = controller.selected.firstOrNull;
-    if (node == null) return KeyEventResult.ignored;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final key = event.logicalKey;
-    final inward = rtl
-            ? LogicalKeyboardKey.arrowLeft
-            : LogicalKeyboardKey.arrowRight,
-        outward = rtl
-            ? LogicalKeyboardKey.arrowRight
-            : LogicalKeyboardKey.arrowLeft;
-    final open = controller.isExpanded(node);
-    if (key == inward) {
-      if (!controller.hasChildren(node)) return KeyEventResult.handled;
-      open ? go(controller.childrenOf(node).first) : controller.expand(node);
-    } else if (key == outward && open) {
-      controller.collapse(node);
-    } else if (key == outward || key == LogicalKeyboardKey.backspace) {
-      final parent = controller.rows
-          .where((row) => row.node == node)
-          .firstOrNull
-          ?.parent;
-      if (parent != null) go(parent);
-    } else if (key == LogicalKeyboardKey.numpadAdd || event.character == '+') {
-      controller.expand(node);
-    } else if (key == LogicalKeyboardKey.numpadSubtract ||
-        event.character == '-') {
-      controller.collapse(node);
-    } else if (key == LogicalKeyboardKey.numpadMultiply ||
-        event.character == '*') {
-      controller.expandAll(under: node);
-    } else {
-      return KeyEventResult.ignored;
-    }
-    return KeyEventResult.handled;
+    win95TreeSelect(controller, next);
+    if (next.isNotEmpty) onSelected?.call(next.last);
   }
 
   void _activate(T node) => controller.hasChildren(node)
@@ -159,7 +122,7 @@ class Win95Tree<T extends Object> extends StatelessWidget {
     final line = win95LineOf(context, words);
     final height = win95RowHeight(context, 3 + line);
     final times = win95TimesOf(context, words);
-    final touch = !RawTapTargets.of(context).sizeOn().isEmpty;
+    final touch = Win95Theme.isTouched(context);
     final rows = controller.rows;
     final rails = _railsOf(rows);
     final icons = iconOf != null;
@@ -179,6 +142,7 @@ class Win95Tree<T extends Object> extends StatelessWidget {
     final translated = RawWidgetsLocalizations.of(context);
     return Win95Rows<T>(
       autofocus: autofocus,
+      alwaysShowsSelection: alwaysShowsSelection,
       values: [for (final row in rows) row.node],
       selected: controller.selected,
       onSelected: _select,
@@ -200,7 +164,8 @@ class Win95Tree<T extends Object> extends StatelessWidget {
           row.siblingCount,
         );
       },
-      onKey: (event, go) => _key(context, event, go),
+      onKey: (event, node, go) =>
+          win95TreeKey(context, controller, event, node, go),
       onPressedAt: (node, at) {
         if (!controller.hasChildren(node)) return false;
         if (at == null) {
@@ -233,9 +198,8 @@ class Win95Tree<T extends Object> extends StatelessWidget {
             rails[index],
             isFirst: index == 0,
             times: times,
-            light: c.field,
+            c: c,
             line: c.treeLine,
-            ink: c.fieldText,
           ),
           child: Stack(
             children: [
@@ -244,9 +208,7 @@ class Win95Tree<T extends Object> extends StatelessWidget {
                 PositionedDirectional(
                   start: grid.size(wordAt - 19 * times),
                   top: grid.size((height - 16 * times) ~/ 2),
-                  width: grid.size(16 * times),
-                  height: grid.size(16 * times),
-                  child: icon,
+                  child: win95Icon(context, icon, times: times),
                 ),
               PositionedDirectional(
                 start: grid.size(wordAt),
@@ -322,9 +284,8 @@ class Win95Tree<T extends Object> extends StatelessWidget {
     List<bool> rails, {
     required bool isFirst,
     required int times,
-    required Color light,
+    required Win95Colors c,
     required Color line,
-    required Color ink,
   }) {
     final h = canvas.height;
     final step = _indent * times, size = 9 * times;
@@ -347,23 +308,26 @@ class Win95Tree<T extends Object> extends StatelessWidget {
       canvas.rect(at, middle, 1, 1, line);
     }
     if (!controller.hasChildren(row.node)) return;
-    void box(int left, int above, int w, int h, Color color) => canvas.rect(
-      x + left * times,
-      top + above * times,
-      w * times,
-      h * times,
-      color,
+    win95PlusBox(
+      canvas,
+      c,
+      at: (x, top),
+      isOpen: controller.isExpanded(row.node),
+      times: times,
     );
-    box(0, 0, 9, 9, line);
-    box(1, 1, 7, 7, light);
-    box(2, 4, 5, 1, ink);
-    if (!controller.isExpanded(row.node)) box(4, 2, 1, 5, ink);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        FlagProperty(
+          'alwaysShowsSelection',
+          value: alwaysShowsSelection,
+          ifTrue: 'always shows its selection',
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Win95Style>('style', style, defaultValue: null),

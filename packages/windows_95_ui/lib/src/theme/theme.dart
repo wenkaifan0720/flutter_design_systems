@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../grid/grid.dart';
 import 'colors.dart';
+import 'device.dart';
 import 'style.dart';
 import 'text_theme.dart';
 import 'year.dart';
@@ -18,12 +19,14 @@ import 'year.dart';
 /// {@category Theme}
 @immutable
 class Win95ThemeData with Diagnosticable {
-  /// A theme with the given values; what is null is this package's own in light mode.
+  /// A theme with the given values; what is null is the design
+  /// system's own in light mode.
   Win95ThemeData({
     this.colors = const Win95Colors.light(),
     Win95TextTheme? textTheme,
     this.pixelSize = 1,
     this.year = Win95Year.y1998,
+    this.device,
     this.buttonStyle,
     this.checkboxStyle,
     this.radioStyle,
@@ -58,13 +61,45 @@ class Win95ThemeData with Diagnosticable {
     this.statusViewStyle,
     this.bubbleStyle,
     this.chartStyle,
+    this.tagStyle,
+    this.bannerStyle,
+    this.kbdStyle,
+    this.segmentedControlStyle,
+    this.descriptionListStyle,
+    this.popoverStyle,
+    this.scaffoldStyle,
+    this.ratingStyle,
+    this.codeBlockStyle,
+    this.colorPickerStyle,
+    this.commandPaletteStyle,
+    this.confirmStyle,
+    this.dropZoneStyle,
+    this.mediaStyle,
+    this.timelineStyle,
+    this.valuePickerStyle,
+    this.accordionStyle,
+    this.animatedRowsStyle,
+    this.boardStyle,
+    this.carouselStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swipeActionsStyle,
+    this.tourStyle,
+    this.refreshIndicatorStyle,
+    this.swapStyle,
+    this.counterStyle,
+    this.meterStyle,
+    this.statStyle,
+    this.navigationDrawerStyle,
+    this.navigationRailStyle,
+    this.wizardStyle,
   }) : textTheme = textTheme ?? Win95TextTheme.standard(),
        _reference = null;
 
-  /// This package's own theme in light mode.
+  /// The design system's own theme in light mode.
   factory Win95ThemeData.light() => Win95ThemeData();
 
-  /// This package's own theme in dark mode.
+  /// The design system's own theme in dark mode.
   factory Win95ThemeData.dark() =>
       Win95ThemeData(colors: const Win95Colors.dark());
 
@@ -72,6 +107,7 @@ class Win95ThemeData with Diagnosticable {
     : colors = reference.colors,
       pixelSize = reference.pixelSize,
       year = reference.year,
+      device = reference.device,
       buttonStyle = reference.buttonStyle,
       checkboxStyle = reference.checkboxStyle,
       radioStyle = reference.radioStyle,
@@ -106,6 +142,38 @@ class Win95ThemeData with Diagnosticable {
       statusViewStyle = reference.statusViewStyle,
       bubbleStyle = reference.bubbleStyle,
       chartStyle = reference.chartStyle,
+      tagStyle = reference.tagStyle,
+      bannerStyle = reference.bannerStyle,
+      kbdStyle = reference.kbdStyle,
+      segmentedControlStyle = reference.segmentedControlStyle,
+      descriptionListStyle = reference.descriptionListStyle,
+      popoverStyle = reference.popoverStyle,
+      scaffoldStyle = reference.scaffoldStyle,
+      ratingStyle = reference.ratingStyle,
+      codeBlockStyle = reference.codeBlockStyle,
+      colorPickerStyle = reference.colorPickerStyle,
+      commandPaletteStyle = reference.commandPaletteStyle,
+      confirmStyle = reference.confirmStyle,
+      dropZoneStyle = reference.dropZoneStyle,
+      mediaStyle = reference.mediaStyle,
+      timelineStyle = reference.timelineStyle,
+      valuePickerStyle = reference.valuePickerStyle,
+      accordionStyle = reference.accordionStyle,
+      animatedRowsStyle = reference.animatedRowsStyle,
+      boardStyle = reference.boardStyle,
+      carouselStyle = reference.carouselStyle,
+      followEndStyle = reference.followEndStyle,
+      soundBarsStyle = reference.soundBarsStyle,
+      swipeActionsStyle = reference.swipeActionsStyle,
+      tourStyle = reference.tourStyle,
+      refreshIndicatorStyle = reference.refreshIndicatorStyle,
+      swapStyle = reference.swapStyle,
+      counterStyle = reference.counterStyle,
+      meterStyle = reference.meterStyle,
+      statStyle = reference.statStyle,
+      navigationDrawerStyle = reference.navigationDrawerStyle,
+      navigationRailStyle = reference.navigationRailStyle,
+      wizardStyle = reference.wizardStyle,
       _reference = reference;
 
   /// The colours.
@@ -124,6 +192,10 @@ class Win95ThemeData with Diagnosticable {
 
   /// The year of the system it follows, where two of them differ.
   final Win95Year year;
+
+  /// The device that the components are made for: a computer, or a phone and a
+  /// tablet. When null, it is the one that the app runs on.
+  final Win95Device? device;
 
   /// The style of every [Win95Button] and [Win95IconButton].
   final Win95Style? buttonStyle;
@@ -230,6 +302,103 @@ class Win95ThemeData with Diagnosticable {
   /// The style of a [Win95BarChart].
   final Win95Style? chartStyle;
 
+  /// The style of a [Win95Tag].
+  final Win95Style? tagStyle;
+
+  /// The style of a [Win95Banner].
+  final Win95Style? bannerStyle;
+
+  /// The style of a [Win95Kbd].
+  final Win95Style? kbdStyle;
+
+  /// The style of the buttons of a [Win95SegmentedControl], a
+  /// [Win95ToggleGroup] and a [Win95Pagination].
+  final Win95Style? segmentedControlStyle;
+
+  /// The style of the values of a [Win95DescriptionList].
+  final Win95Style? descriptionListStyle;
+
+  /// The style of a [Win95Popover].
+  final Win95Style? popoverStyle;
+
+  /// The style of a [Win95Scaffold].
+  final Win95Style? scaffoldStyle;
+
+  /// The style of the stars of a [Win95Rating].
+  final Win95Style? ratingStyle;
+
+  /// The style of [Win95CodeBlock].
+  final Win95Style? codeBlockStyle;
+
+  /// The style of [Win95ColorPicker].
+  final Win95Style? colorPickerStyle;
+
+  /// The style of [Win95CommandPalette].
+  final Win95Style? commandPaletteStyle;
+
+  /// The style of [Win95SlideToConfirm] and [Win95HoldToConfirm].
+  final Win95Style? confirmStyle;
+
+  /// The style of [Win95DropZone].
+  final Win95Style? dropZoneStyle;
+
+  /// The style of [Win95Media].
+  final Win95Style? mediaStyle;
+
+  /// The style of [Win95Timeline].
+  final Win95Style? timelineStyle;
+
+  /// The style of [Win95WheelPicker] and [Win95RulerPicker].
+  final Win95Style? valuePickerStyle;
+
+  /// How [Win95Accordion]s look.
+  final Win95Style? accordionStyle;
+
+  /// How [Win95AnimatedRows] move.
+  final Win95Style? animatedRowsStyle;
+
+  /// How [Win95Board]s look.
+  final Win95Style? boardStyle;
+
+  /// How [Win95CarouselView]s look.
+  final Win95Style? carouselStyle;
+
+  /// How the button of a [Win95FollowEnd] looks.
+  final Win95Style? followEndStyle;
+
+  /// How [Win95SoundBars] look.
+  final Win95Style? soundBarsStyle;
+
+  /// How the buttons of [Win95SwipeActions] look.
+  final Win95Style? swipeActionsStyle;
+
+  /// How the steps of a [Win95Tour] look.
+  final Win95Style? tourStyle;
+
+  /// How a [Win95RefreshIndicator] looks.
+  final Win95Style? refreshIndicatorStyle;
+
+  /// How a [Win95Swap] changes.
+  final Win95Style? swapStyle;
+
+  /// How a [Win95Counter] changes.
+  final Win95Style? counterStyle;
+
+  /// How [Win95Meter]s look.
+  final Win95Style? meterStyle;
+
+  /// How [Win95Stat]s look.
+  final Win95Style? statStyle;
+
+  /// How [Win95NavigationDrawer]s look.
+  final Win95Style? navigationDrawerStyle;
+
+  /// How [Win95NavigationRail]s look.
+  final Win95Style? navigationRailStyle;
+
+  /// The style of a [Win95Wizard].
+  final Win95Style? wizardStyle;
+
   // The theme as it was given, when this is one in the size for a screen.
   final Win95ThemeData? _reference;
 
@@ -239,6 +408,7 @@ class Win95ThemeData with Diagnosticable {
     Win95TextTheme? textTheme,
     double? pixelSize,
     Win95Year? year,
+    Win95Device? device,
     Win95Style? buttonStyle,
     Win95Style? checkboxStyle,
     Win95Style? radioStyle,
@@ -273,6 +443,38 @@ class Win95ThemeData with Diagnosticable {
     Win95Style? statusViewStyle,
     Win95Style? bubbleStyle,
     Win95Style? chartStyle,
+    Win95Style? tagStyle,
+    Win95Style? bannerStyle,
+    Win95Style? kbdStyle,
+    Win95Style? segmentedControlStyle,
+    Win95Style? descriptionListStyle,
+    Win95Style? popoverStyle,
+    Win95Style? scaffoldStyle,
+    Win95Style? ratingStyle,
+    Win95Style? codeBlockStyle,
+    Win95Style? colorPickerStyle,
+    Win95Style? commandPaletteStyle,
+    Win95Style? confirmStyle,
+    Win95Style? dropZoneStyle,
+    Win95Style? mediaStyle,
+    Win95Style? timelineStyle,
+    Win95Style? valuePickerStyle,
+    Win95Style? accordionStyle,
+    Win95Style? animatedRowsStyle,
+    Win95Style? boardStyle,
+    Win95Style? carouselStyle,
+    Win95Style? followEndStyle,
+    Win95Style? soundBarsStyle,
+    Win95Style? swipeActionsStyle,
+    Win95Style? tourStyle,
+    Win95Style? refreshIndicatorStyle,
+    Win95Style? swapStyle,
+    Win95Style? counterStyle,
+    Win95Style? meterStyle,
+    Win95Style? statStyle,
+    Win95Style? navigationDrawerStyle,
+    Win95Style? navigationRailStyle,
+    Win95Style? wizardStyle,
   }) {
     final base = _reference ?? this;
     return Win95ThemeData(
@@ -280,6 +482,7 @@ class Win95ThemeData with Diagnosticable {
       textTheme: textTheme ?? base.textTheme,
       pixelSize: pixelSize ?? base.pixelSize,
       year: year ?? base.year,
+      device: device ?? base.device,
       buttonStyle: buttonStyle ?? base.buttonStyle,
       checkboxStyle: checkboxStyle ?? base.checkboxStyle,
       radioStyle: radioStyle ?? base.radioStyle,
@@ -314,6 +517,41 @@ class Win95ThemeData with Diagnosticable {
       statusViewStyle: statusViewStyle ?? base.statusViewStyle,
       bubbleStyle: bubbleStyle ?? base.bubbleStyle,
       chartStyle: chartStyle ?? base.chartStyle,
+      tagStyle: tagStyle ?? base.tagStyle,
+      bannerStyle: bannerStyle ?? base.bannerStyle,
+      kbdStyle: kbdStyle ?? base.kbdStyle,
+      segmentedControlStyle:
+          segmentedControlStyle ?? base.segmentedControlStyle,
+      descriptionListStyle: descriptionListStyle ?? base.descriptionListStyle,
+      popoverStyle: popoverStyle ?? base.popoverStyle,
+      scaffoldStyle: scaffoldStyle ?? base.scaffoldStyle,
+      ratingStyle: ratingStyle ?? base.ratingStyle,
+      codeBlockStyle: codeBlockStyle ?? base.codeBlockStyle,
+      colorPickerStyle: colorPickerStyle ?? base.colorPickerStyle,
+      commandPaletteStyle: commandPaletteStyle ?? base.commandPaletteStyle,
+      confirmStyle: confirmStyle ?? base.confirmStyle,
+      dropZoneStyle: dropZoneStyle ?? base.dropZoneStyle,
+      mediaStyle: mediaStyle ?? base.mediaStyle,
+      timelineStyle: timelineStyle ?? base.timelineStyle,
+      valuePickerStyle: valuePickerStyle ?? base.valuePickerStyle,
+      accordionStyle: accordionStyle ?? base.accordionStyle,
+      animatedRowsStyle: animatedRowsStyle ?? base.animatedRowsStyle,
+      boardStyle: boardStyle ?? base.boardStyle,
+      carouselStyle: carouselStyle ?? base.carouselStyle,
+      followEndStyle: followEndStyle ?? base.followEndStyle,
+      soundBarsStyle: soundBarsStyle ?? base.soundBarsStyle,
+      swipeActionsStyle: swipeActionsStyle ?? base.swipeActionsStyle,
+      tourStyle: tourStyle ?? base.tourStyle,
+      refreshIndicatorStyle:
+          refreshIndicatorStyle ?? base.refreshIndicatorStyle,
+      swapStyle: swapStyle ?? base.swapStyle,
+      counterStyle: counterStyle ?? base.counterStyle,
+      meterStyle: meterStyle ?? base.meterStyle,
+      statStyle: statStyle ?? base.statStyle,
+      navigationDrawerStyle:
+          navigationDrawerStyle ?? base.navigationDrawerStyle,
+      navigationRailStyle: navigationRailStyle ?? base.navigationRailStyle,
+      wizardStyle: wizardStyle ?? base.wizardStyle,
     );
   }
 
@@ -322,6 +560,7 @@ class Win95ThemeData with Diagnosticable {
     textTheme,
     pixelSize,
     year,
+    device,
     buttonStyle,
     checkboxStyle,
     radioStyle,
@@ -356,6 +595,38 @@ class Win95ThemeData with Diagnosticable {
     statusViewStyle,
     bubbleStyle,
     chartStyle,
+    tagStyle,
+    bannerStyle,
+    kbdStyle,
+    segmentedControlStyle,
+    descriptionListStyle,
+    popoverStyle,
+    scaffoldStyle,
+    ratingStyle,
+    codeBlockStyle,
+    colorPickerStyle,
+    commandPaletteStyle,
+    confirmStyle,
+    dropZoneStyle,
+    mediaStyle,
+    timelineStyle,
+    valuePickerStyle,
+    accordionStyle,
+    animatedRowsStyle,
+    boardStyle,
+    carouselStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swipeActionsStyle,
+    tourStyle,
+    refreshIndicatorStyle,
+    swapStyle,
+    counterStyle,
+    meterStyle,
+    statStyle,
+    navigationDrawerStyle,
+    navigationRailStyle,
+    wizardStyle,
   ];
 
   @override
@@ -373,6 +644,7 @@ class Win95ThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<Win95TextTheme>('textTheme', textTheme))
       ..add(DoubleProperty('pixelSize', pixelSize, defaultValue: 1.0))
       ..add(EnumProperty('year', year, defaultValue: Win95Year.y1998))
+      ..add(EnumProperty<Win95Device>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<Win95Style>(
           'buttonStyle',
@@ -610,12 +882,236 @@ class Win95ThemeData with Diagnosticable {
           chartStyle,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'tagStyle',
+          tagStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'bannerStyle',
+          bannerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'kbdStyle',
+          kbdStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'segmentedControlStyle',
+          segmentedControlStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'descriptionListStyle',
+          descriptionListStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'popoverStyle',
+          popoverStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'scaffoldStyle',
+          scaffoldStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'ratingStyle',
+          ratingStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'colorPickerStyle',
+          colorPickerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'commandPaletteStyle',
+          commandPaletteStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'confirmStyle',
+          confirmStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'dropZoneStyle',
+          dropZoneStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'mediaStyle',
+          mediaStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'timelineStyle',
+          timelineStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'valuePickerStyle',
+          valuePickerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'accordionStyle',
+          accordionStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'boardStyle',
+          boardStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'carouselStyle',
+          carouselStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'soundBarsStyle',
+          soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'swipeActionsStyle',
+          swipeActionsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'tourStyle',
+          tourStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'refreshIndicatorStyle',
+          refreshIndicatorStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'meterStyle',
+          meterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'statStyle',
+          statStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'navigationDrawerStyle',
+          navigationDrawerStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'navigationRailStyle',
+          navigationRailStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Win95Style>(
+          'wizardStyle',
+          wizardStyle,
+          defaultValue: null,
+        ),
       );
   }
 }
 
 /// Gives the widgets below it a [Win95ThemeData], the grid for the screen, and
-/// text on it in this package's typeface.
+/// text on it in this design system's typeface.
 ///
 /// {@category Theme}
 class Win95Theme extends StatelessWidget {
@@ -632,10 +1128,10 @@ class Win95Theme extends StatelessWidget {
   /// and with a mouse just what is drawn.
   static const RawTapTargets tapTargets = RawTapTargets(pointer: Size.zero);
 
-  /// Whether a finger uses the app, and not a mouse, so that controls have room
-  /// for one.
+  /// Whether controls have room for a finger: by [Win95ThemeData.device], or else on
+  /// a phone and a tablet.
   static bool isTouched(BuildContext context) =>
-      !RawTapTargets.of(context).sizeOn().isEmpty;
+      RawTapTargets.of(context).inputOn() == RawInput.touch;
 
   /// The theme above [context]; the light one when there is none.
   static Win95ThemeData of(BuildContext context) {
@@ -670,8 +1166,12 @@ class Win95Theme extends StatelessWidget {
       pixelSize: reference.pixelSize,
       devicePixelRatio: media.devicePixelRatio,
     );
-    final targets = RawTapTargets.maybeOf(context);
-    final touched = !(targets ?? tapTargets).sizeOn().isEmpty;
+    final above = RawTapTargets.maybeOf(context);
+    final targets = (above ?? tapTargets).copyWith(
+      input: reference.device?.input,
+    );
+    final touched =
+        targets.inputOn(RawPlatformScope.maybeOf(context)) == RawInput.touch;
     final resolved = Win95ThemeData._resolved(
       reference,
       reference.textTheme.resolve(grid, scale, touched: touched),
@@ -700,9 +1200,9 @@ class Win95Theme extends StatelessWidget {
             child: themed,
           )
         : themed;
-    return targets == null
-        ? RawTapTargetScope(targets: tapTargets, child: pressed)
-        : pressed;
+    return above != null && reference.device == null
+        ? pressed
+        : RawTapTargetScope(targets: targets, child: pressed);
   }
 
   @override

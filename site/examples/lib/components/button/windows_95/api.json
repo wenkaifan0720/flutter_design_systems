@@ -1,0 +1,24 @@
+{
+  "widget": "Win95Button",
+  "parameters": [
+    "onPressed",
+    "child",
+    "icon",
+    "isDefault",
+    "onLongPress",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95ToolButton",
+      "parameters": [
+        "icon",
+        "onPressed",
+        "isSelected",
+        "semanticLabel",
+        "child"
+      ]
+    }
+  ],
+  "keyboardNote": "The default button has a black frame and answers Enter. Alt and the underlined letter press a button whose label is a `Win95AccessText`. A tool button is flat, and stays pressed with `isSelected`."
+}

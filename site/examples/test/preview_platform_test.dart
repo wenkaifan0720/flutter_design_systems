@@ -72,6 +72,8 @@ import 'package:design_system_examples/components/button/terminal/save_draft.dar
     as terminal_button;
 import 'package:design_system_examples/components/button/weui/save_draft.dart'
     as weui_button;
+import 'package:design_system_examples/components/button/windows_95/save_draft.dart'
+    as windows_95_button;
 import 'package:design_system_examples/components/button/material/save_draft.dart'
     as material_button;
 import 'package:design_system_examples/components/button/cupertino/save_draft.dart'
@@ -112,6 +114,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/material/theme.dart' as material;
 import 'package:design_system_examples/cupertino/theme.dart' as cupertino;
 import 'package:flutter/foundation.dart';
@@ -164,6 +167,7 @@ const looks = <String, WrapLook>{
   'studio': studio.wrapLook,
   'terminal': terminal.wrapLook,
   'weui': weui.wrapLook,
+  'windows_95': windows_95.wrapLook,
   'material': material.wrapLook,
   'cupertino': cupertino.wrapLook,
 };
@@ -204,6 +208,7 @@ const buttons = <String, Widget>{
   'studio': studio_button.SaveDraft(),
   'terminal': terminal_button.SaveDraft(),
   'weui': weui_button.SaveDraft(),
+  'windows_95': windows_95_button.SaveDraft(),
   'material': material_button.SaveDraft(),
   'cupertino': cupertino_button.SaveDraft(),
 };

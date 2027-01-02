@@ -17,7 +17,7 @@ import 'window.dart';
 /// {@category Status}
 @immutable
 class Win95StatusPane {
-  /// A part with [child].
+  /// A pane with [child].
   const Win95StatusPane(this.child, {this.width});
 
   /// What it says, usually a short [Text]. A [Win95ProgressBar] fills it.
@@ -49,7 +49,7 @@ class Win95StatusBar extends StatelessWidget {
     this.style,
   });
 
-  /// Its parts, in order.
+  /// Its panes, in order.
   final List<Win95StatusPane> panes;
 
   /// Whether its end shows that the window can be made larger there. Null asks the

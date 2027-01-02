@@ -39,6 +39,7 @@ import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
 import 'package:stint_we_design/design/theme.dart' as weui;
+import 'package:stint_windows_95/design/theme.dart' as windows_95;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
 import 'looks.dart';
@@ -120,6 +121,10 @@ final editionDesigns =
         styles: terminal.siteStyles,
       ),
       'weui': (palettes: weui.sitePalettes, styles: weui.siteStyles),
+      'windows_95': (
+        palettes: windows_95.sitePalettes,
+        styles: windows_95.siteStyles,
+      ),
     };
 
 /// Each edition's palette ids, its own first.

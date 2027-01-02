@@ -1,0 +1,18 @@
+{
+  "widget": "Win95Timeline",
+  "parameters": [
+    "entries"
+  ],
+  "also": [
+    {
+      "widget": "Win95TimelineEntry",
+      "parameters": [
+        "title",
+        "time",
+        "details",
+        "status",
+        "semanticStatus"
+      ]
+    }
+  ]
+}

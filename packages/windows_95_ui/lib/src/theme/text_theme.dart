@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart' show rawKeySignsFamily;
 import '../grid/grid.dart';
 import 'fonts.dart';
 
-/// This package's text styles.
+/// The text styles of this design system.
 ///
 /// With a mouse all text has one size, with bold letters for titles. With a
 /// finger it is larger, in three sizes: [Win95Theme.of] gives the styles in the
@@ -30,7 +30,7 @@ class Win95TextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// This package's own text styles.
+  /// The design system's own text styles.
   factory Win95TextTheme.standard() => const Win95TextTheme(
     body: _plain,
     title: _bold,

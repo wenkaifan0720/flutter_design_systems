@@ -2,13 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../grid/canvas.dart';
-import '../grid/grid.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'spin.dart';
+import 'time_parts.dart';
 
 /// A field for a time, with two small buttons to change it. Holding one keeps
 /// changing it.
@@ -37,6 +36,8 @@ class Win95TimeField extends StatefulWidget {
     this.autofocus = false,
     this.onEditingComplete,
     this.labelText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.style,
   });
@@ -65,6 +66,13 @@ class Win95TimeField extends StatefulWidget {
   /// [Win95AccessText].
   final String? labelText;
 
+  /// What helps to fill in the field, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the field instead of
+  /// [helperText].
+  final String? errorText;
+
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
@@ -84,6 +92,7 @@ class Win95TimeField extends StatefulWidget {
       ..add(DiagnosticsProperty<RawTimeOfDay>('value', value))
       ..add(FlagProperty('showSeconds', value: showSeconds, ifTrue: 'seconds'))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -111,18 +120,7 @@ class _Win95TimeFieldState extends State<Win95TimeField> {
     widget.onChanged?.call(
       time == null
           ? const RawTimeOfDay(hour: 12, minute: 0)
-          : switch (_at) {
-              RawDateSegmentType.minute => time.replacing(
-                minute: (time.minute + by) % 60,
-              ),
-              RawDateSegmentType.second => time.replacing(
-                second: (time.second + by) % 60,
-              ),
-              RawDateSegmentType.dayPeriod => time.replacing(
-                hour: (time.hour + 12) % 24,
-              ),
-              _ => time.replacing(hour: (time.hour + by) % 24),
-            },
+          : Win95TimeParts.step(time, _at, by),
     );
   }
 
@@ -133,27 +131,20 @@ class _Win95TimeFieldState extends State<Win95TimeField> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Win95Theme.of(context);
-    final c = theme.colors;
-    final grid = Win95Grid.of(context);
     final enabled = widget.onChanged != null;
-    final look = Win95StyleOf(
-      [theme.textFieldStyle],
-      {if (!enabled) WidgetState.disabled},
-    );
-    final words = look.text(theme.textTheme.body);
-    final ink =
-        look.foregroundColor ?? (enabled ? c.fieldText : c.disabledText);
-    Widget word(String text, Color color) => ExcludeSemantics(
-      child: win95Label(context, Text(text), style: words, color: color),
-    );
+    final parts = Win95TimeParts.of(context, enabled: enabled);
     Widget button(int by) => Win95SpinButton(
       isIncrement: by > 0,
       onStep: enabled ? () => _step(by) : null,
-      mouseCursor: win95Cursor([widget.style, theme.numberFieldStyle]),
+      mouseCursor: win95Cursor([
+        widget.style,
+        Win95Theme.of(context).numberFieldStyle,
+      ]),
     );
     return Win95Field(
       labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
       enabled: enabled,
       child: Win95Spin(
         onPressed: enabled ? _focus : null,
@@ -170,70 +161,12 @@ class _Win95TimeFieldState extends State<Win95TimeField> {
             autofocus: widget.autofocus,
             onEditingComplete: widget.onEditingComplete,
             semanticLabel: widget.semanticLabel,
-            literalBuilder: (context, text) => word(text, ink),
+            literalBuilder: parts.literal,
             segmentBuilder: (context, part) {
-              final focused = part.states.contains(WidgetState.focused);
-              if (focused) _at = part.type;
-              return Win95Paint(
-                painter: (canvas) {
-                  if (!focused) return;
-                  canvas.rect(0, 0, canvas.width, canvas.height, c.selection);
-                },
-                child: word(
-                  part.text,
-                  focused
-                      ? c.onSelection
-                      : part.isPlaceholder
-                      ? c.disabledText
-                      : ink,
-                ),
-              );
+              if (part.states.contains(WidgetState.focused)) _at = part.type;
+              return parts.segment(context, part);
             },
-            frameBuilder: (context, states, parts) {
-              final room =
-                  look.pixelPadding(grid, Directionality.of(context)) ??
-                  (Win95Theme.isTouched(context)
-                      ? (left: 12, top: 3, right: 12, bottom: 5)
-                      : (left: 3, top: 3, right: 3, bottom: 5));
-              final (above, below) = win95RoomAbout(
-                context,
-                win95LineOf(context, words),
-                room.top,
-                room.bottom,
-              );
-              return Win95Paint(
-                minSize: look.pixelMinimumSize(grid) ?? (21, 21),
-                painter: (canvas) => canvas
-                  ..rect(
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height,
-                    look.backgroundColor ?? (enabled ? c.field : c.face),
-                  )
-                  ..edge(Win95Edge.field, c),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    grid.size(room.left),
-                    grid.size(above),
-                    grid.size(room.right),
-                    grid.size(below),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.topStart,
-                          heightFactor: 1,
-                          child: parts,
-                        ),
-                      ),
-                      SizedBox(width: Win95Spin.widthOf(context)),
-                    ],
-                  ),
-                ),
-              );
-            },
+            frameBuilder: parts.frame,
           ),
         ),
       ),

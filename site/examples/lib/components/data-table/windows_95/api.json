@@ -1,0 +1,33 @@
+{
+  "widget": "Win95Table",
+  "parameters": [
+    "columns",
+    "rows",
+    "selected",
+    "onSelected",
+    "multiple",
+    "onActivate",
+    "sortColumnIndex",
+    "sortAscending",
+    "onSort",
+    "iconOf",
+    "isBold",
+    "isChecked",
+    "onChecked",
+    "flatCheckboxes",
+    "semanticLabel",
+    "controller"
+  ],
+  "also": [
+    {
+      "widget": "Win95TableColumn",
+      "parameters": [
+        "label",
+        "textOf",
+        "width",
+        "numeric"
+      ]
+    }
+  ],
+  "keyboardNote": "`Win95Table.tree` has rows that open. Both sort with a press on a column's name."
+}

@@ -1,0 +1,15 @@
+{
+  "widget": "Win95ScatterChart",
+  "parameters": [
+    "series",
+    "semanticLabel",
+    "formatX",
+    "yIncludesZero",
+    "height",
+    "valueFormat",
+    "semanticSummary",
+    "emptyLabel",
+    "onActivePointChanged",
+    "onShowTable"
+  ]
+}

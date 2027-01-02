@@ -42,6 +42,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +85,7 @@ const apps = {
   'studio': studio.wrapLook,
   'terminal': terminal.wrapLook,
   'weui': weui.wrapLook,
+  'windows_95': windows_95.wrapLook,
 };
 
 void main() {

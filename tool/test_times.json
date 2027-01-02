@@ -447,6 +447,7 @@
   "test/looks/streamline_test.dart": 22,
   "test/looks/studio_test.dart": 16,
   "test/looks/terminal_test.dart": 14,
-  "test/looks/weui_test.dart": 17
+  "test/looks/weui_test.dart": 17,
+  "test/looks/windows_95_test.dart": 16
  }
 }

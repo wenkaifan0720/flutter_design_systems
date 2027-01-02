@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'list_surface.dart';
@@ -64,8 +63,8 @@ class Win95DefaultsState extends State<Win95Defaults> {
 
   // The default buttons, with the newest last.
   final List<_Win95DefaultButtonState> _buttons = [];
-  // The button with the focus, or null.
-  final ValueNotifier<_Win95DefaultButtonState?> _focused = ValueNotifier(null);
+  // What has the focus and is pressed by Enter itself, or null.
+  final ValueNotifier<Object?> _focused = ValueNotifier(null);
   final FocusNode _node = FocusNode(
     debugLabel: 'Win95Defaults',
     canRequestFocus: false,
@@ -75,6 +74,7 @@ class Win95DefaultsState extends State<Win95Defaults> {
   @override
   void initState() {
     super.initState();
+    FocusManager.instance.addListener(_focusMoved);
     if (!widget.isDialog) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // With a finger that would open the keyboard.
@@ -94,6 +94,7 @@ class Win95DefaultsState extends State<Win95Defaults> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_focusMoved);
     _focused.dispose();
     _node.dispose();
     super.dispose();
@@ -102,6 +103,25 @@ class Win95DefaultsState extends State<Win95Defaults> {
   // The button that [node] belongs to.
   static _Win95DefaultButtonState? _buttonOf(FocusNode? node) =>
       node?.context?.findAncestorStateOfType<_Win95DefaultButtonState>();
+
+  void _focusMoved() => _focused.value = _pressedByEnter();
+
+  // The button with the focus, a link or what else does something. What keeps a
+  // value, such as a checkbox or a select, leaves Enter to the default button.
+  Object? _pressedByEnter() {
+    final focused = FocusManager.instance.primaryFocus;
+    if (!_node.hasFocus || focused?.context?.mounted != true) return null;
+    final button = _buttonOf(focused);
+    if (button != null) return button;
+    final other = focused!.context!.findAncestorWidgetOfExactType<RawButton>();
+    return switch (other?.role) {
+      RawButtonRole.checkbox ||
+      RawButtonRole.radio ||
+      RawButtonRole.toggleSwitch => null,
+      _ when other?.semanticValue != null => null,
+      _ => other,
+    };
+  }
 
   KeyEventResult _key(FocusNode _, KeyEvent event) {
     final keys = HardwareKeyboard.instance, key = event.logicalKey;
@@ -122,7 +142,7 @@ class Win95DefaultsState extends State<Win95Defaults> {
     final focused = FocusManager.instance.primaryFocus;
     // Another button with the focus presses itself, and an open list takes the
     // option.
-    if (_buttonOf(focused) != null ||
+    if (_pressedByEnter() != null ||
         focused?.context?.findAncestorWidgetOfExactType<Win95ListSurface>() !=
             null) {
       return KeyEventResult.ignored;
@@ -215,13 +235,8 @@ class Win95DefaultButton extends StatefulWidget {
   final VoidCallback? onPressed;
 
   /// Builds the button, with whether it has the black frame while it isn't
-  /// focused. Call `onStatesChanged` with its states.
-  final Widget Function(
-    BuildContext context,
-    bool framed,
-    ValueChanged<Set<WidgetState>> onStatesChanged,
-  )
-  builder;
+  /// focused.
+  final Widget Function(BuildContext context, bool framed) builder;
 
   @override
   State<Win95DefaultButton> createState() => _Win95DefaultButtonState();
@@ -254,38 +269,18 @@ class _Win95DefaultButtonState extends State<Win95DefaultButton> {
     super.dispose();
   }
 
-  void _leave() {
-    final defaults = _defaults;
-    defaults?._buttons.remove(this);
-    if (defaults == null || defaults._focused.value != this) return;
-    // Not while the tree is built.
-    scheduleMicrotask(() {
-      if (defaults.mounted && defaults._focused.value == this) {
-        defaults._focused.value = null;
-      }
-    });
-  }
-
-  void _changed(Set<WidgetState> states) {
-    final focused = _defaults?._focused;
-    if (focused == null) return;
-    if (states.contains(WidgetState.focused)) {
-      focused.value = this;
-    } else if (focused.value == this) {
-      focused.value = null;
-    }
-  }
+  void _leave() => _defaults?._buttons.remove(this);
 
   @override
   Widget build(BuildContext context) {
     final focused = _defaults?._focused;
     if (!widget.isDefault || focused == null) {
-      return widget.builder(context, widget.isDefault, _changed);
+      return widget.builder(context, widget.isDefault);
     }
     return ValueListenableBuilder(
       valueListenable: focused,
       builder: (context, button, _) =>
-          widget.builder(context, button == null || button == this, _changed),
+          widget.builder(context, button == null || button == this),
     );
   }
 }

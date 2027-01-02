@@ -32,3 +32,4 @@ terminal_ui
 ui_core
 ui_core_test
 we_design_ui
+windows_95_ui

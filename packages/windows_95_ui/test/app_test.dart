@@ -1,5 +1,7 @@
 import 'package:windows_95_ui/windows_95_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app.dart';
@@ -45,6 +47,49 @@ void main() {
     expect(find.text('Back'), findsNothing);
     expect(find.text('Next'), findsOneWidget);
   }, variant: desktop);
+
+  testWidgets('a text size that the builder sets counts once', (tester) async {
+    Future<List<double>> sizesAt(double scale) async {
+      await tester.pumpWidget(
+        Win95App(
+          key: ValueKey(scale),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Center(
+            child: Win95Field(
+              labelText: 'Words of the page',
+              child: Win95Button(
+                onPressed: () {},
+                child: const Text('Words on a button'),
+              ),
+            ),
+          ),
+        ),
+      );
+      return [
+        for (final words in ['Words of the page', 'Words on a button'])
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(
+                  of: find.text(words),
+                  matching: find.byType(RichText),
+                ),
+              )
+              .text
+              .style!
+              .fontSize!,
+        tester.getSize(find.byType(Win95Button)).height,
+      ];
+    }
+
+    final once = await sizesAt(1), twice = await sizesAt(2);
+    expect(twice[0] / once[0], closeTo(2, .35));
+    expect(twice[1] / once[1], closeTo(2, .35));
+    expect(twice[2] / once[2], greaterThan(1.1));
+  }, variant: both);
 
   testWidgets('a list on a desktop has a bar beside it while it scrolls', (
     tester,
@@ -145,4 +190,31 @@ void main() {
     expect(Win95Theme.of(context).year, Win95Year.y1995);
     expect(ScrollConfiguration.of(context), isA<Win95ScrollBehavior>());
   });
+
+  testWidgets('Tab scrolls back to what is above the window', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      Win95App(
+        home: SingleChildScrollView(
+          controller: scroll,
+          child: Column(
+            spacing: 2000,
+            children: [
+              for (final name in const ['One', 'Two', 'Three', 'Four'])
+                Win95Button(onPressed: () {}, child: Text(name)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.text('Two').hitTestable(), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(find.text('Two').hitTestable(), findsOneWidget);
+  }, variant: both);
 }

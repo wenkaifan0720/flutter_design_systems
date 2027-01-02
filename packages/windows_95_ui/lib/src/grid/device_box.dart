@@ -8,7 +8,7 @@ import 'grid.dart';
 import 'sharp_text.dart';
 
 /// A box that lays out its [child] in device pixels, so that a text in it is
-/// sharp on this package's grid.
+/// sharp on the [Win95Grid].
 ///
 /// [Win95Text] is a [Text] in such a box, and enough for most texts. Use this
 /// one for another widget with text, such as a [RichText].
@@ -383,8 +383,8 @@ class _RenderDeviceBox extends RenderProxyBox {
   }
 }
 
-/// A [Text] whose letters are sharp on this package's grid. Use it in place of a [Text]
-/// everywhere in an app with this theme.
+/// A [Text] whose letters are sharp on the [Win95Grid]. Use it in place of a
+/// [Text] everywhere in an app with these components.
 ///
 /// ```dart
 /// Win95Text('3 items selected')

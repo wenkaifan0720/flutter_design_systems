@@ -427,18 +427,31 @@ import 'package:design_system_examples/components/switch/terminal/set_reminders.
 import 'package:design_system_examples/components/segmented-control/terminal/choose_period.dart'
     as terminal_segments;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/components/accordion/weui/read_questions.dart'
     as weui_questions;
+import 'package:design_system_examples/components/accordion/windows_95/read_questions.dart'
+    as windows_95_questions;
 import 'package:design_system_examples/components/circular-progress/weui/sync_folder.dart'
     as weui_spinner;
+import 'package:design_system_examples/components/circular-progress/windows_95/sync_folder.dart'
+    as windows_95_spinner;
 import 'package:design_system_examples/components/skeleton/weui/load_file_details.dart'
     as weui_skeleton;
+import 'package:design_system_examples/components/skeleton/windows_95/load_file_details.dart'
+    as windows_95_skeleton;
 import 'package:design_system_examples/components/slide-to-confirm/weui/pay_invoice.dart'
     as weui_slide;
+import 'package:design_system_examples/components/slide-to-confirm/windows_95/pay_invoice.dart'
+    as windows_95_slide;
 import 'package:design_system_examples/components/switch/weui/set_reminders.dart'
     as weui_switch;
+import 'package:design_system_examples/components/switch/windows_95/set_reminders.dart'
+    as windows_95_switch;
 import 'package:design_system_examples/components/segmented-control/weui/choose_period.dart'
     as weui_segments;
+import 'package:design_system_examples/components/segmented-control/windows_95/choose_period.dart'
+    as windows_95_segments;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -747,6 +760,15 @@ const _looks =
         weui_slide.PayInvoice(),
         weui_switch.SetReminders(),
         weui_segments.ChoosePeriod(),
+      ),
+      'windows_95': (
+        windows_95.wrapLook,
+        windows_95_questions.ReadQuestions(),
+        windows_95_spinner.SyncFolder(),
+        windows_95_skeleton.LoadFileDetails(),
+        windows_95_slide.PayInvoice(),
+        windows_95_switch.SetReminders(),
+        windows_95_segments.ChoosePeriod(),
       ),
     };
 

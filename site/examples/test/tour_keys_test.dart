@@ -77,6 +77,8 @@ import 'package:design_system_examples/components/tour/terminal/take_tour.dart'
     as terminal_tour;
 import 'package:design_system_examples/components/tour/weui/take_tour.dart'
     as weui_tour;
+import 'package:design_system_examples/components/tour/windows_95/take_tour.dart'
+    as windows_95_tour;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -106,6 +108,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -156,6 +159,7 @@ final Map<String, (_Wrap, ValueGetter<Widget>)> _looks = {
   'studio': (studio.wrapLook, studio_tour.TakeTour.new),
   'terminal': (terminal.wrapLook, terminal_tour.TakeTour.new),
   'weui': (weui.wrapLook, weui_tour.TakeTour.new),
+  'windows_95': (windows_95.wrapLook, windows_95_tour.TakeTour.new),
 };
 
 // Some looks write in capitals.

@@ -244,9 +244,11 @@ void testPeriodPickers({
         firstWeekday: DateTime.sunday,
       ),
     );
+    // Its name is a button, or the heading where that leads nowhere.
     expect(
-      _find(tester, 'November 2026'),
-      isNotNull,
+      _find(tester, 'November 2026') != null ||
+          find.bySemanticsLabel(RegExp('November 2026')).evaluate().isNotEmpty,
+      isTrue,
       reason: 'Another month shows.',
     );
     semantics.dispose();

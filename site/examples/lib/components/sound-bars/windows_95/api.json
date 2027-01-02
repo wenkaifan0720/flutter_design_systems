@@ -1,0 +1,11 @@
+{
+  "widget": "Win95SoundBars",
+  "parameters": [
+    "levels",
+    "position",
+    "duration",
+    "onSeek",
+    "semanticLabel",
+    "level"
+  ]
+}

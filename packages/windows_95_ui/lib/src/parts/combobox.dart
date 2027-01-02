@@ -9,6 +9,7 @@ import 'access_text.dart';
 import 'arrow_button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_button.dart';
 import 'list_surface.dart';
 import 'text_field.dart';
 import 'unroll.dart';
@@ -34,6 +35,8 @@ class Win95Combobox<T extends Object> extends StatefulWidget {
     this.value,
     this.displayStringForOption = _words,
     this.labelText,
+    this.helperText,
+    this.errorText,
     this.semanticLabel,
     this.requireSelection = false,
     this.enabled = true,
@@ -59,6 +62,13 @@ class Win95Combobox<T extends Object> extends StatefulWidget {
   /// The label above it. The letter after an `&` is its access key, as in a
   /// [Win95AccessText].
   final String? labelText;
+
+  /// What helps to fill in the field, below it.
+  final String? helperText;
+
+  /// What is wrong with the value, in red below the field instead of
+  /// [helperText].
+  final String? errorText;
 
   /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -87,7 +97,8 @@ class Win95Combobox<T extends Object> extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T?>('value', value))
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -113,6 +124,8 @@ class _Win95ComboboxState<T extends Object> extends State<Win95Combobox<T>> {
     final button = grid.size(win95ArrowWidth(context, words));
     return Win95Field(
       labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: _focus,
       child: RawCombobox<T>(
@@ -137,7 +150,7 @@ class _Win95ComboboxState<T extends Object> extends State<Win95Combobox<T>> {
               enabled: widget.enabled,
               onEditingComplete: field.submit,
               style: widget.style,
-              trailing: SizedBox(width: button),
+              trailing: Win95AtFieldEdge(child: SizedBox(width: button)),
             ),
             PositionedDirectional(
               top: grid.size(2),

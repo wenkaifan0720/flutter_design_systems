@@ -1,0 +1,10 @@
+{
+  "widget": "Win95Sparkline",
+  "parameters": [
+    "data",
+    "semanticLabel",
+    "width",
+    "height",
+    "area"
+  ]
+}

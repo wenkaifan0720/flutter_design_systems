@@ -1,0 +1,12 @@
+{
+  "widget": "showWin95SideSheet",
+  "parameters": [
+    "builder",
+    "title",
+    "actions",
+    "edge",
+    "width",
+    "barrierDismissible",
+    "semanticLabel"
+  ]
+}

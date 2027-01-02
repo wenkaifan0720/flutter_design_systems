@@ -2,7 +2,8 @@
 // they came with one, and without standing still first. Material's and Cupertino's are Flutter's own.
 //
 // Not here: Polariscope's combobox and field with tags. Their lists come and go at once; only the colours of the marked
-// row settle after it has come. Nor Liquid Glass's field with tags, which opens its list only once something is typed.
+// row settle after it has come. Nor Liquid Glass's field with tags, which opens its list only once something is typed, nor
+// the lists and the action sheet of `windows_95`, which slide open and are gone at once, as on the computers it follows.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/closing.dart';
@@ -202,6 +203,8 @@ import 'package:design_system_examples/components/command-palette/terminal/find_
     as terminal_command_palette;
 import 'package:design_system_examples/components/command-palette/weui/find_command.dart'
     as weui_command_palette;
+import 'package:design_system_examples/components/command-palette/windows_95/find_command.dart'
+    as windows_95_command_palette;
 import 'package:design_system_examples/components/dialog/ant/draft_details.dart'
     as ant_dialog;
 import 'package:design_system_examples/components/dialog/appliance/draft_details.dart'
@@ -268,6 +271,8 @@ import 'package:design_system_examples/components/dialog/terminal/draft_details.
     as terminal_dialog;
 import 'package:design_system_examples/components/dialog/weui/draft_details.dart'
     as weui_dialog;
+import 'package:design_system_examples/components/dialog/windows_95/draft_details.dart'
+    as windows_95_dialog;
 import 'package:design_system_examples/components/multi-select/ant/tag_draft.dart'
     as ant_multi_select;
 import 'package:design_system_examples/components/multi-select/appliance/tag_draft.dart'
@@ -357,6 +362,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -688,6 +694,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a dialog': weui_dialog.DraftDetails.new,
       'an action sheet': weui_action_sheet.FileActions.new,
       'a command palette': weui_command_palette.FindCommand.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a dialog': windows_95_dialog.DraftDetails.new,
+      'a command palette': windows_95_command_palette.FindCommand.new,
     },
   ),
 };

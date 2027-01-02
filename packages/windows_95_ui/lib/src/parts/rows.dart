@@ -22,6 +22,7 @@ class Win95RowState {
     required this.chosen,
     required this.active,
     required this.focused,
+    this.kept = false,
   });
 
   /// Whether it is chosen.
@@ -33,11 +34,20 @@ class Win95RowState {
   /// Whether the row has the focus and shows it.
   final bool focused;
 
+  /// Whether what is chosen shows in grey while the list doesn't have the focus.
+  final bool kept;
+
   /// Whether it is shown as chosen.
   bool get lit => chosen && active;
 
-  /// The colour of the words.
-  Color ink(Win95Colors c) => lit ? c.onSelection : c.fieldText;
+  /// The colour of the text.
+  Color ink(Win95Colors c) => lit
+      ? c.onSelection
+      : _grey
+      ? c.text
+      : c.fieldText;
+
+  bool get _grey => chosen && !active && kept;
 
   /// Draws what is behind a chosen or focused area. With [filled] the line of
   /// the focus is black between its dots, as in a tree; otherwise the selection
@@ -51,6 +61,8 @@ class Win95RowState {
     final w = canvas.width, h = canvas.height;
     if (lit || chosen && color != null) {
       canvas.rect(0, 0, w, h, color ?? c.selection);
+    } else if (_grey) {
+      canvas.rect(0, 0, w, h, c.face);
     }
     if (!focused) return;
     if (!lit) {
@@ -75,6 +87,7 @@ class Win95Rows<T extends Object> extends StatefulWidget {
     required this.rowHeight,
     required this.rowBuilder,
     this.multiple = false,
+    this.alwaysShowsSelection = false,
     this.follows = false,
     this.labelOf,
     this.onActivate,
@@ -85,6 +98,7 @@ class Win95Rows<T extends Object> extends StatefulWidget {
     this.width = 0,
     this.mergeSemantics = true,
     this.head,
+    this.headHeight = 0,
     this.background,
     this.mouseCursor,
     this.autofocus = false,
@@ -110,6 +124,11 @@ class Win95Rows<T extends Object> extends StatefulWidget {
   /// Whether several can be chosen.
   final bool multiple;
 
+  /// Whether what is chosen stays visible, in grey, while something else has the
+  /// focus, for a list that decides what stands beside it. Otherwise it shows only
+  /// with the focus.
+  final bool alwaysShowsSelection;
+
   /// Whether the choice goes along with the mouse while its button is held.
   final bool follows;
 
@@ -124,9 +143,10 @@ class Win95Rows<T extends Object> extends StatefulWidget {
   /// press was for something else in the row.
   final bool Function(T value, double? at)? onPressedAt;
 
-  /// Called with the keys that the rows don't use. `go` chooses a row and brings
-  /// it into view.
-  final KeyEventResult Function(KeyEvent event, ValueChanged<T> go)? onKey;
+  /// Called with the keys that the rows don't use, and with the row that they are
+  /// for. `go` chooses a row and brings it into view.
+  final KeyEventResult Function(KeyEvent event, T row, ValueChanged<T> go)?
+  onKey;
 
   /// Whether a row is open, for a screen reader; null when it can't be.
   final bool? Function(T value)? expandedOf;
@@ -144,6 +164,9 @@ class Win95Rows<T extends Object> extends StatefulWidget {
 
   /// What stands above the rows and scrolls with them sideways.
   final Widget? head;
+
+  /// The height of [head], in pixels.
+  final int headHeight;
 
   /// The colour of the field; null is the theme's.
   final Color? background;
@@ -395,7 +418,10 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
         keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
-    final own = widget.onKey?.call(event, _go) ?? KeyEventResult.ignored;
+    final current = math.max(0, _current);
+    final own =
+        widget.onKey?.call(event, values[current], _go) ??
+        KeyEventResult.ignored;
     if (own != KeyEventResult.ignored) return own;
     final page = math.max(
       1,
@@ -404,8 +430,8 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
     final to = switch (event.logicalKey) {
       LogicalKeyboardKey.home => 0,
       LogicalKeyboardKey.end => values.length - 1,
-      LogicalKeyboardKey.pageUp => _current - page,
-      LogicalKeyboardKey.pageDown => math.max(0, _current) + page,
+      LogicalKeyboardKey.pageUp => current - page,
+      LogicalKeyboardKey.pageDown => current + page,
       _ => null,
     };
     if (to == null) return KeyEventResult.ignored;
@@ -418,7 +444,7 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
     final c = Win95Theme.of(context).colors;
     final grid = Win95Grid.of(context);
     // With a finger a list never has the focus, and what is chosen still counts.
-    final active = _focused || !RawTapTargets.of(context).sizeOn().isEmpty;
+    final active = _focused || Win95Theme.isTouched(context);
     final list = Win95DotOrigin(
       control: context,
       child: Listener(
@@ -456,6 +482,7 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
                     chosen: row.selected,
                     active: active,
                     focused: focused,
+                    kept: widget.alwaysShowsSelection,
                   ),
                 ),
               ),
@@ -478,39 +505,48 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
             widget.background ?? c.field,
           )
           ..edge(Win95Edge.field, c),
-        child: Padding(
-          padding: EdgeInsets.all(grid.size(2)),
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            onFocusChange: _focusChanged,
-            onKeyEvent: _key,
-            child: RawListSelection<T>(
-              values: widget.values,
-              selected: widget.selected,
-              onChanged: widget.onSelected,
-              multiple: widget.multiple,
-              labelOf: widget.labelOf,
-              onActivate: widget.onActivate,
-              child: Win95ScrollArea(
-                controller: _down,
-                horizontalController: _across,
-                step: _extent,
-                child: LayoutBuilder(
-                  builder: (context, room) => SingleChildScrollView(
-                    controller: _across,
-                    primary: false,
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(
-                      width: math.max(room.maxWidth, grid.size(widget.width)),
-                      height: room.maxHeight,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ?widget.head,
-                          Expanded(child: list),
-                        ],
+        child: CustomSingleChildLayout(
+          delegate: _Room(
+            rows: widget.values.length * _extent,
+            head: grid.size(widget.headHeight),
+            width: grid.size(widget.width),
+            edges: grid.size(4),
+            bar: grid.size(win95ScrollBarWidth),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(grid.size(2)),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onFocusChange: _focusChanged,
+              onKeyEvent: _key,
+              child: RawListSelection<T>(
+                values: widget.values,
+                selected: widget.selected,
+                onChanged: widget.onSelected,
+                multiple: widget.multiple,
+                labelOf: widget.labelOf,
+                onActivate: widget.onActivate,
+                child: Win95ScrollArea(
+                  controller: _down,
+                  horizontalController: _across,
+                  step: _extent,
+                  child: LayoutBuilder(
+                    builder: (context, room) => SingleChildScrollView(
+                      controller: _across,
+                      primary: false,
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: math.max(room.maxWidth, grid.size(widget.width)),
+                        height: room.maxHeight,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ?widget.head,
+                            Expanded(child: list),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -522,6 +558,46 @@ class _Win95RowsState<T extends Object> extends State<Win95Rows<T>> {
       ),
     );
   }
+}
+
+// As large as there is room; where nothing limits it, as large as all rows, with
+// the bar below them that less width needs.
+class _Room extends SingleChildLayoutDelegate {
+  const _Room({
+    required this.rows,
+    required this.head,
+    required this.width,
+    required this.edges,
+    required this.bar,
+  });
+
+  final double rows, head, width, edges, bar;
+
+  @override
+  Size getSize(BoxConstraints constraints) {
+    final wide = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : width + edges;
+    if (constraints.hasBoundedHeight) {
+      return constraints.constrain(Size(wide, constraints.maxHeight));
+    }
+    final across = width + edges > wide + 0.01;
+    return constraints.constrain(
+      Size(wide, rows + head + edges + (across ? bar : 0)),
+    );
+  }
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tight(getSize(constraints));
+
+  @override
+  bool shouldRelayout(_Room old) =>
+      rows != old.rows ||
+      head != old.head ||
+      width != old.width ||
+      edges != old.edges ||
+      bar != old.bar;
 }
 
 // One row: the mouse chooses it as it is pressed, a finger when it is let go.

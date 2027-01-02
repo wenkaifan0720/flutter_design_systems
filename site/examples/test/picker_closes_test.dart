@@ -68,6 +68,8 @@ import 'package:design_system_examples/components/date-picker/terminal/set_due_d
     as terminal_date_picker;
 import 'package:design_system_examples/components/date-picker/weui/set_due_date.dart'
     as weui_date_picker;
+import 'package:design_system_examples/components/date-picker/windows_95/set_due_date.dart'
+    as windows_95_date_picker;
 import 'package:design_system_examples/components/date-range-picker/ant/book_dates.dart'
     as ant_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/appliance/book_dates.dart'
@@ -122,6 +124,8 @@ import 'package:design_system_examples/components/date-range-picker/terminal/boo
     as terminal_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/weui/book_dates.dart'
     as weui_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/windows_95/book_dates.dart'
+    as windows_95_date_range_picker;
 import 'package:design_system_examples/components/date-time-picker/ant/schedule_call.dart'
     as ant_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/appliance/schedule_call.dart'
@@ -230,6 +234,7 @@ import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -489,6 +494,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a time': weui_time_picker.SetReminder.new,
       'a date and a time': weui_date_time_picker.ScheduleCall.new,
       'a range of dates': weui_date_range_picker.BookDates.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a date': windows_95_date_picker.SetDueDate.new,
+      'a range of dates': windows_95_date_range_picker.BookDates.new,
     },
   ),
 };

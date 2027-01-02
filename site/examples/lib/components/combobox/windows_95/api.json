@@ -1,0 +1,16 @@
+{
+  "widget": "Win95Combobox",
+  "parameters": [
+    "options",
+    "onSelected",
+    "value",
+    "displayStringForOption",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "requireSelection",
+    "enabled",
+    "listStyle"
+  ]
+}

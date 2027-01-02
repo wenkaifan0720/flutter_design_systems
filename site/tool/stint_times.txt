@@ -41,3 +41,4 @@ streamline_ui streamline 360 70
 studio_ui studio 280 70
 terminal_ui terminal 310 70
 we_design_ui weui 230 70
+windows_95_ui windows_95 390 70

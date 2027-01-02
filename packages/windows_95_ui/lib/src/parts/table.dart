@@ -12,6 +12,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'rows.dart';
+import 'tree.dart';
+import 'tree_keys.dart';
 
 /// A column of a [Win95Table].
 ///
@@ -43,7 +45,10 @@ class Win95TableColumn<T> {
 /// A list with columns, such as the files of a folder with their sizes.
 ///
 /// The rows are chosen as in a [Win95ListBox]. Only the first column shows what is
-/// chosen. Give the table a height.
+/// chosen. With [Win95Table.tree] rows open and show the ones in them.
+///
+/// It fills the height that it is given and scrolls in it; where nothing limits
+/// its height, as in a page that scrolls, it is as high as its rows.
 ///
 /// ```dart
 /// Win95Table<File>(
@@ -69,38 +74,78 @@ class Win95Table<T extends Object> extends StatefulWidget {
     required this.onSelected,
     this.multiple = false,
     this.onActivate,
+    this.sortColumnIndex,
+    this.sortAscending = true,
     this.onSort,
     this.iconOf,
     this.isBold,
     this.isChecked,
     this.onChecked,
     this.flatCheckboxes = false,
+    this.alwaysShowsSelection = false,
     this.autofocus = false,
     this.semanticLabel,
     this.style,
-  });
+  }) : controller = null;
+
+  /// A table of a tree, whose rows open with the small box before them. The
+  /// [controller] has what is chosen and whether it can be several.
+  const Win95Table.tree({
+    super.key,
+    required this.columns,
+    required Win95TreeController<T> this.controller,
+    this.onSelected,
+    this.onActivate,
+    this.sortColumnIndex,
+    this.sortAscending = true,
+    this.onSort,
+    this.iconOf,
+    this.isBold,
+    this.isChecked,
+    this.onChecked,
+    this.flatCheckboxes = false,
+    this.alwaysShowsSelection = false,
+    this.autofocus = false,
+    this.semanticLabel,
+    this.style,
+  }) : rows = const [],
+       selected = const {},
+       multiple = false;
 
   /// The columns, from the start to the end.
   final List<Win95TableColumn<T>> columns;
 
-  /// The rows, from top to bottom.
+  /// The rows, from top to bottom; none in a tree, which has them in its
+  /// [controller].
   final List<T> rows;
 
-  /// The chosen rows.
+  /// The tree; null in a table without one.
+  final Win95TreeController<T>? controller;
+
+  /// The chosen rows, outside a tree.
   final Set<T> selected;
 
-  /// Called with the chosen rows; null when none can be chosen.
+  /// Called with the chosen rows; null when none can be chosen, except in a tree.
   final ValueChanged<Set<T>>? onSelected;
 
   /// Whether several can be chosen, with Ctrl or Shift and a click. On a Mac it
   /// is Cmd.
   final bool multiple;
 
-  /// Called for a row with a double click or Enter.
+  /// Called for a row with a double click or Enter. In a tree that opens and
+  /// closes what has rows in it.
   final ValueChanged<T>? onActivate;
 
-  /// Called with the index of a column whose name is pressed, to sort [rows] by
-  /// it; null when the names can't be pressed.
+  /// The index of the column that the rows are sorted by, which has an arrow after
+  /// its name; null for none.
+  final int? sortColumnIndex;
+
+  /// Whether they go up in that column.
+  final bool sortAscending;
+
+  /// Called with the index of a column whose name is pressed, to sort the rows by
+  /// it, or the other way round when they are sorted by it already; null when the
+  /// names can't be pressed.
   final ValueChanged<int>? onSort;
 
   /// An icon before the first text of a row, 16 pixels wide and high; null for
@@ -120,6 +165,11 @@ class Win95Table<T extends Object> extends StatefulWidget {
   /// Whether the checkboxes have one line round them in place of a sunk edge,
   /// which is quieter in a long list.
   final bool flatCheckboxes;
+
+  /// Whether what is chosen stays visible, in grey, while something else has the
+  /// focus, for a list that decides what stands beside it. Otherwise it shows only
+  /// with the focus.
+  final bool alwaysShowsSelection;
 
   /// Whether it takes the focus when it first appears, on the chosen row: there it
   /// shows what is chosen.
@@ -142,9 +192,24 @@ class Win95Table<T extends Object> extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('columns', columns.map((c) => c.label)))
-      ..add(IntProperty('rows', rows.length))
-      ..add(IterableProperty<T>('selected', selected))
+      ..add(IntProperty('rows', controller?.rows.length ?? rows.length))
+      ..add(IterableProperty<T>('selected', controller?.selected ?? selected))
       ..add(FlagProperty('multiple', value: multiple, ifTrue: 'multiple'))
+      ..add(IntProperty('sortColumnIndex', sortColumnIndex, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'sortAscending',
+          value: sortAscending,
+          ifFalse: 'sorted downwards',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysShowsSelection',
+          value: alwaysShowsSelection,
+          ifTrue: 'always shows its selection',
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Win95Style>('style', style, defaultValue: null),
@@ -153,6 +218,9 @@ class Win95Table<T extends Object> extends StatefulWidget {
 }
 
 class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
+  // How far a row of a tree stands in from the one it is in, in pixels.
+  static const int _step = 19;
+
   // The width of each column, in pixels, for text of the usual size.
   late List<int> _widths = _given;
   // The column whose edge is dragged, and how wide it was.
@@ -170,8 +238,55 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     }
   }
 
+  // Of the tree, and none in a table without one.
+  Map<T, RawTreeRow<T>> _places = const {};
+
+  // How far the words of [row] stand in, to have its box before them.
+  int _indentOf(T row, int times) => widget.controller == null
+      ? 0
+      : 4 + (_step * (_places[row]?.depth ?? 0) + 13) * times;
+
+  void _select(Set<T> next) {
+    final tree = widget.controller;
+    if (tree != null) win95TreeSelect(tree, next);
+    widget.onSelected?.call(tree?.selected ?? next);
+  }
+
+  // Whether a press at [x] is on the box of [row], which opens and closes it.
+  bool _opens(T row, double? x, {required int times, required bool touch}) {
+    final tree = widget.controller;
+    if (tree == null || !tree.hasChildren(row)) return false;
+    if (x == null) {
+      // A screen reader has only the one press for both.
+      tree.toggle(row);
+      return false;
+    }
+    final box = _indentOf(row, times) - 13 * times;
+    if (x < box - (touch ? 12 : 1) || x >= box + (touch ? 24 : 9 * times + 2)) {
+      return false;
+    }
+    tree.toggle(row);
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tree = widget.controller;
+    return tree == null
+        ? _table(context, widget.rows)
+        : ListenableBuilder(
+            listenable: tree,
+            builder: (context, _) {
+              _places = {for (final row in tree.rows) row.node: row};
+              return _table(context, [..._places.keys]);
+            },
+          );
+  }
+
+  Widget _table(BuildContext context, List<T> rows) {
+    final tree = widget.controller;
+    final selected = tree?.selected ?? widget.selected;
+    final translated = RawWidgetsLocalizations.of(context);
     final theme = Win95Theme.of(context);
     final c = theme.colors;
     final grid = Win95Grid.of(context);
@@ -183,45 +298,62 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     final times = win95TimesOf(context, words);
     final touch = Win95Theme.isTouched(context);
     final box = win95TickBoxSize(context);
-    final boxRoom = touch ? 32 : _boxRoom;
+    final boxRoom = touch ? math.max(32, box * times + 15) : box * times + 5;
     final checked = widget.isChecked;
     void toggle(T row) => widget.onChecked?.call(row, !checked!(row));
     return Win95Rows<T>(
       autofocus: widget.autofocus,
-      values: widget.rows,
+      alwaysShowsSelection: widget.alwaysShowsSelection,
+      values: rows,
       mergeSemantics: checked == null,
-      onPressedAt: checked == null
+      onPressedAt: (row, at) {
+        final x = at == null ? null : at / grid.unit;
+        if (_opens(row, x, times: times, touch: touch)) return true;
+        final box = x == null ? -1 : x - _indentOf(row, times);
+        if (checked == null || box < 0 || box >= boxRoom) return false;
+        toggle(row);
+        return true;
+      },
+      onKey: (event, row, go) {
+        if (checked != null &&
+            event.logicalKey == LogicalKeyboardKey.space &&
+            selected.isNotEmpty) {
+          if (event is KeyDownEvent) selected.forEach(toggle);
+          return KeyEventResult.handled;
+        }
+        return tree == null
+            ? KeyEventResult.ignored
+            : win95TreeKey(context, tree, event, row, go);
+      },
+      expandedOf: tree == null
           ? null
-          : (row, at) {
-              if (at == null || at / grid.unit >= boxRoom) {
-                return false;
-              }
-              toggle(row);
-              return true;
-            },
-      onKey: checked == null
+          : (row) => tree.hasChildren(row) ? tree.isExpanded(row) : null,
+      hintOf: tree == null
           ? null
-          : (event, _) {
-              if (event.logicalKey != LogicalKeyboardKey.space ||
-                  widget.selected.isEmpty) {
-                return KeyEventResult.ignored;
-              }
-              if (event is KeyDownEvent) widget.selected.forEach(toggle);
-              return KeyEventResult.handled;
+          : (row) => switch (_places[row]) {
+              final place? => translated.treeLevelHint(
+                place.depth + 1,
+                place.position + 1,
+                place.siblingCount,
+              ),
+              null => null,
             },
-      selected: widget.selected,
-      onSelected: widget.onSelected,
-      multiple: widget.multiple,
+      selected: selected,
+      onSelected: tree == null && widget.onSelected == null ? null : _select,
+      multiple: tree?.multiSelectionEnabled ?? widget.multiple,
       labelOf: widget.columns.isEmpty ? null : widget.columns.first.textOf,
-      onActivate: widget.onActivate,
+      onActivate: (row) => tree != null && tree.hasChildren(row)
+          ? tree.toggle(row)
+          : widget.onActivate?.call(row),
       rowHeight: height,
       width: _widths.fold(0, (sum, width) => sum + width) * times,
       background: base.backgroundColor,
       mouseCursor: win95Cursor(layers),
       semanticLabel: widget.semanticLabel,
       head: _head(context, words, height, times),
+      headHeight: height + 2,
       rowBuilder: (context, index, row) {
-        final value = widget.rows[index];
+        final value = rows[index];
         final look = Win95StyleOf(layers, {
           if (row.chosen) WidgetState.selected,
         });
@@ -243,13 +375,9 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
                   painter: (canvas) => win95TickBox(
                     canvas,
                     c,
-                    at: (
-                      canvas.textDirection == TextDirection.rtl
-                          ? canvas.width - box - (touch ? 9 : 3)
-                          : (touch ? 9 : 3),
-                      (canvas.height - box) ~/ 2,
-                    ),
+                    at: (touch ? 9 : 3, (canvas.height - box * times) ~/ 2),
                     size: box,
+                    times: times,
                     checked: checked(value),
                     flat: widget.flatCheckboxes,
                   ),
@@ -266,6 +394,24 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
                         context,
                         Text(column.textOf(value)),
                         box: mark,
+                        opens: tree == null
+                            ? null
+                            : Win95Paint(
+                                minSize: (_indentOf(value, times), height),
+                                painter: (canvas) {
+                                  if (!tree.hasChildren(value)) return;
+                                  win95PlusBox(
+                                    canvas,
+                                    c,
+                                    at: (
+                                      _indentOf(value, times) - 13 * times,
+                                      (canvas.height - 9 * times + 1) ~/ 2,
+                                    ),
+                                    isOpen: tree.isExpanded(value),
+                                    times: times,
+                                  );
+                                },
+                              ),
                         icon: icon,
                         row: row,
                         look: look,
@@ -293,9 +439,6 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     );
   }
 
-  // The room of a checkbox at the start of a row, in pixels.
-  static const int _boxRoom = 18;
-
   static AlignmentGeometry _alignmentOf(Win95TableColumn<Object?> column) =>
       column.numeric
       ? AlignmentDirectional.topEnd
@@ -306,6 +449,7 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     BuildContext context,
     Widget label, {
     required Widget? box,
+    required Widget? opens,
     required Widget? icon,
     required Win95RowState row,
     required Win95StyleOf look,
@@ -314,17 +458,14 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     required int below,
   }) {
     final c = Win95Theme.of(context).colors;
-    final grid = Win95Grid.of(context);
     return Row(
       children: [
+        ?opens,
         ?box,
         if (icon != null)
           win95Padding(
             context,
-            SizedBox.square(
-              dimension: grid.size(16 * win95TimesOf(context, words)),
-              child: icon,
-            ),
+            win95Icon(context, icon, times: win95TimesOf(context, words)),
             start: 2,
           ),
         Flexible(
@@ -359,22 +500,40 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     final grid = Win95Grid.of(context);
     final line = win95LineOf(context, words);
     final above = (height - line) ~/ 2;
-    Widget piece(
-      Set<WidgetState> states, {
-      Win95TableColumn<T>? column,
-      int more = 0,
-    }) {
+    Widget piece(Set<WidgetState> states, {int? index, int more = 0}) {
+      final column = index == null ? null : widget.columns[index];
       final pressed = states.contains(WidgetState.pressed);
       final label = column == null
           ? null
           : win95Padding(
               context,
-              win95Label(
-                context,
-                Text(column.label),
-                style: words,
-                color: c.text,
-                alignment: _alignmentOf(column),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: column.numeric
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: win95Label(
+                      context,
+                      Text(column.label),
+                      style: words,
+                      color: c.text,
+                    ),
+                  ),
+                  if (index == widget.sortColumnIndex)
+                    SizedBox(
+                      height: grid.size(line),
+                      child: Center(
+                        widthFactor: 1,
+                        child: win95SortArrow(
+                          context,
+                          ascending: widget.sortAscending,
+                          times: times,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               start: 6,
               top: above,
@@ -400,7 +559,8 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
       );
     }
 
-    final sort = widget.onSort;
+    final sort = widget.onSort, sorted = widget.sortColumnIndex;
+    final translated = RawWidgetsLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: grid.size(2)),
       child: SizedBox(
@@ -411,17 +571,24 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (i, column) in widget.columns.indexed)
+                  for (final (i, _) in widget.columns.indexed)
                     SizedBox(
                       width: grid.size(_widths[i] * times),
                       child: sort == null
-                          ? piece(const {}, column: column)
+                          ? piece(const {}, index: i)
                           : ExcludeFocus(
                               child: RawButton(
                                 onPressed: () => sort(i),
+                                semanticHint: i != sorted
+                                    ? null
+                                    : translated.dataTableSortedHint(
+                                        widget.sortAscending
+                                            ? RawSortDirection.ascending
+                                            : RawSortDirection.descending,
+                                      ),
                                 mouseCursor: SystemMouseCursors.basic,
                                 builder: (context, states, _) =>
-                                    piece(states, column: column),
+                                    piece(states, index: i),
                               ),
                             ),
                     ),
@@ -443,7 +610,7 @@ class _Win95TableState<T extends Object> extends State<Win95Table<T>> {
     final grid = Win95Grid.of(context);
     final end =
         _widths.take(i + 1).fold(0, (sum, width) => sum + width) * times;
-    final reach = RawTapTargets.of(context).sizeOn().isEmpty ? 4 : 10;
+    final reach = Win95Theme.isTouched(context) ? 10 : 4;
     return PositionedDirectional(
       start: grid.size(end - reach),
       top: 0,

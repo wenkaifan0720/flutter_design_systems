@@ -10,6 +10,7 @@ import 'common.dart';
 import 'icon.dart';
 import 'icon_button.dart';
 import 'title_bar.dart';
+import 'unroll.dart';
 
 /// The title bar of a page that fills the screen, on a phone: with a back button
 /// and actions, and behind the status bar too.
@@ -90,7 +91,8 @@ class Win95AppBar extends StatelessWidget {
           win95TitleGround(
             canvas,
             look.backgroundColor ?? c.title,
-            look.backgroundColor ?? c.titleEnd,
+            look.backgroundColor ??
+                (win95IsLate(context) ? c.titleEnd : c.title),
             w,
           );
           canvas.rect(0, h - 1, w, 1, c.shadow);
@@ -113,6 +115,7 @@ class Win95AppBar extends StatelessWidget {
                           context,
                           icon!,
                           times: win95TimesOf(context, words),
+                          color: look.foregroundColor ?? c.onTitle,
                         ),
                       ),
                       start: back == null && touched ? 8 : 0,

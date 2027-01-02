@@ -603,7 +603,7 @@ void main() {
         );
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final line = Win95Theme.of(key.currentContext!).colors.divider;
+        final line = Win95Theme.of(key.currentContext!).colors.shadow;
         final (width, bytes) = (await tester.runAsync(() async {
           final image = await boundary.toImage();
           final data = await image.toByteData(
@@ -627,7 +627,9 @@ void main() {
 
         var lines = 0;
         for (var i = 0; i < bytes.length ~/ 4; i++) {
-          if (isLine(i % width, i ~/ width)) lines++;
+          // The frame has the same colour.
+          final x = i % width, y = i ~/ width;
+          if (x > 3 && x < width - 3 && y > 3 && isLine(x, y)) lines++;
         }
         expect(lines, greaterThan(300), reason: 'The chart has lines.');
         for (final value in ['2.5', '3', '3.5', '4']) {
@@ -679,6 +681,42 @@ void main() {
       await tester.pump();
       expect(seen.first, 1);
     }, variant: phone);
+
+    testWidgets('writes only as many names as have room', (tester) async {
+      const months = [
+        ...['January', 'February', 'March', 'April', 'May', 'June', 'July'],
+        ...['August', 'September', 'October', 'November', 'December'],
+      ];
+      for (final width in [240.0, 480.0, 960.0]) {
+        await tester.pumpWidget(
+          app(
+            SizedBox(
+              width: width,
+              child: Win95BarChart(
+                semanticLabel: 'Hours',
+                categories: months,
+                values: [for (final name in months) name.length.toDouble()],
+              ),
+            ),
+          ),
+        );
+        final written = [
+          for (final name in months)
+            if (find.text(name).evaluate().isNotEmpty)
+              tester.getRect(find.text(name)),
+        ];
+        expect(written.length, width == 960 ? 12 : lessThan(12));
+        for (var i = 1; i < written.length; i++) {
+          expect(written[i].left, greaterThan(written[i - 1].right));
+        }
+        expect(written.last.right, lessThanOrEqualTo(width));
+        for (final paragraph in tester.renderObjectList<RenderParagraph>(
+          find.byType(RichText),
+        )) {
+          expect(paragraph.didExceedMaxLines, isFalse);
+        }
+      }
+    }, variant: both);
 
     testWidgets('fits with large letters', (tester) async {
       await tester.pumpWidget(chart(textScale: 2));

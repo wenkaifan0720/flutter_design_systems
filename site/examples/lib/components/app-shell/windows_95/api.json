@@ -1,0 +1,28 @@
+{
+  "widget": "Win95Scaffold.branches",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "branches",
+    "navigatorKeys",
+    "backBehavior",
+    "hideBarOnPush",
+    "showNavigation",
+    "header",
+    "footer",
+    "modeForWidth"
+  ],
+  "also": [
+    {
+      "widget": "Win95Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge",
+        "semanticLabel"
+      ]
+    }
+  ],
+  "keyboardNote": "A phone has a bar with the places at the foot, a tablet a column of them and a wide window their names too. `Win95Scaffold` without `.branches` is one page with its title bar."
+}
