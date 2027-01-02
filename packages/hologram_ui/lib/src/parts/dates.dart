@@ -518,6 +518,7 @@ class _MonthName extends StatelessWidget {
       ),
     );
     if (onPressed == null) return name;
+    final reach = RawTapTargets.of(context).sizeOn().height;
     return RawButton(
       onPressed: onPressed,
       mouseCursor: SystemMouseCursors.click,
@@ -525,7 +526,10 @@ class _MonthName extends StatelessWidget {
         kind: HologramSurfaceKind.quiet,
         states: states,
         radius: hologramCorner(theme, 6),
-        child: name,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: reach),
+          child: Center(widthFactor: 1, heightFactor: 1, child: name),
+        ),
       ),
     );
   }
