@@ -9,8 +9,9 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import '../system_settings.dart';
+import 'apple_messages.dart';
 
-typedef _Id = Pointer<Void>;
+typedef _Id = AppleObject;
 typedef _Text = Pointer<Uint8>;
 
 final DynamicLibrary _app = DynamicLibrary.process();
@@ -23,8 +24,7 @@ bool get _onPhone =>
     _app.providesSymbol('UIAccessibilityIsReduceTransparencyEnabled');
 bool get _onMac =>
     defaultTargetPlatform == TargetPlatform.macOS &&
-    _app.providesSymbol('NSApp') &&
-    _app.lookup<_Id>('NSApp').value != nullptr;
+    appleConstant('NSApp') != nullptr;
 final bool _isWindows =
     Platform.isWindows && !Platform.environment.containsKey('FLUTTER_TEST');
 bool get _onWindows =>
@@ -49,14 +49,15 @@ RawSystemSettings readSettings() {
     );
   }
   if (!_onMac) return const RawSystemSettings();
-  final ask = _app
-      .lookupFunction<Bool Function(_Id, _Id), bool Function(_Id, _Id)>(
-        'objc_msgSend',
-      );
-  bool on(String setting) => ask(_workspace, _selector(setting));
   return RawSystemSettings(
-    reduceTransparency: on('accessibilityDisplayShouldReduceTransparency'),
-    highContrast: on('accessibilityDisplayShouldIncreaseContrast'),
+    reduceTransparency: says(
+      _workspace,
+      'accessibilityDisplayShouldReduceTransparency',
+    ),
+    highContrast: says(
+      _workspace,
+      'accessibilityDisplayShouldIncreaseContrast',
+    ),
   );
 }
 
@@ -66,13 +67,13 @@ RawSystemSettings readSettings() {
 void watchSettings(void Function() changed) {
   if (_onPhone) {
     _Ear.listen(
-      _send(_class('NSNotificationCenter'), 'defaultCenter'),
+      ask(appleClass('NSNotificationCenter'), 'defaultCenter'),
       'UIAccessibilityReduceTransparencyStatusDidChangeNotification',
       changed,
     );
   } else if (_onMac) {
     _Ear.listen(
-      _send(_workspace, 'notificationCenter'),
+      ask(_workspace, 'notificationCenter'),
       'NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
       changed,
     );
@@ -160,20 +161,20 @@ class _Ear implements Finalizable {
     final heard = NativeCallable<Void Function(_Id, _Id, _Id)>.listener(
       (_Id _, _Id _, _Id _) => changed(),
     )..keepIsolateAlive = false;
-    final method = _selector('changed:'),
-        name = 'RawSystemSettings${heard.nativeFunction.address}';
+    const method = 'changed:';
+    final name = 'RawSystemSettings${heard.nativeFunction.address}';
     // One with this name is left from before a restart and has the same method.
-    var type = _class(name);
+    var type = appleClass(name);
     if (type == nullptr) {
-      type = _named(
+      type = withText(
         name,
         (name) =>
             _app.lookupFunction<
               _Id Function(_Id, _Text, Size),
               _Id Function(_Id, _Text, int)
-            >('objc_allocateClassPair')(_class('NSObject'), name, 0),
+            >('objc_allocateClassPair')(appleClass('NSObject'), name, 0),
       );
-      _named(
+      withText(
         'v@:@',
         (signature) =>
             _app.lookupFunction<
@@ -181,7 +182,7 @@ class _Ear implements Finalizable {
               bool Function(_Id, _Id, _Id, _Text)
             >('class_addMethod')(
               type,
-              method,
+              messageName(method),
               heard.nativeFunction.cast(),
               signature,
             ),
@@ -190,54 +191,11 @@ class _Ear implements Finalizable {
         'objc_registerClassPair',
       )(type);
     }
-    final object = _send(type, 'new');
+    final object = ask(type, 'new');
+    if (object == nullptr) return;
     _ears.add(_Ear._(object));
-    _app.lookupFunction<
-      Void Function(_Id, _Id, _Id, _Id, _Id, _Id),
-      void Function(_Id, _Id, _Id, _Id, _Id, _Id)
-    >('objc_msgSend')(
-      centre,
-      _selector('addObserver:selector:name:object:'),
-      object,
-      method,
-      _app.lookup<_Id>(notification).value,
-      nullptr,
-    );
+    observe(centre, object, method, notification);
   }
 }
 
-// Objective-C's public runtime, as far as it is needed here.
-final _Id _workspace = _send(_class('NSWorkspace'), 'sharedWorkspace');
-final _send0 = _app
-    .lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
-      'objc_msgSend',
-    );
-_Id _send(_Id to, String message) => _send0(to, _selector(message));
-_Id _class(String name) => _named(
-  name,
-  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
-    'objc_getClass',
-  ),
-);
-_Id _selector(String name) => _named(
-  name,
-  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
-    'sel_registerName',
-  ),
-);
-
-T _named<T>(String name, T Function(_Text name) use) {
-  final text = _app.lookupFunction<_Text Function(Size), _Text Function(int)>(
-    'malloc',
-  )(name.length + 1);
-  text.asTypedList(name.length + 1)
-    ..setAll(0, name.codeUnits)
-    ..[name.length] = 0;
-  try {
-    return use(text);
-  } finally {
-    _app.lookupFunction<Void Function(_Text), void Function(_Text)>('free')(
-      text,
-    );
-  }
-}
+final _Id _workspace = ask(appleClass('NSWorkspace'), 'sharedWorkspace');

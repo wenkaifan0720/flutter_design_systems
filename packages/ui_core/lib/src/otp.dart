@@ -10,7 +10,9 @@ import 'form_field.dart' show RawInputDecorator;
 import 'internal/browser_menu.dart';
 import 'internal/control_click.dart';
 import 'internal/decimal.dart' show digitValue;
+import 'internal/desktop_semantics.dart';
 import 'internal/field_menu_keys.dart';
+import 'internal/hidden_text.dart';
 import 'internal/key_owner.dart' show opensContextMenu;
 import 'internal/page_scrolls.dart';
 import 'localizations.dart';
@@ -489,6 +491,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     _controller.addListener(_changed);
     _focus.addListener(_focusChanged);
     if (_controller.isComplete) _completed = _controller.value;
@@ -671,33 +674,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
           Row(mainAxisSize: MainAxisSize.min, children: slots),
     );
     const clear = Color(0x00000000);
-    final input = EditableText(
-      key: _editable,
-      // The field's own detector takes the tap and the long press; the
-      // renderer's would win the long press and open no menu.
-      rendererIgnoresPointer: true,
+    final input = HiddenText(
+      isHidden: widget.obscureText,
       controller: c.text,
       focusNode: _focus,
-      autofocus: widget.autofocus,
-      readOnly: !widget.enabled,
-      obscureText: widget.obscureText,
-      keyboardType: widget.keyboardType,
-      textInputAction: widget.textInputAction,
-      onEditingComplete: widget.onEditingComplete,
-      onSubmitted: widget.onSubmitted,
-      autofillHints: widget.autofillHints,
-      autocorrect: false,
-      enableSuggestions: false,
-      showCursor: false,
-      mouseCursor: switch (widget.mouseCursor) {
-        null => null,
-        final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
-          if (!widget.enabled) WidgetState.disabled,
-          if (wrong) WidgetState.error,
-        }),
-      },
-      textAlign: TextAlign.center,
-      inputFormatters: [
+      obscuringCharacter: '•',
+      showKeyboard: () => _editable.currentState?.requestKeyboard(),
+      formatters: [
         ...widget.inputFormatters,
         // First the digits of other scripts, one for one, then what is left over
         // goes.
@@ -709,10 +692,39 @@ class _RawOtpFieldState extends State<RawOtpField> {
         FilteringTextInputFormatter.allow(c.allowed),
         LengthLimitingTextInputFormatter(c.length),
       ],
-      style: const TextStyle(color: clear, fontSize: 1, height: 1),
-      cursorColor: clear,
-      backgroundCursorColor: clear,
-      selectionColor: clear,
+      onSubmitted: widget.onSubmitted,
+      builder: (context, edited) => EditableText(
+        key: _editable,
+        // The field's own detector takes the tap and the long press; the
+        // renderer's would win the long press and open no menu.
+        rendererIgnoresPointer: true,
+        controller: edited.controller,
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        readOnly: !widget.enabled,
+        obscureText: widget.obscureText,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        onEditingComplete: widget.onEditingComplete,
+        onSubmitted: edited.onSubmitted,
+        autofillHints: widget.autofillHints,
+        autocorrect: false,
+        enableSuggestions: false,
+        showCursor: false,
+        mouseCursor: switch (widget.mouseCursor) {
+          null => null,
+          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+            if (!widget.enabled) WidgetState.disabled,
+            if (wrong) WidgetState.error,
+          }),
+        },
+        textAlign: TextAlign.center,
+        inputFormatters: edited.formatters,
+        style: const TextStyle(color: clear, fontSize: 1, height: 1),
+        cursorColor: clear,
+        backgroundCursorColor: clear,
+        selectionColor: clear,
+      ),
     );
     final keyed = Focus(
       canRequestFocus: false,

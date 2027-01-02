@@ -33,6 +33,11 @@
 - `RawScheduleSizes.listGap` is the room between the days of a list, and over the list of a narrow month.
 - `RawWidgetsLocalizations.formatMediumWeekday` is the short name of a weekday that people read by itself, such as "Tue".
   `formatShortWeekday` is the two letters over a calendar, "Tu".
+- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
+  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
+  places itself has to leave that out. It was tried on macOS 15, 26 and 27, and not on macOS 14.
+- **Text fields have their names and their text for VoiceOver on a Mac.** Each was "edit text", and its text was there only once somebody had typed
+  in it.
 
 ### Changed
 
@@ -48,6 +53,11 @@
 - Where the columns of a `RawDataGrid` need a few pixels more than there are, those of text are that much narrower, by 12 each at most, and nothing has to
   scroll. Before, the last heading was cut at the edge.
 - In a `RawDataGrid` without a pinned column, the name of a group and its number of rows stay in view when the columns scroll.
+- With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
+  the app any more.
+- VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
+  While VoiceOver is off, other programs find a text field there, as before.
+- On a Mac a text field no longer keeps for other programs what stands in the next one, such as a password.
 
 ## 3.29.1
 

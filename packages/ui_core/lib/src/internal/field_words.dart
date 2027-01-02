@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import '../backdrop_blur.dart';
 import '../tap_target.dart';
 import 'entry_beside.dart';
+import 'hidden_text.dart';
 
 /// Whether a screen reader is told by a flag that a field is required. Only the
 /// web does this; on other platforms the label says it.
@@ -438,7 +439,7 @@ class RenderFieldWordsEntry extends RenderProxyBox
     var found = false;
     void visit(RenderObject n) {
       if (found || (n is RenderExcludeSemantics && n.excluding)) return;
-      if (n is RenderEditable) return;
+      if (isTextEntry(n)) return;
       if (n is RenderParagraph) {
         found = true;
         return;
@@ -454,7 +455,7 @@ class RenderFieldWordsEntry extends RenderProxyBox
   // round it (a clear key): merged, its action would fold into the entry's.
   bool _holdsAnotherControl() {
     bool holdsEntry(RenderObject n) {
-      if (n is RenderEditable) return true;
+      if (isTextEntry(n)) return true;
       var found = false;
       n.visitChildrenForSemantics((c) => found = found || holdsEntry(c));
       return found;
@@ -463,7 +464,7 @@ class RenderFieldWordsEntry extends RenderProxyBox
     var found = false;
     void visit(RenderObject n) {
       if (found || (n is RenderExcludeSemantics && n.excluding)) return;
-      if (n is RenderEditable) return;
+      if (isTextEntry(n)) return;
       // A design may lay the tags in the entry, before its words.
       if (n is _RenderTag || _acts(n) && !holdsEntry(n)) {
         found = true;
