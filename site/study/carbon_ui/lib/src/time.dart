@@ -159,13 +159,13 @@ class _WeekLine extends StatelessWidget {
               ),
             ),
           ),
-          _Tool(
-            CarbonIcons.chevronLeft,
+          _Tool.turning(
+            RawGlyph.chevronStart,
             label: w.previousWeek,
             onPressed: () => c.shiftWeek(-1),
           ),
-          _Tool(
-            CarbonIcons.chevronRight,
+          _Tool.turning(
+            RawGlyph.chevronEnd,
             label: w.nextWeek,
             onPressed: () => c.shiftWeek(1),
           ),

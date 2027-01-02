@@ -41,7 +41,7 @@ class _Field extends StatelessWidget {
         hintText: hint,
         semanticLabel: hint,
         leading: Icon(
-          LucideIcons.chevronRight,
+          LucideIcons.chevronRightDir,
           size: 18,
           color: context.lit,
           applyTextScaling: true,

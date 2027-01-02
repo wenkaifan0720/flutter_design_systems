@@ -760,7 +760,9 @@ class _Fold extends StatelessWidget {
                     child: Text(label, style: quiet.copyWith(color: ink)),
                   ),
                   Icon(
-                    open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
+                    open
+                        ? LucideIcons.chevronDown
+                        : LucideIcons.chevronRightDir,
                     size: 16,
                     color: ink,
                   ),

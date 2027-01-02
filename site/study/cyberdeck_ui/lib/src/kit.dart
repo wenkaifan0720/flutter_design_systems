@@ -2,7 +2,7 @@ part of '../stint_cyberdeck.dart';
 
 const _icons = {
   StudioSign.add: LucideIcons.plus,
-  StudioSign.back: LucideIcons.chevronLeft,
+  StudioSign.back: LucideIcons.chevronLeftDir,
   StudioSign.close: LucideIcons.x,
   StudioSign.check: LucideIcons.check,
   StudioSign.again: LucideIcons.refreshCw,

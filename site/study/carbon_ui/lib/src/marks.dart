@@ -268,14 +268,24 @@ class _Lit extends StatelessWidget {
 /// A button with a sign for its words, which stand beside it under a pointer.
 class _Tool extends StatelessWidget {
   const _Tool(
-    this.icon, {
+    IconData this.icon, {
     required this.label,
     required this.onPressed,
     this.hint,
     this.narrow = false,
-  });
+  }) : glyph = null;
 
-  final IconData icon;
+  /// With an icon that turns with the reading direction, as Carbon's own don't.
+  const _Tool.turning(
+    RawGlyph this.glyph, {
+    required this.label,
+    required this.onPressed,
+  }) : icon = null,
+       hint = null,
+       narrow = false;
+
+  final IconData? icon;
+  final RawGlyph? glyph;
   final String label;
   final String? hint;
   final VoidCallback? onPressed;
@@ -289,7 +299,10 @@ class _Tool extends StatelessWidget {
     return CarbonTooltip(
       message: hint ?? label,
       child: CarbonIconButton(
-        icon: CarbonIcon(icon),
+        icon: switch (glyph) {
+          final glyph? => carbonGlyph(context, glyph),
+          null => CarbonIcon(icon),
+        },
         semanticLabel: label,
         style: CarbonStyle(
           fixedSize: WidgetStatePropertyAll(Size(narrow ? 32 : side, side)),
@@ -610,11 +623,15 @@ class _Fold extends StatelessWidget {
                   Flexible(
                     child: Text(label, style: quiet.copyWith(color: ink)),
                   ),
-                  Icon(
-                    open ? CarbonIcons.chevronDown : CarbonIcons.chevronRight,
-                    size: 16,
-                    color: ink,
-                  ),
+                  if (open)
+                    Icon(CarbonIcons.chevronDown, size: 16, color: ink)
+                  else
+                    carbonGlyph(
+                      context,
+                      RawGlyph.chevronEnd,
+                      size: 16,
+                      color: ink,
+                    ),
                 ],
               ),
             ),
