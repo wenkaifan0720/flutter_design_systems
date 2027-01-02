@@ -166,46 +166,46 @@ class _WaitingState extends State<_Waiting> {
     }
     return LayoutBuilder(
       builder: (context, box) => MacOs9Table<Need>(
-      semanticLabel: w.needsYou,
-      columns: [
-        MacOs9TableColumn(
-          label: w.question,
-          textOf: (need) => askOf(w, need),
-          // What the others, the scroll bar and the frame leave it.
-          width:
-              ((box.maxWidth / context.px(1) - 20) /
-                          _PlaceList._enlarged(context) -
-                      290)
-                  .floor()
-                  .clamp(150, 300),
-        ),
-        MacOs9TableColumn(
-          label: w.from,
-          textOf: (need) => crew.shortName(need.agent),
-          width: 70,
-        ),
-        MacOs9TableColumn(
-          label: w.project,
-          // A chat of two belongs to none.
-          textOf: (need) => switch (_talkOf(crew, need)) {
-            final talk when talk.isRoom => crew.titleOf(talk),
-            _ => '',
-          },
-          width: 130,
-        ),
-        MacOs9TableColumn(
-          label: w.received,
-          textOf: (need) => crew.stamp(need.at),
-          width: 90,
-        ),
-      ],
-      rows: needs,
-      selected: {open},
-      onSelected: (chosen) {
-        if (chosen.firstOrNull case final need?) _choose(need);
-      },
-      iconOf: (need) => _Face(need.agent, size: 16, named: false),
-    ),
+        semanticLabel: w.needsYou,
+        columns: [
+          MacOs9TableColumn(
+            label: w.question,
+            textOf: (need) => askOf(w, need),
+            // What the others, the scroll bar and the frame leave it.
+            width:
+                ((box.maxWidth / context.px(1) - 20) /
+                            _PlaceList._enlarged(context) -
+                        290)
+                    .floor()
+                    .clamp(150, 300),
+          ),
+          MacOs9TableColumn(
+            label: w.from,
+            textOf: (need) => crew.shortName(need.agent),
+            width: 70,
+          ),
+          MacOs9TableColumn(
+            label: w.project,
+            // A chat of two belongs to none.
+            textOf: (need) => switch (_talkOf(crew, need)) {
+              final talk when talk.isRoom => crew.titleOf(talk),
+              _ => '',
+            },
+            width: 130,
+          ),
+          MacOs9TableColumn(
+            label: w.received,
+            textOf: (need) => crew.stamp(need.at),
+            width: 90,
+          ),
+        ],
+        rows: needs,
+        selected: {open},
+        onSelected: (chosen) {
+          if (chosen.firstOrNull case final need?) _choose(need);
+        },
+        iconOf: (need) => _Face(need.agent, size: 16, named: false),
+      ),
     );
   }
 }

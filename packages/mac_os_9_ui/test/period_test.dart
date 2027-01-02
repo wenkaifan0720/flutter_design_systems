@@ -25,10 +25,7 @@ void main() {
       return tester.getTopRight(find.byType(field)).dx -
           tester
               .getTopRight(
-                find.descendant(
-                  of: button,
-                  matching: find.byType(MacOs9Paint),
-                ),
+                find.descendant(of: button, matching: find.byType(MacOs9Paint)),
               )
               .dx;
     }
