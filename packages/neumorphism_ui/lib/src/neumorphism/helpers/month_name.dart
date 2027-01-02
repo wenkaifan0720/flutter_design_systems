@@ -44,9 +44,20 @@ class NeumorphicMonthName extends StatelessWidget {
                 child: const SizedBox.shrink(),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: name,
+            ConstrainedBox(
+              // As high as the arrows beside it.
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: name,
+                ),
+              ),
             ),
           ],
         ),
