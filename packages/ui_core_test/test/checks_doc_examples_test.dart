@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
@@ -47,6 +48,7 @@ import 'package:ui_core_test/period_pickers.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/pull_mark.dart';
+import 'package:ui_core_test/reader_tree.dart';
 import 'package:ui_core_test/reading_order.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
@@ -1425,6 +1427,23 @@ void _valuesHeard() {
   );
 }
 
+/// The reader_tree library's example.
+void _readerTree() {
+  ReaderTreeBinding.ensureInitialized();
+
+  testWidgets('a screen reader finds the page after the menu', (tester) async {
+    await tester.pumpWidget(
+      PlannerApp(
+        home: PlannerMenu(label: 'Sort', items: [('Name', () {})]),
+      ),
+    );
+    await tester.tap(find.text('Sort'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+}
+
 /// The error_heard library's example.
 void _errorHeard() {
   testErrorHeard(
@@ -2635,6 +2654,7 @@ void main() {
     expect(_opensHeard, isNotNull);
     expect(_errorHeard, isNotNull);
     expect(_valuesHeard, isNotNull);
+    expect(_readerTree, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_heldKeys, isNotNull);
