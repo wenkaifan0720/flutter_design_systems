@@ -4,20 +4,14 @@ import 'package:flutter/widgets.dart';
 
 /// Round what an overlay portal shows: in a browser it keeps its place behind
 /// the page, and behind what was opened before it, in the tree of a screen
-/// reader.
-///
-/// On the web the page and each open portal are siblings there, all as large as
-/// the window. Flutter orders siblings by where their centres are and has no
-/// answer for the same centre, so with a third one the page changes places with
-/// the second. The browser then takes the page out and puts it back, and the
-/// text field in it loses the keyboard.
-///
-/// On a Mac and on Windows a screen reader still finds the page after an open
-/// portal has moved to another place in it, by a [GlobalKey]. Flutter sends the
-/// semantics that have moved again, but not those of a portal, which only hang
-/// from them, and the engine there doesn't take that.
-// Works round `_SemanticsSortGroup.sortedWithinKnot` in Flutter's semantics.dart
-// (3.47), and can go once that keeps the order of siblings with one centre.
+/// reader. On a Mac and on Windows that reader still finds the page after an open
+/// portal has moved to another place in it, by a [GlobalKey].
+// On the web the page and each open portal are siblings there, all as large as
+// the window. Flutter orders siblings by where their centres are and has no
+// answer for the same centre (`_SemanticsSortGroup.sortedWithinKnot` in
+// semantics.dart, 3.47), so with a third one the page changes places with the
+// second. The browser then takes the page out and puts it back, and the text
+// field in it loses the keyboard.
 class OverlayOrder extends StatefulWidget {
   /// Round [child].
   const OverlayOrder({super.key, this.hangs = true, required this.child});
@@ -39,7 +33,9 @@ class _OverlayOrderState extends State<OverlayOrder> {
 
   final OrdinalSortKey _key = OrdinalSortKey(++_last);
 
-  // Moved: left out for one frame, and sent again whole with the next.
+  // Moved on a Mac or on Windows: left out for one frame, and sent again whole
+  // with the next. Flutter sends the semantics that have moved again, but not
+  // those of a portal, which only hang from them; the engine doesn't take that.
   bool _moved = false;
 
   @override
