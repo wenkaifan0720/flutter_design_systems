@@ -14,7 +14,7 @@
     "terminal"
   ],
   "scrollsIn": ["ant", "fluent2", "hyper"],
-  "opener": "hours",
+  "opener": "hours|time",
   "previewHeight": 540,
   "phonePreviewHeight": 680,
   "lookPreviewHeights": { "ledger": { "previewHeight": 720 } },
