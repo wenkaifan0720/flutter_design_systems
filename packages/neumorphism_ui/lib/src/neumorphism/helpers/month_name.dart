@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'cap_label.dart';
 import 'day_face.dart';
 import 'panel.dart';
 
@@ -55,7 +56,7 @@ class NeumorphicMonthName extends StatelessWidget {
                     horizontal: 8,
                     vertical: 6,
                   ),
-                  child: name,
+                  child: neumorphicLabel(name),
                 ),
               ),
             ),

@@ -336,6 +336,14 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     value: const RetroDesktopTime(12, 30),
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'RetroDesktopTimeRangePicker': (hit) => RetroDesktopTimeRangePicker(
+    labelText: 'Doors',
+    value: const RawTimeRange(
+      RawTimeOfDay(hour: 9, minute: 0),
+      RawTimeOfDay(hour: 17, minute: 0),
+    ),
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
   'RetroDesktopBottomSheet': (hit) => RetroDesktopBottomSheet(
     title: const Text('Folder'),
     onClose: hit,

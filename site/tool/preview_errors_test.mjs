@@ -14,7 +14,7 @@
 // - with a preview that has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit waits for
 //   each, with the page held, up to a tenth of a second at a time;
 // - when it needs more than MOST_FILES files from the site, its previews' included: GitHub Pages turns a reader away who asks
-//   for too many.
+//   for too many. Stint in an old desktop needs the most: its letters are drawn for each size, in some 20 small files.
 //
 // How to run it is in browser_check.mjs. The page called stint is Stint.
 import {countFrames, errorsOf, examplesOf, giveFinger, lookData, manifests, start} from './browser_check.mjs';
@@ -30,7 +30,7 @@ const LOAD_MS = 60000;
 const SETTLE_MS = args.every ? 700 : 2500;
 const REST_FRAMES = 30;
 const MOST_PROGRAMS = 60;
-const MOST_FILES = 60;
+const MOST_FILES = 66;
 
 // The page of each component moves on by a look whatever --share takes of them.
 const work = Object.keys(manifests).filter(asked).flatMap((page, i) => {

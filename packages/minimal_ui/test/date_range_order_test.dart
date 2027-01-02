@@ -54,7 +54,12 @@ void main() {
     });
   }
 
-  for (final locale in const [Locale('ar'), Locale('zh'), Locale('es')]) {
+  testWidgets('in Chinese the year comes first', (tester) async {
+    await pump(tester, const Locale('zh'), today: DateTime(2027, 2));
+    expect(find.text('2026年9月7日 – 12月18日'), findsOneWidget);
+  });
+
+  for (final locale in const [Locale('ar'), Locale('es')]) {
     testWidgets('the range follows $locale', (tester) async {
       final words = await pump(tester, locale, today: DateTime(2027, 2));
       expect(

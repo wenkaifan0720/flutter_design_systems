@@ -55,9 +55,16 @@ class ComicMonthName extends StatelessWidget {
       builder: (context, states, _) => ComicHighlight(
         states: states,
         shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-          child: name,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: comicTargetOf(context)),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
+              child: name,
+            ),
+          ),
         ),
       ),
     );

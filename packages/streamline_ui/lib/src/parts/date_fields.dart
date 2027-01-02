@@ -1583,6 +1583,7 @@ class StreamlineTimeRangePicker extends StatelessWidget {
               onPressed: enabled ? anchor.toggle : null,
               semanticLabel: words.timePickerDialHelpText,
               expanded: anchor.isOpen,
+              minimumSize: const Size.square(40),
               builder: (context, states, _) => MetalPart(
                 // The window dims the key with the rest of it.
                 states: enabled ? states : const {},

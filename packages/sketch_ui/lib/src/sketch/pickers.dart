@@ -1656,6 +1656,8 @@ class SketchDateTimePicker extends StatelessWidget {
 /// ```dart
 /// SketchTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
 /// ```
+///
+/// {@category Forms}
 class SketchTimeRangePicker extends StatelessWidget {
   /// A field with [value].
   const SketchTimeRangePicker({

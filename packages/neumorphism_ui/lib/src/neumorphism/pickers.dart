@@ -1417,9 +1417,24 @@ class NeumorphicTimeRangePicker extends StatelessWidget {
       ..add(
         DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
       )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>(
+          'onChanged',
+          onChanged,
+          ifNull: 'disabled',
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'alwaysUse24HourFormat',
+          alwaysUse24HourFormat,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
