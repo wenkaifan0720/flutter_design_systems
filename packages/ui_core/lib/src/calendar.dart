@@ -881,10 +881,16 @@ class RawCalendarController extends ChangeNotifier {
   RawDateRange? _range;
   final Set<DateTime> _days;
   DateTime? _hovered;
-  // The calendar that shows it knows the language's.
-  int _firstWeekday = DateTime.monday;
+  // The language's, from the calendar that shows it.
+  int? _firstWeekday;
 
-  DateTime _startOf(DateTime date) => unit._startOf(date, _firstWeekday);
+  // Whether it is known where a selected period begins: until a calendar shows
+  // it, a week is the day that was given.
+  bool get _knowsStarts =>
+      unit != RawCalendarUnit.week || _firstWeekday != null;
+
+  DateTime _startOf(DateTime date) =>
+      unit._startOf(date, _firstWeekday ?? DateTime.monday);
 
   DateTime _endOf(DateTime date) => _addDays(unit._add(_startOf(date), 1), -1);
 
@@ -906,25 +912,29 @@ class RawCalendarController extends ChangeNotifier {
   DateTime get focusedDay => _focused;
 
   /// The selected day, with [RawCalendarMode.single]; null for none. With another
-  /// [unit], the first day of the selected one.
+  /// [unit], the first day of the selected one. Weeks don't begin on the same day
+  /// in all languages, so a week is the day that was given until a calendar shows
+  /// it.
   DateTime? get selectedDate => switch (_selected) {
-    final day? => _startOf(day),
-    null => null,
+    final day? when _knowsStarts => _startOf(day),
+    final day => day,
   };
 
   /// The selected range, with [RawCalendarMode.range]; null for none.
   RawDateRange? get selectedRange => switch (_range) {
-    final range? when unit != RawCalendarUnit.day => RawDateRange(
-      _startOf(range.start),
-      range.end == null ? null : _endOf(range.end!),
-    ),
+    final range? when unit != RawCalendarUnit.day && _knowsStarts =>
+      RawDateRange(
+        _startOf(range.start),
+        range.end == null ? null : _endOf(range.end!),
+      ),
     final range => range,
   };
 
   /// The selected days in order, with [RawCalendarMode.multiple]. With another
   /// [unit], the first day of each selected one.
   List<DateTime> get selectedDates =>
-      {for (final day in _days) _startOf(day)}.toList()..sort();
+      {for (final day in _days) _knowsStarts ? _startOf(day) : day}.toList()
+        ..sort();
 
   /// The day under the pointer or the keyboard in a calendar for ranges. The
   /// [preview] ends on it.
