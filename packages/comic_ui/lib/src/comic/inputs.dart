@@ -1981,9 +1981,10 @@ class _CalendarDay extends StatelessWidget {
 }
 
 // Whether [day] is on the lamp: it is chosen, or the first or the last of a
-// range.
-bool _isLit(RawCalendarDayDetails day) =>
-    day.selected || day.isRangeStart || day.isRangeEnd;
+// range. All days of a chosen week are.
+bool _isLit(RawCalendarDayDetails day) => day.unit == RawCalendarUnit.day
+    ? day.selected || day.isRangeStart || day.isRangeEnd
+    : day.isChosen;
 
 /// The number of a day, or the name of a month, a quarter or a year. Today has a
 /// dot under it.

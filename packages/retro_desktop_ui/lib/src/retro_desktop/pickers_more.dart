@@ -617,10 +617,7 @@ class _ColorPickerHostState extends State<_ColorPickerHost> {
       widget.picker._draw(context, _controller);
 }
 
-bool _isLit(RawCalendarDayDetails day) =>
-    day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-
-Color _inkOf(RetroDesktopThemeData t, RawCalendarDayDetails day) => _isLit(day)
+Color _inkOf(RetroDesktopThemeData t, RawCalendarDayDetails day) => day.isChosen
     ? t.colors.onHighlight
     : (!day.enabled || !day.inMonth)
     ? t.colors.textTertiary
@@ -643,7 +640,7 @@ Widget _figure(BuildContext context, RawCalendarDayDetails day) {
     ),
   );
   return DecoratedBox(
-    decoration: day.isToday && !_isLit(day)
+    decoration: day.isToday && !day.isChosen
         ? ShapeDecoration(
             shape: t.shapes.small.copyWith(
               side: BorderSide(color: t.colors.text, width: t.strokes.regular),
@@ -695,7 +692,7 @@ Widget _day(
 ]) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
-  final lit = _isLit(day);
+  final lit = day.isChosen;
   final tint = !lit && (day.inRange || day.inPreview);
   var cell = days ?? _figure(context, day);
   if (states.contains(WidgetState.pressed) && !lit) {

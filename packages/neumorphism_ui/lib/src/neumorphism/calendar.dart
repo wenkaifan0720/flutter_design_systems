@@ -94,6 +94,8 @@ Widget _weekNumber(BuildContext context, int number, String label) => Center(
 );
 
 bool _isEnd(RawCalendarDayDetails day) =>
+    // All days of a chosen week.
+    day.unit == RawCalendarUnit.week && day.isChosen ||
     day.selected ||
     day.isRangeStart ||
     day.isRangeEnd ||

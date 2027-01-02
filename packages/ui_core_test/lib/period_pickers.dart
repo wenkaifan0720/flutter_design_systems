@@ -22,6 +22,7 @@
 /// ```
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +66,8 @@ typedef TimeRangePickerCase = ({
 ///
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels] where a press on
+/// in the page. Set [weekHasEnds] where a chosen week is drawn by its first and its last day, with the others between
+/// them, and not as one piece. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels] where a press on
 /// the month's name opens wheels for the month and the year.
 void testPeriodPickers({
   required Widget Function(Widget child, TextDirection direction) app,
@@ -74,6 +76,7 @@ void testPeriodPickers({
   Finder? opener,
   String? confirm,
   bool isInPage = false,
+  bool weekHasEnds = false,
   bool hasWheels = false,
   bool hasMonthWheels = false,
 }) {
@@ -180,6 +183,19 @@ void testPeriodPickers({
     },
     variant: _computers,
   );
+
+  testWidgets('the days of a chosen week have one ink', skip: weekHasEnds, (
+    tester,
+  ) async {
+    await show(
+      tester,
+      one(RawCalendarUnit.week, [], value: DateTime(2026, 11, 16)),
+    );
+    final inks = {
+      for (var day = 16; day <= 22; day++) '$day': _inkOf(tester, '$day'),
+    };
+    expect(inks.values.toSet(), hasLength(1), reason: '$inks');
+  }, variant: _computers);
 
   testWidgets('the keyboard chooses a month', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -427,6 +443,18 @@ Future<void> _show(
   await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
   await restOf(tester);
   expect(tester.takeException(), isNull);
+}
+
+// The colour and the weight of [text].
+(Color?, FontWeight?, List<FontVariation>?) _inkOf(
+  WidgetTester tester,
+  String text,
+) {
+  final style = tester
+      .renderObject<RenderParagraph>(find.text(text, findRichText: true).last)
+      .text
+      .style;
+  return (style?.color, style?.fontWeight, style?.fontVariations);
 }
 
 // Opens the picker with [opener], or with the last button on the page.

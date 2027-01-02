@@ -383,9 +383,10 @@ class _MonthName extends StatelessWidget {
 }
 
 // Whether [day] is a block in the fill colour: it is chosen, or the first or the
-// last of a range.
-bool _isPicked(RawCalendarDayDetails day) =>
-    day.selected || day.isRangeStart || day.isRangeEnd;
+// last of a range. All days of a chosen week are.
+bool _isPicked(RawCalendarDayDetails day) => day.unit == RawCalendarUnit.day
+    ? day.selected || day.isRangeStart || day.isRangeEnd
+    : day.isChosen;
 
 // The number of [day], or the name of a month, a quarter or a year.
 Widget _figure(

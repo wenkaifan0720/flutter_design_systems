@@ -305,27 +305,36 @@ class _WeekLegend extends InheritedWidget {
 }
 
 /// A day of a week that is one button.
-Widget _dayOfWeek(
-  BuildContext context,
-  RawCalendarDayDetails day,
-  Set<WidgetState> states, [
-  KeycapStyle? style,
-]) {
-  final theme = KeycapTheme.of(context);
-  final layered = RawStyleOf([style, theme.calendarStyle], states);
-  final legend = context
-      .dependOnInheritedWidgetOfExactType<_WeekLegend>()
-      ?.color;
-  return SizedBox(
-    height: _dayHeightOf(context) - 2,
-    child: legend != null
-        ? Center(child: _figure(context, day, layered, legend))
-        : _marked(
-            context,
-            day,
-            _figure(context, day, layered, _inkOf(theme.colors, day, layered)),
-          ),
-  );
+class _DayOfWeek extends StatelessWidget {
+  const _DayOfWeek(this.day, this.states, this.style);
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final KeycapStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KeycapTheme.of(context);
+    final layered = RawStyleOf([style, theme.calendarStyle], states);
+    final legend = context
+        .dependOnInheritedWidgetOfExactType<_WeekLegend>()
+        ?.color;
+    return SizedBox(
+      height: _dayHeightOf(context) - 2,
+      child: legend != null
+          ? Center(child: _figure(context, day, layered, legend))
+          : _marked(
+              context,
+              day,
+              _figure(
+                context,
+                day,
+                layered,
+                _inkOf(theme.colors, day, layered),
+              ),
+            ),
+    );
+  }
 }
 
 /// A day of a calendar, or a week with its [days], or a month, a quarter or a
@@ -599,7 +608,7 @@ class KeycapCalendar extends StatelessWidget {
             _day(context, week, states, style, days),
         dayBuilder: (context, day, states) => switch (day.unit) {
           RawCalendarUnit.day => _day(context, day, states, style),
-          RawCalendarUnit.week => _dayOfWeek(context, day, states, style),
+          RawCalendarUnit.week => _DayOfWeek(day, states, style),
           // Where the page is as high as that of the days, it keeps its own
           // height.
           _ => Center(

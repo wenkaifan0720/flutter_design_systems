@@ -460,9 +460,6 @@ class _MonthName extends StatelessWidget {
   }
 }
 
-bool _isPrinted(RawCalendarDayDetails day) =>
-    day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-
 /// The figures of [day], or the name of a month, a quarter or a year, with a dot
 /// for today.
 class _DayFigure extends StatelessWidget {
@@ -477,7 +474,7 @@ class _DayFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final printed = _isPrinted(day);
+    final printed = day.isChosen;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -537,7 +534,7 @@ class _Day extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDay = day.unit == RawCalendarUnit.day;
-    final printed = _isPrinted(day);
+    final printed = day.isChosen;
     final size = cell - 4;
     final isEnd = day.isRangeEnd || day.isPreviewEnd;
     final band =
@@ -596,6 +593,7 @@ class _Day extends StatelessWidget {
                   states: plastic.difference(const {WidgetState.selected}),
                   selected: printed,
                   radius: roundEnd(PolariscopeTheme.of(context), size / 2),
+                  nested: false,
                   inset: 0,
                   child:
                       days ??
