@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 void main() {
   testWidgets('a pair stacks when one does not fit its half, and either may '
@@ -228,5 +229,33 @@ void main() {
     expect(of('preferences').top, 60);
     // Signing out comes last where the parts stand in one column.
     expect(of('sign out').top, 240);
+  });
+
+  testWidgets('a column of hours is as wide as they are in the style around', (
+    tester,
+  ) async {
+    const style = TextStyle(fontSize: 13);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultTextStyle(
+          // As another typeface for another script would be: wider.
+          style: const TextStyle(letterSpacing: 6),
+          child: Center(
+            child: Builder(
+              builder: (context) => SizedBox(
+                width: widestOf(context, ['66 h', '150 h'], style, least: 0),
+                child: const Text('150 h', style: style),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final words = tester.renderObject<RenderParagraph>(find.byType(RichText));
+    expect(
+      words.size.width,
+      greaterThanOrEqualTo(words.getMaxIntrinsicWidth(double.infinity)),
+    );
   });
 }

@@ -58,4 +58,16 @@ void main() {
       expect(foot(w.needsYou), closeTo(foot(w.todaysPlan), .01), reason: 'at ${width.round()}');
     }
   });
+
+  testWidgets('in Arabic the arrows beside the week point away from it', (tester) async {
+    await studio.open(tester, 'page=time&lang=ar', width: 1280);
+    for (final icon in [CupertinoIcons.back, CupertinoIcons.forward]) {
+      expect(icon.matchTextDirection, isTrue);
+      expect(find.byIcon(icon), findsWidgets);
+    }
+    expect(
+      tester.getCenter(find.byIcon(CupertinoIcons.back).first).dx,
+      greaterThan(tester.getCenter(find.byIcon(CupertinoIcons.forward).first).dx),
+    );
+  });
 }
