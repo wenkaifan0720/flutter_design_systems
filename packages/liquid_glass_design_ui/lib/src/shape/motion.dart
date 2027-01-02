@@ -105,10 +105,10 @@ class ShapeMotion extends ChangeNotifier {
   /// Whether nothing moves.
   bool get isAtRest => _flow == null && _veils.isEmpty && _next == null;
 
-  double _since = 1, _run = 0;
+  double _since = 1, _run = 0, _waited = 0;
   double? _time;
   Curve _curve = Curves.easeInOut;
-  VoidCallback? _later;
+  VoidCallback? _later, _late;
 
   // How long a flow takes on its springs, and a fade, in seconds.
   static const _flows = .74, _fades = .5;
@@ -126,7 +126,7 @@ class ShapeMotion extends ChangeNotifier {
   }) {
     _all.add(next);
     final now = _now;
-    _later = null;
+    _later = _late = null;
     if (now == null ||
         change == ShapeChange.none ||
         duration == Duration.zero ||
@@ -147,6 +147,9 @@ class ShapeMotion extends ChangeNotifier {
       return _start();
     }
     _next = next;
+    // Where its outline doesn't come, as in a test without real time, it fades.
+    _waited = 0;
+    _late = () => _fade(next, time ?? _fades, curve, anchor);
     _start();
     _find(next, time, curve, anchor);
   }
@@ -154,7 +157,7 @@ class ShapeMotion extends ChangeNotifier {
   void _jump(ShapeContent next, double anchor) {
     _ticker.stop();
     _now = next;
-    _next = _flow = _later = null;
+    _next = _flow = _later = _late = null;
     _veils = const [];
     _size = next.size;
     _anchor = anchor;
@@ -165,7 +168,7 @@ class ShapeMotion extends ChangeNotifier {
 
   void _begin(ShapeContent next, double? time, Curve? curve, double anchor) {
     _now = next;
-    _next = null;
+    _next = _late = null;
     _time = time;
     _curve = curve ?? Curves.easeInOut;
     _anchor = anchor;
@@ -310,6 +313,8 @@ class ShapeMotion extends ChangeNotifier {
       _later = null;
       later();
     }
+    _waited += dt;
+    if (_late case final late? when _waited >= 1) late();
     final time = _time, content = _now!;
     // Along a curve, a flow goes as far as its springs take it in that share of
     // their time.

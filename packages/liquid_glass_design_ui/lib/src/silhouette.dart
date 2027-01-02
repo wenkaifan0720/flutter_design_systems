@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'change.dart';
@@ -1227,7 +1228,9 @@ class _RenderSilhouette extends RenderProxyBox with GlassShapeBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (size.isEmpty) return;
-    final hidden = _hidden.layer ??= _HiddenLayer();
+    final hidden = _hidden.layer ??= _HiddenLayer(() {
+      if (attached) markNeedsPaint();
+    });
     context.pushLayer(hidden, super.paint, Offset.zero);
     final next = _next;
     if (next != null || motion.isAtRest) {
@@ -1266,18 +1269,51 @@ class _RenderSilhouette extends RenderProxyBox with GlassShapeBox {
 
 // Holds what a child paints, and shows nothing of it.
 class _HiddenLayer extends OffsetLayer {
+  _HiddenLayer(this.onChanged);
+
+  /// Told after a frame in which a part of the child that paints by itself has done so.
+  final VoidCallback onChanged;
+
   var _isSeen = false;
+  List<Object?> _taken = const [];
 
   ui.Image picture(Size size, double sharp) {
+    _taken = _all();
     _isSeen = true;
     final image = toImageSync(Offset.zero & size, pixelRatio: sharp);
     _isSeen = false;
     return image;
   }
 
+  // What is in it, and where.
+  List<Object?> _all() {
+    final found = <Object?>[];
+    void visit(Layer? layer) {
+      for (; layer != null; layer = layer.nextSibling) {
+        found.add(switch (layer) {
+          PictureLayer(:final picture) => picture,
+          TransformLayer(:final transform, :final offset) => (
+            transform,
+            offset,
+          ),
+          OpacityLayer(:final alpha, :final offset) => (alpha, offset),
+          OffsetLayer(:final offset) => offset,
+          _ => layer,
+        });
+        if (layer is ContainerLayer) visit(layer.firstChild);
+      }
+    }
+
+    visit(firstChild);
+    return found;
+  }
+
   @override
   void addToScene(ui.SceneBuilder builder) {
-    if (_isSeen) super.addToScene(builder);
+    if (_isSeen) return super.addToScene(builder);
+    if (!listEquals(_all(), _taken)) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => onChanged());
+    }
   }
 }
 

@@ -76,12 +76,8 @@ abstract final class Turns {
       }
       if (_spent.elapsedMilliseconds < 3) return;
       // Where nothing draws there is no next frame.
-      var hasDrawn = false;
-      await Future.any([
-        binding.endOfFrame.then((_) => hasDrawn = true),
-        Future<void>.delayed(const Duration(milliseconds: 50)),
-      ]);
-      if (!hasDrawn) return _spent.reset();
+      if (!binding.framesEnabled) return _spent.reset();
+      await binding.endOfFrame;
     }
   }
 
@@ -113,7 +109,16 @@ abstract final class PictureReader {
   ) {
     final one = _Asked(draw, width, height);
     _asked.add(one);
-    _reading ??= _read().whenComplete(() => _reading = null);
+    if (kIsWeb) {
+      _reading ??= _read().whenComplete(() => _reading = null);
+    } else if (_asked.length == 1) {
+      // Elsewhere several can be read at once: whatever is asked now, together.
+      scheduleMicrotask(() async {
+        while (_asked.isNotEmpty) {
+          unawaited(_readSome());
+        }
+      });
+    }
     return one.found.future;
   }
 
@@ -131,23 +136,27 @@ abstract final class PictureReader {
     do {
       // Once what is being built has asked as well, and the page has been drawn.
       await Future<void>.delayed(Duration.zero);
-      // A few at a time: reading holds up the page.
-      var pixels = 0;
-      final now = _asked.takeWhile((one) {
-        final isFirst = pixels == 0;
-        pixels += one.width * one.height;
-        return isFirst || pixels < 160000;
-      }).toList();
-      _asked.removeRange(0, now.length);
-      try {
-        await _readAll(now);
-      } on Object catch (fault, stack) {
-        for (final one in now) {
-          if (!one.found.isCompleted) one.found.completeError(fault, stack);
-        }
-      }
+      await _readSome();
       await _drawn();
     } while (_asked.isNotEmpty);
+  }
+
+  // A few at a time: reading holds up the page.
+  static Future<void> _readSome() async {
+    var pixels = 0;
+    final now = _asked.takeWhile((one) {
+      final isFirst = pixels == 0;
+      pixels += one.width * one.height;
+      return isFirst || pixels < 160000;
+    }).toList();
+    _asked.removeRange(0, now.length);
+    try {
+      await _readAll(now);
+    } on Object catch (fault, stack) {
+      for (final one in now) {
+        if (!one.found.isCompleted) one.found.completeError(fault, stack);
+      }
+    }
   }
 
   // Until the page has been drawn again and has its surface back.
@@ -256,16 +265,24 @@ Beside besideOf(List<String> parts, int index) {
   );
 }
 
+typedef _Key = (String, Beside, TextStyle, TextDirection);
+
 /// The figures of parts of texts, each traced once. The last ones used are kept.
 abstract final class TextFigures {
-  static final _kept =
-      <(String, Beside, TextStyle, TextDirection), Future<Figure>>{};
+  static final _kept = <_Key, Figure>{};
+
+  // Those on their way. One that was asked for in another zone may never come: that
+  // of a test that has ended doesn't go on.
+  static final _coming = <_Key, (Zone, Future<Figure>)>{};
 
   /// How many are kept.
   static int get count => _kept.length;
 
   /// Forgets all, as a font has come.
-  static void clear() => _kept.clear();
+  static void clear() {
+    _kept.clear();
+    _coming.clear();
+  }
 
   /// The figure of [part], from its left end on the baseline, for a font size of 1.
   static Future<Figure> of(
@@ -273,14 +290,27 @@ abstract final class TextFigures {
     TextStyle style,
     TextDirection direction, {
     Beside beside = (before: false, after: false),
-  }) {
+  }) async {
     final drawn = style.copyWith(
       fontSize: _size,
       color: const Color(0xFFFFFFFF),
       height: 1,
     );
     final key = (part, beside, drawn, direction);
-    final figure = _kept.remove(key) ?? _read(part, beside, drawn, direction);
+    var figure = _kept.remove(key);
+    if (figure == null) {
+      var coming = _coming[key];
+      if (coming == null || coming.$1 != Zone.current) {
+        coming = (Zone.current, _read(part, beside, drawn, direction));
+        _coming[key] = coming;
+      }
+      try {
+        figure = await coming.$2;
+      } finally {
+        if (_coming[key] == coming) _coming.remove(key);
+      }
+      _kept.remove(key);
+    }
     _kept[key] = figure;
     while (_kept.length > 200) {
       _kept.remove(_kept.keys.first);
