@@ -1664,9 +1664,11 @@ class SplitBarScope extends InheritedWidget {
     this.desktopRows,
     this.toggle,
     required super.child,
-  }) : beyond = 0;
+  }) : beyond = 0,
+       under = null;
 
-  /// Lets the bars in [child] go on [beyond] past the page's end, over a column there such as an inspector.
+  /// Lets the bars in [child] go on [beyond] past the page's end, over a column there such as an inspector. Where the column lies over the page
+  /// ([under]) they end where that does, and their buttons there come out over it.
   const SplitBarScope.over(
     this.beyond, {
     super.key,
@@ -1675,6 +1677,7 @@ class SplitBarScope extends InheritedWidget {
     this.back,
     this.backLabel,
     this.desktopRows,
+    this.under,
     this.toggle,
     required super.child,
   });
@@ -1696,6 +1699,9 @@ class SplitBarScope extends InheritedWidget {
 
   /// How far a bar goes on past the end of the page's padding.
   final double beyond;
+
+  /// The column that lies over the page's end: how wide it is, and how much of its shade on the page there is, 0 to 1. Null where none does.
+  final ({double wide, double share})? under;
 
   /// Where the split view's own Show Sidebar and Hide Sidebar ends, from the start of the column [child] is in: on a desktop it stands in one
   /// place in the window, open or closed, as a Mac's does. A bar's own Show Sidebar gives way to it, and what else the bar has at its start,
@@ -1722,6 +1728,10 @@ class SplitBarScope extends InheritedWidget {
   static double beyondOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SplitBarScope>()?.beyond ?? 0;
 
+  /// The [under] of the nearest scope around [context].
+  static ({double wide, double share})? underOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SplitBarScope>()?.under;
+
   /// The [desktopRows] of the nearest scope around [context].
   static bool? desktopRowsOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SplitBarScope>()?.desktopRows;
@@ -1738,6 +1748,7 @@ class SplitBarScope extends InheritedWidget {
       old.backLabel != backLabel ||
       old.desktopRows != desktopRows ||
       old.beyond != beyond ||
+      old.under != under ||
       old.toggle != toggle;
 }
 
@@ -3316,6 +3327,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         searchAtEnd = title != null && trailing.lastOrNull is SearchAtEnd,
         subtitle = bar.subtitle,
         beyond = SplitBarScope.beyondOf(context),
+        column = SplitBarScope.underOf(context),
         toggle = SplitBarScope.toggleOf(context);
     var safe = MediaQuery.paddingOf(context)
         .copyWith(top: GlassNavigationBar.topOf(context));
@@ -3560,6 +3572,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             ),
                           );
                         }
+                        if (pad) {
+                          middle = _GoesUnder(
+                            under: column,
+                            bar: this.context,
+                            child: middle,
+                          );
+                        }
                         // Where something else holds the middle, a title that isn't large has a line of its own under the buttons.
                         if (!bar.smallTitle) (line, middle) = (middle, null);
                       }
@@ -3647,7 +3666,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                     end: BarEnd.trailing,
                                     shown: shown,
                                     child: _besideName(
-                                      beyond > 0
+                                      beyond > 0 || column != null
                                           ? _Lift(
                                               child: _row(
                                                 context,
@@ -4250,6 +4269,85 @@ class _RenderIconRoom extends RenderShiftedBox {
     (child!.parentData! as BoxParentData).offset = Offset(
       (size.width - child!.size.width) / 2,
       0,
+    );
+  }
+}
+
+// A bar's title that a column over the page's end would cover in part, as an inspector: it goes as the page's shade comes, and comes back with
+// the light. Ours: of Apple's only a large title is known, which the column doesn't reach.
+class _GoesUnder extends SingleChildRenderObjectWidget {
+  const _GoesUnder({
+    required this.under,
+    required this.bar,
+    required super.child,
+  });
+
+  final ({double wide, double share})? under;
+  final BuildContext bar;
+
+  @override
+  _RenderGoesUnder createRenderObject(BuildContext context) =>
+      _RenderGoesUnder(bar, Directionality.of(context))..under = under;
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGoesUnder render) =>
+      render
+        ..way = Directionality.of(context)
+        ..under = under;
+}
+
+class _RenderGoesUnder extends RenderProxyBox {
+  _RenderGoesUnder(this._bar, this._way);
+
+  final BuildContext _bar;
+
+  TextDirection _way;
+  set way(TextDirection value) {
+    if (value == _way) return;
+    _way = value;
+    markNeedsPaint();
+  }
+
+  ({double wide, double share})? _under;
+  set under(({double wide, double share})? value) {
+    if (value == _under) return;
+    final was = alwaysNeedsCompositing;
+    _under = value;
+    if (was != alwaysNeedsCompositing) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _under != null;
+
+  // How much of it shows.
+  double get _there {
+    final under = _under;
+    if (under == null) return 1;
+    final bar = _bar.findRenderObject()! as RenderBox,
+        place = MatrixUtils.transformRect(
+          getTransformTo(bar),
+          Offset.zero & size,
+        );
+    final reached = switch (_way) {
+      TextDirection.ltr => place.right > bar.size.width - under.wide,
+      TextDirection.rtl => place.left < under.wide,
+    };
+    return reached ? 1 - under.share : 1;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final there = _there;
+    if (there == 1) {
+      layer = null;
+      return super.paint(context, offset);
+    }
+    layer = context.pushOpacity(
+      offset,
+      (there * 255).round(),
+      super.paint,
+      oldLayer: layer as OpacityLayer?,
     );
   }
 }

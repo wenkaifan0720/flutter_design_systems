@@ -3,6 +3,9 @@
 - **Changed: in the middle of an iPad a `GlassSheet` without `heights` is opaque**, as Apple's is, also one only as high as what lies on it. With `heights` it
   stays glass up to the full height, and along the foot of a phone and with a Mac's sizes nothing changes.
 - **New: `opaque` on `GlassSheet` and `showGlassSheet`**: true is opaque at every height, false is glass at every one.
+- **Changed: a `GlassInspector` lies over its page where that would keep less than 320 points beside it**, as on an upright iPad with its sidebar shown. The page
+  stays as it is and gets darker, a small title that the inspector would cut goes meanwhile, and a tap on the page calls `onOpenChanged` with false. Before, the page was squeezed to 234 points. With a Mac's sizes the page
+  makes room as before.
 - **Fixed: a page with a `GlassInspector` has Show Sidebar in its bar** once the sidebar of its `GlassSplitView` is hidden, as any other page. On an iPad nothing
   brought the sidebar back.
 

@@ -6069,6 +6069,7 @@ class GlassSplitPage extends StatelessWidget {
               rtl ? safe.copyWith(right: 0) : safe.copyWith(left: 0),
               SplitBarScope.over(
                 SplitBarScope.beyondOf(context),
+                under: SplitBarScope.underOf(context),
                 toggle: toggle == null ? null : toggle - start - _listWide,
                 child: detail,
               ),
@@ -6489,7 +6490,9 @@ class _Plain extends StatelessWidget {
 /// Settings for what is chosen on a page, in a column of glass along the end of an iPad's screen, as iPadOS's inspector shows them; on a
 /// narrow screen they come up on a [GlassSheet].
 ///
-/// While [open], [child] makes room for it; it comes in from the end and goes back there. Needs a [GlassScope] and an [Overlay] above it.
+/// While [open], [child] makes room for it; it comes in from the end and goes back there. Where less than 320 points would be left of [child],
+/// as on an upright iPad beside a sidebar, it lies over its end instead, on a shade that a tap closes it by; [child] stays as it is. Needs a
+/// [GlassScope] and an [Overlay] above it.
 ///
 /// ```dart
 /// GlassInspector(
@@ -6514,7 +6517,7 @@ class GlassInspector extends StatefulWidget {
   /// Whether it shows.
   final bool open;
 
-  /// Called when it is sent away: Escape, or a sheet pulled down.
+  /// Called when it is sent away: Escape, a tap beside it where it lies over the page, or a sheet pulled down.
   final ValueChanged<bool>? onOpenChanged;
 
   /// What it shows.
@@ -6534,7 +6537,7 @@ class GlassInspector extends StatefulWidget {
 }
 
 class _GlassInspectorState extends State<GlassInspector>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _shown = AnimationController(
     vsync: this,
     duration: _columnsMove,
@@ -6545,6 +6548,28 @@ class _GlassInspectorState extends State<GlassInspector>
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeOutCubic.flipped,
   );
+  // Whether it lies over the page rather than beside it, and how far it has come to do so.
+  bool? _lies;
+  late final _over = AnimationController(vsync: this, duration: _columnsMove);
+  late final _overIn = CurvedAnimation(
+    parent: _over,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeOutCubic.flipped,
+  );
+
+  // Heard as it is laid out. Turned while it shows, as a sidebar comes or goes beside it, the page takes its room or gives it back in a
+  // column's time.
+  void _lie(bool over) {
+    if (over == _lies) return;
+    final now =
+        _lies == null || _shown.value == 0 || Moves.of(context) == Moves.none;
+    _lies = over;
+    if (now) {
+      _over.value = over ? 1 : 0;
+    } else {
+      over ? _over.forward() : _over.reverse();
+    }
+  }
 
   @override
   void didUpdateWidget(GlassInspector old) {
@@ -6561,13 +6586,17 @@ class _GlassInspectorState extends State<GlassInspector>
   void dispose() {
     _curve.dispose();
     _shown.dispose();
+    _overIn.dispose();
+    _over.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context),
-        rtl = Directionality.of(context) == TextDirection.rtl;
+        rtl = Directionality.of(context) == TextDirection.rtl,
+        dark = media.platformBrightness == Brightness.dark,
+        desk = macSizesAt(context);
     if (media.size.width < 600) {
       return GlassSheet(
         open: widget.open,
@@ -6578,104 +6607,154 @@ class _GlassInspectorState extends State<GlassInspector>
         child: widget.child,
       );
     }
-    return ListenableBuilder(
-      listenable: _curve,
-      builder: (context, _) {
-        final t = _curve.value, by = _inspectorWide * t;
-        final padding = media.padding.copyWith(
-          left: rtl ? media.padding.left + by : media.padding.left,
-          right: rtl ? media.padding.right : media.padding.right + by,
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Beside the page with a Mac's sizes, however narrow that gets: not seen on one.
+        _lie(
+          !desk &&
+              box.maxWidth - media.padding.horizontal - _inspectorWide <
+                  _pageLeast,
         );
-        return Stack(
-          children: [
-            // The page's bar goes on over the inspector, its buttons at the screen's end.
-            Positioned.fill(
-              child: MediaQuery(
-                data: media.copyWith(padding: padding),
-                child: SplitBarScope.over(
-                  by,
-                  // The sidebar's Show Sidebar and a stack's Back are on the page's bar with it too.
-                  show: SplitBarScope.showOf(context),
-                  showLabel: SplitBarScope.showLabelOf(context),
-                  back: SplitBarScope.backOf(context),
-                  backLabel: SplitBarScope.backLabelOf(context),
-                  desktopRows: SplitBarScope.desktopRowsOf(context),
-                  toggle: SplitBarScope.toggleOf(context),
-                  child: widget.child,
+        return ListenableBuilder(
+          listenable: Listenable.merge([_curve, _overIn]),
+          builder: (context, _) {
+            final t = _curve.value,
+                over = _overIn.value * t,
+                by = _inspectorWide * (t - over);
+            final padding = media.padding.copyWith(
+              left: rtl ? media.padding.left + by : media.padding.left,
+              right: rtl ? media.padding.right : media.padding.right + by,
+            );
+            return Stack(
+              children: [
+                // The page's bar goes on over the inspector, its buttons at the screen's end.
+                Positioned.fill(
+                  child: MediaQuery(
+                    data: media.copyWith(padding: padding),
+                    child: SplitBarScope.over(
+                      by,
+                      under: over > 0
+                          ? (wide: _inspectorWide, share: over)
+                          : null,
+                      // The sidebar's Show Sidebar and a stack's Back are on the page's bar with it too.
+                      show: SplitBarScope.showOf(context),
+                      showLabel: SplitBarScope.showLabelOf(context),
+                      back: SplitBarScope.backOf(context),
+                      backLabel: SplitBarScope.backLabelOf(context),
+                      desktopRows: SplitBarScope.desktopRowsOf(context),
+                      toggle: SplitBarScope.toggleOf(context),
+                      child: widget.child,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            if (t > 0)
-              PositionedDirectional(
-                end: -_inspectorWide * (1 - t),
-                top: 0,
-                bottom: 0,
-                width: _inspectorWide,
-                child: RawToasterKeepClear(
-                  edge: RawKeepClearEdge.end,
-                  child: Semantics(
-                    label: widget.semanticLabel,
-                    container: true,
-                    explicitChildNodes: true,
-                    child: Shortcuts(
-                      shortcuts: const {
-                        SingleActivator(LogicalKeyboardKey.escape):
-                            DismissIntent(),
-                      },
-                      child: Actions(
-                        actions: {
-                          DismissIntent: CallbackAction<DismissIntent>(
-                            onInvoke: (_) => widget.onOpenChanged?.call(false),
-                          ),
-                        },
+                // The page gets darker with it, and waits; under its glass less, as under a sidebar's.
+                if (over > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: !widget.open,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: () => widget.onOpenChanged?.call(false),
                         child: Stack(
                           children: [
-                            PositionedDirectional(
-                              start: 0,
-                              top: -40,
-                              bottom: -40,
-                              end: -40,
-                              child: ColumnGlass(
-                                child: GlassPanel(
-                                  thin: 1,
-                                  child: Glass(
-                                    shape: const GlassShape.rounded(0),
-                                    brightness: widget.brightness,
-                                  ),
+                            for (final (start, end, share) in [
+                              (0.0, _inspectorWide * t, dark ? .48 : .2),
+                              (null, 0.0, dark ? .48 : .09),
+                            ])
+                              PositionedDirectional(
+                                start: start,
+                                end: end,
+                                width: start == null
+                                    ? _inspectorWide * t
+                                    : null,
+                                top: 0,
+                                bottom: 0,
+                                child: ColoredBox(
+                                  color: Color.fromRGBO(0, 0, 0, share * over),
                                 ),
                               ),
-                            ),
-                            Positioned.fill(
-                              child: TonesChange(
-                                brightness: widget.brightness,
-                                builder: (context, dark, strong) =>
-                                    _Shade(dark: dark, strong: strong),
-                              ),
-                            ),
-                            Positioned.fill(
-                              child: MediaQuery(
-                                data: media.copyWith(
-                                  padding: media.padding.copyWith(
-                                    left: rtl ? media.padding.left : 0,
-                                    right: rtl ? 0 : media.padding.right,
-                                  ),
-                                ),
-                                child: OnGlass(
-                                  child: ColumnGround(
-                                    brightness: widget.brightness,
-                                    child: BesideGlass(child: widget.inspector),
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
+                if (t > 0)
+                  PositionedDirectional(
+                    end: -_inspectorWide * (1 - t),
+                    top: 0,
+                    bottom: 0,
+                    width: _inspectorWide,
+                    child: RawToasterKeepClear(
+                      edge: RawKeepClearEdge.end,
+                      child: Semantics(
+                        label: widget.semanticLabel,
+                        container: true,
+                        explicitChildNodes: true,
+                        child: Shortcuts(
+                          shortcuts: const {
+                            SingleActivator(LogicalKeyboardKey.escape):
+                                DismissIntent(),
+                          },
+                          child: Actions(
+                            actions: {
+                              DismissIntent: CallbackAction<DismissIntent>(
+                                onInvoke: (_) =>
+                                    widget.onOpenChanged?.call(false),
+                              ),
+                            },
+                            child: Stack(
+                              children: [
+                                PositionedDirectional(
+                                  start: 0,
+                                  top: -40,
+                                  bottom: -40,
+                                  end: -40,
+                                  child: ColumnGlass(
+                                    child: GlassPanel(
+                                      thin: 1,
+                                      child: Glass(
+                                        shape: const GlassShape.rounded(0),
+                                        brightness: widget.brightness,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Positioned.fill(
+                                  child: TonesChange(
+                                    brightness: widget.brightness,
+                                    builder: (context, dark, strong) =>
+                                        _Shade(dark: dark, strong: strong),
+                                  ),
+                                ),
+                                Positioned.fill(
+                                  child: MediaQuery(
+                                    data: media.copyWith(
+                                      padding: media.padding.copyWith(
+                                        left: rtl ? media.padding.left : 0,
+                                        right: rtl ? 0 : media.padding.right,
+                                      ),
+                                    ),
+                                    child: OnGlass(
+                                      child: ColumnGround(
+                                        brightness: widget.brightness,
+                                        child: BesideGlass(
+                                          child: widget.inspector,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         );
       },
     );
