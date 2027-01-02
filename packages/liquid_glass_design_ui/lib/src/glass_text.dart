@@ -55,7 +55,6 @@ class GlassText extends StatelessWidget {
     this.duration,
     this.curve,
     this.legibility = 1,
-    this.stroke,
   });
 
   /// The text.
@@ -112,10 +111,6 @@ class GlassText extends StatelessWidget {
   /// How far it keeps itself easy to read, from 0 to 1; see [GlassSilhouette.legibility].
   final double legibility;
 
-  /// About how wide its strokes are, as a share of the font size. The wider they are, the further in its rim bends the page. When null it goes by the
-  /// weight of the [style]; a typeface that is much heavier or lighter than others of its weight looks best with its own.
-  final double? stroke;
-
   @override
   Widget build(BuildContext context) {
     final around = DefaultTextStyle.of(context);
@@ -150,7 +145,6 @@ class GlassText extends StatelessWidget {
             heightBehavior:
                 around.textHeightBehavior ??
                 DefaultTextHeightBehavior.maybeOf(context),
-            stroke: stroke,
             change: change == null ? null : shapeChange(context, change!),
             usual: shapeChange(context, GlassShapeChange.flow),
             duration: duration,
@@ -177,7 +171,6 @@ class _Words extends LeafRenderObjectWidget {
     required this.maxLines,
     required this.widthBasis,
     required this.heightBehavior,
-    required this.stroke,
     required this.change,
     required this.usual,
     required this.duration,
@@ -197,7 +190,6 @@ class _Words extends LeafRenderObjectWidget {
   final int? maxLines;
   final TextWidthBasis widthBasis;
   final TextHeightBehavior? heightBehavior;
-  final double? stroke;
 
   // How it changes where somebody says so, and where nobody does: a flow, or nothing where less is to move.
   final ShapeChange? change;
@@ -237,8 +229,7 @@ class _RenderWords extends RenderBox
         old.scaler != value.scaler ||
         old.maxLines != value.maxLines ||
         old.widthBasis != value.widthBasis ||
-        old.heightBehavior != value.heightBehavior ||
-        old.stroke != value.stroke) {
+        old.heightBehavior != value.heightBehavior) {
       markNeedsLayout();
     }
   }
@@ -265,7 +256,6 @@ class _RenderWords extends RenderBox
     locale: _words.locale,
     widthBasis: _words.widthBasis,
     heightBehavior: _words.heightBehavior,
-    stroke: _words.stroke,
     minWidth: least,
     maxWidth: _words.wraps || _words.overflow == TextOverflow.ellipsis
         ? most
@@ -349,11 +339,13 @@ class _RenderWords extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    // Keep the clip while the old letters go. A box still growing to fit needs none.
+    final room = motion.isAtRest ? size : constraints.biggest;
     final isClipped =
         _words.overflow != TextOverflow.visible &&
-        motion.isAtRest &&
-        (_shown!.size.width > size.width + .5 ||
-            _shown!.size.height > size.height + .5);
+        (!motion.isAtRest && _clip.layer != null ||
+            _shown!.size.width > room.width + .5 ||
+            _shown!.size.height > room.height + .5);
     _clip.layer = isClipped
         ? context.pushClipRect(
             true,

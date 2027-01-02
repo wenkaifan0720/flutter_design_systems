@@ -19,8 +19,9 @@ const double _sharp = 192;
 Future<Figure> figureOf(
   void Function(Canvas canvas) draw,
   Rect box,
-  double unit,
-) async {
+  double unit, {
+  Set<Object?>? wanted,
+}) async {
   final scale = _sharp / unit;
   final width = (box.width * scale).ceil() + 4;
   final height = (box.height * scale).ceil() + 4;
@@ -33,6 +34,7 @@ Future<Figure> figureOf(
     ),
     width,
     height,
+    wanted: wanted,
   );
   return Turns.take(
     () => Figure.traced(
@@ -47,7 +49,9 @@ Future<Figure> figureOf(
 }
 
 class _Asked {
-  _Asked(this.draw, this.width, this.height);
+  _Asked(this.draw, this.width, this.height, this.wanted);
+
+  final Set<Object?>? wanted;
 
   final void Function(Canvas canvas) draw;
   final int width, height;
@@ -94,6 +98,12 @@ abstract final class Turns {
   }
 }
 
+/// A picture that could not be read.
+class PictureSkipped implements Exception {
+  /// The shape can fade instead.
+  const PictureSkipped();
+}
+
 /// Reads pictures back.
 ///
 /// Flutter's WebAssembly build reads a picture with the same surface that it draws
@@ -102,18 +112,63 @@ abstract final class Turns {
 /// at the same time is read in one picture, one after the other, and looked at
 /// whether all of it is there.
 abstract final class PictureReader {
+  /// Whether the page and its pictures share a surface.
+  static bool get onWeb => kIsWeb || debugOnWeb;
+
+  /// Exercises the shared surface on a device.
+  @visibleForTesting
+  static var debugOnWeb = false;
+
+  /// How many pictures have yet to be read.
+  @visibleForTesting
+  static int get pending => _asked.length;
+
+  /// Stands in for a device that cannot read the image.
+  @visibleForTesting
+  static Future<ByteData?> Function(ui.Image)? debugRead;
+
   static final _asked = <_Asked>[];
+  static List<_Asked>? _batch;
   static Future<void>? _reading;
+
+  // A drawing up to twenty times as wide as it is high can still flow.
+  static const _longest = 4096;
+
+  // Room for both ends of a change between lines of sixty different letters.
+  static const _mostWaiting = 128;
+
+  /// Lets go of pictures that only [owner] was waiting for.
+  static void cancel(Object owner) {
+    if (!onWeb) return;
+    bool drop(_Asked one) {
+      final wanted = one.wanted;
+      if (wanted == null || !wanted.remove(owner) || wanted.isNotEmpty) {
+        return false;
+      }
+      if (!one.found.isCompleted) {
+        one.found.completeError(const PictureSkipped());
+      }
+      return true;
+    }
+
+    _asked.removeWhere(drop);
+    // The device may still be reading. Its picture already has what was drawn.
+    _batch?.removeWhere(drop);
+  }
 
   /// How much each pixel of what [draw] draws is covered, from 0 to 255.
   static Future<Uint8List> coverOf(
     void Function(Canvas canvas) draw,
     int width,
-    int height,
-  ) {
-    final one = _Asked(draw, width, height);
+    int height, {
+    Set<Object?>? wanted,
+  }) {
+    if (onWeb && _asked.length >= _mostWaiting) {
+      return Future.error(const PictureSkipped());
+    }
+    final one = _Asked(draw, width, height, wanted);
     _asked.add(one);
-    if (kIsWeb) {
+    if (onWeb) {
       _reading ??= _read().whenComplete(() => _reading = null);
     } else if (_asked.length == 1) {
       // Elsewhere several can be read at once: whatever is asked now, together.
@@ -140,6 +195,7 @@ abstract final class PictureReader {
     do {
       // Once what is being built has asked as well, and the page has been drawn.
       await Future<void>.delayed(Duration.zero);
+      if (_asked.isEmpty) return;
       await _readSome();
       await _drawn();
     } while (_asked.isNotEmpty);
@@ -154,18 +210,21 @@ abstract final class PictureReader {
       return isFirst || pixels < 160000;
     }).toList();
     _asked.removeRange(0, now.length);
+    if (onWeb) _batch = now;
     try {
       await _readAll(now);
     } on Object catch (fault, stack) {
       for (final one in now) {
         if (!one.found.isCompleted) one.found.completeError(fault, stack);
       }
+    } finally {
+      if (onWeb) _batch = null;
     }
   }
 
   // Until the page has been drawn again and has its surface back.
   static Future<void> _drawn() async {
-    if (!kIsWeb) return;
+    if (!onWeb) return;
     for (var i = 0; i < 2; i++) {
       await SchedulerBinding.instance.endOfFrame;
     }
@@ -187,6 +246,7 @@ abstract final class PictureReader {
     // A mark in the last corner tells that all of it has been read.
     const mark = 4;
     final width = wide + mark, height = y + high + mark;
+    if (width > _longest || height > _longest) throw const PictureSkipped();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     for (final one in all) {
@@ -205,18 +265,30 @@ abstract final class PictureReader {
       Paint()..color = const Color(0xFFFFFFFF),
     );
     final drawn = recorder.endRecording();
-    final image = drawn.toImageSync(width, height);
-    drawn.dispose();
-    late ByteData rgba;
-    for (var turn = 0; turn < 4; turn++) {
-      rgba = (await image.toByteData())!;
-      final isWhole =
-          rgba.getUint8(4 * (width * height - 1) + 3) > 200 &&
-          rgba.getUint8(4 * (width * (height - mark - 1) + width - 1) + 3) == 0;
-      if (isWhole || !kIsWeb) break;
-      await _drawn();
+    final ui.Image image;
+    try {
+      image = drawn.toImageSync(width, height);
+    } on Object {
+      throw const PictureSkipped();
+    } finally {
+      drawn.dispose();
     }
-    image.dispose();
+    late ByteData rgba;
+    try {
+      for (var turn = 0; turn < 4; turn++) {
+        rgba = (await (debugRead?.call(image) ?? image.toByteData()))!;
+        final isWhole =
+            rgba.getUint8(4 * (width * height - 1) + 3) > 200 &&
+            rgba.getUint8(4 * (width * (height - mark - 1) + width - 1) + 3) ==
+                0;
+        if (isWhole || !onWeb || all.isEmpty) break;
+        await _drawn();
+      }
+    } on Object {
+      throw const PictureSkipped();
+    } finally {
+      image.dispose();
+    }
     for (final one in all) {
       final cover = Uint8List(one.width * one.height);
       var i = 0;
@@ -277,7 +349,7 @@ abstract final class TextFigures {
 
   // Those on their way. One that was asked for in another zone may never come: that
   // of a test that has ended doesn't go on.
-  static final _coming = <_Key, (Zone, Future<Figure>)>{};
+  static final _coming = <_Key, (Zone, Future<Figure>, Set<Object?>)>{};
 
   /// How many are kept.
   static int get count => _kept.length;
@@ -288,28 +360,62 @@ abstract final class TextFigures {
     _coming.clear();
   }
 
+  /// The style of the letters alone. A paint would take precedence over the colour.
+  static TextStyle mask(TextStyle style, {double? size, double? height}) =>
+      TextStyle(
+        inherit: style.inherit,
+        color: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0x00000000),
+        shadows: const [],
+        fontFamily: style.fontFamily,
+        fontFamilyFallback: style.fontFamilyFallback,
+        fontSize: size ?? style.fontSize,
+        fontWeight: style.fontWeight,
+        fontStyle: style.fontStyle,
+        letterSpacing: style.letterSpacing,
+        wordSpacing: style.wordSpacing,
+        textBaseline: style.textBaseline,
+        height: height ?? style.height,
+        leadingDistribution: style.leadingDistribution,
+        locale: style.locale,
+        fontFeatures: style.fontFeatures,
+        fontVariations: style.fontVariations,
+        decoration: style.decoration,
+        decorationColor: style.decorationColor,
+        decorationStyle: style.decorationStyle,
+        decorationThickness: style.decorationThickness,
+        overflow: style.overflow,
+      );
+
   /// The figure of [part], from its left end on the baseline, for a font size of 1.
   static Future<Figure> of(
     String part,
     TextStyle style,
     TextDirection direction, {
     Beside beside = (before: false, after: false),
+    Object? owner,
   }) async {
-    final drawn = style.copyWith(
-      fontSize: _size,
-      color: const Color(0xFFFFFFFF),
-      height: 1,
-    );
+    final drawn = mask(style, size: _size, height: 1);
     final key = (part, beside, drawn, direction);
     var figure = _kept.remove(key);
     if (figure == null) {
       var coming = _coming[key];
-      if (coming == null || coming.$1 != Zone.current) {
-        coming = (Zone.current, _read(part, beside, drawn, direction));
+      if (coming == null || coming.$1 != Zone.current || coming.$3.isEmpty) {
+        final wanted = {owner};
+        coming = (
+          Zone.current,
+          _read(part, beside, drawn, direction, wanted),
+          wanted,
+        );
         _coming[key] = coming;
+      } else {
+        // Two words may be waiting for the same letter.
+        coming.$3.add(owner);
       }
       try {
         figure = await coming.$2;
+        // A font may have come while the old letter was being read.
+        if (_coming[key] != coming) return figure;
       } finally {
         if (_coming[key] == coming) _coming.remove(key);
       }
@@ -329,6 +435,7 @@ abstract final class TextFigures {
     Beside beside,
     TextStyle style,
     TextDirection direction,
+    Set<Object?> wanted,
   ) {
     // What stands beside it has its place and isn't seen.
     final unseen = TextStyle(color: style.color!.withValues(alpha: 0));
@@ -378,6 +485,7 @@ abstract final class TextFigures {
       (canvas) => words.paint(canvas, Offset(-left, -base)),
       box,
       _size,
+      wanted: wanted,
     ).whenComplete(words.dispose);
   }
 }

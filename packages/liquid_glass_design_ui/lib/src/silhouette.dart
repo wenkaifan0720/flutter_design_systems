@@ -1349,13 +1349,18 @@ class _ChildContent extends ShapeContent {
   bool isAlike(ShapeContent other) => false;
 
   @override
-  Future<List<Placed>> figures(double anchor) async {
+  Future<List<Placed>> figures(double anchor, Object owner) async {
     final box = Offset.zero & size / em;
     // The image may be gone before it is read.
     final own = image.clone();
     final Figure figure;
     try {
-      figure = await figureOf((canvas) => _paintIn(canvas, own, box), box, 1);
+      figure = await figureOf(
+        (canvas) => _paintIn(canvas, own, box),
+        box,
+        1,
+        wanted: {owner},
+      );
     } finally {
       own.dispose();
     }

@@ -84,6 +84,10 @@ class ShapeMotion extends ChangeNotifier {
   ShapeContent? _next;
   final _all = <ShapeContent>{};
 
+  /// How many shapes are still held.
+  @visibleForTesting
+  int get kept => _all.length;
+
   /// The flow, if there is one. Its places go from [anchor].
   ShapeFlow? get flow => _flow;
   ShapeFlow? _flow;
@@ -113,6 +117,9 @@ class ShapeMotion extends ChangeNotifier {
   // How long a flow takes on its springs, and a fade, in seconds.
   static const _flows = .74, _fades = .5;
 
+  // A running count can show ten new values a second.
+  static const _interval = .1;
+
   /// Shows [next]. It comes out of what there is by [change], in [duration] along
   /// [curve] where they are given, and a flow on its springs where not.
   ///
@@ -126,6 +133,14 @@ class ShapeMotion extends ChangeNotifier {
   }) {
     _all.add(next);
     final now = _now;
+    final waiting = _late != null && PictureReader.onWeb;
+    final pending = _next;
+    _next = next;
+    if (pending != null) {
+      PictureReader.cancel(pending);
+      // A muted ticker may never come to sweep it up.
+      _sweep();
+    }
     _later = _late = null;
     if (now == null ||
         change == ShapeChange.none ||
@@ -135,20 +150,22 @@ class ShapeMotion extends ChangeNotifier {
     }
     final time = duration == null ? null : duration.inMicroseconds / 1e6;
     // What fades goes on fading, and a flow fades as it goes on.
-    if (change == ShapeChange.fade || _veils.isNotEmpty) {
+    if (change == ShapeChange.fade ||
+        now.fadesAsOne ||
+        next.fadesAsOne ||
+        _veils.isNotEmpty ||
+        waiting && _waited >= _interval) {
       void fade() => _fade(next, time ?? _fades, curve, anchor);
       // One that changes all the time would never be there.
-      if (_veils.isNotEmpty && _since < .1) {
-        _next = next;
+      if (_veils.isNotEmpty && _since < _interval) {
         _later = fade;
       } else {
         fade();
       }
       return _start();
     }
-    _next = next;
     // Where its outline doesn't come, as in a test without real time, it fades.
-    _waited = 0;
+    if (!waiting) _waited = 0;
     _late = () => _fade(next, time ?? _fades, curve, anchor);
     _start();
     _find(next, time, curve, anchor);
@@ -167,6 +184,7 @@ class ShapeMotion extends ChangeNotifier {
   }
 
   void _begin(ShapeContent next, double? time, Curve? curve, double anchor) {
+    if (_late != null) PictureReader.cancel(next);
     _now = next;
     _next = _late = null;
     _time = time;
@@ -187,20 +205,29 @@ class ShapeMotion extends ChangeNotifier {
     bool isWanted() => !_isDisposed && identical(next, _next);
     try {
       final now = _now!;
-      final from = _flow == null ? now.figures(anchor) : null;
-      final to = await next.figures(anchor), places = await from;
+      final both = await Future.wait([
+        if (_flow == null) now.figures(anchor, next),
+        next.figures(anchor, next),
+      ], eagerError: true);
+      final to = both.last, places = both.length == 2 ? both.first : null;
       // One that changes all the time isn't paired anew for each frame.
-      while (isWanted() && _flow != null && _since < .1) {
+      while (isWanted() && _flow != null && _since < _interval) {
         await SchedulerBinding.instance.endOfFrame;
       }
       await Turns.room();
       if (!isWanted()) return;
-      if (_flow == null && places == null) return _jump(next, anchor);
+      if (_flow == null && places == null) {
+        // The last tick drew the shape before this one.
+        _jump(next, anchor);
+        return notifyListeners();
+      }
       final flow = _flow ??= ShapeFlow(now.em)..put(places!);
       if (places != null) _parts = now.parts;
       Turns.run(() => flow.aim(to, pairParts(_parts, next.parts)));
       _parts = next.parts;
       _begin(next, time, curve, anchor);
+    } on PictureSkipped {
+      if (isWanted()) _fade(next, time ?? _fades, curve, anchor);
     } on Object catch (fault, stack) {
       if (!isWanted()) return;
       FlutterError.reportError(
@@ -247,7 +274,10 @@ class ShapeMotion extends ChangeNotifier {
             ),
     ];
     final same = <int, int>{};
-    if (flow == null && now.isAlike(next)) {
+    if (flow == null &&
+        !now.fadesAsOne &&
+        !next.fadesAsOne &&
+        now.isAlike(next)) {
       for (final (i, k) in pairParts(now.parts, next.parts).indexed) {
         if (k != null &&
             now.parts[i] == next.parts[k] &&
@@ -309,7 +339,7 @@ class ShapeMotion extends ChangeNotifier {
     _last = now;
     if (begins) return;
     _since += dt;
-    if (_later case final later? when _since >= .1) {
+    if (_later case final later? when _since >= _interval) {
       _later = null;
       later();
     }
@@ -384,6 +414,7 @@ class ShapeMotion extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    if (_next case final pending?) PictureReader.cancel(pending);
     _ticker.dispose();
     for (final one in _all) {
       one.dispose();

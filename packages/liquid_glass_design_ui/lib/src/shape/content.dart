@@ -31,11 +31,14 @@ abstract class ShapeContent {
   /// letters join can't be read on its way to another, nor can a page of text.
   bool get flows;
 
+  /// Whether it is too long to match its parts one by one.
+  bool get fadesAsOne => false;
+
   /// Where each part is.
   List<Rect> get rooms;
 
   /// The figure of each part in its place, from the line at [anchor] of the width.
-  Future<List<Placed>> figures(double anchor);
+  Future<List<Placed>> figures(double anchor, Object owner);
 
   /// Draws it, or only those of its parts that are in [only], in white.
   void paint(Canvas canvas, [Set<int>? only]);
@@ -113,13 +116,7 @@ class TextContent extends ShapeContent {
     this.heightBehavior,
     this.minWidth = 0,
     this.maxWidth = double.infinity,
-    double? stroke,
-  }) : _stroke = stroke,
-       style = style.copyWith(
-         color: const Color(0xFFFFFFFF),
-         backgroundColor: const Color(0x00000000),
-         shadows: const [],
-       ) {
+  }) : style = TextFigures.mask(style) {
     _painter = _laid(TextSpan(text: text, style: this.style));
   }
 
@@ -201,8 +198,6 @@ class TextContent extends ShapeContent {
   @override
   late final double em = scaler.scale(style.fontSize ?? 14);
 
-  final double? _stroke;
-
   // Of the weights of common typefaces.
   @override
   late final double stroke = () {
@@ -210,7 +205,7 @@ class TextContent extends ShapeContent {
     final weight = own == null || own.isEmpty
         ? (style.fontWeight ?? FontWeight.normal).value
         : own.first.value;
-    return em * (_stroke ?? .028 + .00016 * weight);
+    return em * (.028 + .00016 * weight);
   }();
 
   @override
@@ -227,18 +222,41 @@ class TextContent extends ShapeContent {
   // What is cut off with a sign for it goes as one.
   late final bool _isCut = ellipsis != null && _painter.didExceedMaxLines;
 
+  // What lies beyond the last line has no place to move from.
+  late final String _visible = () {
+    if (_isCut || !_painter.didExceedMaxLines) return text;
+    final line = _painter.computeLineMetrics().lastOrNull;
+    if (line == null) return '';
+    final at = _painter.getPositionForOffset(
+      Offset(line.left + line.width / 2, line.baseline),
+    );
+    final end = _painter.getLineBoundary(at).end;
+    return text.substring(0, end.clamp(0, text.length));
+  }();
+
+  // Two long lines can still change letter by letter in at most 128 × 128 comparisons.
+  static const _mostLetters = 128;
+
   @override
-  late final List<String> parts = _isCut ? [text] : partsOf(text);
+  late final bool fadesAsOne =
+      _visible.length > _mostLetters &&
+      _visible.characters.take(_mostLetters).string.length < _visible.length;
+
+  @override
+  late final List<String> parts = _isCut || fadesAsOne
+      ? [_visible]
+      : partsOf(_visible);
 
   @override
   late final bool flows =
+      !fadesAsOne &&
       !_isCut &&
       parts.length <= 60 &&
       parts.every((part) => part.characters.length < 2);
 
   @override
   late final List<Rect> rooms = () {
-    if (_isCut) return [Offset.zero & size];
+    if (_isCut || fadesAsOne) return [Offset.zero & size];
     final found = <Rect>[];
     var at = 0;
     for (final part in parts) {
@@ -258,7 +276,7 @@ class TextContent extends ShapeContent {
   }();
 
   @override
-  Future<List<Placed>> figures(double anchor) async {
+  Future<List<Placed>> figures(double anchor, Object owner) async {
     final bases = [
       for (final line in _painter.computeLineMetrics())
         (line.baseline + .5).floorToDouble(),
@@ -278,8 +296,14 @@ class TextContent extends ShapeContent {
     ];
     final found = await Future.wait([
       for (var i = 0; i < parts.length; i++)
-        TextFigures.of(parts[i], style, direction, beside: besideOf(parts, i)),
-    ]);
+        TextFigures.of(
+          parts[i],
+          style,
+          direction,
+          beside: besideOf(parts, i),
+          owner: owner,
+        ),
+    ], eagerError: true);
     return [
       for (final (i, figure) in found.indexed)
         (figure: figure, at: places[i].at, size: em, wide: places[i].wide),
@@ -314,6 +338,10 @@ class TextContent extends ShapeContent {
           style: isSeen ? null : const TextStyle(color: Color(0x00FFFFFF)),
         ),
       );
+    }
+    // Keep the same line breaks when only some letters are drawn.
+    if (_visible.length < text.length) {
+      spans.add(TextSpan(text: text.substring(_visible.length)));
     }
     return _laid(TextSpan(style: style, children: spans));
   }
