@@ -156,9 +156,9 @@ const double _off = .25, _strongShortcut = .60;
 const _fades = Duration(milliseconds: 200),
     _blinks = Duration(milliseconds: 60),
     _chosenFor = Duration(milliseconds: 100);
-// Taller than the window, it goes on by itself while the pointer is at the edge where there is more, as high there as a row: 15 rows of NSMenu's
-// took it 1.3 s (macOS 26.7). How the sign there looks is ours.
-const double _edge = _row, _onward = 275;
+// Taller than the window, it goes on by itself while the pointer is at the edge where there is more, as high there as a row: 16 rows of NSMenu's,
+// 384 points, took it 1.58 s (macOS 26.7). How the sign there looks is ours.
+const double _edge = _row, _onward = 240;
 // A submenu comes this long after the pointer has lit its row (NSMenu, macOS 26.7: .28, .21 and .27 s).
 const _rests = Duration(milliseconds: 250);
 // A mouse chooses where it lets go, which the menu sees itself; the rows hear the others.
