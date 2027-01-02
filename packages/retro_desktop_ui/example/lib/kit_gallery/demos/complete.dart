@@ -74,6 +74,7 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
       'Ways through',
       children: [kitSpecimenBreadcrumbs(), kitSpecimenPagination()],
     ),
+    kitSection('On this page', children: [const KitSpecimenContents()]),
     kitSection(
       'Ratings and files',
       children: [kitSpecimenRating(), kitSpecimenFileDrop()],
@@ -311,3 +312,42 @@ Widget kitSpecimenFileDrop() => kitValue(
     onRemove: (i) => change([...files]..removeAt(i)),
   ),
 );
+
+const _guide = [
+  (
+    'Put the disk in',
+    'The metal side goes first. The drive hums, and the disk shows up at the right of the desk.',
+  ),
+  (
+    'Copy your files',
+    'Drag them onto the disk. A small window counts what is left.',
+  ),
+  ('Name the disk', 'Press on its name once, type a new one and press Return.'),
+  ('Take it out', 'Drag the disk onto the bin. Nothing on it is thrown away.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class KitSpecimenContents extends StatelessWidget {
+  const KitSpecimenContents({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: RetroDesktopContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              RetroDesktopSectionHeader(Text(title)),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}

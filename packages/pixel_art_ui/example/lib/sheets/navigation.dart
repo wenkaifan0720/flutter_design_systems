@@ -44,7 +44,7 @@ final _commands = [
 ];
 
 /// The navigation family: app bar, scaffold, bar and rail, breadcrumb,
-/// pagination, steps, page dots, menu bar and command palette.
+/// contents, pagination, steps, page dots, menu bar and command palette.
 class NavigationSheet extends StatelessWidget {
   /// The sheet.
   const NavigationSheet({super.key});
@@ -266,6 +266,13 @@ class NavigationSheet extends StatelessWidget {
             ),
           ],
         ),
+        const SheetSection(
+          'Contents',
+          children: [
+            Spec('Beside the page', width: 220, _Contents()),
+            Spec('Narrow: a button opens the list', width: 110, _Contents()),
+          ],
+        ),
         SheetSection(
           'Pagination',
           children: [
@@ -414,4 +421,50 @@ class NavigationSheet extends StatelessWidget {
       ],
     );
   }
+}
+
+const _guide = [
+  (
+    'Your first field',
+    'Three rows are enough for the spring. Water them in the morning.',
+  ),
+  (
+    'Animals',
+    'A hen wants a house and something to eat each day. She pays with an egg.',
+  ),
+  (
+    'The town',
+    'The shop is closed on Wednesdays. Ask Mira what she is looking for.',
+  ),
+  ('Winter', 'Nothing grows outside. It is the time to repair the fence.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: PixelContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              PixelSectionHeader(Text(title)),
+              PixelText(
+                text,
+                style: PixelTheme.of(context).textTheme.body
+                    .copyWith(color: PixelTheme.of(context).colors.text),
+              ),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }

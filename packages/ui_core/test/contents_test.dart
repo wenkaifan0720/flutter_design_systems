@@ -1053,6 +1053,51 @@ void main() {
       }
     });
 
+    testWidgets(
+      'has its words in the middle by their capitals, in a font whose '
+      'capitals are known',
+      (tester) async {
+        Future<List<double>> tops(List<RawTypeface> typefaces) async {
+          await tester.pumpWidget(
+            harness(
+              RawTypefaceScope(
+                typefaces: typefaces,
+                child: DefaultTextStyle(
+                  style: const TextStyle(fontSize: 20, fontFamily: 'Mine'),
+                  child: RawContents(
+                    key: UniqueKey(),
+                    topBuilder: (context, contents) =>
+                        RawContentsTitle(contents: contents),
+                    child: _page([('Loans', 900), ('B', 900)]),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          return [
+            for (final text in ['On this page', 'Loans'])
+              tester
+                  .getTopLeft(
+                    find.descendant(
+                      of: find.byType(RawContentsTitle),
+                      matching: find.text(text),
+                    ),
+                  )
+                  .dy,
+          ];
+        }
+
+        // The line has 15 above its baseline and 5 below it: capitals of 6 have
+        // their middle 2 below the middle of the line.
+        final plain = await tops(const []);
+        final centred = await tops(const [
+          RawTypeface(family: 'Mine', capHeight: .3),
+        ]);
+        expect(centred, [for (final top in plain) closeTo(top - 2, .01)]);
+      },
+    );
+
     testWidgets('has no room, and does not break', (tester) async {
       await open(tester, 200, height: 60);
       expect(tester.takeException(), isNull);

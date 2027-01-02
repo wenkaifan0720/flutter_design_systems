@@ -6,20 +6,10 @@
   for a phone and a tablet, it is two lines high. Set `device` on `TermApp`, on a `TermHost` or in `TermThemeData`.
   Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
   screen on a wall.
-
-### Fixed
-
-- On a Mac, VoiceOver reads the value of `TermNumberField` and `TermMeter` after the name, such as "Storage, 70%". It read the
-  name alone.
-- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
-  the menus of macOS. It went on to the next.
-
-## 5.16.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- `TermContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
 
 ### Changed
 
@@ -27,6 +17,10 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `TermNumberField` and `TermMeter` after the name, such as "Storage, 70%". It read the
+  name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 - The page of `TermPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `TermTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it

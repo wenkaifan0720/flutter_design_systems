@@ -47,18 +47,21 @@ class WeSectionHeader extends StatelessWidget {
     ], const {});
     final type = part.type;
     final end = trailing;
-    return Padding(
-      padding: part.padding(const EdgeInsets.fromLTRB(weSide, 0, weSide, 3)),
-      child: RawBesideOrUnder(
-        spacing: 12,
-        underSpacing: 2,
-        end: end == null
-            ? null
-            : DefaultTextStyle(style: type.secondary, child: end),
-        child: Semantics(
-          container: true,
-          header: true,
-          child: DefaultTextStyle(style: weSectionWords(part), child: title),
+    return weHeading(
+      title,
+      Padding(
+        padding: part.padding(const EdgeInsets.fromLTRB(weSide, 0, weSide, 3)),
+        child: RawBesideOrUnder(
+          spacing: 12,
+          underSpacing: 2,
+          end: end == null
+              ? null
+              : DefaultTextStyle(style: type.secondary, child: end),
+          child: Semantics(
+            container: true,
+            header: true,
+            child: DefaultTextStyle(style: weSectionWords(part), child: title),
+          ),
         ),
       ),
     );
@@ -76,3 +79,14 @@ class WeSectionHeader extends StatelessWidget {
 /// The text style of the title of a section.
 TextStyle weSectionWords(WePart part) =>
     part.text(part.type.secondary, part.ink(part.colors.inkMuted));
+
+/// For the contents of a page: [header] with the text of its [title].
+Widget weHeading(Widget title, Widget header) {
+  final name = switch (title) {
+    final Text words => words.data ?? words.textSpan?.toPlainText(),
+    _ => null,
+  };
+  return name == null
+      ? header
+      : RawContentsHeading(label: name, includeSemantics: false, child: header);
+}

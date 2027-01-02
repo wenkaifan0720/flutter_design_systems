@@ -49,6 +49,7 @@ export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/confirm.dart';
 export 'src/parts/containers.dart';
+export 'src/parts/contents.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/dates.dart';
 export 'src/parts/dialog.dart'

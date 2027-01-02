@@ -1250,6 +1250,7 @@ class _GalleryState extends State<Gallery> {
                   ),
                 ),
               ], align: WrapCrossAlignment.start),
+              section('On this page', const [_Contents()]),
               section('Breadcrumb, pagination, menu bar, palette, tour', [
                 StreamlineBreadcrumb(
                   crumbs: [
@@ -1409,5 +1410,50 @@ class _Pair extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+const _guide = [
+  (
+    'Before you leave',
+    'Tickets and passports in one place. The taxi comes at seven.',
+  ),
+  (
+    'On the train',
+    'Coach four, by the window. The bar opens after the first stop.',
+  ),
+  (
+    'Arriving in Porto',
+    'Take the blue line to Trindade. The flat is two streets from there.',
+  ),
+  (
+    'On the way back',
+    'The keys go in the box beside the door. Leave before eleven.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: StreamlineContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              StreamlineSectionHeader(title: title),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
   );
 }

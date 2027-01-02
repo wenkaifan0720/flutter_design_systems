@@ -38,6 +38,7 @@ export 'sketch/arriving_text.dart';
 export 'sketch/board.dart';
 export 'sketch/button.dart';
 export 'sketch/charts.dart';
+export 'sketch/contents.dart';
 export 'sketch/data_views.dart';
 export 'sketch/choices.dart';
 export 'sketch/code_block.dart';

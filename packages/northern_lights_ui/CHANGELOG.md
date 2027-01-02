@@ -6,18 +6,10 @@
   `mobile`, for a phone and a tablet, buttons are 44 high and fields 46. Set `device` on `AuroraApp`, on an
   `AuroraHost` or in `AuroraThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room
   of a finger too, for a till or a screen on a wall.
-
-### Fixed
-
-- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
-  read the name alone.
-
-## 1.5.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- `AuroraContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 
 ### Changed
 
@@ -25,6 +17,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 - An `AuroraBadge` with one figure is round in large text too. It was higher than it was wide.
 - An `AuroraTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
