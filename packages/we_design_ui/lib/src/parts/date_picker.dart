@@ -341,6 +341,13 @@ class WeDateRangePicker extends StatelessWidget {
     final numbers =
         (showWeekNumbers ?? unit == RawCalendarUnit.week) &&
         unit.index <= RawCalendarUnit.week.index;
+    // Two months side by side where the window has room. They keep their width
+    // under a field that is narrower.
+    final pair =
+        MediaQuery.sizeOf(context).width >=
+        WeMonths.widthOf(context, months: 2, showWeekNumbers: numbers) +
+            80 +
+            (namedRanges.isEmpty ? 0 : WeNamedRanges.room);
     return weField(
       labelText: labelText,
       helperText: helperText,
@@ -351,7 +358,7 @@ class WeDateRangePicker extends StatelessWidget {
       inside: true,
       child: WeChooser(
         title: labelText ?? words.datePickerHelpText,
-        spreads: true,
+        spreads: !pair,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -381,18 +388,7 @@ class WeDateRangePicker extends StatelessWidget {
           showWeekNumbers: showWeekNumbers,
           currentDate: currentDate,
           selectableDayPredicate: selectableDayPredicate,
-          // Two months side by side where the window has room.
-          months:
-              MediaQuery.sizeOf(context).width >=
-                  WeMonths.widthOf(
-                        context,
-                        months: 2,
-                        showWeekNumbers: numbers,
-                      ) +
-                      80 +
-                      (namedRanges.isEmpty ? 0 : WeNamedRanges.room)
-              ? 2
-              : 1,
+          months: pair ? 2 : 1,
           autofocus: true,
           style: calendarStyle,
           onRangeChanged: (next) {

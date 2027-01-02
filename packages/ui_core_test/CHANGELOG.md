@@ -9,7 +9,8 @@
 - `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
   a press gives, the way from the days to the years, one ink for the days of a chosen week, the keyboard, and the room on
   a phone with large text. Its `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core
-  3.29.0.
+  3.29.0. For a calendar like that of Windows, whose arrows choose at once and whose month opens a menu, set
+  `hasWiderPages` and `opensByTab` to false.
 - `values_heard.dart` with `testValuesHeard` finds the charts, rings and other widgets whose value a screen reader on a Mac doesn't hear, such
   as one that says "Storage" and not "70%", and a check box that doesn't say it is mixed. `lostValues` lists them for the screen of any
   test. It needs ui_core 3.29.0.

@@ -8,6 +8,8 @@
   32. With `mobile`, for a phone and a tablet, controls are 48 high and round buttons 40. Set `device` on `LedgerApp`,
   on a `LedgerHost` or in `LedgerThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the
   room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+- `LedgerContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 - `LedgerDateField`, `LedgerDateRangeField`, `LedgerDatePicker` and `LedgerDateRangePicker` take whole weeks, months, quarters
   or years with `calendarUnit`, such as the month of a statement or a tax quarter. `firstWeekday` sets the first day of
   the week, and `showWeekNumbers` shows the number of each week.
@@ -27,6 +29,8 @@
   `LedgerWeekStrip` after the name, such as "Guests, 2". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- The bar and the footer of a `LedgerScreen` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text.
 
 ## 5.13.0
 

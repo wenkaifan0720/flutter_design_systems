@@ -1,3 +1,4 @@
 {
-  "gap": "only Minimal has it so far. RawContents of ui_core finds the headings and goes to them; draw the list with your design system's text and colours."
+  "widget": "ComicContents",
+  "parameters": ["controller", "onChanged", "maxPageWidth", "child"]
 }

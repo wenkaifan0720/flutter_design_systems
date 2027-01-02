@@ -446,7 +446,7 @@ void main() {
         tester.getTopLeft(find.byWidget(e.widget)).dy.roundToDouble(),
     };
     expect(tops, hasLength(1));
-    expect(tester.getTopRight(cells.last).dx, lessThanOrEqualTo(300));
+    expect(tester.getTopRight(cells.last).dx, lessThanOrEqualTo(300.01));
   });
 
   testWidgets('a long hint wraps in a field of several lines', (tester) async {

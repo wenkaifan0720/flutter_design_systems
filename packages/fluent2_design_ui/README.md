@@ -84,7 +84,7 @@ MaterialApp(
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
 | Inputs | text field, text area, mentions, search field, password field, input group, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, filter editor, rating, file upload, date picker, date range picker, month picker, time picker, time range picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, table of contents, step progress, page indicator dots, menu bar, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, go to a row, followed list (stays at its end), arriving text (as it streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, data grid, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, go to a row, followed list (stays at its end), arriving text (as it streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
 | Feedback | linear progress, circular progress, skeleton, status view, work mark (a task's state), swap (one for another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
@@ -95,6 +95,8 @@ MaterialApp(
 
 - [Fluent's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/): how to change its colours and shapes, and build
   an app with it.
+- [Coming from fluent_ui](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/coming-from-fluent-ui/): which
+  component of `fluent_ui` is which here.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/fluent2_design_ui/latest/)
 

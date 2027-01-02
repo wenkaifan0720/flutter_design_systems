@@ -115,4 +115,34 @@ void main() {
     expect(targets, const Size.square(40));
     debugDefaultTargetPlatformOverride = null;
   });
+
+  // Its tags stand over the line that one types in.
+  testWidgets('the line under the tags is no higher than a field', (
+    tester,
+  ) async {
+    Future<double> high(List<String> tags) async {
+      await tester.pumpWidget(
+        ComicApp(
+          device: desktop,
+          home: Center(
+            child: SizedBox(
+              width: 320,
+              child: ComicMultiSelect<String>(
+                values: tags,
+                options: const ['Work', 'Home'],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getSize(find.byType(ComicMultiSelect<String>)).height;
+    }
+
+    final alone = await high(const []);
+    final tag = (await high(const ['Work'])) - alone;
+    // The room over the tag, and the tag.
+    expect(tag, closeTo(10.5 + 32, .1));
+  });
 }

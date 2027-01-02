@@ -101,8 +101,9 @@ function setLook(id, settings = {}, updateAddress = true) {
 for (const link of document.querySelectorAll('a[href]')) carryReaderMode(link);
 if (page.fixedLook) {
   setLook(page.fixedLook, {}, false);
+  // A guide has no picker.
   const directory = document.querySelector('#look-directory');
-  directory.addEventListener('change', () => {
+  directory?.addEventListener('change', () => {
     const target = new URL('../' + directory.value + '/', location.href);
     const brightness = new URL(location.href).searchParams.get('brightness');
     if (brightness) target.searchParams.set('brightness', brightness);

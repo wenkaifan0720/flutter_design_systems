@@ -64,7 +64,7 @@ class _Part {
   /// Its rows light as a menu's under the keyboard, the selection fill in place of a ring.
   final bool lit;
 
-  /// Its press raises a route (the date field's calendar dialog), whose own scrim fades in as a dialog's does under
+  /// Its press raises a route or a popover (the date field's calendar dialog), whose own scrim fades in as a dialog's does under
   /// Reduce Motion; the still-motion law holds the part's face, so it is not pressed there.
   final bool raises;
 
@@ -242,6 +242,30 @@ final _parts = <String, _Part>{
     // One tab stop, the chosen tab: the arrows choose (ui_core's RawTabBar), and Enter on the chosen tab changes
     // nothing, so it calls nothing (routes_values_test).
     keys: false,
+  ),
+  // On a phone its first stop is the button that opens the list: the callback
+  // tells the section that is read, which opening the list doesn't change.
+  'ComicContents': _Part(
+    (hit) => SizedBox(
+      height: 480,
+      child: ComicContents(
+        onChanged: _on(hit),
+        child: const SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RawContentsHeading(label: 'Arrive', child: Text('Arrive')),
+              SizedBox(height: 600),
+              RawContentsHeading(label: 'Leave', child: Text('Leave')),
+              SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    ),
+    keys: false,
+    disables: false,
+    raises: true,
   ),
   'ComicPageDots': _Part(
     (hit) => ComicPageDots(

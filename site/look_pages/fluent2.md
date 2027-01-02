@@ -48,6 +48,9 @@ On a phone the text is larger and in the phone's own font, and a text field is a
 of Microsoft's Fluent UI Apple on iOS and of its Fluent UI Android on Android. In Microsoft's pictures of Android the
 floating button is a square with round corners and the large button is rounder; its code draws them as here.
 
+If your app uses `fluent_ui` today, [Coming from fluent_ui](coming-from-fluent-ui/) says which of its components is which
+here.
+
 ### A title bar
 
 An app that draws its own title bar has [`Fluent2TitleBar`](../../app-bar/fluent2/#window-title-bar) for it. Flutter can't

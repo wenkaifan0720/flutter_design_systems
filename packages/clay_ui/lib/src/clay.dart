@@ -47,6 +47,7 @@ export 'clay/board.dart';
 export 'clay/button.dart' hide ClayButtonSurface, ClayPressDepth, clayHasFace;
 export 'clay/charts.dart' hide claySeriesColor, claySliceColor;
 export 'clay/chat.dart';
+export 'clay/contents.dart';
 export 'clay/gauge.dart';
 export 'clay/heatmap.dart';
 export 'clay/choices.dart' hide ClayCheckMark, ClayRadioMark;

@@ -614,6 +614,31 @@ final behaviourParts = <String, LawPart>{
       ],
     ),
   ),
+  'Fluent2TableView': LawPart(
+    (hit) => _tall(
+      Fluent2TableView<String>(
+        controller: _forThisTest(
+          RawDataGridController<String>(
+            rows: const ['Ink', 'Pen'],
+            rowKey: (name) => name,
+            columns: [
+              RawDataGridColumn.text(
+                id: 'name',
+                label: 'Name',
+                valueOf: (name) => name,
+                withValue: (_, name) => name,
+              ),
+            ],
+          ),
+        ),
+        semanticLabel: 'Supplies',
+        onRowsChanged: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'Fluent2Tag': LawPart(
     (hit) => Fluent2Tag(const Text('Draft'), onDeleted: hit),
   ),

@@ -237,7 +237,7 @@ class Pick:
                 self.published.update(self.repository.published)
             elif file.startswith('site/'):
                 study = re.match(r'site/study/([^/]+)/', file)
-                page = re.match(r'site/look_pages/(\w+)\.md$', file)
+                page = re.match(r'site/look_pages/(\w+)(?:/[\w-]+)?\.md$', file)
                 example = re.match(r'site/examples/lib/components/[^/]+/(\w+)/', file)
                 system = own.get(study[1]) if study else page[1] if page else example[1] if example else None
                 if system in systems:

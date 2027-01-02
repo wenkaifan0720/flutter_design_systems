@@ -63,7 +63,7 @@ own=$(
       print "$ARGV:$.: $_" if $text =~ /\b(glyphs?|foot|parts|(?:each|every|one|this|its|whole) part(?! of)|(?:the|this|its|each|every) looks?)\b/i;
     }
     close ARGV if eof;
-  ' README.md packages/*/README.md site/look_pages/*.md
+  ' README.md packages/*/README.md site/look_pages/*.md site/look_pages/*/*.md
 )
 if [ -n "$own" ]; then
   echo "Our own words, to be replaced by an icon, the bottom, a component or a design system:"

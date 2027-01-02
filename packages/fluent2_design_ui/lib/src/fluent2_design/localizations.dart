@@ -276,17 +276,26 @@ abstract class Fluent2Localizations {
   /// "Collapse navigation", for the button of the navigation pane.
   String get collapseNavigation;
 
+  /// "Red", for a text field of the colour picker.
+  String get red => 'Red';
+
+  /// "Green", for a text field of the colour picker.
+  String get green => 'Green';
+
+  /// "Blue", for a text field of the colour picker.
+  String get blue => 'Blue';
+
   /// "Minimize", for the button of a [Fluent2TitleBar].
   String get minimizeWindow => 'Minimize';
 
   /// "Maximize", for the button of a [Fluent2TitleBar].
   String get maximizeWindow => 'Maximize';
 
-  /// "Restore down", for the button of a [Fluent2TitleBar] whose window fills the screen.
-  String get restoreWindow => 'Restore down';
+  /// "Restore", for the button of a [Fluent2TitleBar] whose window fills the screen.
+  String get restoreWindow => 'Restore';
 
-  /// "Add new tab", for the button of a [Fluent2TabView].
-  String get addTab => 'Add new tab';
+  /// "New tab", for the button of a [Fluent2TabView].
+  String get addTab => 'New tab';
 
   /// "Close tab", for the button of a tab in a [Fluent2TabView].
   String get closeTab => 'Close tab';
@@ -598,13 +607,19 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   String get collapseNavigation =>
       _translated?.collapseNavigation ?? 'Collapse navigation';
   @override
+  String get red => _translated?.red ?? 'Red';
+  @override
+  String get green => _translated?.green ?? 'Green';
+  @override
+  String get blue => _translated?.blue ?? 'Blue';
+  @override
   String get minimizeWindow => _translated?.minimizeWindow ?? 'Minimize';
   @override
   String get maximizeWindow => _translated?.maximizeWindow ?? 'Maximize';
   @override
-  String get restoreWindow => _translated?.restoreWindow ?? 'Restore down';
+  String get restoreWindow => _translated?.restoreWindow ?? 'Restore';
   @override
-  String get addTab => _translated?.addTab ?? 'Add new tab';
+  String get addTab => _translated?.addTab ?? 'New tab';
   @override
   String get closeTab => _translated?.closeTab ?? 'Close tab';
   @override
@@ -830,6 +845,15 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
 
   @override
   String get toolbar => _own.text('toolbar', super.toolbar);
+
+  @override
+  String get red => _own.text('red', super.red);
+
+  @override
+  String get green => _own.text('green', super.green);
+
+  @override
+  String get blue => _own.text('blue', super.blue);
 
   @override
   String get minimizeWindow =>

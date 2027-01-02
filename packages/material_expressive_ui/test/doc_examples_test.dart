@@ -59,6 +59,8 @@ const _week = [
   ExpressiveChartPoint('Sun', 38),
 ];
 
+typedef Task = ({String title, DateTime due});
+
 final Map<String, DocExample> _examples = {
   'ExpressiveTextTheme.new': (context) => const ExpressiveTextTheme(
     display: ExpressiveTextTheme.jost,
@@ -491,6 +493,27 @@ final Map<String, DocExample> _examples = {
     return ExpressiveDataTable<String>(
       controller: orders,
       cellBuilder: (context, order, column) => Text(order),
+    );
+  },
+  'ExpressiveFilterEditor': (context) {
+    var filter = const RawFilterGroup.all([]);
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveFilterEditor(
+        fields: <RawFilterField<Task>>[
+          RawFilterField.text(
+            'title',
+            label: 'Title',
+            valueOf: (task) => task.title,
+          ),
+          RawFilterField.date(
+            'due',
+            label: 'Due date',
+            valueOf: (task) => task.due,
+          ),
+        ],
+        filter: filter,
+        onChanged: (next) => setState(() => filter = next),
+      ),
     );
   },
   'ExpressiveDataGrid': (context) {

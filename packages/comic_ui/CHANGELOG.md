@@ -6,6 +6,8 @@
   With `mobile` they are as large as before, and a mouse gets the room of a finger too, for a till or a screen on a
   wall. Set `device` on `ComicApp`, on a `ComicHost` or in `ComicThemeData`; `ComicDevice.adaptive(context)` asks the
   device. Without it nothing changes, and a `density` still sets the sizes whatever the device is.
+- `ComicContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
 - `ComicDatePicker`, `ComicDateField`, `ComicDateRangePicker` and `ComicCalendar` take whole weeks, months, quarters or years with
   `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
   `showWeekNumbers` shows the number of each week.

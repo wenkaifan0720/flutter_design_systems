@@ -131,7 +131,7 @@ class ComicSectionHeader extends StatelessWidget {
             t.type.label.copyWith(color: t.colors.textSecondary),
             capitals: true,
           );
-    return comicSized(
+    final header = comicSized(
       look,
       Padding(
         padding:
@@ -186,6 +186,15 @@ class ComicSectionHeader extends StatelessWidget {
               ),
       ),
     );
+    // For the contents of a page.
+    final name = comicTextOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

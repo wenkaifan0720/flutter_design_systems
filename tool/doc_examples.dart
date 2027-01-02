@@ -127,19 +127,27 @@ Iterable<Found> _namesIn(String file, String text) sync* {
   }
 }
 
-/// The page of each design system on the documentation site, by its package.
+/// The page of each design system on the documentation site and its guides, by its package.
 final _pages = {
   for (final MapEntry(key: id, value: look) in (jsonDecode(
     File('site/looks.json').readAsStringSync(),
   ) as Map).entries)
-    look['package']: File('site/look_pages/$id.md'),
+    look['package']: [
+      File('site/look_pages/$id.md'),
+      if (Directory('site/look_pages/$id') case final guides
+          when guides.existsSync())
+        ...guides.listSync().whereType<File>().where(
+          (file) => file.path.endsWith('.md'),
+        ),
+    ],
 };
 
 /// Whether [file] is for somebody who has imported Flutter's widgets and the package [name]: a design system's README or
 /// page.
 bool _isForReaders(File file, String name) =>
     _pages[name] != null &&
-    (file.path.endsWith('README.md') || file.path == _pages[name]!.path);
+    (file.path.endsWith('README.md') ||
+        _pages[name]!.any((page) => page.path == file.path));
 
 /// The texts of the package in [directory]: its doc comments, its guides, its READMEs and its page on the documentation
 /// site.
@@ -158,8 +166,9 @@ Iterable<File> textsOf(String directory) sync* {
     final file = File('$directory/$page');
     if (file.existsSync()) yield file;
   }
-  final page = _pages[directory.split('/').last];
-  if (page != null && page.existsSync()) yield page;
+  for (final page in _pages[directory.split('/').last] ?? const <File>[]) {
+    if (page.existsSync()) yield page;
+  }
 }
 
 final _import = RegExp("^import '", multiLine: true);

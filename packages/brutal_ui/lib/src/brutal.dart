@@ -44,6 +44,7 @@ export 'brutal/chrome_metrics.dart';
 export 'brutal/code_block.dart';
 export 'brutal/collections.dart';
 export 'brutal/confirm.dart';
+export 'brutal/contents.dart';
 export 'brutal/counter.dart';
 export 'brutal/date_time_picker.dart';
 export 'brutal/device.dart';

@@ -226,6 +226,7 @@ final List<LivePage> livePages = [
       kitSection('A menu bar', children: [kitSpecimenMenuBar()]),
       kitSection('A command palette', children: [kitSpecimenCommand()]),
       kitSection('Page dots', children: [kitSpecimenDots()]),
+      kitSection('On this page', children: [kitSpecimenContents()]),
       kitSection('Step progress', children: [kitSpecimenSteps()]),
       kitSection('The way back', children: [_back()]),
       kitSection('More of a list', children: [kitSpecimenMore()]),

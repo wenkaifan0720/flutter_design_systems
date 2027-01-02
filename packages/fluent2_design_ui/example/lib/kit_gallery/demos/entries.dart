@@ -211,8 +211,9 @@ Widget kitSpecimenWheelPicker() {
   );
 }
 
-Widget kitSpecimenColorPicker() =>
-    _OwnColour(builder: (colour) => Fluent2ColorPicker(controller: colour));
+Widget kitSpecimenColorPicker() => _OwnColour(
+  builder: (colour) => Fluent2ColorPicker(controller: colour, showRgb: true),
+);
 
 /// A colour controller of its own for [builder], started on the theme's
 /// brand colour: one per mount, so a page in another theme starts on its

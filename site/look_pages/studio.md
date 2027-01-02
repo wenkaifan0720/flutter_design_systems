@@ -78,7 +78,7 @@ StudioApp(
 )
 ```
 
-For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `StudioDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
 
 ## Make a component of your own
 

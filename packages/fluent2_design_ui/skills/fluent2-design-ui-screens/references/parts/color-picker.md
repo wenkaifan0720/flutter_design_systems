@@ -14,6 +14,7 @@ A colour picker takes a colour and shows its hex code.
 
 - `required RawColorController controller`: The selected colour.
 - `bool showAlpha = false`: Whether the opacity can be chosen too.
+- `bool showRgb = false`: Whether red, green and blue have fields too, from 0 to 255.
 
 ## Its pieces
 
@@ -49,7 +50,7 @@ class _ChooseInkState extends State<ChooseInk> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Fluent2ColorPicker(controller: color),
+          Fluent2ColorPicker(controller: color, showRgb: true),
           const SizedBox(height: 12),
           ListenableBuilder(
             listenable: color,

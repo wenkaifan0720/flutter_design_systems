@@ -7,7 +7,7 @@ import '../kit.dart';
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Navigation',
-  sections: const [_Navigation(), _Wayfinding()],
+  sections: const [_Navigation(), _Wayfinding(), _Contents()],
 );
 
 const _places = [
@@ -215,6 +215,63 @@ class _WayfindingState extends State<_Wayfinding> {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+const _guide = [
+  (
+    'Fill the machine',
+    'Put heavy things at the bottom and light ones on top. Leave a hand of room above them, or the water does not reach all of it.',
+  ),
+  (
+    'Choose a programme',
+    'Short is for a day\'s wear, long is for what has stains. The lamp beside a key shows which one is set.',
+  ),
+  (
+    'Clean the filter',
+    'Once a month, with the machine off. Turn it to the left, rinse it and put it back until it clicks.',
+  ),
+  (
+    'When it stops early',
+    'Look at the door first, then at the tap. The display says which of the two it is.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.applianceTheme.textTheme;
+    return KitSection(
+      title: 'On this page',
+      plate: false,
+      children: [
+        SizedBox(
+          height: 300,
+          child: ApplianceContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.heading),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );

@@ -79,46 +79,48 @@ class _ReadConversationState extends State<ReadConversation> {
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, message) in _thread.indexed)
-            HologramContextMenu(
-              key: ValueKey(message.id),
-              entries: [
-                RawMenuEntry(
-                  label: 'Copy',
-                  onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: message.text)),
-                ),
-                RawMenuEntry(label: 'Reply', onPressed: () {}),
-                if (message.status == HologramChatStatus.failed)
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, message) in _thread.indexed)
+              HologramContextMenu(
+                key: ValueKey(message.id),
+                entries: [
                   RawMenuEntry(
-                    label: 'Try again',
-                    onPressed: () => _retry(message),
+                    label: 'Copy',
+                    onPressed: () =>
+                        Clipboard.setData(ClipboardData(text: message.text)),
                   ),
-                RawMenuEntry(
-                  label: 'Delete',
-                  onPressed: () => _delete(message),
-                  isDestructiveAction: true,
+                  RawMenuEntry(label: 'Reply', onPressed: () {}),
+                  if (message.status == HologramChatStatus.failed)
+                    RawMenuEntry(
+                      label: 'Try again',
+                      onPressed: () => _retry(message),
+                    ),
+                  RawMenuEntry(
+                    label: 'Delete',
+                    onPressed: () => _delete(message),
+                    isDestructiveAction: true,
+                  ),
+                ],
+                child: HologramChatBubble(
+                  side: message.sender == null
+                      ? HologramChatSide.outgoing
+                      : HologramChatSide.incoming,
+                  text: message.text,
+                  position: positions[i],
+                  sender: message.sender,
+                  time: message.time,
+                  status: message.status,
+                  onRetry: message.status == HologramChatStatus.failed
+                      ? () => _retry(message)
+                      : null,
                 ),
-              ],
-              child: HologramChatBubble(
-                side: message.sender == null
-                    ? HologramChatSide.outgoing
-                    : HologramChatSide.incoming,
-                text: message.text,
-                position: positions[i],
-                sender: message.sender,
-                time: message.time,
-                status: message.status,
-                onRetry: message.status == HologramChatStatus.failed
-                    ? () => _retry(message)
-                    : null,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -279,8 +279,11 @@ String? lookNote(String id) => switch (lookLine(id)) {
 
 (String?, String?)? _lookPage(String id) {
   final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
-  if (!file.existsSync()) return null;
-  final text = named(file.readAsStringSync()).trim();
+  return file.existsSync() ? _opened(named(file.readAsStringSync())) : null;
+}
+
+/// What a page says before its first section, and the rest.
+(String?, String?) _opened(String text) {
   final first = RegExp('^## ', multiLine: true).firstMatch(text)?.start;
   return (
     text.substring(0, first ?? text.length).trimOrNull,
@@ -288,17 +291,47 @@ String? lookNote(String id) => switch (lookLine(id)) {
   );
 }
 
+/// A page of a look's own beside the look's page: its text is
+/// `look_pages/<look>/<slug>.md`, its address `looks/<look>/<slug>/`.
+typedef Guide = ({String slug, String title, String lead, String words});
+
+/// The guides of the look [id], by their names.
+List<Guide> guidesOf(String id) {
+  final folder = Directory.fromUri(site.uri.resolve('look_pages/$id/'));
+  if (!folder.existsSync()) return const [];
+  final files =
+      folder
+          .listSync()
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.md'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return [
+    for (final file in files)
+      if (_opened(named(file.readAsStringSync())) case (
+        final opening?,
+        final words?,
+      ))
+        (
+          slug: file.uri.pathSegments.last.replaceFirst(RegExp(r'\.md$'), ''),
+          title: opening.split('\n').first.replaceFirst('# ', ''),
+          lead: opening.split('\n').skip(1).join('\n').trim(),
+          words: words,
+        )
+      else
+        throw StateError('${file.path} has no section'),
+  ];
+}
+
 extension on String {
   /// This without the room round it, or null when that leaves nothing.
   String? get trimOrNull => trim().isEmpty ? null : trim();
 }
 
-/// [lookWords] as the page shows them: a section for each heading, their Dart
-/// in the colours of the other samples.
-String lookWordsHtml(String id) => [
-  for (final section in (lookWords(id) ?? '').split(
-    RegExp(r'^(?=## )', multiLine: true),
-  ))
+/// [words] as a page shows them: a section for each heading, their Dart in the
+/// colours of the other samples.
+String wordsHtml(String words) => [
+  for (final section in words.split(RegExp(r'^(?=## )', multiLine: true)))
     if (section.isNotEmpty) wordsSection(section),
 ].join('\n');
 

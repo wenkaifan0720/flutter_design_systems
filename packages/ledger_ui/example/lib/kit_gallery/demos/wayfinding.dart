@@ -127,6 +127,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
       'Page marks',
       children: const [_Dots(), LedgerPageDots(pageCount: 3, page: 0)],
     ),
+    kitSection('On this page', children: const [_Contents()]),
     kitSection(
       'The palette',
       children: [
@@ -146,3 +147,49 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
     ),
   ],
 );
+
+const _guide = [
+  (
+    'Entries',
+    'Each line has a day, a name and a figure. What you have written in ink stays.',
+  ),
+  ('Budgets', 'Set one for what you want to see, and none for the rest.'),
+  (
+    'Close a month',
+    'Compare the last line with your bank\'s. Then draw the double rule.',
+  ),
+  ('Carry over', 'What is left moves to the next page, with its sign.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    return SizedBox(
+      height: 300,
+      child: LedgerContents(
+        maxPageWidth: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              for (final (title, text) in _guide) ...[
+                RawContentsHeading(
+                  label: title,
+                  child: Text(title, style: t.rowTitle),
+                ),
+                Text(text, style: t.body),
+                const SizedBox(height: 40),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

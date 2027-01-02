@@ -16,15 +16,13 @@ import 'pressable/pressable.dart';
 export 'package:ui_core/ui_core.dart'
     show RawContentsController, RawContentsEntry, RawContentsHeading;
 
-/// Shows the headings of a long page in a list, which marks the one that is read
-/// and goes to any of them.
+/// Lists the headings of a page, marks the one that is read and goes to any.
 ///
 /// The list stands at the side of a wide page. On a narrow one a button above
 /// it, with the name of the section, opens the list.
 ///
-/// It finds the titles of a `Fluent2SectionHeader`, a `Fluent2ListSection` and a
-/// `Fluent2FormSection` in [child] by itself. Put a heading of your own in a
-/// [RawContentsHeading].
+/// It finds the titles of sections, lists and forms in [child] by itself. Put a
+/// heading of your own in a [RawContentsHeading].
 ///
 /// ```dart
 /// const Fluent2Contents(
@@ -41,6 +39,9 @@ export 'package:ui_core/ui_core.dart'
 ///   ),
 /// )
 /// ```
+///
+/// In a `Fluent2Scaffold` with `scroll: false` and `EdgeInsets.zero` as its
+/// padding, the scroll bar is at the edge of the window.
 ///
 /// A long article that is built as it is read names its headings by their row:
 ///

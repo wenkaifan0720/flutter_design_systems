@@ -441,77 +441,94 @@ class _OneMonthsState extends State<OneMonths> {
     }
     return ConstrainedBox(
       constraints: size,
-      child: RawCalendarDatePicker(
-        controller: controller,
-        months: months,
-        firstWeekday: widget.firstWeekday,
-        showWeekNumbers: widget.showWeekNumbers,
-        autofocus: widget.autofocus,
-        onChanged: widget.onChanged,
-        // Where seven days do not fit, a finger still finds each.
-        minDayWidth: math.min(day, 44),
-        headerBuilder: (context, header) {
-          // Over months side by side there is no room for wheels.
-          final hasWheels =
-              months == 1 && header.unit.index <= RawCalendarUnit.week.index;
-          return _head(
-            part,
-            header.label,
-            header: header,
-            isOpen: hasWheels ? false : null,
-            onName: hasWheels ? turn : header.zoomOut,
-          );
-        },
-        weekdayBuilder: (context, weekday, label) => SizedBox(
-          height: _names,
-          child: Center(
-            child: cells
-                ? Text(
-                    words.formatNarrowWeekday(weekday),
-                    style: oneWeight(text.caption, 600).copyWith(
-                      color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
-                    ),
-                  )
-                : Text(
-                    label.toUpperCase(),
-                    style: text.caption.copyWith(
-                      fontSize: 11.3,
-                      color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
-                    ),
-                  ),
-          ),
-        ),
-        monthsBuilder: (context, list) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: OneMonths._gap,
-          children: [for (final month in list) Expanded(child: month)],
-        ),
-        weekNumberBuilder: (context, week, label) => SizedBox(
-          height: cells ? day + _between : _row,
-          child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              style: text.caption.copyWith(
-                fontSize: 11.3,
-                color: c.inkMuted,
-                fontFeatures: const [FontFeature.tabularFigures()],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Where seven days do not fit, a finger still finds each: a day lies over
+          // the ones beside it, and its share of a band doesn't.
+          final reach = math.min(day, 44.0);
+          final column =
+              (box.maxWidth - (months - 1) * OneMonths._gap) /
+              (months * (widget.showWeekNumbers ? 8 : 7));
+          final over = math.max(0.0, (reach - column) / 2);
+          return RawCalendarDatePicker(
+            controller: controller,
+            months: months,
+            firstWeekday: widget.firstWeekday,
+            showWeekNumbers: widget.showWeekNumbers,
+            autofocus: widget.autofocus,
+            onChanged: widget.onChanged,
+            minDayWidth: reach,
+            headerBuilder: (context, header) {
+              // Over months side by side there is no room for wheels.
+              final hasWheels =
+                  months == 1 &&
+                  header.unit.index <= RawCalendarUnit.week.index;
+              return _head(
+                part,
+                header.label,
+                header: header,
+                isOpen: hasWheels ? false : null,
+                onName: hasWheels ? turn : header.zoomOut,
+              );
+            },
+            weekdayBuilder: (context, weekday, label) => SizedBox(
+              height: _names,
+              child: Center(
+                child: cells
+                    ? Text(
+                        words.formatNarrowWeekday(weekday),
+                        style: oneWeight(text.caption, 600).copyWith(
+                          color: weekday == DateTime.sunday
+                              ? c.sunday
+                              : c.inkMuted,
+                        ),
+                      )
+                    : Text(
+                        label.toUpperCase(),
+                        style: text.caption.copyWith(
+                          fontSize: 11.3,
+                          color: weekday == DateTime.sunday
+                              ? c.sunday
+                              : c.inkMuted,
+                        ),
+                      ),
               ),
             ),
-          ),
-        ),
-        weekBuilder: (context, week, states, days) =>
-            _week(OnePart(context, layers, states), week, days),
-        dayBuilder: (context, details, states) {
-          final own = OnePart(context, layers, {
-            // A week shows as one where the pointer or the focus is.
-            if (details.unit != RawCalendarUnit.week) ...states,
-            if (!details.enabled) WidgetState.disabled,
-          });
-          if (details.unit.index > RawCalendarUnit.week.index) {
-            return _period(own, details, day);
-          }
-          return cells ? _day(own, details, day) : _figure(own, details);
+            monthsBuilder: (context, list) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: OneMonths._gap,
+              children: [for (final month in list) Expanded(child: month)],
+            ),
+            weekNumberBuilder: (context, week, label) => SizedBox(
+              height: cells ? day + _between : _row,
+              child: Center(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: text.caption.copyWith(
+                    fontSize: 11.3,
+                    color: c.inkMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+            weekBuilder: (context, week, states, days) =>
+                _week(OnePart(context, layers, states), week, days),
+            dayBuilder: (context, details, states) {
+              final own = OnePart(context, layers, {
+                // A week shows as one where the pointer or the focus is.
+                if (details.unit != RawCalendarUnit.week) ...states,
+                if (!details.enabled) WidgetState.disabled,
+              });
+              if (details.unit.index > RawCalendarUnit.week.index) {
+                return _period(own, details, day);
+              }
+              return cells
+                  ? _day(own, details, day)
+                  : _figure(own, details, over);
+            },
+          );
         },
       ),
     );
@@ -782,9 +799,11 @@ class _OneMonthsState extends State<OneMonths> {
         ),
       );
 
-  // [child] over its share of the band from the [first] to the [last] disc.
+  // [child] over its share of the band from the [first] to the [last] disc. It
+  // is [over] wider than its column at each side.
   static Widget _banded(
     OnePart part, {
+    double over = 0,
     required bool shown,
     required bool first,
     required bool last,
@@ -795,6 +814,8 @@ class _OneMonthsState extends State<OneMonths> {
     children: [
       if (shown && !(first && last))
         Positioned.fill(
+          left: over,
+          right: over,
           child: Center(
             child: CustomPaint(
               size: Size(double.infinity, height),
@@ -861,17 +882,15 @@ class _OneMonthsState extends State<OneMonths> {
 
   // A day without a cell: a figure, and a disc in the accent under the one
   // that is chosen. A span is a band from one disc to the other, and so is a
-  // week.
-  Widget _figure(OnePart part, RawCalendarDayDetails day) {
+  // week. The day is [over] wider than its column at each side.
+  Widget _figure(OnePart part, RawCalendarDayDetails day, double over) {
     final c = part.colors;
     final isWeek = day.unit == RawCalendarUnit.week;
-    final first = isWeek
-        ? day.isChosen && day.isRowStart
-        : day.selected || day.isRangeStart;
+    final first = isWeek ? day.isChosen && day.isRowStart : day.isRangeStart;
     final last = isWeek
         ? day.isChosen && day.isRowEnd
         : day.isRangeEnd || day.isPreviewEnd;
-    final chosen = first || last;
+    final chosen = first || last || !isWeek && day.selected;
     final between = isWeek
         ? day.isChosen || day.inBand
         : day.inRange || day.inPreview;
@@ -887,6 +906,7 @@ class _OneMonthsState extends State<OneMonths> {
         : c.ink;
     final body = _banded(
       part,
+      over: isWeek ? 0 : over,
       shown: between,
       first: first,
       last: last,

@@ -41,6 +41,7 @@ export 'gloss/choices.dart';
 export 'gloss/code_block.dart';
 export 'gloss/collections.dart';
 export 'gloss/confirm.dart';
+export 'gloss/contents.dart';
 export 'gloss/context_menu.dart';
 export 'gloss/counter.dart';
 export 'gloss/device.dart';

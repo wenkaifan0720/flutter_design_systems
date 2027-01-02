@@ -27,7 +27,7 @@ class _TileHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    return Padding(
+    final header = Padding(
       padding: EdgeInsetsDirectional.only(bottom: gap),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
@@ -42,6 +42,15 @@ class _TileHead extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = frostedPlainText(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 }
 

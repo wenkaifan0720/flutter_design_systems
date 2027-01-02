@@ -56,9 +56,9 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// ```dart
 /// MinimalFilterEditor(
-///   fields: [
-///     RawFilterField.text('title', label: 'Title', valueOf: (Task task) => task.title),
-///     RawFilterField.date('due', label: 'Due date', valueOf: (Task task) => task.due),
+///   fields: <RawFilterField<Task>>[
+///     RawFilterField.text('title', label: 'Title', valueOf: (task) => task.title),
+///     RawFilterField.date('due', label: 'Due date', valueOf: (task) => task.due),
 ///   ],
 ///   filter: filter,
 ///   onChanged: (next) => setState(() => filter = next),

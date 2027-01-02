@@ -4,6 +4,7 @@ library;
 export 'comic/balloons.dart'
     hide comicBalloonPath, ComicBurstFit, ComicBurstLedger;
 export 'comic/chrome.dart';
+export 'comic/contents.dart';
 export 'comic/nav.dart';
 export 'comic/app.dart';
 export 'comic/app_host.dart';

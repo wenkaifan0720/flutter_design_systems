@@ -64,6 +64,7 @@ export 'frosted/components/follow_end/follow_end.dart';
 export 'frosted/components/forms/forms.dart';
 export 'frosted/components/forms/settings.dart';
 export 'frosted/components/gauge/gauge.dart';
+export 'frosted/components/contents.dart';
 export 'frosted/components/glass.dart' hide frostedOpaqueAt;
 export 'frosted/components/heatmap/heatmap.dart';
 export 'frosted/components/hold/hold.dart';

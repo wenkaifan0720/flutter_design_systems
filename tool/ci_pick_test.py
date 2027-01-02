@@ -172,7 +172,8 @@ class Pick(unittest.TestCase):
         self.assertEqual(len(self.stint), ci_pick.STINT)
 
     def test_a_design_system_brings_back_its_pages_and_its_edition(self):
-        for file in ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/a.dart']:
+        for file in ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/a.dart', 'site/look_pages/gloss.md',
+                     'site/look_pages/gloss/coming-from-shiny-ui.md']:
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((self.docs, self.stint), (['pages of gloss'], self.stint_of('gloss_ui')), file)
         for file in ['packages/gloss_ui/test/a_test.dart', 'packages/gloss_ui/CHANGELOG.md', 'packages/gloss_ui/README.md']:
