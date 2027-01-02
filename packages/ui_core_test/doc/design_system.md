@@ -33,6 +33,7 @@ sizes for a finger and for a mouse.
 | `arrows_heard.dart` | `testArrowsHeard` | A screen reader hears the row that the arrow keys go to in a menu, a select, a combobox and a command palette, and the one that Enter takes while one types. |
 | `error_heard.dart` | `testErrorHeard` | A screen reader hears the error of a field as it comes and as it changes, and stays in the field meanwhile. |
 | `values_heard.dart` | `testValuesHeard` | On a Mac a screen reader hears the value of what is no control, such as the "70%" of a ring, and that a check box is mixed. |
+| `reader_tree.dart` | `ReaderTreeBinding` | On a Mac a screen reader still finds the page after a menu, a select or a popover has closed. It stands over any test of yours that opens and closes something, as its binding. |
 | `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
