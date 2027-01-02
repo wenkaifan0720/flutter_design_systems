@@ -2271,7 +2271,7 @@
   "mac_os_9": {
     "name": "Mac OS 9",
     "group": "themed",
-    "note": "Mac OS is a trademark of Apple.",
+    "note": "Not made by Apple and not connected with it. Mac OS is a trademark of Apple.",
     "package": "mac_os_9_ui",
     "swatch": "#9999ff",
     "fontLoader": "macOs9LoadFonts",

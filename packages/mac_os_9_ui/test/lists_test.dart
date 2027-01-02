@@ -169,6 +169,51 @@ void main() {
   });
 
   group('a table', () {
+    testWidgets('without a height shows all its rows over its sideways bar', (
+      tester,
+    ) async {
+      Future<Size> sizeIn(double width) async {
+        await tester.pumpWidget(
+          app(
+            Align(
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MacOs9Table<String>(
+                      columns: [
+                        MacOs9TableColumn(
+                          label: 'Name',
+                          textOf: (name) => name,
+                          width: 200,
+                        ),
+                      ],
+                      rows: const ['Ada', 'Ben', 'Cleo'],
+                      selected: const {},
+                      onSelected: (_) {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(MacOs9Table<String>));
+      }
+
+      final whole = await sizeIn(240);
+      expect(find.byType(MacOs9Scrollbar), findsOneWidget);
+      final narrow = await sizeIn(160);
+      expect(find.byType(MacOs9Scrollbar), findsNWidgets(2));
+      final position = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .firstWhere((state) => state.position.axis == Axis.vertical)
+          .position;
+      expect(position.maxScrollExtent, 0);
+      expect(narrow.height, greaterThan(whole.height));
+    }, variant: desktop);
+
     Widget table({
       required List<(int, bool)> sorts,
       bool checks = false,

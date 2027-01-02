@@ -1,7 +1,7 @@
 name: mac_os_9_ui
 description: >-
   A design system for Flutter in the style of Mac OS 8 and 9: warm grey windows, rounded buttons and letters made of
-  pixels. Not made by or connected with Apple.
+  pixels.
 version: 0.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/mac_os_9/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/mac_os_9/

@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+import 'package:mac_os_9_ui/src/parts/field_button.dart';
 
 import 'app.dart';
 
@@ -12,6 +13,49 @@ void main() {
   // What the app is told, in order.
   late List<DateTime?> told;
   setUp(() => told = []);
+
+  testWidgets("the calendar's button has as much room as others in a field", (
+    tester,
+  ) async {
+    double roomIn(Type field) {
+      final button = find.descendant(
+        of: find.byType(field),
+        matching: find.byType(MacOs9FieldButton),
+      );
+      return tester.getTopRight(find.byType(field)).dx -
+          tester
+              .getTopRight(
+                find.descendant(
+                  of: button,
+                  matching: find.byType(MacOs9Paint),
+                ),
+              )
+              .dx;
+    }
+
+    await tester.pumpWidget(
+      app(
+        SizedBox(
+          width: 260,
+          child: Column(
+            children: [
+              MacOs9DatePicker(
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2030),
+                value: _today,
+                onChanged: (_) {},
+              ),
+              const MacOs9PasswordField(),
+            ],
+          ),
+        ),
+      ),
+    );
+    final room = roomIn(MacOs9DatePicker);
+    expect(room, roomIn(MacOs9PasswordField));
+    // Two pixels are the frame.
+    expect(room, greaterThanOrEqualTo(4));
+  }, variant: both);
 
   Widget picker(
     RawCalendarUnit unit, {

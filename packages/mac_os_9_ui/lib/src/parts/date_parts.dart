@@ -238,7 +238,7 @@ class _MacOs9CalendarFieldState extends State<MacOs9CalendarField> {
                 rings: true,
                 // As in a text field.
                 start: touched ? 10 : 5,
-                end: touched ? 4 : 2,
+                end: touched ? 10 : 5,
                 MacOs9Row(
                   children: [
                     Expanded(child: field),

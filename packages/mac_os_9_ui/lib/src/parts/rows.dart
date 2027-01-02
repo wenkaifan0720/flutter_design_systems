@@ -561,6 +561,9 @@ class _MacOs9RowsState<T extends Object> extends State<MacOs9Rows<T>> {
               grid.size(math.max(120, widget.width + more)),
               widget.values.length * _extent + grid.size(widget.headHeight + 4),
             ),
+            bar: MacOs9Theme.isTouched(context)
+                ? 0
+                : grid.size(macOs9BarWidth - 1),
           ),
           child: Focus(
             canRequestFocus: false,
@@ -589,17 +592,21 @@ class _MacOs9RowsState<T extends Object> extends State<MacOs9Rows<T>> {
   }
 }
 
-// As large as there is room; without an end to it, as large as what is in it.
+// As large as there is room; without an end to it, as large as what is in it,
+// and the bar under rows that are wider than the room.
 class _Room extends SingleChildLayoutDelegate {
-  const _Room(this.natural);
+  const _Room(this.natural, {required this.bar});
 
   final Size natural;
+  final double bar;
 
   @override
   Size getSize(BoxConstraints constraints) => constraints.constrain(
     Size(
       constraints.hasBoundedWidth ? constraints.maxWidth : natural.width,
-      constraints.hasBoundedHeight ? constraints.maxHeight : natural.height,
+      constraints.hasBoundedHeight
+          ? constraints.maxHeight
+          : natural.height + (constraints.maxWidth < natural.width ? bar : 0),
     ),
   );
 
@@ -608,7 +615,8 @@ class _Room extends SingleChildLayoutDelegate {
       BoxConstraints.tight(getSize(constraints));
 
   @override
-  bool shouldRelayout(_Room oldDelegate) => natural != oldDelegate.natural;
+  bool shouldRelayout(_Room oldDelegate) =>
+      natural != oldDelegate.natural || bar != oldDelegate.bar;
 }
 
 // One row: the mouse chooses it as it is pressed, a finger when it is let go.

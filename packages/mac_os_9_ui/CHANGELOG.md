@@ -10,6 +10,7 @@
 - `MacOs9Switch` shows the line and the ring of a power switch unless it gets an `onText` and an `offText`: these were the English
   On and Off.
 - A balloon stays while the mouse is on it.
+- A list, a table or a tree without a height shows all its rows also where it scrolls sideways: its bar covered the last one.
 - A skill for coding agents: `dart run skills@ get --skill mac-os-9-ui-screens`.
 
 ## 0.1.0
