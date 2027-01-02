@@ -1,7 +1,7 @@
 name: windows_95_ui
 description: >-
   A design system for Flutter in the style of Windows 95 and 98: grey windows, edges one pixel wide and letters made
-  of pixels. Not made by or connected with Microsoft.
+  of pixels.
 version: 0.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/windows_95/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/windows_95/

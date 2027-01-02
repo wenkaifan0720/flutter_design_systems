@@ -5,9 +5,7 @@ class _Face extends StatelessWidget {
   const _Face(this.who, {this.size = 36, this.named = true}) : more = 0;
 
   /// The face for [more] of a team, who have no room beside the others.
-  const _Face.more(this.more, {this.size = 36})
-    : who = '',
-      named = true;
+  const _Face.more(this.more, {this.size = 36}) : who = '', named = true;
 
   final String who;
   final int more;
@@ -27,10 +25,7 @@ class _Face extends StatelessWidget {
     return ExcludeSemantics(
       excluding: !named,
       child: size < 20 && more == 0
-          ? _Drawing(
-              isAgent ? _Pictures.agent : _Pictures.person,
-              label: name,
-            )
+          ? _Drawing(isAgent ? _Pictures.agent : _Pictures.person, label: name)
           : isAgent
           ? Win95Avatar.agent(
               initials: letters,
@@ -132,10 +127,7 @@ class _Drawing extends StatelessWidget {
     final drawn = Win95Picture(picture, semanticLabel: label);
     return times == 1
         ? drawn
-        : Win95GridScope(
-            grid: grid.enlarged(times),
-            child: drawn,
-          );
+        : Win95GridScope(grid: grid.enlarged(times), child: drawn);
   }
 }
 
