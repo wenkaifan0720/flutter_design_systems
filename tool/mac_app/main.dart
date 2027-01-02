@@ -123,17 +123,21 @@ void _expect(String what, bool isSo, Object? found) {
   if (!isSo) _faults.add(what);
 }
 
+// A field is called by its name, and words by what they say.
+bool _isCalled(Map<Object?, Object?> one, String name) =>
+    '${one['label'] ?? one['value'] ?? ''}'.startsWith(name);
+
 // Until the app says [label] for what has the keyboard.
 Future<void> _expectAt(String label) async {
   var found = await _focused();
   for (var i = 0; i < 15; i++) {
-    if ('${found['label']}'.startsWith(label)) break;
+    if (_isCalled(found, label)) break;
     await _wait(200);
     found = await _focused();
   }
   _expect(
     'the app says the keyboard is at $label',
-    '${found['label']}'.startsWith(label),
+    _isCalled(found, label),
     found,
   );
 }
@@ -142,12 +146,12 @@ Future<void> _expectNames(List<String> names) async {
   final elements = await _elements();
   final fields = [
     for (final one in elements)
-      if ('${one['role']}'.startsWith('AXText')) one,
+      if ('${one['role']}'.contains('Text')) one,
   ];
   for (final name in names) {
     _expect(
       'a field called $name',
-      elements.any((one) => '${one['label']}'.startsWith(name)),
+      fields.any((one) => _isCalled(one, name)),
       fields,
     );
   }
@@ -198,7 +202,7 @@ Future<void> _run() async {
     _expect(
       'nothing holds the password',
       !found.any((one) => '${one['value']}'.contains('plum')),
-      found.where((one) => '${one['label']}'.startsWith('Password')).toList(),
+      found.where((one) => _isCalled(one, 'Password')).toList(),
     );
     _name.requestFocus();
     await _expectAt('Name');
@@ -234,10 +238,16 @@ Future<void> _run() async {
     await _expectAt('Name');
   });
   await _step('the menu bar', () async {
+    await _ask<void>('watch', 6500);
     _say('WANTS the menu bar');
-    await _wait(6000);
+    await _wait(7000);
+    _say('  ${await _ask<Object>('state')}');
+    await _ask<void>('front');
+    await _wait(1500);
+    await _expectAt('Name');
   });
   await _step('a panel of the system', () async {
+    await _ask<void>('watch', 3000);
     await _ask<void>('panel', 2500);
     await _wait(1500);
     _say('  ${await _ask<Object>('state')} ${await _focused()}');
@@ -250,7 +260,7 @@ Future<void> _run() async {
     final found = await _focused();
     _expect(
       'the app says the keyboard is there',
-      found['label'] != 'Name',
+      found['class'] == 'NSTextFieldCell',
       found,
     );
     await _wait(2000);
@@ -297,9 +307,17 @@ Future<void> _run() async {
   await _step('VoiceOver ends', () async {
     await _ask<void>('voice', false);
     await _wait(1500);
-    _city.requestFocus();
-    await _wait(1500);
-    _say('  ${await _focused()}');
+    _say('  ${await _ask<Object>('state')} ${await _focused()}');
+    for (final (node, label) in [
+      (_city, 'City'),
+      (_name, 'Name'),
+      (_password, 'Password'),
+      (_note, 'Note'),
+    ]) {
+      node.requestFocus();
+      await _wait(1200);
+      _say('  to $label: ${await _ask<Object>('state')} ${await _focused()}');
+    }
     await _ask<void>('menu', 1500);
     await _wait(2500);
     await _ask<void>('voice', true);

@@ -4,7 +4,12 @@ name: mac-app
 on:
   workflow_dispatch:
   push:
-    branches: [proof/mac-app]
+    paths:
+      - .github/workflows/mac_app.yaml
+      - tool/mac_app/**
+      - packages/ui_core/lib/src/internal/apple_messages.dart
+      - packages/ui_core/lib/src/internal/mac_*.dart
+      - packages/ui_core/lib/src/internal/system_settings_native.dart
 
 permissions:
   contents: read
