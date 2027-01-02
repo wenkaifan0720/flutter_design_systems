@@ -371,6 +371,39 @@ void main() {
     });
   }
 
+  // Flutter's tests fit letters to the pixels on Linux, not on a Mac.
+  testWidgets('with glass off no letter is cut off', (t) async {
+    await readyForShapes(t, const Size(640, 256));
+    t.view.devicePixelRatio = 2;
+    // The first row that has ink.
+    Future<int> top(Widget child) async {
+      await t.pumpWidget(stage(child));
+      final Seen(:rgba, :width) = await see(t);
+      final reds = [for (var i = 0; i < rgba.length; i += 4) rgba[i]];
+      return reds.indexWhere((red) => (red - reds.first).abs() > 120) ~/ width;
+    }
+
+    for (final size in const [24.0, 40.0, 80.0]) {
+      for (final word in const ['H', '2']) {
+        final style = TextStyle(
+          fontFamily: inter,
+          fontSize: size,
+          color: const Color(0xFF000000),
+        );
+        final plain = await top(Text(word, style: style));
+        final shape = await top(
+          GlassSettings(
+            glass: false,
+            child: GlassText(word, style: style, tint: const Color(0xFF000000)),
+          ),
+        );
+        // A device may draw dark letters a little bolder than white ones.
+        expect(shape, lessThanOrEqualTo(plain + 1), reason: '$word at $size');
+        expect(shape, greaterThan(plain - 3), reason: '$word at $size');
+      }
+    }
+  });
+
   const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
   const clear = GlassKind.clear;
   const letter = GlassText('I', style: style, kind: clear);

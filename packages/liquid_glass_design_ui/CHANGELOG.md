@@ -1,3 +1,8 @@
+## 1.11.1
+
+- **Fixed: on Android and Linux the top of a letter or digit of a `GlassText` could be cut off** by a pixel or two while the text was changing, and
+  all the time with the glass off. It was seen in fonts such as Inter.
+
 ## 1.11.0
 
 - **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep

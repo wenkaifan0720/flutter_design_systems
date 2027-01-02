@@ -581,6 +581,15 @@ class _Room {
   }
 }
 
+/// Begins a layer that has room for the whole of [all].
+///
+/// Flutter makes a layer only as large as what is drawn in it says it is.
+/// Letters that the system fits to the pixels, as on Android and Linux, can be
+/// two pixels higher than they say, and a layer of their own cuts them off.
+void saveWhole(Canvas canvas, Rect all, Paint paint) => canvas
+  ..saveLayer(all, paint)
+  ..drawRect(all, Paint()..blendMode = BlendMode.clear);
+
 /// Shapes that flow into other shapes, each in a room of its own.
 ///
 /// The rooms go from where they were to where they will be all at once, so that no
@@ -1187,13 +1196,14 @@ class ShapeFlow {
           ..blendMode = BlendMode.dstOut,
       )
       ..drawColor(const Color(0xFFFFFFFF), BlendMode.src)
-      ..restore()
-      ..saveLayer(
-        all,
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, rest)
-          ..blendMode = BlendMode.plus,
-      );
+      ..restore();
+    saveWhole(
+      canvas,
+      all,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, rest)
+        ..blendMode = BlendMode.plus,
+    );
     still(canvas);
     canvas.restore();
   }

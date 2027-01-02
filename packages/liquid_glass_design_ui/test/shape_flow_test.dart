@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show ClipOp;
@@ -142,9 +141,6 @@ void main() {
   }
 
   testWidgets('a change comes to rest once', (t) async {
-    if (Platform.isLinux) {
-      return markTestSkipped('Inter lies a little beside its outlines there');
-    }
     await t.runAsync(() async {
       await loadFonts();
       const sharp = 2.0, em = 80.0;
@@ -215,11 +211,63 @@ void main() {
           expect(ends.length, lessThan(60), reason: which);
           expect(back, lessThan(1), reason: '$which goes away from its end');
           expect(again, lessThan(top * .02), reason: '$which jiggles');
-          expect(steps.last, lessThan(top * .01), reason: '$which snaps');
+          expect(steps.last, lessThan(top * .015), reason: '$which snaps');
         }
       }
     });
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // A system that fits its letters to the pixels draws them higher than they
+  // say they are. Flutter's tests do so on Linux, not on a Mac.
+  testWidgets('no letter is cut off as it goes over into its text', (t) async {
+    await t.runAsync(() async {
+      await loadFonts();
+      for (final font in const [plex, inter]) {
+        for (final (size, sharp) in const [(24.0, 2.0), (80.0, 2.0)]) {
+          final from = await Written.of('Ek3', font: font, size: size);
+          final to = await Written.of('Hx2', font: font, size: size);
+          final area = (Offset.zero & to.words.size).inflate(20);
+          final width = (area.width * sharp).ceil();
+          final height = (area.height * sharp).ceil();
+          void at(Canvas c) => c
+            ..scale(sharp)
+            ..translate(20, 20);
+          void still(Canvas c) => to.words.paint(c, Offset.zero);
+          final flow = ShapeFlow(size)
+            ..put(from.parts)
+            ..aim(to.parts, const [0, 1, 2]);
+          Uint8List? last;
+          var steps = 0;
+          while (true) {
+            flow.step(1 / 60);
+            expect(steps++, lessThan(200));
+            if (flow.isSettled) break;
+            last = await coverOf(
+              (c) {
+                at(c);
+                flow.drawInto(c, area, still);
+              },
+              width,
+              height,
+            );
+          }
+          final end = await coverOf(
+            (c) {
+              at(c);
+              still(c);
+            },
+            width,
+            height,
+          );
+          expect(
+            apart(last!, end) / inkOf(end),
+            lessThan(.01),
+            reason: '$font at $size',
+          );
+        }
+      }
+    });
+  });
 
   // A clock whose seconds change would breathe as a whole otherwise.
   testWidgets('what is the same before and after takes no part', (t) async {

@@ -884,7 +884,8 @@ mixin GlassShapeBox on RenderBox {
     }
 
     final bounds = paintBounds.shift(offset);
-    canvas.saveLayer(
+    saveWhole(
+      canvas,
       bounds,
       Paint()..colorFilter = ColorFilter.mode(fill, BlendMode.srcIn),
     );
@@ -895,7 +896,8 @@ mixin GlassShapeBox on RenderBox {
     } else {
       for (final veil in motion.veils) {
         if (veil.strength == 0) continue;
-        canvas.saveLayer(
+        saveWhole(
+          canvas,
           bounds,
           Paint()
             ..color = Color.from(
