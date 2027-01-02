@@ -1,3 +1,7 @@
+## 3.29.1
+
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError" in `arrow_sides.dart`.
+
 ## 3.29.0
 
 ### Added

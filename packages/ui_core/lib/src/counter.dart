@@ -250,7 +250,8 @@ class _RawCounterState extends State<RawCounter> {
     final starts = <int>[];
     var at = 0;
     var inWord = false;
-    for (final letter in text.characters) {
+    // toList: dart2js 3.13 can crash on a loop over the characters themselves.
+    for (final letter in text.characters.toList()) {
       final start = at;
       at += letter.length;
       if (_unseen.hasMatch(letter)) continue;
