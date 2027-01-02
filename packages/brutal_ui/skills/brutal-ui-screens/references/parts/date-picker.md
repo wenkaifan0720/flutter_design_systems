@@ -25,7 +25,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? label`: A label of your own, instead of `labelText`.
 - `Widget? helper`: A help text of your own, instead of `helperText`.
 - `Widget? error`: An error of your own, instead of `errorText`.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

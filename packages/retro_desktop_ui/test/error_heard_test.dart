@@ -105,6 +105,12 @@ void main() => testErrorHeard(
     ),
     'a date picker': (error) =>
         RetroDesktopDatePicker(onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => RetroDesktopTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => RetroDesktopDateTimePicker(
       value: null,
       onChanged: (_) {},

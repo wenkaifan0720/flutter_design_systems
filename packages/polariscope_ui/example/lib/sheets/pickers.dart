@@ -16,6 +16,11 @@ class _PickersSheetState extends State<PickersSheet> {
 
   DateTime? _day = DateTime(2026, 12, 18);
   DateTime? _due;
+  DateTime? _statement = DateTime(2026, 11);
+  RawTimeRange? _office = const RawTimeRange(
+    PolariscopeTimeOfDay(hour: 9, minute: 0),
+    PolariscopeTimeOfDay(hour: 17, minute: 30),
+  );
   PolariscopeDateRange? _span = PolariscopeDateRange(
     start: DateTime(2026, 12, 8),
     end: DateTime(2026, 12, 12),
@@ -103,6 +108,20 @@ class _PickersSheetState extends State<PickersSheet> {
             lastDate: _last,
             currentDate: _today,
             onChanged: (r) => setState(() => _span = r),
+          ),
+          PolariscopeDatePicker(
+            label: 'Statement',
+            unit: RawCalendarUnit.month,
+            value: _statement,
+            firstDate: _first,
+            lastDate: _last,
+            currentDate: _today,
+            onChanged: (d) => setState(() => _statement = d),
+          ),
+          PolariscopeTimeRangePicker(
+            label: 'Office hours',
+            value: _office,
+            onChanged: (r) => setState(() => _office = r),
           ),
           PolariscopeDateTimePicker(
             label: 'Review meeting',

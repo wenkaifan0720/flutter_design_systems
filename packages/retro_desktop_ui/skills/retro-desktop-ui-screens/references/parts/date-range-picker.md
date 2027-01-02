@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`RetroDesktopDatePicker`](date-picker.md) for a single day.
+- [`RetroDesktopDateField`](month-picker.md) for a single month, quarter, year or week.
 - [`RetroDesktopRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -21,10 +22,15 @@ A date range picker takes a first and a last day.
 - `Widget? label`: A widget in place of `labelText`.
 - `DateTime? initialMonth`: The month that is shown first.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", to choose beside the calendar.
 - `String? errorText`: The error text under it.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 
@@ -65,6 +71,9 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `ValueChanged<RawDateRange>? onChanged`: Called with the chosen days; null disables it.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", to choose beside the calendar.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.

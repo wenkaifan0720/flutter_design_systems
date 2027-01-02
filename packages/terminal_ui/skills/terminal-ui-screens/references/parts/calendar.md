@@ -15,6 +15,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required RawCalendarController controller`: The month that is shown and what is chosen.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that is chosen.
 - `int months = 1`: How many months are side by side.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their name, such as "Last 7 days".
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

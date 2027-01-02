@@ -18,9 +18,16 @@ A date picker takes one day, chosen from a calendar or typed.
 - `ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
 - `DateTime? firstDate`: The first day that can be chosen; null uses 1 January 1900.
 - `DateTime? lastDate`: The last day that can be chosen; null uses 31 December 2100.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when the calendar first appears.
 - `String? errorText`: The error text under it.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

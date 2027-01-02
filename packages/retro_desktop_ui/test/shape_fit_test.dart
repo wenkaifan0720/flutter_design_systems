@@ -117,6 +117,8 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenSegmentedButton': kitSpecimenSegmentedButton,
   'kitSpecimenSlider': kitSpecimenSlider,
   'kitSpecimenDatePicker': kitSpecimenDatePicker,
+  'kitSpecimenMonthPicker': kitSpecimenMonthPicker,
+  'kitSpecimenTimeRangePicker': kitSpecimenTimeRangePicker,
   'kitSpecimenTimePicker': kitSpecimenTimePicker,
   'kitSpecimenBeside': kitSpecimenBeside,
   'kitSpecimenDesktop': kitSpecimenDesktop,

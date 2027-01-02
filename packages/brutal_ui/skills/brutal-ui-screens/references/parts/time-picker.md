@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`BrutalTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`BrutalDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`BrutalStepper`](number-field.md) for a length of time, such as 45 minutes.
 
@@ -16,6 +17,7 @@ A time picker takes a time of day.
 - `required BrutalTime value`: The time.
 - `required ValueChanged<BrutalTime>? onChanged`: Called with the new time when a wheel stops; null disables the picker.
 - `int minuteInterval = 5`: The step of the minutes.
+- `bool alwaysUse24HourFormat = true`: Whether the hours go to 24; with false to 12, with AM and PM beside them.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text below the picker, with a red border.
 

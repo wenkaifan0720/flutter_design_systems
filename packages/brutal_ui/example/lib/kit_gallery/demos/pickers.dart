@@ -23,6 +23,11 @@ class _PickersState extends State<_Pickers> {
   static final _today = DateTime(2026, 11, 14);
   DateTime _day = DateTime(2026, 11, 19);
   DateTime? _when;
+  DateTime _month = DateTime(2026, 11);
+  RawTimeRange? _open = const RawTimeRange(
+    RawTimeOfDay(hour: 19, minute: 0),
+    RawTimeOfDay(hour: 2, minute: 0),
+  );
   BrutalDateRange? _span = BrutalDateRange(
     start: DateTime(2026, 11, 17),
     end: DateTime(2026, 11, 22),
@@ -91,6 +96,20 @@ class _PickersState extends State<_Pickers> {
             lastDate: _last,
             currentDate: _today,
             onChanged: (r) => setState(() => _span = r),
+          ),
+          BrutalDatePicker(
+            labelText: 'Month of the report',
+            unit: RawCalendarUnit.month,
+            value: _month,
+            firstDate: _first,
+            lastDate: _last,
+            currentDate: _today,
+            onChanged: (d) => setState(() => _month = d),
+          ),
+          BrutalTimeRangePicker(
+            labelText: 'Doors open',
+            value: _open,
+            onChanged: (r) => setState(() => _open = r),
           ),
           BrutalDatePicker(
             labelText: 'Date',

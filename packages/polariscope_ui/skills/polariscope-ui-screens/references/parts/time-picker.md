@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`PolariscopeTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`PolariscopeDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`PolariscopeNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

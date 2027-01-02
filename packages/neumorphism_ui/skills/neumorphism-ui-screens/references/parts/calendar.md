@@ -18,7 +18,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? initialDate`: The day that is chosen at first, without a `controller`.
 - `int months = 1`: How many months show side by side.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that the user chose.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen, without a `controller`: a day, or a whole week, month, quarter or year.
 - `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
+- `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when the calendar first appears.
 
 Has to be true: `months >= 1`; `(firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7`; `controller != null || (firstDate != null && lastDate != null)`.
 
@@ -36,6 +39,8 @@ Has to be true: `months >= 1`; `(firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) 
 - `Iterable<DateTime> selectedDates = const []`: The selected days in order, with `RawCalendarMode.multiple`.
 - `bool Function(DateTime)? selectable`: Which days can be selected, within the limits; null allows all.
 - `DateTime? currentDate`: Today.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Choose a day on the calendar
 

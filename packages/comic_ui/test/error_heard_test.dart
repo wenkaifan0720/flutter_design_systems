@@ -9,6 +9,12 @@ void main() => testErrorHeard(
         ComicTextField(onChanged: (_) {}, labelText: 'City', errorText: error),
     'a number field': (error) =>
         ComicNumberField(value: 2, onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => ComicTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => ComicDateTimePicker(
       value: null,
       onChanged: (_) {},

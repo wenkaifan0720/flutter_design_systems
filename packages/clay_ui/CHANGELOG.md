@@ -8,24 +8,23 @@
   wall. A `density` still sets the sizes whatever the device is.
 - `ClayContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
   phone a button above the page opens the list.
-
-### Fixed
-
-- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
-
-## 5.14.0
-
-### Added
-
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
   which rows are in sight. They need ui_core 3.28.0.
+- `ClayDatePicker`, `ClayDateRangePicker` and `ClayCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `ClayTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them. Its button opens drums.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Changed
 
 - Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
 - A row that is lifted out of a `ClayReorderableList` leaves the line above it in the list. It took the line along.
 - The page of `ClayPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.

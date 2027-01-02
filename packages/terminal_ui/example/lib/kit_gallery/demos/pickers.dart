@@ -14,7 +14,9 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
     ...kitParts(const [
       ('a date', 'DatePicker'),
       ('a range of dates', 'DateRangePicker'),
+      ('a month', 'MonthPicker'),
       ('a time', 'TimePicker'),
+      ('a range of times', 'TimeRangePicker'),
       ('a calendar', 'Calendar'),
       ('a colour', 'ColorPicker'),
     ]),

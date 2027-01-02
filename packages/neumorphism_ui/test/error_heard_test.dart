@@ -102,6 +102,12 @@ void main() => testErrorHeard(
         NeumorphicDatePicker(onChanged: (_) {}, errorText: error),
     'a time picker': (error) =>
         NeumorphicTimePicker(onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => NeumorphicTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => NeumorphicDateTimePicker(
       labelText: 'City',
       value: null,

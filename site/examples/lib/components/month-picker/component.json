@@ -9,7 +9,8 @@
   "phonePreviewHeight": 640,
   "examplePreviewHeights": {
     "choose-month": { "previewHeight": 460 },
-    "frosted/choose-month": { "previewHeight": 520 }
+    "frosted/choose-month": { "previewHeight": 520 },
+    "neumorphism/choose-week": { "previewHeight": 600 }
   },
   "examples": {
     "choose-month": "Choose a month",

@@ -37,6 +37,8 @@ void main() {
       onChanged: (range) =>
           tested.onChanged(RawDateRange(range.start, range.end)),
     ),
+    // A tile at both ends, and a band between them.
+    weekHasEnds: true,
   );
 
   testTimeRangePicker(

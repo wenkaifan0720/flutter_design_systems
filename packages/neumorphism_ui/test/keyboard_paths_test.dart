@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/month_name.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanelRowRaise;
 
@@ -60,6 +61,14 @@ final _parts = <String, _Build>{
     value: DateTime(2026, 12, 14, 9, 30),
     firstDate: DateTime(2026),
     lastDate: DateTime(2027),
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'NeumorphicTimeRangePicker': (hit) => NeumorphicTimeRangePicker(
+    labelText: 'Open',
+    value: const RawTimeRange(
+      RawTimeOfDay(hour: 9, minute: 0),
+      RawTimeOfDay(hour: 17, minute: 30),
+    ),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicHeatmap': (hit) => NeumorphicHeatmap(
@@ -148,6 +157,8 @@ final _parts = <String, _Build>{
     semanticLabel: 'Introduction',
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'NeumorphicMonthName': (hit) =>
+      NeumorphicMonthName('November 2026', onPressed: hit),
   'NeumorphicDatePicker': (hit) => NeumorphicDatePicker(
     value: DateTime(2026, 11, 6),
     firstDate: DateTime(2026, 11, 6),
@@ -686,6 +697,14 @@ final _drives = <String, _Drive>{
     await _key(tester, LogicalKeyboardKey.enter);
     expect(count(), 1);
   },
+  // The month's name is the first stop, over the days.
+  'NeumorphicDatePicker': (tester, count) async {
+    await _key(tester, LogicalKeyboardKey.tab);
+    await _key(tester, LogicalKeyboardKey.enter);
+    expect(count(), 1);
+    await _key(tester, LogicalKeyboardKey.space);
+    expect(count(), 2);
+  },
   // Handles and wheels move by the arrows.
   'NeumorphicRangeSlider': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicColorPicker': _tabUntil(LogicalKeyboardKey.arrowRight),
@@ -696,6 +715,7 @@ final _drives = <String, _Drive>{
   'NeumorphicRulerPicker': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicKnob': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicDateTimePicker': _tabUntil(LogicalKeyboardKey.arrowUp),
+  'NeumorphicTimeRangePicker': _tabUntil(LogicalKeyboardKey.arrowUp),
   'NeumorphicHeatmap': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicScatterChart': _tabUntil(LogicalKeyboardKey.arrowRight),
   // The keyboard's day: Enter picks it, and so does Space.

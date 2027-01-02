@@ -343,8 +343,8 @@ void main() {
       );
       final day = find.text('12');
       final rest = await paintOf(tester, day, around: 16);
-      // The month's arrows come first, then the grid: one Tab stop.
-      await tab(tester, 3);
+      // The month's name and its arrows come first, then the grid: one Tab stop.
+      await tab(tester, 4);
       final keyed = (await paintOf(tester, day, around: 16)).since(rest);
       expect(keyed.over24, greaterThan(20), reason: '$keyed');
     });

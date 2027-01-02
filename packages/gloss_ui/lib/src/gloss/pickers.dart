@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
+import 'choices.dart' show GlossSegment, GlossSegmentedButton;
 import 'fonts.dart';
 import 'parts/field_frame.dart';
 import 'parts/menu_parts.dart';
@@ -28,7 +29,8 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeOfDay, RawTimeRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -106,6 +108,7 @@ class GlossTime {
 
 /// A calendar for one day, or for a range with [GlossCalendar.range]. Today is
 /// marked.
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// GlossCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 16), onDateChanged: (day) {})
@@ -121,8 +124,11 @@ class GlossCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -139,8 +145,11 @@ class GlossCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -167,13 +176,25 @@ class GlossCalendar extends StatefulWidget {
   /// Called with the range once both ends are chosen; null disables it.
   final ValueChanged<GlossDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; null allows all between the first and last.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months stand side by side.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges with a name, such as "Last 7 days", listed beside or above the
@@ -195,6 +216,21 @@ class GlossCalendar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<GlossDateRange>('selectedRange', selectedRange))
       ..add(
@@ -217,6 +253,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -232,12 +269,13 @@ class _GlossCalendarState extends State<GlossCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final selection = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || selection) {
       _controller.dispose();
       _controller = _make();
@@ -248,12 +286,6 @@ class _GlossCalendarState extends State<GlossCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -277,7 +309,6 @@ class _GlossCalendarState extends State<GlossCalendar> {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final layers = [widget.style, theme.calendarStyle];
     // A day is a finger's height at least (the touch floor, on every input,
@@ -286,6 +317,25 @@ class _GlossCalendarState extends State<GlossCalendar> {
     final dayHeight = math.max(
       RawTapTargets.of(context).touch.height,
       MediaQuery.textScalerOf(context).scale(15) * 1.4 + 12,
+    );
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final range = _controller.selectedRange;
+    final finished =
+        widget._range && range?.end != null && range!.start != range.end;
+    Widget bead(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      double? height,
+      Widget? days,
+    }) => _DayBead(
+      day: day,
+      states: states,
+      layers: layers,
+      height: height ?? dayHeight,
+      isFinished: finished,
+      days: days,
     );
     const turnStyle = GlossStyle(
       fixedSize: WidgetStatePropertyAll(Size(32, 32)),
@@ -303,31 +353,21 @@ class _GlossCalendarState extends State<GlossCalendar> {
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: numbers,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
         headerBuilder: (context, header) {
-          final place = _placeOf(header.month);
+          final place = header.index;
           return Padding(
             padding: const EdgeInsets.only(bottom: GlossSpacing.small),
             child: Row(
               children: [
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start:
-                          context
-                                  .getInheritedWidgetOfExactType<
-                                    _SheetMonth
-                                  >() ==
-                              null
-                          ? GlossSpacing.small
-                          : 0,
-                    ),
-                    child: Text(
-                      header.label,
-                      style: theme.textTheme.label.copyWith(color: c.text),
-                    ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _MonthName(header),
                   ),
                 ),
                 // Months side by side share a pair of arrows: back over the first,
@@ -335,7 +375,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                 if (place == 0)
                   GlossIconButton(
                     onPressed: header.previous,
-                    tooltip: words.previousMonthTooltip,
+                    tooltip: header.previousLabel,
                     style: turnStyle,
                     icon: GlossRoleIcon(
                       rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
@@ -352,7 +392,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                     maintainSize: true,
                     child: GlossIconButton(
                       onPressed: header.next,
-                      tooltip: words.nextMonthTooltip,
+                      tooltip: header.nextLabel,
                       style: turnStyle,
                       icon: GlossRoleIcon(
                         rtl
@@ -391,141 +431,34 @@ class _GlossCalendarState extends State<GlossCalendar> {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) {
-          final layered = RawStyleOf(layers, states);
-          // A waiting range's preview ends as a finished range does: a lit
-          // well on the day under the pointer (or the keyboard), the glaze
-          // stopping at it.
-          final end =
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd ||
-              (states.contains(WidgetState.selected) && !widget._range);
-          final within = (day.inRange || day.inPreview) && !end;
-          final range = _controller.selectedRange;
-          final finished =
-              widget._range && range?.end != null && range!.start != range.end;
-          final glazeFrom =
-              day.isRangeStart &&
-              (finished || (day.inPreview && !day.isPreviewEnd));
-          final glazeTo =
-              (day.isRangeEnd && finished) ||
-              (day.isPreviewEnd && !day.isRangeStart);
-          final disabled = !day.enabled;
-          final light = c.brightness == Brightness.light;
-          final glaze = light
-              ? const Color(0xFFD9F1E7)
-              : const Color(0xFF1E4136);
-          // What is on glows jade inside its well, as a slider's lit run
-          // does: the chosen day (a range's two ends) is a well lit jade,
-          // never a raised gel bead, the key a screen keeps for its one
-          // action.
-          var lit = GlossSurfaceDecoration.well(c).copyWith(
-            top: c.jadeBottom,
-            middle: c.jade,
-            bottom: c.jadeTop,
-            shade: const Color(0x80002814),
-          );
-          if (layered.backgroundColor != null) {
-            lit = lit.glazed(layered.backgroundColor!);
-          }
-          final clear = c.page.withValues(alpha: 0);
-          final face = end
-              ? lit.copyWith(
-                  lift: states.contains(WidgetState.pressed) ? -1 : -0.8,
-                )
-              : GlossSurfaceDecoration(
-                  top: clear,
-                  middle: clear,
-                  bottom: clear,
-                  foreground: c.text,
-                );
-          // A day of the months either side is a control (a press picks it):
-          // its figure is secondary words, at 4.5:1 like every secondary
-          // word, a step under the month's own ink.
-          final ink = end
-              ? c.onJade
-              : disabled
-              ? c.textDisabled
-              : !day.inMonth
-              ? c.textSecondary
-              : day.isToday
-              ? c.jadeText
-              : c.text;
-          return SizedBox(
-            height: dayHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.none,
-              children: [
-                // A range's glaze runs behind its days, from end to end; each
-                // day's piece reaches a pixel into its neighbours, so the
-                // days' fractional edges leave no seam.
-                if (within || glazeFrom || glazeTo)
-                  PositionedDirectional(
-                    top: 4,
-                    bottom: 4,
-                    start: glazeFrom ? 20 : -1,
-                    end: glazeTo ? 20 : -1,
-                    child: ColoredBox(color: glaze),
-                  ),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints.loose(
-                      Size.square(dayHeight - 4),
-                    ),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: AnimatedGlossSurface(
-                        decoration: face.copyWith(
-                          corners: glossRoundEnds(theme),
-                          foreground: ink,
-                          travel: !end && states.contains(WidgetState.pressed)
-                              ? 1
-                              : 0,
-                          focus: glossGlazeOf(c, states),
-                        ),
-                        builder: (context, ink) => Center(
-                          child: Text(
-                            day.label,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: theme.textTheme.body.copyWith(
-                              color: ink,
-                              fontWeight: end || day.isToday
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              fontVariations: glossWeightAxis(
-                                end || day.isToday
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (day.isToday && !end)
-                  Align(
-                    alignment: const Alignment(0, 0.78),
-                    child: SizedBox.square(
-                      dimension: 4,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          shape: const CircleBorder(),
-                          color: c.jadeText,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+        weekNumberBuilder: (context, number, label) => Center(
+          heightFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: glossLetterpress(
+              theme.textTheme.caption.copyWith(
+                color: c.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+              c,
             ),
-          );
+          ),
+        ),
+        weekBuilder: (context, week, states, days) =>
+            bead(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => bead(day, states),
+          RawCalendarUnit.week => SizedBox(
+            height: dayHeight,
+            child: _DayFigure(day: day),
+          ),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: bead(day, states, height: dayHeight + 4),
+          ),
         },
       ),
     );
@@ -542,6 +475,271 @@ class _GlossCalendarState extends State<GlossCalendar> {
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
+  }
+}
+
+// The name over the days. A press shows the months of the year, and another the
+// years. In a sheet it lines up with the sheet's title.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final isInSheet =
+        context.getInheritedWidgetOfExactType<_SheetMonth>() != null;
+    Widget name(Color ink) =>
+        Text(header.label, style: theme.textTheme.label.copyWith(color: ink));
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) {
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: isInSheet ? 0 : GlossSpacing.small,
+        ),
+        child: name(c.text),
+      );
+    }
+    final key = RawButton(
+      onPressed: zoomOut,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => AnimatedGlossSurface(
+        decoration: _clearFace(c).copyWith(
+          corners: glossRoundEnds(theme),
+          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+          focus: glossGlazeOf(c, states),
+        ),
+        builder: (context, ink) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.small),
+            child: Center(widthFactor: 1, heightFactor: 1, child: name(ink)),
+          ),
+        ),
+      ),
+    );
+    if (!isInSheet) return key;
+    return Transform.translate(
+      offset: Offset(
+        Directionality.of(context) == TextDirection.rtl
+            ? GlossSpacing.small
+            : -GlossSpacing.small,
+        0,
+      ),
+      child: key,
+    );
+  }
+}
+
+// A surface that shows only under a press and the focus.
+GlossSurfaceDecoration _clearFace(GlossColors c) {
+  final clear = c.page.withValues(alpha: 0);
+  return GlossSurfaceDecoration(
+    top: clear,
+    middle: clear,
+    bottom: clear,
+    foreground: c.text,
+  );
+}
+
+// The colour of the figures of [day]. A day of the months either side is a
+// control (a press picks it): its figure is secondary words, a step under the
+// month's own ink.
+Color _dayInk(GlossColors c, RawCalendarDayDetails day) => day.isChosen
+    ? c.onJade
+    : !day.enabled
+    ? c.textDisabled
+    : !day.inMonth
+    ? c.textSecondary
+    : day.isToday
+    ? c.jadeText
+    : c.text;
+
+// The number of a day, or the name of a month, a quarter or a year.
+Widget _dayWords(BuildContext context, RawCalendarDayDetails day, Color ink) {
+  final weight = day.isChosen || day.isToday
+      ? FontWeight.w600
+      : FontWeight.w400;
+  return Text(
+    day.label,
+    maxLines: 1,
+    softWrap: false,
+    style: GlossTheme.of(context).textTheme.body.copyWith(
+      color: ink,
+      fontWeight: weight,
+      fontVariations: glossWeightAxis(weight),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
+}
+
+// The dot under today.
+class _TodayDot extends StatelessWidget {
+  const _TodayDot();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: const Alignment(0, 0.78),
+    child: SizedBox.square(
+      dimension: 4,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const CircleBorder(),
+          color: GlossTheme.of(context).colors.jadeText,
+        ),
+      ),
+    ),
+  );
+}
+
+// A day of a week that is one button.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({required this.day});
+
+  final RawCalendarDayDetails day;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _dayWords(
+            context,
+            day,
+            _dayInk(GlossTheme.of(context).colors, day),
+          ),
+        ),
+      ),
+      if (day.isToday && !day.isChosen) const _TodayDot(),
+    ],
+  );
+}
+
+// A day, or a week, a month, a quarter or a year in a longer well. A chosen one is
+// a well lit jade; the glaze of a range runs behind the others.
+class _DayBead extends StatelessWidget {
+  const _DayBead({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.height,
+    required this.isFinished,
+    required this.days,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<GlossStyle?> layers;
+
+  // The height of its row.
+  final double height;
+
+  // Whether a range of several days is chosen.
+  final bool isFinished;
+
+  // The days of a week.
+  final Widget? days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final isDay = day.unit == RawCalendarUnit.day;
+    // A waiting range's preview ends as a finished range does: a lit well on the
+    // day under the pointer (or the keyboard), the glaze stopping at it.
+    final isEnd = day.isChosen;
+    final isWithin = (day.inRange || day.inPreview) && !isEnd;
+    // A month whose range goes on in the next row has no piece of it.
+    final glazeFrom =
+        days == null &&
+        (isDay || !day.isRowEnd) &&
+        day.isRangeStart &&
+        (isFinished || (day.inPreview && !day.isPreviewEnd));
+    final glazeTo =
+        days == null &&
+        (isDay || !day.isRowStart) &&
+        ((day.isRangeEnd && isFinished) ||
+            (day.isPreviewEnd && !day.isRangeStart));
+    final glaze = c.brightness == Brightness.light
+        ? const Color(0xFFD9F1E7)
+        : const Color(0xFF1E4136);
+    final fill = RawStyleOf(layers, {
+      ...states.difference(const {WidgetState.selected}),
+      if (isEnd) WidgetState.selected,
+    }).backgroundColor;
+    final isPressed = states.contains(WidgetState.pressed);
+    // What is on glows jade inside its well, as a slider's lit run does: the
+    // chosen day (a range's two ends) is a well lit jade, never a raised gel
+    // bead, the key a screen keeps for its one action.
+    final lit = GlossSurfaceDecoration.well(c).copyWith(
+      top: c.jadeBottom,
+      middle: c.jade,
+      bottom: c.jadeTop,
+      shade: const Color(0x80002814),
+    );
+    final face = isEnd
+        ? (fill == null ? lit : lit.glazed(fill)).copyWith(
+            lift: isPressed ? -1 : -0.8,
+          )
+        : _clearFace(c);
+    final surface = AnimatedGlossSurface(
+      decoration: face.copyWith(
+        corners: glossRoundEnds(theme),
+        foreground: _dayInk(c, day),
+        travel: !isEnd && isPressed ? 1 : 0,
+        focus: glossGlazeOf(c, states),
+      ),
+      builder: (context, ink) => days != null
+          ? const SizedBox.expand()
+          : Center(
+              child: isDay
+                  ? _dayWords(context, day, ink)
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: GlossSpacing.small,
+                        ),
+                        child: _dayWords(context, day, ink),
+                      ),
+                    ),
+            ),
+    );
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          // A range's glaze runs behind its days, from end to end; each day's
+          // piece reaches a pixel into its neighbours, so the days' fractional
+          // edges leave no seam.
+          if (isWithin || glazeFrom || glazeTo)
+            PositionedDirectional(
+              top: 4,
+              bottom: 4,
+              start: glazeFrom ? 20 : -1,
+              end: glazeTo ? 20 : -1,
+              child: ColoredBox(color: glaze),
+            ),
+          if (isDay)
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints.loose(Size.square(height - 4)),
+                child: AspectRatio(aspectRatio: 1, child: surface),
+              ),
+            )
+          else
+            Padding(padding: const EdgeInsets.all(2), child: surface),
+          ?days,
+          if (days == null && day.isToday && !isEnd) const _TodayDot(),
+        ],
+      ),
+    );
   }
 }
 
@@ -752,9 +950,16 @@ const double _sheetBelow = 600;
 const double _sheetMonthWidth = 400;
 
 /// A date field whose calendar opens in a sheet, titled "Select date" in the
-/// app's language.
+/// app's language, or [title].
 class _SheetDateField extends StatefulWidget {
-  const _SheetDateField({required this.field, required this.calendar});
+  const _SheetDateField({
+    required this.field,
+    required this.calendar,
+    required this.title,
+  });
+
+  /// The title of the sheet; null asks for a date.
+  final String? title;
 
   /// The field, given what a press does and whether the sheet is open.
   final Widget Function(VoidCallback onPressed, bool open) field;
@@ -773,7 +978,9 @@ class _SheetDateFieldState extends State<_SheetDateField> {
     setState(() => _open = true);
     await showGlossSheet<void>(
       context: context,
-      title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+      title: Text(
+        widget.title ?? RawWidgetsLocalizations.of(context).datePickerHelpText,
+      ),
       builder: (context) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
@@ -801,6 +1008,8 @@ class _SheetMonth extends InheritedWidget {
 
 /// A date field that opens a calendar below it, or in a sheet in a window under
 /// 600 wide.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// ```dart
 /// GlossDatePicker(labelText: 'Cook on', value: DateTime(2026, 11, 18), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
@@ -828,7 +1037,10 @@ class GlossDatePicker extends StatelessWidget {
     this.helperText,
     this.error,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
   });
 
   /// The chosen day.
@@ -867,8 +1079,19 @@ class GlossDatePicker extends StatelessWidget {
   /// Custom error content.
   final Widget? error;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   @override
   Widget build(BuildContext context) => glossPartBody(
@@ -895,7 +1118,14 @@ class GlossDatePicker extends StatelessWidget {
         partStyle: GlossTheme.of(context).datePickerStyle,
         onPressed: onPressed,
         open: open,
-        text: value == null ? null : GlossFormat.mediumDate(context, value!),
+        text: value == null
+            ? null
+            : RawPeriodWords.of(context).dateLabel(
+                value!,
+                unit: unit,
+                firstWeekday: firstWeekday,
+                numbersWeeks: showWeekNumbers ?? true,
+              ),
         hint: hintText,
         hintWidget: hint,
         icon: LucideIcons.calendar,
@@ -915,7 +1145,10 @@ class GlossDatePicker extends StatelessWidget {
       firstDate: firstDate,
       lastDate: lastDate,
       selectedDate: value,
+      unit: unit,
       currentDate: currentDate,
+      firstWeekday: firstWeekday,
+      showWeekNumbers: showWeekNumbers,
       autofocus: true,
       onDateChanged: (day) {
         close();
@@ -924,6 +1157,9 @@ class GlossDatePicker extends StatelessWidget {
     );
     if (enabled && MediaQuery.sizeOf(context).width < _sheetBelow) {
       return _SheetDateField(
+        title: unit == RawCalendarUnit.day
+            ? null
+            : labelText ?? (label == null ? null : glossLabelText(label!)),
         field: field,
         calendar: (context, close) => calendar(close),
       );
@@ -957,6 +1193,21 @@ class GlossDatePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null));
   }
@@ -964,6 +1215,7 @@ class GlossDatePicker extends StatelessWidget {
 
 /// A field for a range of days. Choosing a start and an end closes the calendar
 /// and calls [onChanged].
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// GlossDateRangePicker(labelText: 'Plan', value: null, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (range) {})
@@ -991,7 +1243,10 @@ class GlossDateRangePicker extends StatelessWidget {
     this.helperText,
     this.error,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
   });
 
@@ -1031,8 +1286,19 @@ class GlossDateRangePicker extends StatelessWidget {
   /// Custom error content.
   final Widget? error;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days", listed beside or above the
   /// calendar.
@@ -1068,6 +1334,13 @@ class GlossDateRangePicker extends StatelessWidget {
         open: open,
         text: value == null
             ? null
+            : unit != RawCalendarUnit.day
+            ? RawPeriodWords.of(context).rangeLabel(
+                RawDateRange(value!.start, value!.end),
+                unit: unit,
+                firstWeekday: firstWeekday,
+                numbersWeeks: showWeekNumbers ?? true,
+              )
             : '${GlossFormat.mediumDate(context, value!.start)} – '
                   '${GlossFormat.mediumDate(context, value!.end)}',
         hint: hintText,
@@ -1089,7 +1362,10 @@ class GlossDateRangePicker extends StatelessWidget {
       firstDate: firstDate,
       lastDate: lastDate,
       selectedRange: value,
+      unit: unit,
       currentDate: currentDate,
+      firstWeekday: firstWeekday,
+      showWeekNumbers: showWeekNumbers,
       months: wide ? 2 : 1,
       namedRanges: namedRanges,
       autofocus: true,
@@ -1100,6 +1376,9 @@ class GlossDateRangePicker extends StatelessWidget {
     );
     if (enabled && MediaQuery.sizeOf(context).width < _sheetBelow) {
       return _SheetDateField(
+        title: unit == RawCalendarUnit.day
+            ? null
+            : labelText ?? (label == null ? null : glossLabelText(label!)),
         field: field,
         calendar: (context, close) => calendar(close),
       );
@@ -1139,6 +1418,21 @@ class GlossDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<GlossDateRange>('value', value))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -1927,50 +2221,16 @@ class GlossDateTimePicker extends StatelessWidget {
         error != null ||
         errorText != null ||
         RawInputDecorator.isErrorOf(context);
-    final named = label == null ? labelText : glossLabelText(label!);
-    final errorWords = glossErrorWords(error, errorText);
-    Widget field(VoidCallback? toggle, bool open) => RawInputDecorator(
-      labelText: named,
-      helperText: helper != null ? glossLabelText(helper!) : helperText,
-      errorText: errorWords,
+    Widget field(VoidCallback? toggle, bool open) => _figuresField(
+      context,
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText,
       isError: wrong,
       enabled: enabled,
-      // The figures are each their own node; the field names them.
-      mergeSemantics: false,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null || labelText != null)
-            ExcludeSemantics(
-              child: label == null
-                  ? GlossFieldLabel(labelText!, enabled: enabled)
-                  : Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: GlossSpacing.small,
-                      ),
-                      child: glossContent(
-                        label!,
-                        style: glossFieldLabelStyle(
-                          GlossTheme.of(context),
-                          enabled: enabled,
-                        ),
-                      ),
-                    ),
-            ),
-          parts.control,
-          // The field says its words; an error without any is read itself.
-          ExcludeSemantics(
-            excluding: error == null || errorWords != null,
-            child: GlossFieldMessage(
-              helper: helper,
-              error: error,
-              helperText: helperText,
-              errorText: errorText,
-            ),
-          ),
-        ],
-      ),
       child: RawDateTimeField(
         value: value,
         onChanged: onChanged,
@@ -1983,7 +2243,13 @@ class GlossDateTimePicker extends StatelessWidget {
           {...states, if (open) WidgetState.focused},
           parts,
           error: wrong,
-          end: _CalendarBead(open: open, onPressed: enabled ? toggle : null),
+          end: _WellBead(
+            icon: LucideIcons.calendar,
+            semanticLabel: RawWidgetsLocalizations.of(context)
+                .datePickerHelpText,
+            open: open,
+            onPressed: enabled ? toggle : null,
+          ),
         ),
         literalBuilder: _dateTimeLiteral,
         separatorBuilder: (context) =>
@@ -2005,7 +2271,8 @@ class GlossDateTimePicker extends StatelessWidget {
       onCancel: onCancel,
     );
     if (enabled && MediaQuery.sizeOf(context).width < _sheetBelow) {
-      return _SheetDateTimeField(
+      return _SheetPanelField<DateTime>(
+        title: RawWidgetsLocalizations.of(context).datePickerHelpText,
         field: field,
         panel: (context) => panel(
           onCommit: (when) => Navigator.of(context).pop(when),
@@ -2172,30 +2439,431 @@ class _DateTimePanel extends StatelessWidget {
   }
 }
 
-// A phone's date-time field: its bead opens the panel in a sheet.
-class _SheetDateTimeField extends StatefulWidget {
-  const _SheetDateTimeField({
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// GlossTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class GlossTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const GlossTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteInterval = 5,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  /// Its style, over [GlossThemeData.timePickerStyle]. It is for the wheels.
+  final GlossStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final wrong =
+        error != null ||
+        errorText != null ||
+        RawInputDecorator.isErrorOf(context);
+    Widget field(VoidCallback? toggle, bool open) => _figuresField(
+      context,
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText,
+      isError: wrong,
+      enabled: enabled,
+      child: RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        // The field round it reads the label once.
+        frameBuilder: (context, states, times) => _dateTimeWell(
+          context,
+          {...states, if (open) WidgetState.focused},
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: GlossSpacing.small,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // Where the figures begin, on a line of its own.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _segmentRoom,
+                      vertical: GlossSpacing.tight,
+                    ),
+                    child: Text(
+                      [
+                        periods.durationLabel(range.duration),
+                        if (range.endsNextDay) periods.nextDayLabel,
+                      ].join(' · '),
+                      style: theme.textTheme.caption.copyWith(
+                        color: enabled ? c.textSecondary : c.textDisabled,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          error: wrong,
+          end: _WellBead(
+            icon: LucideIcons.clock,
+            semanticLabel: words.timePickerDialHelpText,
+            open: open,
+            onPressed: enabled ? toggle : null,
+          ),
+        ),
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.tight),
+          child: _dateTimeLiteral(context, '–'),
+        ),
+        literalBuilder: _dateTimeLiteral,
+        segmentBuilder: _dateTimeSegment,
+      ),
+    );
+    Widget panel({
+      required ValueChanged<RawTimeRange> onCommit,
+      required VoidCallback onCancel,
+    }) => _TimeRangeDrums(
+      value: range,
+      h24: alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context),
+      minuteInterval: minuteInterval,
+      style: style,
+      onCommit: onCommit,
+      onCancel: onCancel,
+    );
+    if (enabled && MediaQuery.sizeOf(context).width < _sheetBelow) {
+      return _SheetPanelField<RawTimeRange>(
+        title:
+            labelText ??
+            (label == null
+                ? words.timePickerDialHelpText
+                : glossLabelText(label!)),
+        field: field,
+        panel: (context) => panel(
+          onCommit: (range) => Navigator.of(context).pop(range),
+          onCancel: () => Navigator.of(context).pop(),
+        ),
+        onChanged: change,
+      );
+    }
+    return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.panelSpring.dampingRatio,
+        stiffness: theme.motion.panelSpring.stiffness,
+      ),
+      semanticLabel: words.timePickerDialHelpText,
+      placement: const RawPopoverPlacement(
+        gap: GlossSpacing.small,
+        margin: GlossSpacing.small,
+        matchAnchorWidth: false,
+        fit: RawPopoverFit.whole,
+      ),
+      anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
+      overlayBuilder: (context, info) => glossPanelArrival(
+        info,
+        _calendarPanel(
+          context,
+          info,
+          panel(
+            onCommit: (range) {
+              info.close();
+              change?.call(range);
+            },
+            onCancel: info.close,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 5))
+      ..add(
+        DiagnosticsProperty<GlossStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeDrums extends StatefulWidget {
+  const _TimeRangeDrums({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+    required this.style,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+  final GlossStyle? style;
+
+  @override
+  State<_TimeRangeDrums> createState() => _TimeRangeDrumsState();
+}
+
+class _TimeRangeDrumsState extends State<_TimeRangeDrums> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final time = _isEnd ? _draft.end : _draft.start;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: GlossSpacing.medium,
+        children: [
+          GlossSegmentedButton(
+            expanded: true,
+            segments: [
+              GlossSegment(
+                value: false,
+                label: Text(named(periods.startTimeLabel, _draft.start)),
+              ),
+              GlossSegment(
+                value: true,
+                label: Text(named(periods.endTimeLabel, _draft.end)),
+              ),
+            ],
+            selected: _isEnd,
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          Center(
+            heightFactor: 1,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: widget.h24),
+              child: GlossTimePicker(
+                style: widget.style,
+                value: GlossTime(hour: time.hour, minute: time.minute),
+                minuteInterval: widget.minuteInterval,
+                onChanged: (time) => _setTime(
+                  RawTimeOfDay(hour: time.hour, minute: time.minute),
+                ),
+              ),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: GlossSpacing.small,
+            runSpacing: GlossSpacing.small,
+            children: [
+              GlossButton(
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              GlossButton.filled(
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// A field with figures to type into, under its label. The figures are each their
+// own node; the field names them.
+Widget _figuresField(
+  BuildContext context, {
+  required Widget? label,
+  required String? labelText,
+  required Widget? helper,
+  required String? helperText,
+  required Widget? error,
+  required String? errorText,
+  required bool isError,
+  required bool enabled,
+  required Widget child,
+}) {
+  final errorWords = glossErrorWords(error, errorText);
+  return RawInputDecorator(
+    labelText: label == null ? labelText : glossLabelText(label),
+    helperText: helper != null ? glossLabelText(helper) : helperText,
+    errorText: errorWords,
+    isError: isError,
+    enabled: enabled,
+    mergeSemantics: false,
+    builder: (context, parts) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null || labelText != null)
+          ExcludeSemantics(
+            child: label == null
+                ? GlossFieldLabel(labelText!, enabled: enabled)
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: GlossSpacing.small),
+                    child: glossContent(
+                      label,
+                      style: glossFieldLabelStyle(
+                        GlossTheme.of(context),
+                        enabled: enabled,
+                      ),
+                    ),
+                  ),
+          ),
+        parts.control,
+        // The field says its words; an error without any is read itself.
+        ExcludeSemantics(
+          excluding: error == null || errorWords != null,
+          child: GlossFieldMessage(
+            helper: helper,
+            error: error,
+            helperText: helperText,
+            errorText: errorText,
+          ),
+        ),
+      ],
+    ),
+    child: child,
+  );
+}
+
+// A phone's field for a date and a time, or for a range of times: its bead opens
+// the panel in a sheet.
+class _SheetPanelField<T> extends StatefulWidget {
+  const _SheetPanelField({
+    required this.title,
     required this.field,
     required this.panel,
     required this.onChanged,
   });
 
   final Widget Function(VoidCallback onPressed, bool open) field;
+  final String title;
   final WidgetBuilder panel;
-  final ValueChanged<DateTime?>? onChanged;
+  final ValueChanged<T?>? onChanged;
 
   @override
-  State<_SheetDateTimeField> createState() => _SheetDateTimeFieldState();
+  State<_SheetPanelField<T>> createState() => _SheetPanelFieldState();
 }
 
-class _SheetDateTimeFieldState extends State<_SheetDateTimeField> {
+class _SheetPanelFieldState<T> extends State<_SheetPanelField<T>> {
   bool _open = false;
 
   Future<void> _show() async {
     setState(() => _open = true);
-    final picked = await showGlossSheet<DateTime>(
+    final picked = await showGlossSheet<T>(
       context: context,
-      title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+      title: Text(widget.title),
       builder: (context) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
@@ -2271,10 +2939,18 @@ Widget _dateTimeWell(
   );
 }
 
-// The field's calendar bead: the date picker's pearl, a button of its own.
-class _CalendarBead extends StatelessWidget {
-  const _CalendarBead({required this.open, required this.onPressed});
+// The bead of the calendar or the clock in a field: the date picker's pearl, a
+// button of its own.
+class _WellBead extends StatelessWidget {
+  const _WellBead({
+    required this.icon,
+    required this.semanticLabel,
+    required this.open,
+    required this.onPressed,
+  });
 
+  final IconData icon;
+  final String semanticLabel;
   final bool open;
   final VoidCallback? onPressed;
 
@@ -2285,7 +2961,7 @@ class _CalendarBead extends StatelessWidget {
     final bead = math.max(0.0, theme.controlHeight - 14);
     return RawButton(
       onPressed: onPressed,
-      semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+      semanticLabel: semanticLabel,
       expanded: open,
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => SizedBox.square(
@@ -2300,9 +2976,7 @@ class _CalendarBead extends StatelessWidget {
                   foreground: open ? c.jadeText : c.textSecondary,
                   focus: glossGlazeOf(c, states),
                 ),
-          child: const Center(
-            child: GlossRoleIcon(LucideIcons.calendar, size: 18),
-          ),
+          child: Center(child: GlossRoleIcon(icon, size: 18)),
         ),
       ),
     );

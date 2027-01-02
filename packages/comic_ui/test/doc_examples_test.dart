@@ -1107,6 +1107,15 @@ final Map<String, DocExample> _examples = {
       onChanged: select,
     );
   },
+  'ComicTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    void setState(VoidCallback change) {}
+    return ComicTimeRangePicker(
+      labelText: 'Doors',
+      value: hours,
+      onChanged: (next) => setState(() => hours = next),
+    );
+  },
   'showComicDatePicker': (context) {
     Future<void> example() async {
       final selected = DateTime(2026, 5, 1);

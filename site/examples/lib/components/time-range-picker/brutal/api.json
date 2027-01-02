@@ -1,3 +1,12 @@
 {
-  "gap": "only Minimal has it so far; two time pickers take the start and the end."
+  "widget": "BrutalTimeRangePicker",
+  "parameters": [
+    "labelText",
+    "value",
+    "minuteInterval",
+    "alwaysUse24HourFormat",
+    "errorText",
+    "onChanged"
+  ],
+  "keyboardNote": "Type the times, or choose them on wheels with the clock button."
 }

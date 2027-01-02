@@ -427,29 +427,33 @@ class _Span extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final r = range;
-    Widget end(String label, DateTime? d) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: LedgerSpacing.s4,
-        children: [
-          Text(label.toUpperCase(), style: t.label.colored(t.textSecondary)),
-          LedgerSurface(
-            style: LedgerSurfaceStyle(
-              foregroundColor: d == null ? t.textTertiary : t.textPrimary,
-            ),
-            builder: (context, s, _) => Text(
-              d == null
-                  ? '—'
-                  : dateLabel?.call(d) ??
-                        LedgerFormat.date(context, d, showWeekday: true),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.figureSmall.colored(s.foregroundColor),
-            ),
+    String dateOf(DateTime d, {required bool hasWeekday}) =>
+        dateLabel?.call(d) ??
+        LedgerFormat.date(context, d, showWeekday: hasWeekday);
+    Widget end(String label, DateTime? d, {required bool hasWeekday}) =>
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: LedgerSpacing.s4,
+            children: [
+              Text(
+                label.toUpperCase(),
+                style: t.label.colored(t.textSecondary),
+              ),
+              LedgerSurface(
+                style: LedgerSurfaceStyle(
+                  foregroundColor: d == null ? t.textTertiary : t.textPrimary,
+                ),
+                builder: (context, s, _) => Text(
+                  // Words without room go on in a second line: a date is never
+                  // cut.
+                  d == null ? '—' : dateOf(d, hasWeekday: hasWeekday),
+                  style: t.figureSmall.colored(s.foregroundColor),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
     final nights = dateLabel == null
         ? r?.end?.difference(r.start).inDays
         : null;
@@ -470,31 +474,84 @@ class _Span extends StatelessWidget {
         // The span keeps to a third of the row, its words wrapping there
         // in large text: at its natural width it ran past the row's end.
         child: LayoutBuilder(
-          builder: (context, box) => Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: LedgerSpacing.s16,
-            children: [
-              end(words.rangeFrom, r?.start),
-              end(words.rangeTo, r?.end),
-              if (nights != null)
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth / 3),
-                  child: Text(
-                    upperCaseFor(
-                      span(nights),
-                      Localizations.maybeLocaleOf(context),
-                    ),
-                    semanticsLabel: span(nights),
-                    textAlign: TextAlign.end,
-                    style: t.meta.colored(t.textSecondary),
+          builder: (context, box) {
+            String noteOf(int nights) => upperCaseFor(
+              span(nights),
+              Localizations.maybeLocaleOf(context),
+            );
+            final third = box.maxWidth / 3;
+            // The dates go without their weekday where the two don't fit side by
+            // side with it. Before the last day is chosen, a late one and the
+            // count have their room already, so that the first stays as it is.
+            bool fits() {
+              final start = r?.start;
+              if (start == null || dateLabel != null) return true;
+              final note = _widthOf(context, noteOf(nights ?? 10), t.meta);
+              final room =
+                  (box.maxWidth - math.min(third, note)) / 2 -
+                  LedgerSpacing.s16;
+              return [
+                start,
+                r?.end ?? DateTime(start.year, start.month, 28),
+              ].every(
+                (d) =>
+                    _widthOf(
+                      context,
+                      dateOf(d, hasWeekday: true),
+                      t.figureSmall,
+                    ) <=
+                    room,
+              );
+            }
+
+            final hasWeekday = fits();
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: LedgerSpacing.s16,
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: LedgerSpacing.s16,
+                    children: [
+                      end(words.rangeFrom, r?.start, hasWeekday: hasWeekday),
+                      end(words.rangeTo, r?.end, hasWeekday: hasWeekday),
+                    ],
                   ),
                 ),
-            ],
-          ),
+                if (nights != null)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: third),
+                    child: Text(
+                      noteOf(nights),
+                      semanticsLabel: span(nights),
+                      textAlign: TextAlign.end,
+                      style: t.meta.colored(t.textSecondary),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+// The width of [text] in one line, as the Text of [context] draws it.
+double _widthOf(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
 
 /// A day of the calendar.

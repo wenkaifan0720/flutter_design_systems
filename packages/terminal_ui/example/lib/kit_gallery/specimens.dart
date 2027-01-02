@@ -34,6 +34,8 @@ const Map<String, WidgetBuilder> kitSpecimens = {
   'FileUpload': _fileUpload,
   'DatePicker': _datePicker,
   'DateRangePicker': _dateRangePicker,
+  'MonthPicker': _monthPicker,
+  'TimeRangePicker': _timeRangePicker,
   'TimePicker': _timePicker,
   'Calendar': _calendar,
   'ColorPicker': _colorPicker,
@@ -422,6 +424,30 @@ Widget _dateRangePicker(BuildContext context) => _Live<RawDateRange?>(
     onChanged: set,
     firstDate: _first,
     lastDate: _last,
+  ),
+);
+
+Widget _monthPicker(BuildContext context) => _Live<DateTime>(
+  DateTime(2026, 11),
+  (context, v, set) => TermDatePicker(
+    labelText: 'usage of',
+    unit: RawCalendarUnit.month,
+    value: v,
+    onChanged: set,
+    firstDate: _first,
+    lastDate: _last,
+  ),
+);
+
+Widget _timeRangePicker(BuildContext context) => _Live<RawTimeRange?>(
+  const RawTimeRange(
+    RawTimeOfDay(hour: 22, minute: 0),
+    RawTimeOfDay(hour: 6, minute: 0),
+  ),
+  (context, v, set) => TermTimeRangePicker(
+    labelText: 'maintenance window',
+    value: v,
+    onChanged: set,
   ),
 );
 

@@ -22,6 +22,7 @@
 /// ```
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,8 +65,9 @@ typedef TimeRangePickerCase = ({
 ///
 /// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
 /// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels] where a press on
-/// the month's name opens wheels for the month and the year.
+/// in the page. Set [weekHasEnds] where a chosen week is drawn by its first and its last day, with the others between
+/// them, and not as one piece. Set [hasWheels] where a phone has wheels in place of the calendar, and [hasMonthWheels]
+/// where a press on the month's name opens wheels for the month and the year.
 ///
 /// Set [hasWiderPages] to false where the month's name doesn't lead to the months and the years, and [opensByTab] to
 /// false where the calendar has a key of its own and Tab passes its button, as in Windows. Test those ways yourself.
@@ -76,6 +78,7 @@ void testPeriodPickers({
   Finder? opener,
   String? confirm,
   bool isInPage = false,
+  bool weekHasEnds = false,
   bool hasWheels = false,
   bool hasMonthWheels = false,
   bool hasWiderPages = true,
@@ -92,20 +95,24 @@ void testPeriodPickers({
     if (!isInPage) await _open(tester, opener, direction);
   }
 
-  Widget one(RawCalendarUnit unit, List<DateTime> told, {DateTime? value}) =>
-      _Held<DateTime>(
-        value: value ?? _today,
-        told: told,
-        builder: (value, onChanged) => picker((
-          unit: unit,
-          firstDate: DateTime(2016, 2, 16),
-          lastDate: DateTime(2030, 6, 20),
-          currentDate: _today,
-          firstWeekday: DateTime.monday,
-          value: value,
-          onChanged: onChanged,
-        )),
-      );
+  Widget one(
+    RawCalendarUnit unit,
+    List<DateTime> told, {
+    DateTime? value,
+    int firstWeekday = DateTime.monday,
+  }) => _Held<DateTime>(
+    value: value ?? _today,
+    told: told,
+    builder: (value, onChanged) => picker((
+      unit: unit,
+      firstDate: DateTime(2016, 2, 16),
+      lastDate: DateTime(2030, 6, 20),
+      currentDate: _today,
+      firstWeekday: firstWeekday,
+      value: value,
+      onChanged: onChanged,
+    )),
+  );
 
   Widget two(RawCalendarUnit unit, List<RawDateRange> told) =>
       _Held<RawDateRange>(
@@ -225,6 +232,39 @@ void testPeriodPickers({
       semantics.dispose();
     }, variant: _computers);
   }
+
+  testWidgets('a week opens in the month that it begins in', (tester) async {
+    final semantics = tester.ensureSemantics();
+    // A Sunday: where weeks begin on Monday, its week begins in October.
+    await show(
+      tester,
+      one(
+        RawCalendarUnit.week,
+        [],
+        value: DateTime(2026, 11),
+        firstWeekday: DateTime.sunday,
+      ),
+    );
+    expect(
+      _find(tester, 'November 2026'),
+      isNotNull,
+      reason: 'Another month shows.',
+    );
+    semantics.dispose();
+  }, variant: _computers);
+
+  testWidgets('the days of a chosen week have one ink', skip: weekHasEnds, (
+    tester,
+  ) async {
+    await show(
+      tester,
+      one(RawCalendarUnit.week, [], value: DateTime(2026, 11, 16)),
+    );
+    final inks = {
+      for (var day = 16; day <= 22; day++) '$day': _inkOf(tester, '$day'),
+    };
+    expect(inks.values.toSet(), hasLength(1), reason: '$inks');
+  }, variant: _computers);
 
   if (rangePicker != null) {
     for (final MapEntry(key: unit, value: (from, to, range)) in {
@@ -437,6 +477,15 @@ Future<void> _show(
   await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
   await restOf(tester);
   expect(tester.takeException(), isNull);
+}
+
+// The colour and the weight of [text].
+String _inkOf(WidgetTester tester, String text) {
+  final style = tester
+      .renderObject<RenderParagraph>(find.text(text, findRichText: true).last)
+      .text
+      .style;
+  return '${style?.color} ${style?.fontWeight} ${style?.fontVariations}';
 }
 
 // Opens the picker with [opener], or with the last button on the page.

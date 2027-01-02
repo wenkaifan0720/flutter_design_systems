@@ -489,6 +489,35 @@ final Map<String, ({String name, WidgetBuilder build})> kitParts = {
           KeycapTimePicker(labelText: 'At', value: v, onChanged: set),
     ),
   ),
+  'MonthPicker': (
+    name: 'Month picker',
+    build: (_) => _Held<DateTime>(
+      DateTime(2026, 11),
+      (context, v, set) => KeycapDatePicker(
+        labelText: 'Invoice for',
+        unit: RawCalendarUnit.month,
+        value: v,
+        firstDate: DateTime(2024),
+        lastDate: DateTime(2026, 12, 31),
+        currentDate: DateTime(2026, 11, 16),
+        onChanged: set,
+      ),
+    ),
+  ),
+  'TimeRangePicker': (
+    name: 'Time range picker',
+    build: (_) => _Held<RawTimeRange?>(
+      const RawTimeRange(
+        RawTimeOfDay(hour: 9, minute: 0),
+        RawTimeOfDay(hour: 17, minute: 30),
+      ),
+      (context, v, set) => KeycapTimeRangePicker(
+        labelText: 'Office hours',
+        value: v,
+        onChanged: set,
+      ),
+    ),
+  ),
   'Calendar': (
     name: 'Inline calendar',
     build: (_) => _Owned<RawCalendarController>(

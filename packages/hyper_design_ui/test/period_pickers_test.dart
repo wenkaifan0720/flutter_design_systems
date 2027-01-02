@@ -38,6 +38,8 @@ void main() {
           tested.onChanged(RawDateRange(range.start, range.end)),
     ),
     hasMonthWheels: true,
+    // A square at both ends, and a band between them.
+    weekHasEnds: true,
   );
 
   testTimeRangePicker(

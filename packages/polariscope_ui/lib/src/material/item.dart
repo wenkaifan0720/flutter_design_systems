@@ -23,6 +23,7 @@ class MouldedItem extends StatelessWidget {
     this.radius,
     this.inset = 3,
     this.circle = false,
+    this.nested = true,
     this.ground,
     this.hovered = false,
     this.hoverLoads = true,
@@ -54,6 +55,10 @@ class MouldedItem extends StatelessWidget {
 
   /// Whether the item is round, such as a day of a calendar.
   final bool circle;
+
+  /// Whether its corners fit those of the component around it. Those of a
+  /// [circle] never do.
+  final bool nested;
 
   /// The colour of the plastic; that of what is behind it when null.
   final Color? ground;
@@ -100,7 +105,7 @@ class MouldedItem extends StatelessWidget {
             PolariscopeTheme.of(context).colors.stage,
         radius: r,
         residual: 0,
-        nested: !circle,
+        nested: nested && !circle,
         clear: true,
       ),
       focused: states.contains(WidgetState.focused) && !off,
@@ -117,7 +122,7 @@ class MouldedItem extends StatelessWidget {
               inset: 0,
               // A row is wide: a wider band finds it at a glance.
               pull: circle ? kTintPull : 5,
-              nested: !circle,
+              nested: nested && !circle,
             )
           : const SizedBox.expand(),
       // A chosen item's words keep a halo of the print's ink.

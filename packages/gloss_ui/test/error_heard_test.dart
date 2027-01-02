@@ -62,6 +62,12 @@ void main() => testErrorHeard(
       value: const GlossTime(hour: 9, minute: 30),
       onChanged: (_) {},
     ),
+    'a time range picker': (error) => GlossTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => GlossDateTimePicker(
       value: null,
       onChanged: (_) {},

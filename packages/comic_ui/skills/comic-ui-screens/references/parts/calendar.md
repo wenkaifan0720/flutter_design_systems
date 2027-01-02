@@ -16,6 +16,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `ValueChanged<DateTime>? onChanged`: Called with a day when it was pressed; null disables the calendar.
 - `int months = 1`: How many months it shows side by side.
 - `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces

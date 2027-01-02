@@ -182,6 +182,8 @@ const _flows = <String, String>{
       'the count grows with text while its optional child keeps its own size',
   'NeumorphicNavigationDrawer':
       'its rail paints to the available height and its content scrolls',
+  'NeumorphicMonthName':
+      'as wide as its words, and as high as the arrows beside it',
   'NeumorphicDatePicker': 'calendar cells share the width and preserve 48px targets by scrolling in narrow slots',
   'NeumorphicInputOtp': 'code cells wrap as scaled digits need room',
   'NeumorphicChip': 'as wide as its words, its cross a 40 band at its end',

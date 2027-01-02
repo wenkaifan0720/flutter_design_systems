@@ -115,6 +115,31 @@ class _Dates extends StatelessWidget {
           onChanged: set,
         ),
       ),
+      const SizedBox(height: ClaySpacing.regular),
+      KitLive<DateTime>(
+        DateTime(2026, 11),
+        (context, month, set) => ClayDatePicker(
+          labelText: 'Month of the recap',
+          unit: RawCalendarUnit.month,
+          value: month,
+          firstDate: _first,
+          lastDate: _last,
+          currentDate: _today,
+          onChanged: set,
+        ),
+      ),
+      const SizedBox(height: ClaySpacing.regular),
+      KitLive<RawTimeRange?>(
+        const RawTimeRange(
+          ClayTime(hour: 22, minute: 0),
+          ClayTime(hour: 7, minute: 0),
+        ),
+        (context, hours, set) => ClayTimeRangePicker(
+          labelText: 'Quiet hours',
+          value: hours,
+          onChanged: set,
+        ),
+      ),
     ],
   );
 }

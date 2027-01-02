@@ -6,8 +6,48 @@ import '../kit.dart';
 Widget kitFieldsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Text fields',
-  sections: const [_Fields()],
+  sections: const [_Fields(), _Dates()],
 );
+
+class _Dates extends StatefulWidget {
+  const _Dates();
+
+  @override
+  State<_Dates> createState() => _DatesState();
+}
+
+class _DatesState extends State<_Dates> {
+  DateTime? _month = DateTime(2026, 11);
+  RawTimeRange? _hours = const RawTimeRange(
+    SketchTime(hour: 20, minute: 30),
+    SketchTime(hour: 22, minute: 0),
+  );
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'A month and two times',
+    note:
+        'A month is ringed in one long line. Two times are typed in one '
+        'box, or turned on its wheels.',
+    gap: SketchSpacing.large,
+    children: [
+      SketchDatePicker(
+        labelText: 'Read in',
+        unit: RawCalendarUnit.month,
+        value: _month,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2026, 12, 31),
+        currentDate: DateTime(2026, 11, 16),
+        onChanged: (month) => setState(() => _month = month),
+      ),
+      SketchTimeRangePicker(
+        labelText: 'Reading hour',
+        value: _hours,
+        onChanged: (hours) => setState(() => _hours = hours),
+      ),
+    ],
+  );
+}
 
 class _Fields extends StatelessWidget {
   const _Fields();

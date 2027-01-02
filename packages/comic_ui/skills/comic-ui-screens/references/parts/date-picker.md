@@ -19,15 +19,21 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? errorText`: The error text under it.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `int? firstWeekday`: The first day of the week, from 1 for Monday to 7 for Sunday; that of the app's language when null.
-- `List<String>? monthNames`: The names of the months, starting with January; those of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
+- `List<String>? monthNames`: The names of the months over the days, starting with January; those of the app's language when null.
 - `List<String>? dayNames`: The short names of the weekdays, starting with Monday; those of the app's language when null.
 - `String? previousLabel`: The name of the button for the previous month, for a screen reader; one in the app's language when null.
 - `String? nextLabel`: The name of the button for the next month, for a screen reader; one in the app's language when null.
 - `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when it first appears.
 
 Has to be true: `(firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7`; `monthNames == null || monthNames.length == 12`; `dayNames == null || dayNames.length == 7`.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 
