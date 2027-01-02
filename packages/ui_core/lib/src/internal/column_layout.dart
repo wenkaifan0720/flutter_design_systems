@@ -203,8 +203,15 @@ class ColumnLayout extends ChangeNotifier {
       for (final (i, column) in columns.indexed)
         if (!(_layout.shown[column.id] ?? !column.startsHidden)) i,
     };
-    // A table without a column would be nothing at all.
-    if (columns.isNotEmpty && away.length == columns.length) away.remove(0);
+    // Check boxes alone wouldn't say which row was which.
+    if (away.isNotEmpty) {
+      final named = columns.asMap().keys.where((i) => columns[i].label != '');
+      if (named.isEmpty) {
+        if (away.length == columns.length) away.remove(0);
+      } else if (named.every(away.contains)) {
+        away.remove(named.first);
+      }
+    }
     if (!setEquals(away, hidden.value)) hidden.value = away;
     final there = [
       for (var i = 0; i < columns.length; i++)

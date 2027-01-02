@@ -2756,9 +2756,12 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
     final controller = widget.controller;
     unawaited(
       _withRows(range.firstRow, range.lastRow, (first, last) {
-        controller.setSelected([
-          for (var i = first; i <= last; i++) ?controller.rowAt(i),
-        ], selected: selected);
+        final rows = [for (var i = first; i <= last; i++) ?controller.rowAt(i)];
+        // Shift starts at the row with the keyboard, also when people went up.
+        controller.setSelected(
+          range.row == range.lastRow ? rows.reversed : rows,
+          selected: selected,
+        );
         _sayAgain();
         return RawDataGridFetchResult.done;
       }, again: () => _selectRows(range, selected: selected)),
@@ -3684,10 +3687,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       ? '"${text.replaceAll('"', '""')}"'
       : text;
 
-  // What a group is called, or the line with the totals, in the cell of the
-  // column that is shown first.
-  String? _labelOf(_Line<R> line, RawDataGridColumn<R> column) {
-    if (column.id != widget.controller._ids.first) return null;
+  // What a group is called, or the line with the totals.
+  String _labelOf(_Line<R> line) {
     final words = RawWidgetsLocalizations.of(context);
     final by = line.by;
     if (by == null) return words.totalLabel;
@@ -3746,6 +3747,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   // The cells of [ids] for a spreadsheet, in the rows from [first] to [last].
   String _textOf(List<String> ids, int first, int last) {
     final controller = widget.controller;
+    final named = controller._named;
     final columns = [for (final id in ids) controller.columns[_placeOf(id)]];
     final summaries = <int>[], lines = <String>[];
     for (var i = first; i <= last; i++) {
@@ -3758,7 +3760,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
               row != null
                   ? column._copyOf(row, context)
                   : [
-                      ?_labelOf(line, column),
+                      if (column.id == named) _labelOf(line),
                       column._totalText(
                         line.totalOf(column),
                         context,
@@ -3827,8 +3829,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
       context,
       [
         if (line.waits) words.loadingLabel,
-        if (otherRow && line.sumsUp)
-          _labelOf(line, controller._columnOf(controller._ids.first))!,
+        if (otherRow && line.sumsUp) _labelOf(line),
         if (otherRow && line.by != null) words.rowCountLabel(line.rowCount),
         if (otherRow && row != null && at.column != first) say(first),
         if (row != null || line.sumsUp && column.hasTotal) ...[
@@ -4157,6 +4158,25 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
             ),
           ),
         );
+    Widget checkBox() {
+      final button = RawButton(
+        focusNode: selectAll == null ? null : node,
+        onPressed: selectAll,
+        role: RawButtonRole.checkbox,
+        checked: selection == RawDataTableSelection.all,
+        mixed: selection == RawDataTableSelection.some,
+        semanticLabel: RawWidgetsLocalizations.of(context).selectAllButtonLabel,
+        excludeSemantics: true,
+        builder: (context, states, _) => heading(context, states),
+      );
+      // A disabled button can't take the keyboard, but the heading still can.
+      return selectAll != null
+          ? button
+          : MergeSemantics(
+              child: Focus(focusNode: node, child: button),
+            );
+    }
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -4177,18 +4197,8 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
             table: this,
             index: i,
             onChooseColumns: widget.onChooseColumns,
-            child: selectAll != null
-                ? RawButton(
-                    focusNode: node,
-                    onPressed: selectAll,
-                    role: RawButtonRole.checkbox,
-                    checked: selection == RawDataTableSelection.all,
-                    mixed: selection == RawDataTableSelection.some,
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .selectAllButtonLabel,
-                    excludeSemantics: true,
-                    builder: (context, states, _) => heading(context, states),
-                  )
+            child: selection != null
+                ? checkBox()
                 : column.sortable
                 ? RawButton(
                     focusNode: node,
@@ -4401,7 +4411,11 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
           },
       },
       child: row == null
-          ? _summary(toggle, isOpen: isOpen)
+          ? _summary(
+              isFirst ? grid._labelOf(line) : null,
+              toggle,
+              isOpen: isOpen,
+            )
           : grid.widget.cellBuilder(
               context,
               RawDataGridCell(
@@ -4500,10 +4514,9 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
     );
   }
 
-  Widget _summary(VoidCallback? toggle, {required bool isOpen}) {
+  Widget _summary(String? label, VoidCallback? toggle, {required bool isOpen}) {
     final _Cell(:grid, :line) = widget;
-    final label = grid._labelOf(line, _column),
-        text = _column._totalText(line.totalOf(_column), context);
+    final text = _column._totalText(line.totalOf(_column), context);
     final build = grid.widget.summaryBuilder;
     return build == null
         ? Text([?label, text].where((text) => text.isNotEmpty).join(' '))

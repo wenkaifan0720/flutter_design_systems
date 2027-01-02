@@ -550,7 +550,7 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     }
     final c = widget.controller;
     final firstWeekday = widget.firstWeekday ?? words.firstDayOfWeek;
-    c._firstWeekday = firstWeekday;
+    c._startWeeksOn(firstWeekday);
     final offered = [
       for (final range in ranges)
         switch (range.rangeOf(c.currentDate, firstWeekday)) {
@@ -882,7 +882,18 @@ class RawCalendarController extends ChangeNotifier {
   final Set<DateTime> _days;
   DateTime? _hovered;
   // The language's, from the calendar that shows it.
-  int? _firstWeekday;
+  int? _firstWeekday, _toldWeekday;
+
+  void _startWeeksOn(int day) {
+    if (unit != RawCalendarUnit.week || day == _firstWeekday) return;
+    _firstWeekday = day;
+    // The calendar and the named ranges may both be building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!hasListeners || _toldWeekday == _firstWeekday) return;
+      _toldWeekday = _firstWeekday;
+      notifyListeners();
+    });
+  }
 
   // Whether it is known where a selected period begins: until a calendar shows
   // it, a week is the day that was given.
@@ -921,12 +932,13 @@ class RawCalendarController extends ChangeNotifier {
   };
 
   /// The selected range, with [RawCalendarMode.range]; null for none.
-  RawDateRange? get selectedRange => switch (_range) {
-    final range? when unit != RawCalendarUnit.day && _knowsStarts =>
-      RawDateRange(
-        _startOf(range.start),
-        range.end == null ? null : _endOf(range.end!),
-      ),
+  RawDateRange? get selectedRange => _knowsStarts ? _wholeRange : _range;
+
+  RawDateRange? get _wholeRange => switch (_range) {
+    final range? when unit != RawCalendarUnit.day => RawDateRange(
+      _startOf(range.start),
+      range.end == null ? null : _endOf(range.end!),
+    ),
     final range => range,
   };
 
@@ -1113,7 +1125,7 @@ class RawCalendarController extends ChangeNotifier {
   bool isSelected(DateTime date) => switch (mode) {
     RawCalendarMode.single => _isSame(date, _selected),
     RawCalendarMode.multiple => _days.any((other) => _isSame(date, other)),
-    RawCalendarMode.range => switch (selectedRange) {
+    RawCalendarMode.range => switch (_wholeRange) {
       null => false,
       final r =>
         r.isComplete ? r.contains(dateOnly(date)) : _isSame(date, r.start),
@@ -2285,7 +2297,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   Widget build(BuildContext context) {
     _focusedCell = null;
     _names.clear();
-    widget.controller._firstWeekday = _firstWeekday;
+    widget.controller._startWeeksOn(_firstWeekday);
     final months = [
       for (var i = 0; i < widget.months; i++) _monthGrid(context, i),
     ];
