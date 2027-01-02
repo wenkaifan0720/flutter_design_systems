@@ -1669,21 +1669,19 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                           mouseCursor: carbonCursor(const []),
                           // Carbon's `.cds--tag__close-icon`: a wash under a
                           // pointer, deeper while held.
-                          builder: (context, states, _) => RawTapTargetPadding(
-                            child: ColoredBox(
-                              color: states.contains(WidgetState.pressed)
-                                  ? c.backgroundActive
-                                  : states.contains(WidgetState.hovered)
-                                  ? c.backgroundHover
-                                  : const Color(0x00000000),
-                              child: SizedBox.square(
-                                dimension: 30,
-                                child: carbonGlyph(
-                                  context,
-                                  RawGlyph.clear,
-                                  size: chip.iconSize ?? 14,
-                                  color: chip.iconColor ?? c.textSecondary,
-                                ),
+                          builder: (context, states, _) => ColoredBox(
+                            color: states.contains(WidgetState.pressed)
+                                ? c.backgroundActive
+                                : states.contains(WidgetState.hovered)
+                                ? c.backgroundHover
+                                : const Color(0x00000000),
+                            child: SizedBox.square(
+                              dimension: 30,
+                              child: carbonGlyph(
+                                context,
+                                RawGlyph.clear,
+                                size: chip.iconSize ?? 14,
+                                color: chip.iconColor ?? c.textSecondary,
                               ),
                             ),
                           ),
@@ -1692,7 +1690,13 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                     ),
                   ),
                 ),
-                minSize: Size.square(theme.metrics.smallButtonHeight),
+                // For a finger it reaches past the tag, which stays as high.
+                minSize: Size.square(
+                  math.max(
+                    theme.metrics.smallButtonHeight,
+                    RawTapTargets.of(context).sizeOn().height,
+                  ),
+                ),
               );
             },
             // A list box's field takes `field-hover` under a pointer
