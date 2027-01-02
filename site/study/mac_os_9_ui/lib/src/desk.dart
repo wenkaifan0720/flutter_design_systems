@@ -373,52 +373,58 @@ class _DeskIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
-    selected: selected,
-    child: RawButton(
-      onPressed: onPressed,
-      semanticLabel: spoken ?? label,
-      mouseCursor: SystemMouseCursors.basic,
-      child: const SizedBox.shrink(),
-      builder: (context, states, _) {
-        final t = context.look.textTheme, c = context.look.colors;
-        final on = selected || states.contains(WidgetState.pressed);
-        return ExcludeSemantics(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: context.px(2),
-            children: [
-              picture,
-              MacOs9Paint(
-                painter: (canvas) {
-                  canvas.rect(
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height,
-                    on ? c.text : c.face,
-                  );
-                  if (states.contains(WidgetState.focused)) {
-                    canvas.outline(0, 0, canvas.width, canvas.height, c.focus);
-                  }
-                },
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.px(3)),
-                  child: KitText(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.caption.copyWith(
-                      color: on ? c.shades[c.isDark ? 0 : 15] : c.text,
+      selected: selected,
+      child: RawButton(
+        onPressed: onPressed,
+        semanticLabel: spoken ?? label,
+        mouseCursor: SystemMouseCursors.basic,
+        child: const SizedBox.shrink(),
+        builder: (context, states, _) {
+          final t = context.look.textTheme, c = context.look.colors;
+          final on = selected || states.contains(WidgetState.pressed);
+          return ExcludeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: context.px(2),
+              children: [
+                picture,
+                MacOs9Paint(
+                  painter: (canvas) {
+                    canvas.rect(
+                      0,
+                      0,
+                      canvas.width,
+                      canvas.height,
+                      on ? c.text : c.face,
+                    );
+                    if (states.contains(WidgetState.focused)) {
+                      canvas.outline(
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height,
+                        c.focus,
+                      );
+                    }
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: context.px(3)),
+                    child: KitText(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.caption.copyWith(
+                        color: on ? c.shades[c.isDark ? 0 : 15] : c.text,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
-    ),
+              ],
+            ),
+          );
+        },
+      ),
     ),
   );
 }
