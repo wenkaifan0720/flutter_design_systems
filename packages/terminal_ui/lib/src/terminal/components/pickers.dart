@@ -405,8 +405,8 @@ class _MonthName extends StatelessWidget {
               cursorColor: theme.cursorColor,
               knockout: theme.onAccent,
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: grid.cols(1)),
+            child: _CellsBeside(
+              label: header.label,
               child: DefaultTextStyle.merge(
                 style: style.copyWith(
                   color: termCursorTextColor(
@@ -431,6 +431,32 @@ class _MonthName extends StatelessWidget {
       ),
     );
   }
+}
+
+// A cell at each side of a name, where its longest word has room for them.
+class _CellsBeside extends StatelessWidget {
+  const _CellsBeside({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final grid = context.termGrid;
+      final longest = label
+          .split(' ')
+          .fold(0, (most, word) => math.max(most, word.characters.length));
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: box.maxWidth < grid.cols(longest + 2.0)
+              ? 0
+              : grid.cols(1),
+        ),
+        child: child,
+      );
+    },
+  );
 }
 
 // The states of a week that is one button, for its days.
