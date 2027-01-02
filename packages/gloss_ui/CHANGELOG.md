@@ -22,6 +22,7 @@
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `GlossMeter` after the name, such as "Storage, 70%". It read the name alone.
+- A long date in a `GlossDatePicker` or a `GlossDateRangePicker` goes on in a second line. Its end was cut.
 
 ## 5.13.0
 
