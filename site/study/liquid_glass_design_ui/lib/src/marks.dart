@@ -3,7 +3,7 @@ part of '../stint_liquid_glass_design.dart';
 /// The signs of what can be done, of the places and of files, as Apple draws them.
 const _signs = {
   StudioSign.add: CupertinoIcons.plus,
-  StudioSign.back: CupertinoIcons.chevron_back,
+  StudioSign.back: CupertinoIcons.back,
   StudioSign.close: CupertinoIcons.xmark,
   StudioSign.check: CupertinoIcons.checkmark,
   StudioSign.again: CupertinoIcons.arrow_uturn_left,
@@ -379,7 +379,7 @@ class _Fold extends StatelessWidget {
                     AnimatedRotation(
                       turns: open ? .25 * (Directionality.of(context) == TextDirection.rtl ? -1 : 1) : 0,
                       duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 250),
-                      child: Icon(CupertinoIcons.chevron_forward, size: 11, color: style.color),
+                      child: Icon(CupertinoIcons.forward, size: 11, color: style.color),
                     ),
                   ],
                 ),

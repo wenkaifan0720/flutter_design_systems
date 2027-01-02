@@ -40,7 +40,7 @@ class _WeekLine extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _PlainKey(CupertinoIcons.chevron_back, label: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
+        _PlainKey(CupertinoIcons.back, label: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
         // On a phone the keys stand at its sides, elsewhere beside the words, which keep their width from week to week.
         Flexible(
           fit: context.isPhone ? FlexFit.tight : FlexFit.loose,
@@ -58,7 +58,7 @@ class _WeekLine extends StatelessWidget {
           ),
           ),
         ),
-        _PlainKey(CupertinoIcons.chevron_forward, label: w.nextWeek, onPressed: () => c.shiftWeek(1)),
+        _PlainKey(CupertinoIcons.forward, label: w.nextWeek, onPressed: () => c.shiftWeek(1)),
       ],
     );
   }
