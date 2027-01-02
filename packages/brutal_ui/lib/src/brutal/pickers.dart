@@ -88,7 +88,8 @@ class BrutalTime {
 }
 
 /// Draws the line at the top and the start of a cell, [width] wide. The table
-/// draws those at its end and its bottom.
+/// draws those at its end and its bottom. The line below the cell is that of
+/// the next row, or the last of a month with fewer weeks than the one beside it.
 ///
 /// Each line goes a [pixel] further than its cell, below the line of the next
 /// one, so that no gap shows between them.
@@ -107,6 +108,10 @@ class _TopStart extends CustomPainter {
     final paint = Paint()..color = color;
     canvas.drawRect(
       Rect.fromLTWH(rtl ? -pixel : 0, 0, size.width + pixel, w),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(rtl ? -pixel : 0, size.height, size.width + pixel, w),
       paint,
     );
     final x = rtl ? size.width - w : 0.0;

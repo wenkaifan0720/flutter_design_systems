@@ -26,6 +26,7 @@
   70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
+- With two months side by side, the last row of the one with fewer weeks has a line below it.
 
 ## 5.13.0
 
