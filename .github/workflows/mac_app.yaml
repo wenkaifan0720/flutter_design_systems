@@ -49,15 +49,16 @@ jobs:
             ${{ runner.temp }}/mac_app/*.ips
           retention-days: 7
 
-  # Proof only: the same with ui_core as it was. 98e027b6bf asked a menu what it doesn't know, and 3.27.0 has nothing of this part: what its
-  # app answers is what the system and Flutter say by themselves.
-  before:
+  # Proof only: a question that no object knows, put into ui_core as it was before and as it is now. The first has to end the app, and the
+  # test has to see that; the second has to stand.
+  unknown:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { which: asked, ref: 98e027b6bf87705e7afbb723bb6d6ea61c4243e3 }
-          - { which: '3.27.0', ref: 0bd05c0856692bc260f84538d4171a60a017acb4 }
+          - { which: before, ref: 98e027b6bf87705e7afbb723bb6d6ea61c4243e3, crashes: 1 }
+          - { which: now, ref: '', crashes: 0 }
+    name: a question nobody knows, ${{ matrix.which }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -68,17 +69,22 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ matrix.ref }}
-          path: before
+          path: other
       - name: Flutter
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: The app, which has to fail
-        run: if tool/mac_app/run.sh "$RUNNER_TEMP/mac_app" before/packages/ui_core; then echo "it didn't fail"; exit 1; fi
+      - name: The app
+        run: |
+          native=other/packages/ui_core/lib/src/internal/mac_elements_native.dart
+          sed -i '' "s/'accessibilityFocusedUIElement'/'whatNobodyKnows'/" "$native"
+          grep -c whatNobodyKnows "$native"
+          tool/mac_app/run.sh "$RUNNER_TEMP/mac_app" other/packages/ui_core || true
+          [ "$(grep -c 'FAULT: it crashed' "$RUNNER_TEMP/mac_app/log.txt")" = ${{ matrix.crashes }} ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: mac_app_before_${{ matrix.which }}
+          name: mac_app_unknown_${{ matrix.which }}
           path: |
             ${{ runner.temp }}/mac_app/*.txt
             ${{ runner.temp }}/mac_app/*.ips
