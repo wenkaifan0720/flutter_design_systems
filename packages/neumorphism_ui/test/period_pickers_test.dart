@@ -43,6 +43,6 @@ void main() {
       alwaysUse24HourFormat: tested.alwaysUse24HourFormat,
       onChanged: tested.onChanged,
     ),
-    confirm: 'OK',
+    confirm: 'Choose',
   );
 }

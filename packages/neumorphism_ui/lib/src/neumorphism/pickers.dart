@@ -1488,7 +1488,7 @@ class _TimesSheetState extends State<_TimesSheet> {
           onPressed: _draft.isEmpty
               ? null
               : () => Navigator.of(context).pop(_draft),
-          child: Text(RawWidgetsLocalizations.of(context).okButtonLabel),
+          child: Text(words.choose),
         ),
       ],
       child: Column(
