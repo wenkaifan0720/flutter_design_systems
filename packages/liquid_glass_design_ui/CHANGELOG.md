@@ -1,5 +1,9 @@
-## Unreleased
+## 1.11.0
 
+- **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep
+  the others still. With Reduce Motion the new time is there at once.
+- **`GlassSilhouette` makes glass of a symbol, a logo or a drawing.** Give it a new `value` as the drawing changes and play can flow into pause.
+  In one `GlassGroup` the signs and words turn light or dark together.
 - **Changed: in the middle of an iPad a `GlassSheet` without `heights` is opaque**, as Apple's is, also one only as high as what lies on it. With `heights` it
   stays glass up to the full height, and along the foot of a phone and with a Mac's sizes nothing changes.
 - **New: `opaque` on `GlassSheet` and `showGlassSheet`**: true is opaque at every height, false is glass at every one.
@@ -8,13 +12,7 @@
   makes room as before.
 - **Fixed: a page with a `GlassInspector` has Show Sidebar in its bar** once the sidebar of its `GlassSplitView` is hidden, as any other page. On an iPad nothing
   brought the sidebar back.
-
-## 1.11.0
-
-- **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep
-  the others still. With Reduce Motion the new time is there at once.
-- **`GlassSilhouette` makes glass of a symbol, a logo or a drawing.** Give it a new `value` as the drawing changes and play can flow into pause.
-  In one `GlassGroup` the signs and words turn light or dark together.
+- **Fixed: `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError"** in `pickers.dart`.
 - **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
   the page's words, and a tap on them does nothing. Upright the one for the most is on top.
 - **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
