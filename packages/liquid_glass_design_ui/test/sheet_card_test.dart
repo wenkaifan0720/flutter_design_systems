@@ -33,6 +33,7 @@ void main() {
     bool still = false,
     double top = 24,
     bool grouped = false,
+    bool? solid,
   }) => ValueListenableBuilder<double>(
     valueListenable: keys,
     builder: (context, k, _) => MediaQuery(
@@ -53,6 +54,7 @@ void main() {
               onOpenChanged: (_) {},
               heights: heights,
               grouped: grouped,
+              opaque: solid,
               content: (context) => heights == null
                   ? const SizedBox(height: 300)
                   : const Column(
@@ -81,13 +83,22 @@ void main() {
     bool still = false,
     double top = 24,
     bool grouped = false,
+    bool? solid,
   }) async {
     t.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      page(heights, size, dark: dark, still: still, top: top, grouped: grouped),
+      page(
+        heights,
+        size,
+        dark: dark,
+        still: still,
+        top: top,
+        grouped: grouped,
+        solid: solid,
+      ),
     );
     await t.pumpAndSettle();
   }
@@ -429,13 +440,67 @@ void main() {
   );
 
   testWidgets(
-    'without heights a card is as high as its content, at the lower end of its room, as before',
+    'without heights a card is as high as its content, at the lower end of its room, and opaque from its first frame',
     (t) async {
-      await show(t, null, upright);
-      at(t, const Rect.fromLTRB(127, 635, 707, 935), within: .01);
-      expect(opaque(t), 0);
+      for (final dark in [false, true]) {
+        await t.pumpWidget(const SizedBox());
+        t.view
+          ..physicalSize = upright
+          ..devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(page(null, upright, dark: dark));
+        await t.pump();
+        for (var i = 0; i < 10; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(opaque(t), 1);
+        }
+        await t.pumpAndSettle();
+        at(t, const Rect.fromLTRB(127, 635, 707, 935), within: .01);
+        expect(color(t), dark ? 0xFF141912 : 0xFFF3F4F2);
+        expect(drawn(t, lifted, #drawRRect), isNotNull);
+      }
     },
   );
+
+  testWidgets(
+    'an app can have glass there, and an opaque one at any height; along the foot of a phone it is glass',
+    (t) async {
+      const phone = Size(402, 874);
+      for (final (heights, size, solid, want) in [
+        (null, upright, false, 0.0),
+        (null, upright, true, 1.0),
+        (const [medium], upright, true, 1.0),
+        (const [medium, 1.0], upright, true, 1.0),
+        (const [1.0], upright, false, 0.0),
+        (null, phone, null, 0.0),
+        (null, phone, true, 1.0),
+        (const [medium, 1.0], phone, true, 1.0),
+      ]) {
+        await t.pumpWidget(const SizedBox());
+        await show(t, heights, size, solid: solid);
+        expect(opaque(t), want, reason: '$heights on $size, $solid');
+        // Told otherwise while it is there, it turns at once.
+        await show(t, heights, size, solid: !(want == 1));
+        expect(opaque(t), 1 - want, reason: '$heights on $size, turned');
+      }
+    },
+  );
+
+  testWidgets('what lies on it knows that it is opaque', (t) async {
+    for (final solid in [null, false]) {
+      await t.pumpWidget(const SizedBox());
+      await show(t, null, upright, grouped: true, solid: solid);
+      final inside = t.element(
+        find.descendant(
+          of: pane,
+          matching: find.byWidgetPredicate(
+            (w) => w is SizedBox && w.height == 300,
+          ),
+        ),
+      );
+      expect(OnSheet.opaqueOf(inside), solid == null);
+    }
+  });
 
   // An iPhone 17 Pro on its side (iOS 27.2, 874 by 402 points): whatever its detents, the sheet covers the screen, opaque, with no grabber and
   // no corners, its bar's buttons 24 under the top.

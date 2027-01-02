@@ -1,3 +1,9 @@
+## Unreleased
+
+- **Changed: in the middle of an iPad a `GlassSheet` without `heights` is opaque**, as Apple's is, also one only as high as what lies on it. With `heights` it
+  stays glass up to the full height, and along the foot of a phone and with a Mac's sizes nothing changes.
+- **New: `opaque` on `GlassSheet` and `showGlassSheet`**: true is opaque at every height, false is glass at every one.
+
 ## 1.11.0
 
 - **`GlassText` makes glass of words and numbers.** On a large clock over a photograph one digit flows into the next. Tabular figures keep
