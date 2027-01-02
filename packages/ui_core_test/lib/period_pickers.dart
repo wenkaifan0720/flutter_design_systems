@@ -159,59 +159,66 @@ void testPeriodPickers({
   }, variant: _computers);
 
   if (hasWiderPages) {
-  testWidgets("the month's name leads to the months and the years", (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final told = <DateTime>[];
-    await show(tester, one(RawCalendarUnit.day, told));
-    for (final name in const ['November 2026', '2026', '2024', 'March 2024']) {
-      await _press(tester, name);
-      expect(tester.takeException(), isNull);
-      expect(told, isEmpty, reason: 'Only a day is a choice.');
-    }
-    await _press(tester, 'March 12, 2024');
-    await _take(tester, confirm);
-    expect(told, [DateTime(2024, 3, 12)]);
-    semantics.dispose();
-  }, variant: _computers);
+    testWidgets("the month's name leads to the months and the years", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final told = <DateTime>[];
+      await show(tester, one(RawCalendarUnit.day, told));
+      for (final name in const [
+        'November 2026',
+        '2026',
+        '2024',
+        'March 2024',
+      ]) {
+        await _press(tester, name);
+        expect(tester.takeException(), isNull);
+        expect(told, isEmpty, reason: 'Only a day is a choice.');
+      }
+      await _press(tester, 'March 12, 2024');
+      await _take(tester, confirm);
+      expect(told, [DateTime(2024, 3, 12)]);
+      semantics.dispose();
+    }, variant: _computers);
   }
 
   if (opensByTab) {
-  testWidgets('the keyboard chooses a month', (tester) async {
-    final semantics = tester.ensureSemantics();
-    final told = <DateTime>[];
-    await _show(
-      tester,
-      app(_page(one(RawCalendarUnit.month, told)), TextDirection.ltr),
-      _window,
-      1,
-    );
-    if (!isInPage) await openByKey(tester);
-    // The calendar is one stop for Tab, and the arrows go through its months.
-    bool isInside() {
-      final focused = FocusManager.instance.primaryFocus!;
-      if (focused is FocusScopeNode) return false;
-      return [
-        for (final name in const ['October 2026', 'November 2026'])
-          _find(tester, name),
-      ].every((place) => place != null && focused.rect.contains(place.center));
-    }
+    testWidgets('the keyboard chooses a month', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final told = <DateTime>[];
+      await _show(
+        tester,
+        app(_page(one(RawCalendarUnit.month, told)), TextDirection.ltr),
+        _window,
+        1,
+      );
+      if (!isInPage) await openByKey(tester);
+      // The calendar is one stop for Tab, and the arrows go through its months.
+      bool isInside() {
+        final focused = FocusManager.instance.primaryFocus!;
+        if (focused is FocusScopeNode) return false;
+        return [
+          for (final name in const ['October 2026', 'November 2026'])
+            _find(tester, name),
+        ].every(
+          (place) => place != null && focused.rect.contains(place.center),
+        );
+      }
 
-    for (var tabs = 0; tabs < 12 && !isInside(); tabs++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-    }
-    expect(isInside(), isTrue, reason: 'Tab never comes to the months.');
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await restOf(tester);
-    expect(told, isEmpty);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await restOf(tester);
-    await _take(tester, confirm);
-    expect(told, [DateTime(2026, 10)]);
-    semantics.dispose();
-  }, variant: _computers);
+      for (var tabs = 0; tabs < 12 && !isInside(); tabs++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(isInside(), isTrue, reason: 'Tab never comes to the months.');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await restOf(tester);
+      expect(told, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await restOf(tester);
+      await _take(tester, confirm);
+      expect(told, [DateTime(2026, 10)]);
+      semantics.dispose();
+    }, variant: _computers);
   }
 
   if (rangePicker != null) {

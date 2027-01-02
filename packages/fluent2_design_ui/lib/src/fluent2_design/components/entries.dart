@@ -1771,7 +1771,7 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
 /// Fluent2ColorPicker(controller: brand)
 /// ```
 ///
-/// With [showRgb] also by its parts red, green and blue, as on Windows.
+/// With [showRgb] also by the numbers of red, green and blue, as on Windows.
 class Fluent2ColorPicker extends StatelessWidget {
   /// A colour picker with [controller].
   const Fluent2ColorPicker({
@@ -1939,7 +1939,7 @@ class Fluent2ColorPicker extends StatelessWidget {
   }
 }
 
-/// The parts of the colour as numbers: side by side with their names above
+/// Red, green and blue as numbers: side by side with their names above
 /// them, or below each other on Windows and where there is no room.
 class _ChannelFields extends StatelessWidget {
   const _ChannelFields({required this.controller, required this.showAlpha});
