@@ -5,6 +5,10 @@
 - **`TermDataGrid`**: a table of thousands of rows whose cells people select, copy and change as in a spreadsheet, with sorting, groups and totals,
   rows that hold others, and rows from a server. `TermDataTable` stays for some dozens of rows.
 
+### Fixed
+
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
+
 ## 5.17.0
 
 ### Added

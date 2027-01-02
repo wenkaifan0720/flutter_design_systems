@@ -4,6 +4,7 @@
 
 - A page in a `CyberdeckScreen` keeps what is typed in it when its window goes from a phone's width to a wider one or
   back, as when a tablet is turned. It began anew.
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
 
 ## 5.17.0
 

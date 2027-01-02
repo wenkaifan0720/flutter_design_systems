@@ -15,6 +15,10 @@
   minutes, events that are moved, made longer and made anew, one that is selected, a server that is slow or fails, and the room in a window, on a
   tablet and on a phone, with large text and from right to left. It needs ui_core 3.30.0.
 
+### Fixed
+
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
+
 ## 2.18.0
 
 ### Added

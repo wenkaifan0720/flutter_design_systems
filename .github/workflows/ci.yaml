@@ -59,6 +59,8 @@ jobs:
       - run: bash tool/readme_counts.sh
       # Shaders that Direct3D's compiler on Windows gets through.
       - run: python3 tool/shaders.py
+      # Loops that the compiler of a web app stops at.
+      - run: python3 tool/character_loops.py
       - name: The tests of the tools that pick, build and release
         run: |
           python3 tool/ci_pick_test.py
@@ -138,6 +140,11 @@ jobs:
         # As pub.dev makes them. The archive is made and checked by the release (tool/stage.sh).
         if: matrix.api_docs
         run: bash tool/api_docs.sh ${{ matrix.package }}
+      - name: Its example as JavaScript
+        # The documentation has it in WebAssembly alone, and a fault of the JavaScript compiler would first be met by an app.
+        if: matrix.web
+        working-directory: ${{ matrix.dir }}/example
+        run: flutter build web --no-wasm-dry-run
 
   pages:
     # A design system's edition of Stint and its pages in a browser (site/tool/look_gate.sh).

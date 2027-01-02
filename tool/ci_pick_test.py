@@ -49,7 +49,11 @@ class Pick(unittest.TestCase):
         self.assertEqual(self.pick('gloss_ui'), OF_GLOSS)
         self.assertEqual((self.outputs['only'], self.outputs['more']), ('packages/gloss_ui', []))
         self.assertEqual(self.pick('gloss'), ['gloss_ui' + PAGES])
-        self.assertEqual(len(self.pick('liquid_glass_design_ui')), 4)
+        self.assertEqual(len(self.pick('liquid_glass_design_ui')), ci_pick.PARTS['liquid_glass_design_ui'] + 1)
+        # Its JavaScript is built in one of them, as the documentation has it in WebAssembly alone.
+        self.assertEqual([job['web'] for job in self.outputs['tests']].count(True), 1)
+        self.pick('gloss_ui')
+        self.assertEqual([job['web'] for job in self.outputs['tests']], [False])
 
     def test_ui_core_has_no_job_of_a_design_system_but_three_tests(self):
         for name in CORE:

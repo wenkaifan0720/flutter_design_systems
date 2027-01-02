@@ -576,7 +576,7 @@ String _avatarInitials(BuildContext context, String letters) =>
     letters.startsWith('+')
     ? '\u{200E}$letters'
     : [
-        for (final letter in letters.characters.take(3))
+        for (final letter in letters.characters.take(3).toList())
           upperCaseFor(letter, Localizations.maybeLocaleOf(context)),
       ].join();
 

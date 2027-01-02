@@ -6,6 +6,10 @@
   rows that hold others, and rows from a server. `FrostedDataTable` stays for some dozens of rows.
 - `FrostedToast.show` takes `duration`, how long the toast stays.
 
+### Fixed
+
+- `flutter build web` no longer stops in some apps with "The compiler crashed: RangeError".
+
 ## 5.17.0
 
 ### Added
