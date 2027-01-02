@@ -4,12 +4,13 @@
 #   bash site/tool/stint_gate.sh                          everything
 #   bash site/tool/stint_gate.sh edition_dir ...          these editions alone: their analysis, with stint_core's and that of
 #                                                         the site examples, and all that is asked of them
-#   bash site/tool/stint_gate.sh --part I/N [edition ...]  the I-th of N shares of that, as CI runs them side by side
+#   bash site/tool/stint_gate.sh --part I/N [edition ...]  the I-th of N shares of that, to run side by side
 #   bash site/tool/stint_gate.sh --part GROUP:I/N         the same of a group: examples (the analysis and the
 #                                                         documentation's examples), liquid_glass, editions (the others)
 #
 # --unreleased, before any of these: while a package in packages/ has a version pub.dev doesn't, every one comes from
-# packages/, as build.sh has it. CI runs it so: a release's commit is checked before it is published.
+# packages/, as build.sh has it. CI runs it so, with the group examples, before the documentation goes live; for a release it
+# runs the edition's own tests (look_gate.sh).
 #
 # What there is to do, and how long it takes, is in stint_times.txt: the shares take about as long as each other.
 #
