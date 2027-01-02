@@ -1864,6 +1864,14 @@ class ComicCalendar extends StatelessWidget {
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
       ..add(
         FlagProperty(
+          'showWeekNumbers',
+          value: showWeekNumbers,
+          ifTrue: 'with week numbers',
+          ifFalse: 'without week numbers',
+        ),
+      )
+      ..add(
+        FlagProperty(
           'autofocus',
           value: autofocus,
           ifTrue: 'autofocus',
