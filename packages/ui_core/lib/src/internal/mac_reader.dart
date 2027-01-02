@@ -215,15 +215,18 @@ class MacReader {
   }
 
   // The system's elements follow the nodes a moment later, so it is tried until
-  // both are alike, for a quarter of a second at most. Once the page rests, each
-  // field is told again, in case the first was the old element.
+  // both are alike: for a quarter of a second as a rule, and for eight seconds where
+  // something is still to be told then, as a busy Mac takes longer. Once the page
+  // rests, each field is told again, in case the first was the old element.
   void _begin() {
     _timer?.cancel();
     if (system == null) return _end();
     void after(int milliseconds) {
       _timer = Timer(Duration(milliseconds: milliseconds), () {
-        final isLast = milliseconds == 128;
-        if (isLast) {
+        final isLast = milliseconds >= 128;
+        // VoiceOver doesn't go back to where somebody was seconds ago.
+        if (milliseconds > 512) _hasBeen = true;
+        if (milliseconds == 128) {
           _untold.addAll(_fields.keys);
           _isVisiting = false;
           _isSought = _place != null;
@@ -237,7 +240,11 @@ class MacReader {
         if (_untold.isNotEmpty || _isSought || _visit != null) {
           _tell(isLast: isLast);
         }
-        isLast ? _end() : after(milliseconds * 2);
+        if (milliseconds == 128) _giveUp();
+        final isLeft = _untold.isNotEmpty || _isSought;
+        !isLast || isLeft && milliseconds < 4096
+            ? after(milliseconds * 2)
+            : _end();
       });
     }
 
@@ -246,8 +253,12 @@ class MacReader {
 
   void _end() {
     _untold.clear();
-    _hasTaken = false;
     _lent = null;
+    _giveUp();
+  }
+
+  void _giveUp() {
+    _hasTaken = false;
     final otherwise = _otherwise;
     _visit = _otherwise = null;
     otherwise?.call();

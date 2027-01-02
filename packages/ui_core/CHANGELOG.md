@@ -1,4 +1,4 @@
-## 3.29.0
+## 3.30.0
 
 ### Added
 
@@ -7,6 +7,20 @@
   places itself has to leave that out.
 - **Text fields have their names and their text for VoiceOver on a Mac.** Each was "edit text", and its text was there only once somebody had typed
   in it.
+- What ui_core tells VoiceOver is tried on macOS 15 and 26 whenever that part changes, and not on macOS 14.
+
+### Fixed
+
+- With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
+  the app any more.
+- VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
+  While VoiceOver is off, other programs find a text field there, as before.
+- On a Mac a text field no longer keeps for other programs what stands in the next one, such as a password.
+
+## 3.29.0
+
+### Added
+
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026".
@@ -52,11 +66,6 @@
 - VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
-- With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
-  the app any more.
-- VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
-  While VoiceOver is off, other programs find a text field there, as before.
-- On a Mac a text field no longer keeps for other programs what stands in the next one, such as a password.
 - A `RawDataGridController` that is to group or sort by a column it doesn't have says which one. It said "No element".
 - A `RawDialPicker` in more room than its drawing takes, such as a wide column, goes to the value under the pointer. It took the middle of
   the room for that of the dial.
