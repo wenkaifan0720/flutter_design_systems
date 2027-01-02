@@ -20,6 +20,7 @@
   46 high and was 52. Nothing gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `HyperStepProgress` and `HyperTimeline` after the name, such as "Payment, done". It read
   the name alone.
+- The band behind a range of days has no darker lines between the days on a narrow phone.
 
 ## 1.5.0
 
