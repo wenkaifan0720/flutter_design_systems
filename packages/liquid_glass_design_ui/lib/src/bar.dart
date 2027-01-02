@@ -1670,13 +1670,14 @@ class SplitBarScope extends InheritedWidget {
   const SplitBarScope.over(
     this.beyond, {
     super.key,
+    this.show,
+    this.showLabel,
+    this.back,
+    this.backLabel,
+    this.desktopRows,
     this.toggle,
     required super.child,
-  }) : show = null,
-       showLabel = null,
-       back = null,
-       backLabel = null,
-       desktopRows = null;
+  });
 
   /// Shows the sidebar again; null where it is there.
   final VoidCallback? show;

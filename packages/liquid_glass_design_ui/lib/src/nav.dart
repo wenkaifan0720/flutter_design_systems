@@ -6594,6 +6594,12 @@ class _GlassInspectorState extends State<GlassInspector>
                 data: media.copyWith(padding: padding),
                 child: SplitBarScope.over(
                   by,
+                  // The sidebar's Show Sidebar and a stack's Back are on the page's bar with it too.
+                  show: SplitBarScope.showOf(context),
+                  showLabel: SplitBarScope.showLabelOf(context),
+                  back: SplitBarScope.backOf(context),
+                  backLabel: SplitBarScope.backLabelOf(context),
+                  desktopRows: SplitBarScope.desktopRowsOf(context),
                   toggle: SplitBarScope.toggleOf(context),
                   child: widget.child,
                 ),
