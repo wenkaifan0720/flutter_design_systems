@@ -550,6 +550,12 @@ class _Room {
   /// How high its shape has its middle, from which it grows.
   double middle = 0;
 
+  /// The shape that stands in it, or null where it flows.
+  Figure? still;
+
+  /// The shape it has, or gets.
+  Figure? shape;
+
   Offset get at => Offset(now[0], now[1]);
   double get wide => now[2];
   double get size => now[3];
@@ -613,7 +619,7 @@ class ShapeFlow {
 
   double _measure() {
     var sum = 0.0, count = 0;
-    for (final room in _rooms) {
+    for (final room in _flowing) {
       final dx = room.now[0] - room.to[0], dy = room.now[1] - room.to[1];
       final off =
           math.sqrt(dx * dx + dy * dy) +
@@ -630,7 +636,45 @@ class ShapeFlow {
     return count == 0 ? 0 : sum / count / unit;
   }
 
-  Iterable<_Body> get _bodies => _rooms.expand((room) => room.bodies);
+  Iterable<_Room> get _flowing => _rooms.where((room) => room.still == null);
+
+  Iterable<_Body> get _bodies => _flowing.expand((room) => room.bodies);
+
+  /// The shapes that are the same before and after, by their number, and how far
+  /// each is from its place. They are not in the flow, and [draw] leaves them out:
+  /// whoever shows them moves the picture they have at rest.
+  List<(int, Offset)> get stills => [
+    for (final room in _rooms)
+      if (room.still case final shape? when shape.pieces.isNotEmpty)
+        (
+          room.owner,
+          Offset(room.now[0] - room.to[0], room.now[1] - room.to[1]),
+        ),
+  ];
+
+  /// Where the flow is, and where it goes.
+  Rect get bounds {
+    var left = double.infinity, top = double.infinity;
+    var right = -double.infinity, low = -double.infinity;
+    for (final room in _flowing) {
+      for (final body in room.bodies) {
+        for (final (line, place, size) in [
+          (body.outer.at, room.now, room.size),
+          (body.outer.to, room.to, 1.0),
+        ]) {
+          final down = place[1] + room.middle * (1 - size);
+          for (var i = 0; i < line.length; i += 2) {
+            final x = place[0] + line[i] * size, y = down + line[i + 1] * size;
+            left = math.min(left, x);
+            right = math.max(right, x);
+            top = math.min(top, y);
+            low = math.max(low, y);
+          }
+        }
+      }
+    }
+    return left > right ? Rect.zero : Rect.fromLTRB(left, top, right, low);
+  }
 
   // How much it moves.
   double _energy = 0;
@@ -643,7 +687,11 @@ class ShapeFlow {
   void put(List<Placed> shapes) {
     _rooms.clear();
     for (final (i, shape) in shapes.indexed) {
-      _rooms.add(_full(i, shape)..put(shape.at, shape.wide, 1));
+      _rooms.add(
+        _full(i, shape)
+          ..put(shape.at, shape.wide, 1)
+          ..still = shape.figure,
+      );
     }
     _energy = _far = _left = 0;
     _isSettled = true;
@@ -651,7 +699,9 @@ class ShapeFlow {
 
   // A room with all of [shape] in it.
   _Room _full(int owner, Placed shape) {
-    final room = _Room(owner)..middle = _middleOf(shape);
+    final room = _Room(owner)
+      ..middle = _middleOf(shape)
+      ..shape = shape.figure;
     for (final piece in shape.figure.pieces) {
       room.bodies.add(_Body(unit)..put(piece, Offset.zero, shape.size));
     }
@@ -742,8 +792,20 @@ class ShapeFlow {
       }
       room.owner = -1;
     }
+    for (final room in goes) {
+      room.still = null;
+    }
     stays.forEach((i, room) {
       final shape = shapes[i];
+      // What is the same after it as before takes no part in it, and only moves.
+      if (identical(room.still ?? _arrived(room), shape.figure)) {
+        room
+          ..owner = i
+          ..still = shape.figure
+          ..aim(shape.at, shape.wide, 1);
+        return;
+      }
+      room.still = null;
       // One that was on its way into another goes along again. Left alone, it would
       // lie over the new shape as the old one until all is at rest.
       final own = [
@@ -778,11 +840,27 @@ class ShapeFlow {
       }
       room
         ..owner = i
+        ..shape = shape.figure
         ..middle = _middleOf(shape)
         ..aim(shape.at, shape.wide, 1);
     });
     _rooms.addAll(comes);
     _far = _left = _measure();
+  }
+
+  // The shape in [room] if that has come to rest before the others, and lies down
+  // there for good.
+  Figure? _arrived(_Room room) {
+    final shape = room.shape;
+    if (shape == null || (room.now[3] - 1).abs() > .002) return null;
+    for (final body in room.bodies) {
+      if (body.isLeaving) return null;
+      for (final line in body.lines) {
+        if (line.ring == null || line._left > unit * .002) return null;
+      }
+    }
+    _lie(room);
+    return shape;
   }
 
   bool _isBeside(Placed a, Placed b) => (a.at.dy - b.at.dy).abs() < unit / 2;
@@ -933,6 +1011,7 @@ class ShapeFlow {
       final stiff = 190 + 10 * calm, damp = 23 + 7 * calm;
       for (final room in _rooms) {
         room.step(d, go, stiff, damp);
+        if (room.still != null) continue;
         for (final body in room.bodies) {
           body.outer.step(d, stiff, damp);
           for (final hole in body.holes) {
@@ -951,7 +1030,18 @@ class ShapeFlow {
       count++;
     }
 
+    var isThere = true;
     for (final room in _rooms) {
+      if (room.still != null) {
+        // Nobody sees less than this.
+        for (final c in const [0, 1]) {
+          isThere =
+              isThere &&
+              (room.now[c] - room.to[c]).abs() < unit * 3e-4 &&
+              room.speed[c].abs() < unit * .01;
+        }
+        continue;
+      }
       room.bodies.removeWhere(
         (body) =>
             body.outer.ring == null &&
@@ -977,7 +1067,7 @@ class ShapeFlow {
     }
     if (count > 0) speed /= unit * count;
     _energy += (speed - _energy) * (1 - math.exp(-dt * 12));
-    _isSettled = rest == 1;
+    _isSettled = rest == 1 && isThere;
     if (_isSettled) _rest();
   }
 
@@ -986,12 +1076,17 @@ class ShapeFlow {
     for (final room in _rooms) {
       room
         ..now.setAll(0, room.to)
-        ..speed.fillRange(0, 4, 0)
-        ..bodies.removeWhere((body) => body.isLeaving);
-      for (final body in room.bodies) {
-        for (final line in body.lines) {
-          line.rest();
-        }
+        ..speed.fillRange(0, 4, 0);
+      if (room.still == null) _lie(room);
+      room.still = room.shape;
+    }
+  }
+
+  void _lie(_Room room) {
+    room.bodies.removeWhere((body) => body.isLeaving);
+    for (final body in room.bodies) {
+      for (final line in body.lines) {
+        line.rest();
       }
     }
   }
@@ -1032,9 +1127,9 @@ class ShapeFlow {
     canvas.restore();
   }
 
-  /// Draws them, [grow] wider all round.
+  /// Draws what flows, [grow] wider all round. At rest that is all of it.
   void draw(Canvas canvas, double grow) {
-    for (final room in _rooms) {
+    for (final room in _isSettled ? _rooms : _flowing) {
       final size = room.size, share = room.share;
       if (share == 0 || room.bodies.isEmpty) continue;
       canvas

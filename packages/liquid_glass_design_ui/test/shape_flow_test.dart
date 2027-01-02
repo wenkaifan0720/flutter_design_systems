@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show ClipOp;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,33 @@ void main() {
     wide,
     wide,
   );
+
+  // All of it: what flows, and what stays as its own piece of the text at rest.
+  void whole(
+    ShapeFlow flow,
+    Canvas canvas,
+    Rect area,
+    List<Placed> to,
+    void Function(Canvas canvas) still,
+  ) {
+    if (flow.isSettled) return still(canvas);
+    Rect room(int i) =>
+        Rect.fromLTWH(to[i].at.dx, area.top, to[i].wide, area.height);
+    flow.drawInto(canvas, area, (canvas) {
+      for (final (i, _) in flow.stills) {
+        canvas.clipRect(room(i), clipOp: ClipOp.difference);
+      }
+      still(canvas);
+    });
+    for (final (i, off) in flow.stills) {
+      canvas
+        ..save()
+        ..translate(off.dx, off.dy)
+        ..clipRect(room(i));
+      still(canvas);
+      canvas.restore();
+    }
+  }
 
   // Whether the line folds, a pinprick opens or the shape jumps on the way.
   Future<(bool, bool, bool)> faultsOf(Figure a, Figure b) async {
@@ -157,7 +185,7 @@ void main() {
           while (!flow.isSettled && ends.length < 200) {
             flow.step(1 / 60);
             final now = await coverOf(
-              (c) => flow.drawInto(c..scale(sharp), area, still),
+              (c) => whole(flow, c..scale(sharp), area, middle(to), still),
               width,
               height,
             );
@@ -188,6 +216,86 @@ void main() {
       }
     });
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // A clock whose seconds change would breathe as a whole otherwise.
+  testWidgets('what is the same before and after takes no part', (t) async {
+    await t.runAsync(() async {
+      await loadFonts();
+      for (final font in const [plex, inter]) {
+        for (final (a, b, stays) in const [
+          ('9:41:59', '9:42:00', [0, 1, 2, 4]),
+          ('0:14', '0:13', [0, 1, 2]),
+          ('1,204', '1,205', [0, 1, 2, 3]),
+          ('Hello', 'Hella', [0, 1, 2, 3]),
+          ('7', '8', <int>[]),
+        ]) {
+          final which = '$a to $b in $font';
+          final from = await Written.of(a, font: font);
+          final to = await Written.of(b, font: font);
+          final flow = ShapeFlow(80)
+            ..put(from.parts)
+            ..aim(to.parts, pairParts(partsOf(a), partsOf(b)));
+          // Only what changes is drawn, and its room is no larger.
+          final changes = [
+            for (var i = 0; i < to.parts.length; i++)
+              if (!stays.contains(i)) i,
+          ];
+          for (var frame = 0; !flow.isSettled && frame < 120; frame++) {
+            flow.step(1 / 60);
+            if (flow.isSettled) break;
+            expect([for (final (i, _) in flow.stills) i], stays, reason: which);
+            for (final (i, off) in flow.stills) {
+              expect(off.dy, 0, reason: which);
+              // It never goes farther than it has to.
+              expect(
+                off.dx.abs(),
+                lessThanOrEqualTo(
+                  (from.parts[i].at.dx - to.parts[i].at.dx).abs() + 1e-6,
+                ),
+                reason: which,
+              );
+            }
+            if (changes.isNotEmpty && stays.isNotEmpty) {
+              expect(
+                flow.bounds.left,
+                greaterThan(to.parts[changes.first].at.dx - 80 * .2),
+                reason: which,
+              );
+            }
+          }
+          expect(flow.isSettled, isTrue, reason: which);
+          expect(
+            flow.stills.every((one) => one.$2 == Offset.zero),
+            isTrue,
+            reason: which,
+          );
+        }
+      }
+    });
+  });
+
+  testWidgets('what has come to rest before the others stays from then on', (
+    t,
+  ) async {
+    await t.runAsync(() async {
+      await loadFonts();
+      Future<List<Placed>> parts(String text) async =>
+          (await Written.of(text)).parts;
+      final flow = ShapeFlow(80)..put(await parts('18'));
+      flow.aim(await parts('29'), [0, 1]);
+      expect(flow.stills, isEmpty);
+      // On its way it is no picture at rest, also where it goes back.
+      flow
+        ..step(1 / 60)
+        ..aim(await parts('28'), [0, 1]);
+      expect(flow.stills, isEmpty);
+      for (var i = 0; i < 120 && !flow.isSettled; i++) {
+        flow.step(1 / 60);
+      }
+      flow.aim(await parts('27'), [0, 1]);
+      expect([for (final (i, _) in flow.stills) i], [0]);
+    });
+  });
 
   testWidgets('sent on halfway it goes on from where it is', (t) async {
     await t.runAsync(() async {
