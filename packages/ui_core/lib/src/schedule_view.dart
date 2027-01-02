@@ -206,6 +206,7 @@ class RawScheduleSizes {
     this.besideEvents = 8,
     this.lines = 3,
     this.hoursPadding = const EdgeInsetsDirectional.only(end: 8),
+    this.scrollBar = 0,
   }) : assert(lines >= 2, 'One event and "more" need two lines.');
 
   /// How high an hour is, before anybody zooms.
@@ -243,6 +244,11 @@ class RawScheduleSizes {
   /// The room round the hours at the side.
   final EdgeInsetsGeometry hoursPadding;
 
+  /// How wide the scroll bar is where your `ScrollBehavior` puts one beside the
+  /// hours, as on old desktops, and not over them. The heads of the days then end
+  /// where the days do.
+  final double scrollBar;
+
   @override
   bool operator ==(Object other) =>
       other is RawScheduleSizes &&
@@ -255,7 +261,8 @@ class RawScheduleSizes {
       other.monthHead == monthHead &&
       other.besideEvents == besideEvents &&
       other.lines == lines &&
-      other.hoursPadding == hoursPadding;
+      other.hoursPadding == hoursPadding &&
+      other.scrollBar == scrollBar;
 
   @override
   int get hashCode => Object.hash(
@@ -269,6 +276,7 @@ class RawScheduleSizes {
     besideEvents,
     lines,
     hoursPadding,
+    scrollBar,
   );
 }
 

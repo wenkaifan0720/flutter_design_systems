@@ -25,6 +25,8 @@
   and a screen reader; `RawFilterRows.chips` is the same in one line. You only draw them.
 - **`RawValueSemantics` tells a screen reader what a chart, a ring or another widget of your own is called and what it shows**, such as
   "Storage, 70%". Use it where you would use a `Semantics` with a `value`: on a Mac, Flutter leaves out the value of what is no control.
+- `RawScheduleSizes.scrollBar` is the width of a scroll bar that stands beside the hours of a `RawSchedule` and not over them, as on old
+  desktops: the heads of the days end where the days do.
 - `RawTypeToFind.inMenu` and `RawTypedLetters.inMenu` say that the rows of your own design are a menu's, for the letters on a Mac. `RawPopover` and
   `RawSelect` do it by themselves.
 
