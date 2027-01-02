@@ -55,6 +55,8 @@ flutter:
     - shaders/words.frag
     - shaders/tail.frag
     - shaders/ramp.frag
+    - shaders/silhouette.frag
+    - shaders/shape_join.frag
   assets:
     # Programs without waiting, for WebKit alone: see lib/src/ahead.dart.
     - path: assets/programs_ahead.js

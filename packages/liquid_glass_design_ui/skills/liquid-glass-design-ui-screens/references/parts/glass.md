@@ -28,6 +28,47 @@ Lets panes near each other flow together.
 
 `GlassGroup.melting(…)`: Glass that turns into other glass: where pieces overlap, their outlines run into each other over `melt` points. Also takes `required double melt`. Without `spacing`.
 
+## `GlassText`
+
+Large, bold words or a clock of glass over a picture. Tabular figures in the text `style` keep the digits in place.
+
+`GlassText(data, …)`
+
+- `String data`: The text.
+- `TextAlign? textAlign`: As on `Text`.
+- `TextDirection? textDirection`: As on `Text`.
+- `Locale? locale`: As on `Text`.
+- `bool? softWrap`: As on `Text`.
+- `TextOverflow? overflow`: As on `Text`, but `TextOverflow.fade` clips.
+- `TextScaler? textScaler`: As on `Text`.
+- `int? maxLines`: As on `Text`.
+- `String? semanticsLabel`: As on `Text`.
+- `GlassKind kind = GlassKind.regular`: Regular or clear.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `Color? tint`: A colour to dye the glass in.
+- `GlassShapeChange? change`: How another text comes out of this one.
+- `Duration? duration`: How long that takes.
+- `Curve? curve`: Along which curve it changes; `Curves.easeInOut` when null.
+- `double legibility = 1`: How far it keeps itself easy to read, from 0 to 1; see `GlassSilhouette.legibility`.
+- `double? stroke`: About how wide its strokes are, as a share of the font size.
+
+## `GlassSilhouette`
+
+A symbol, logo or drawing of glass. Change `value` with the drawing to let play flow into pause.
+
+`GlassSilhouette(…)`
+
+- `Object? value`: What the `child` stands for.
+- `GlassKind kind = GlassKind.regular`: Regular or clear.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `Color? tint`: A colour to dye the glass in.
+- `GlassShapeChange? change`: How it goes over into another shape; `GlassShapeChange.flow` when null.
+- `Duration? duration`: How long that takes.
+- `Curve? curve`: Along which curve it changes; `Curves.easeInOut` when null.
+- `double legibility = 1`: How far it keeps itself easy to read, from 0 to 1.
+- `double stroke = .2`: About how wide its strokes are, as a share of its shorter side.
+- `required Widget child`: What is made of glass.
+
 ## `GlassStyle`
 
 How all glass of an app looks and moves.
@@ -141,6 +182,8 @@ Has to be true: `clarity >= -1 && clarity <= 1`; `frost >= 0 && frost <= 2`; `th
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
+
+`GlassShapeChange`: `flow`, `fade`, `none`
 
 `GlassTail(side, at)`: What comes out of a `Glass` and points at the thing it belongs to, as on a popover.
 
