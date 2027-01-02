@@ -15,10 +15,13 @@
   length beside them. Its button opens wheels.
 - `BrutalTimePicker.alwaysUse24HourFormat`: with false a third wheel has AM and PM.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
@@ -26,20 +29,6 @@
   70%". It read the name alone.
 - On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
   the menus of macOS. It went on to the next.
-
-## 5.13.0
-
-### Added
-
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
-
-### Changed
-
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
-
-### Fixed
-
 - The page of `BrutalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A screen reader reads the number of a page in `BrutalPagination` once. It read it twice.
@@ -51,6 +40,7 @@
 - On a phone held sideways a `BrutalNavigationRail` and a `BrutalSideNavigation` keep clear of the notch. It lay over
   the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+- With two months side by side, the last row of the one with fewer weeks has a line below it.
 
 ## 5.12.0
 

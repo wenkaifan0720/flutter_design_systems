@@ -846,13 +846,9 @@ class _PickerWell extends StatelessWidget {
                             capHeightFactor: lacquerCapHeightFactor,
                             child: Text(
                               text ?? hint ?? '',
-                              // A long date at a large text size takes a
-                              // second line rather than losing its month.
-                              maxLines:
-                                  MediaQuery.textScalerOf(context).scale(10) >=
-                                      15
-                                  ? 2
-                                  : 1,
+                              // A long date takes a second line rather than
+                              // losing its month or its year.
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.body
                                   .copyWith(

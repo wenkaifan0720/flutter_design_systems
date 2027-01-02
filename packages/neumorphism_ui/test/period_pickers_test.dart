@@ -1,4 +1,5 @@
 // Weeks, months, quarters and years in the date pickers, and a range of times.
+import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core_test/period_pickers.dart';
 
@@ -45,4 +46,36 @@ void main() {
     ),
     confirm: 'Choose',
   );
+
+  for (final unit in const [
+    RawCalendarUnit.month,
+    RawCalendarUnit.quarter,
+    RawCalendarUnit.year,
+  ]) {
+    testWidgets('a chosen ${unit.name} is a hollow with round ends', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: NeumorphicDatePicker(
+              unit: unit,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2028, 12, 31),
+              value: DateTime(2027, 2),
+              onChanged: (_) {},
+            ),
+          ),
+          TextDirection.ltr,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final hollow = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .singleWhere((w) => '${w.painter.runtimeType}' == '_Channel');
+      final height = tester.getSize(find.byWidget(hollow)).height;
+      // The hollow is a little smaller than its place.
+      expect((hollow.painter! as dynamic).cap, closeTo(height / 2, 4));
+    });
+  }
 }

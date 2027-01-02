@@ -122,7 +122,6 @@ Widget _day(
     if (end) WidgetState.selected,
   };
   final look = neumorphicStyleOf([style, t.datePickerStyle], own);
-  final cell = t.shapes.corner(t.shapes.cap);
   final enabled = day.enabled;
   final run = isDay ? _runOf(day, controller, firstWeekday) : _periodRunOf(day);
   // A day is a key in a row: it stands at the medium line (NeumorphicChromeMetrics.lineOf), as a button beside it would,
@@ -138,11 +137,15 @@ Widget _day(
   )..layout();
   final line = painter.height;
   painter.dispose();
+  final height = math.max(
+    math.max(NeumorphicChromeMetrics.lineOf(context), line + 6 + 6 + 6),
+    isDay || days != null ? 0.0 : NeumorphicPeriodHeight.of(context),
+  );
+  // A day is as good as square, with the look's round corners. A longer one is round at both ends, as a range is.
+  final cap = isDay ? t.shapes.cap : height / 2 - _wellInset;
+  final cell = t.shapes.corner(cap);
   return SizedBox(
-    height: math.max(
-      math.max(NeumorphicChromeMetrics.lineOf(context), line + 6 + 6 + 6),
-      isDay || days != null ? 0 : NeumorphicPeriodHeight.of(context),
-    ),
+    height: height,
     // A day is a figure on the calendar's own surface. The chosen days are pressed in: one well for a day, and for a
     // range one smooth pressed channel along each week, its own ends marked by their figures.
     child: CustomPaint(
@@ -152,7 +155,7 @@ Widget _day(
               c,
               neumorphicElevation(t, look),
               run,
-              cap: t.shapes.cap,
+              cap: cap,
               flat: NeumorphicFlatScope.of(context),
               rtl: Directionality.of(context) == TextDirection.rtl,
               preview: !day.inRange && day.inPreview,

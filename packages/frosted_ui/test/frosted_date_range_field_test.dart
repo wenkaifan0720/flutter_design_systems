@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -74,6 +75,9 @@ List<SemanticsData> _heard(WidgetTester tester, String label) {
 }
 
 void main() {
+  // How long a date is depends on its letters.
+  setUpAll(() => loadFontManifest(package: 'frosted_ui'));
+
   testWidgets('stands as a text field does and sets a span', (tester) async {
     final chosen = <RawDateRange>[];
     final title = TextEditingController(text: 'Proof');
