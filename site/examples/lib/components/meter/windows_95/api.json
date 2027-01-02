@@ -1,0 +1,20 @@
+{
+  "widget": "Win95Meter",
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "valueLabel",
+    "semanticLabel",
+    "parts",
+    "total",
+    "freeLabel",
+    "formatValue",
+    "legend",
+    "onActivePartChanged"
+  ]
+}

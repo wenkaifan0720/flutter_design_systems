@@ -1,0 +1,14 @@
+{
+  "widget": "Win95SplitView",
+  "parameters": [
+    "first",
+    "second",
+    "axis",
+    "fraction",
+    "initialFraction",
+    "onChanged",
+    "minFirst",
+    "minSecond",
+    "semanticLabel"
+  ]
+}

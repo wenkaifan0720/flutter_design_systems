@@ -31,10 +31,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:ant_design_ui/ant_design_ui.dart' show AntPageRoute;
 import 'package:appliance_ui/appliance_ui.dart' show AppliancePageRoute;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalPageRoute;
@@ -65,10 +67,12 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopPageRoute;
 import 'package:sketch_ui/sketch_ui.dart' show SketchPageRoute;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumPageRoute;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9PageRoute;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlinePageRoute;
 import 'package:studio_ui/studio_ui.dart' show StudioPageRoute;
 import 'package:terminal_ui/terminal_ui.dart' show TermPageRoute;
 import 'package:we_design_ui/we_design_ui.dart' show WePageRoute;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95PageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -190,6 +194,10 @@ final looks = <String, Look>{
     app: spectrum.wrapLook,
     route: (page) => SpectrumPageRoute(builder: page),
   ),
+  'mac_os_9': (
+    app: mac_os_9.wrapLook,
+    route: (page) => MacOs9PageRoute(builder: page),
+  ),
   'streamline': (
     app: streamline.wrapLook,
     route: (page) => StreamlinePageRoute(builder: page),
@@ -203,6 +211,10 @@ final looks = <String, Look>{
     route: (page) => TermPageRoute(builder: page),
   ),
   'weui': (app: weui.wrapLook, route: (page) => WePageRoute(builder: page)),
+  'windows_95': (
+    app: windows_95.wrapLook,
+    route: (page) => Win95PageRoute(builder: page),
+  ),
 };
 
 void main() {

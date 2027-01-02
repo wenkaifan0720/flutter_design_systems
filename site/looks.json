@@ -2270,6 +2270,114 @@
     },
     "recipeSources": {}
   },
+  "mac_os_9": {
+    "name": "Mac OS 9",
+    "group": "themed",
+    "note": "Not made by Apple and not connected with it. Mac OS is a trademark of Apple.",
+    "package": "mac_os_9_ui",
+    "swatch": "#9999ff",
+    "fontLoader": "macOs9LoadFonts",
+    "theme": "MacOs9ThemeData",
+    "sheetOnBar": true,
+    "styles": {
+      "default": "Default"
+    },
+    "styleLines": {},
+    "paletteOptions": [
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#9999ff",
+          "#333399",
+          "#dddddd"
+        ],
+        "night": [
+          "#9999ff",
+          "#333399",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#66cccc",
+          "#006666",
+          "#dddddd"
+        ],
+        "night": [
+          "#66cccc",
+          "#006666",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "sage",
+        "name": "Sage",
+        "day": [
+          "#99cc99",
+          "#336633",
+          "#dddddd"
+        ],
+        "night": [
+          "#99cc99",
+          "#336633",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "apricot",
+        "name": "Apricot",
+        "day": [
+          "#ffcc66",
+          "#996600",
+          "#dddddd"
+        ],
+        "night": [
+          "#ffcc66",
+          "#996600",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#ff99cc",
+          "#993366",
+          "#dddddd"
+        ],
+        "night": [
+          "#ff99cc",
+          "#993366",
+          "#48484b"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#99aacc",
+          "#334466",
+          "#dddddd"
+        ],
+        "night": [
+          "#99aacc",
+          "#334466",
+          "#48484b"
+        ]
+      }
+    ],
+    "parts": {
+      "MacOs9Window": "mac_os_9_ui/MacOs9Window-class.html",
+      "MacOs9GroupBox": "mac_os_9_ui/MacOs9GroupBox-class.html",
+      "MacOs9BevelButton": "mac_os_9_ui/MacOs9BevelButton-class.html",
+      "MacOs9HelpButton": "mac_os_9_ui/MacOs9HelpButton-class.html",
+      "MacOs9Defaults": "mac_os_9_ui/MacOs9Defaults-class.html"
+    },
+    "recipeSources": {}
+  },
   "material_expressive": {
     "name": "Material 3 Expressive",
     "group": "general",
@@ -4642,6 +4750,116 @@
       "WeSliverListGroup": "we_design_ui/WeSliverListGroup-class.html",
       "WeSliverPage": "we_design_ui/WeSliverPage-class.html",
       "WeStyle": "we_design_ui/WeStyle-class.html"
+    },
+    "recipeSources": {}
+  },
+  "windows_95": {
+    "name": "Windows 95",
+    "group": "themed",
+    "package": "windows_95_ui",
+    "swatch": "#000080",
+    "fontLoader": "win95LoadFonts",
+    "theme": "Win95ThemeData",
+    "sheetOnBar": true,
+    "note": "Drawn anew for Flutter. It is not made by Microsoft and has no connection with it. Windows is a trademark of Microsoft.",
+    "styles": {
+      "default": "Default",
+      "y1995": "1995"
+    },
+    "styleLines": {
+      "y1995": "Windows 95 rather than 98: menus, lists and tooltips are there at once, and a title bar has one colour."
+    },
+    "paletteOptions": [
+      {
+        "id": "navy",
+        "name": "Navy",
+        "day": [
+          "#000080",
+          "#008080",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#000080",
+          "#0b3536",
+          "#3b3b3d"
+        ]
+      },
+      {
+        "id": "maroon",
+        "name": "Maroon",
+        "day": [
+          "#800000",
+          "#8c7b6b",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#800000",
+          "#2f2722",
+          "#3b3b3d"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#006000",
+          "#5b8266",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#006000",
+          "#1a2c20",
+          "#3b3b3d"
+        ]
+      },
+      {
+        "id": "olive",
+        "name": "Olive",
+        "day": [
+          "#606000",
+          "#8a8a5c",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#606000",
+          "#2a2a1a",
+          "#3b3b3d"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#800080",
+          "#7a7398",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#800080",
+          "#282438",
+          "#3b3b3d"
+        ]
+      },
+      {
+        "id": "teal",
+        "name": "Teal",
+        "day": [
+          "#006868",
+          "#4a7a94",
+          "#c0c0c0"
+        ],
+        "night": [
+          "#006868",
+          "#16303c",
+          "#3b3b3d"
+        ]
+      }
+    ],
+    "parts": {
+      "Win95Window": "windows_95_ui/Win95Window-class.html",
+      "Win95GroupBox": "windows_95_ui/Win95GroupBox-class.html",
+      "Win95AccessText": "windows_95_ui/Win95AccessText-class.html",
+      "Win95HelpButton": "windows_95_ui/Win95HelpButton-class.html"
     },
     "recipeSources": {}
   },

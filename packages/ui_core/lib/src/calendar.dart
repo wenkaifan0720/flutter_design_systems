@@ -550,7 +550,7 @@ class _RawNamedDateRangesState extends State<RawNamedDateRanges> {
     }
     final c = widget.controller;
     final firstWeekday = widget.firstWeekday ?? words.firstDayOfWeek;
-    c._firstWeekday = firstWeekday;
+    c._startWeeksOn(firstWeekday);
     final offered = [
       for (final range in ranges)
         switch (range.rangeOf(c.currentDate, firstWeekday)) {
@@ -881,10 +881,27 @@ class RawCalendarController extends ChangeNotifier {
   RawDateRange? _range;
   final Set<DateTime> _days;
   DateTime? _hovered;
-  // The calendar that shows it knows the language's.
-  int _firstWeekday = DateTime.monday;
+  // The language's, from the calendar that shows it.
+  int? _firstWeekday, _toldWeekday;
 
-  DateTime _startOf(DateTime date) => unit._startOf(date, _firstWeekday);
+  void _startWeeksOn(int day) {
+    if (unit != RawCalendarUnit.week || day == _firstWeekday) return;
+    _firstWeekday = day;
+    // The calendar and the named ranges may both be building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!hasListeners || _toldWeekday == _firstWeekday) return;
+      _toldWeekday = _firstWeekday;
+      notifyListeners();
+    });
+  }
+
+  // Whether it is known where a selected period begins: until a calendar shows
+  // it, a week is the day that was given.
+  bool get _knowsStarts =>
+      unit != RawCalendarUnit.week || _firstWeekday != null;
+
+  DateTime _startOf(DateTime date) =>
+      unit._startOf(date, _firstWeekday ?? DateTime.monday);
 
   DateTime _endOf(DateTime date) => _addDays(unit._add(_startOf(date), 1), -1);
 
@@ -906,14 +923,18 @@ class RawCalendarController extends ChangeNotifier {
   DateTime get focusedDay => _focused;
 
   /// The selected day, with [RawCalendarMode.single]; null for none. With another
-  /// [unit], the first day of the selected one.
+  /// [unit], the first day of the selected one. Weeks don't begin on the same day
+  /// in all languages, so a week is the day that was given until a calendar shows
+  /// it.
   DateTime? get selectedDate => switch (_selected) {
-    final day? => _startOf(day),
-    null => null,
+    final day? when _knowsStarts => _startOf(day),
+    final day => day,
   };
 
   /// The selected range, with [RawCalendarMode.range]; null for none.
-  RawDateRange? get selectedRange => switch (_range) {
+  RawDateRange? get selectedRange => _knowsStarts ? _wholeRange : _range;
+
+  RawDateRange? get _wholeRange => switch (_range) {
     final range? when unit != RawCalendarUnit.day => RawDateRange(
       _startOf(range.start),
       range.end == null ? null : _endOf(range.end!),
@@ -924,7 +945,8 @@ class RawCalendarController extends ChangeNotifier {
   /// The selected days in order, with [RawCalendarMode.multiple]. With another
   /// [unit], the first day of each selected one.
   List<DateTime> get selectedDates =>
-      {for (final day in _days) _startOf(day)}.toList()..sort();
+      {for (final day in _days) _knowsStarts ? _startOf(day) : day}.toList()
+        ..sort();
 
   /// The day under the pointer or the keyboard in a calendar for ranges. The
   /// [preview] ends on it.
@@ -1103,7 +1125,7 @@ class RawCalendarController extends ChangeNotifier {
   bool isSelected(DateTime date) => switch (mode) {
     RawCalendarMode.single => _isSame(date, _selected),
     RawCalendarMode.multiple => _days.any((other) => _isSame(date, other)),
-    RawCalendarMode.range => switch (selectedRange) {
+    RawCalendarMode.range => switch (_wholeRange) {
       null => false,
       final r =>
         r.isComplete ? r.contains(dateOnly(date)) : _isSame(date, r.start),
@@ -1514,7 +1536,9 @@ class RawCalendarDatePicker extends StatefulWidget {
   final bool showOutsideDays;
 
   /// The smallest width of a day. When seven don't fit in the width, they
-  /// overlap. 0 keeps each day in its column.
+  /// overlap: today and the selected days lie over the ones beside them. Put the
+  /// band behind a range in a [RawCalendarBand] then. 0 keeps each day in its
+  /// column, as the days of a whole week are.
   final double minDayWidth;
 
   /// Whether a finger turns the month by pulling the days to the side. In a
@@ -2072,7 +2096,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
       if (!day.inMonth && !widget.showOutsideDays) {
         return const SizedBox.shrink();
       }
-      return button(
+      final shown = button(
         date: date,
         enabled: day.enabled,
         selected: day.selected,
@@ -2081,18 +2105,23 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
         inRange: day.inRange,
         builder: (context, states) => widget.dayBuilder(context, day, states),
       );
+      // Only days stand seven in a row.
+      if (day.unit != RawCalendarUnit.day || widget.minDayWidth == 0) {
+        return shown;
+      }
+      return _AtLeastWide(
+        width: widget.minDayWidth,
+        level: day.isChosen || day.isPreviewEnd
+            ? 2
+            : day.isToday || day.focused
+            ? 1
+            : 0,
+        child: shown,
+      );
     }
 
-    Widget sevenOf(Iterable<Widget> days) => Row(
-      children: [
-        for (final day in days)
-          Expanded(
-            child: widget.minDayWidth > 0
-                ? _AtLeastWide(width: widget.minDayWidth, child: day)
-                : day,
-          ),
-      ],
-    );
+    Widget sevenOf(Iterable<Widget> days) =>
+        _Days(children: [for (final day in days) Expanded(child: day)]);
 
     // [days] with the number of their week beside them.
     Widget numbered(DateTime week, Widget days) {
@@ -2268,7 +2297,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
   Widget build(BuildContext context) {
     _focusedCell = null;
     _names.clear();
-    widget.controller._firstWeekday = _firstWeekday;
+    widget.controller._startWeeksOn(_firstWeekday);
     final months = [
       for (var i = 0; i < widget.months; i++) _monthGrid(context, i),
     ];
@@ -2375,23 +2404,32 @@ class _RenderGridNode extends RenderSemanticsProxy {
 /// Makes [child] at least [width] wide, and centres it when that is more than
 /// there is.
 class _AtLeastWide extends SingleChildRenderObjectWidget {
-  const _AtLeastWide({required this.width, required super.child});
+  const _AtLeastWide({
+    required this.width,
+    required this.level,
+    required super.child,
+  });
 
   final double width;
 
+  // A day lies over the ones beside it that have a lower level.
+  final int level;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderAtLeastWide(width);
+      _RenderAtLeastWide(width, level);
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderAtLeastWide renderObject,
-  ) => renderObject.width = width;
+  ) => renderObject
+    ..width = width
+    ..level = level;
 }
 
 class _RenderAtLeastWide extends RenderShiftedBox {
-  _RenderAtLeastWide(this._width) : super(null);
+  _RenderAtLeastWide(this._width, this._level) : super(null);
 
   double _width;
 
@@ -2400,6 +2438,18 @@ class _RenderAtLeastWide extends RenderShiftedBox {
     _width = value;
     markNeedsLayout();
   }
+
+  int get level => _level;
+  int _level;
+
+  set level(int value) {
+    if (value == _level) return;
+    _level = value;
+    parent?.markNeedsPaint();
+  }
+
+  /// Whether the day is wider than its column.
+  bool get isOver => child != null && child!.size.width > size.width;
 
   BoxConstraints _inner(BoxConstraints c) =>
       c.maxWidth >= _width ? c : c.copyWith(minWidth: _width, maxWidth: _width);
@@ -2423,5 +2473,82 @@ class _RenderAtLeastWide extends RenderShiftedBox {
     (child.parentData! as BoxParentData).offset = Alignment.center.alongOffset(
       size - child.size as Offset,
     );
+  }
+}
+
+// The seven days of a week. Where they overlap, those of a higher level lie over
+// the ones beside them.
+class _Days extends Row {
+  const _Days({super.children});
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) =>
+      _RenderDays(textDirection: getEffectiveTextDirection(context));
+}
+
+class _RenderDays extends RenderFlex {
+  _RenderDays({super.textDirection});
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (var level = 0; level < 3; level++) {
+      visitChildren((child) {
+        if ((child is _RenderAtLeastWide ? child.level : 0) != level) return;
+        final place = (child.parentData! as FlexParentData).offset;
+        context.paintChild(child, place + offset);
+      });
+    }
+  }
+}
+
+/// Cuts the band behind a range of days at the sides of a day's column.
+///
+/// Where the days of a [RawCalendarDatePicker] are wider than their columns, as
+/// [RawCalendarDatePicker.minDayWidth] makes them on a narrow phone, the bands of
+/// two days lie over each other. A translucent one would show darker lines there.
+///
+/// ```dart
+/// RawCalendarBand(child: ColoredBox(color: accent.withValues(alpha: 0.16)))
+/// ```
+///
+/// {@category Forms & fields}
+class RawCalendarBand extends SingleChildRenderObjectWidget {
+  /// Cuts [child] at the sides of the column of the day that it is in.
+  const RawCalendarBand({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderCalendarBand();
+}
+
+class _RenderCalendarBand extends RenderProxyBox {
+  final _clip = LayerHandle<ClipRectLayer>();
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    RenderObject? day = parent;
+    while (day != null && day is! _RenderAtLeastWide) {
+      day = day.parent;
+    }
+    if (day is! _RenderAtLeastWide || !day.isOver) {
+      _clip.layer = null;
+      return super.paint(context, offset);
+    }
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      MatrixUtils.inverseTransformRect(
+        getTransformTo(day),
+        Offset.zero & day.size,
+      ),
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
   }
 }

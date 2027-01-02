@@ -1,0 +1,8 @@
+{
+  "widget": "Win95ColorPicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha"
+  ]
+}

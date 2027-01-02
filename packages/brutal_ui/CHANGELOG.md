@@ -1,9 +1,32 @@
 ## 5.14.0
 
+### Added
+
+- `BrutalDevice` says which device the components are made for. With `desktop` controls are 40 high. With `mobile`,
+  for a phone and a tablet, they are 48 high. Set `device` on `BrutalApp`, on a `BrutalHost` or in `BrutalThemeData`.
+  Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a
+  screen on a wall. A `density` still sets the sizes whatever the device is.
+- `BrutalContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
+- `BrutalDatePicker`, `BrutalDateRangePicker` and `BrutalCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `BrutalTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them. Its button opens wheels.
+- `BrutalTimePicker.alwaysUse24HourFormat`: with false a third wheel has AM and PM.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `BrutalSparkline`, `BrutalMeter` and `BrutalListTile` after the name, such as "Storage,
   70%". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
+- With two months side by side, the last row of the one with fewer weeks has a line below it.
 
 ## 5.13.0
 

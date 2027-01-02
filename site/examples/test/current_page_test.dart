@@ -33,10 +33,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:ant_design_ui/ant_design_ui.dart' show AntPagination;
 import 'package:appliance_ui/appliance_ui.dart' show AppliancePagination;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalPagination;
@@ -70,10 +72,12 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopPagination;
 import 'package:sketch_ui/sketch_ui.dart' show SketchPagination;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumPagination;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Pagination;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlinePagination;
 import 'package:studio_ui/studio_ui.dart' show StudioPagination;
 import 'package:terminal_ui/terminal_ui.dart' show TermPagination;
 import 'package:we_design_ui/we_design_ui.dart' show WePagination;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95Pagination;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -279,6 +283,14 @@ final Map<String, (_Wrap, _Pages)> _looks = {
       onChanged: (i) => go(i + 1),
     ),
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (page, go) => MacOs9Pagination(
+      page: page - 1,
+      pageCount: 12,
+      onChanged: (i) => go(i + 1),
+    ),
+  ),
   'streamline': (
     streamline.wrapLook,
     (page, go) => StreamlinePagination(
@@ -298,6 +310,14 @@ final Map<String, (_Wrap, _Pages)> _looks = {
   'weui': (
     weui.wrapLook,
     (page, go) => WePagination(
+      page: page - 1,
+      pageCount: 12,
+      onChanged: (i) => go(i + 1),
+    ),
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    (page, go) => Win95Pagination(
       page: page - 1,
       pageCount: 12,
       onChanged: (i) => go(i + 1),

@@ -1,0 +1,15 @@
+{
+  "widget": "MacOs9DescriptionList",
+  "parameters": [
+    "entries"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Description",
+      "parameters": [
+        "label",
+        "value"
+      ]
+    }
+  ]
+}

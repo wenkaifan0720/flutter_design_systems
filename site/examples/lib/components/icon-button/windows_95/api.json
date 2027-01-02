@@ -1,0 +1,8 @@
+{
+  "widget": "Win95IconButton",
+  "parameters": [
+    "onPressed",
+    "icon",
+    "semanticLabel"
+  ]
+}

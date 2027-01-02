@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9Avatar",
+  "parameters": [
+    "initials",
+    "image",
+    "size",
+    "semanticLabel"
+  ]
+}

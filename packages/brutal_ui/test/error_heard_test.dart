@@ -14,6 +14,12 @@ void main() => testErrorHeard(
     ),
     'a number field': (error) =>
         BrutalStepper(value: 2, onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => BrutalTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => BrutalDateTimePicker(
       value: null,
       onChanged: (_) {},

@@ -63,6 +63,8 @@ import 'package:design_system_examples/components/tooltip/sketch/bookmark_hint.d
     as sketch_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/spectrum/bookmark_hint.dart'
     as spectrum_bookmark_hint;
+import 'package:design_system_examples/components/tooltip/mac_os_9/bookmark_hint.dart'
+    as mac_os_9_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/streamline/bookmark_hint.dart'
     as streamline_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/studio/bookmark_hint.dart'
@@ -71,6 +73,8 @@ import 'package:design_system_examples/components/tooltip/terminal/bookmark_hint
     as terminal_bookmark_hint;
 import 'package:design_system_examples/components/tooltip/weui/bookmark_hint.dart'
     as weui_bookmark_hint;
+import 'package:design_system_examples/components/tooltip/windows_95/bookmark_hint.dart'
+    as windows_95_bookmark_hint;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -92,10 +96,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -154,6 +160,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_bookmark_hint.BookmarkHint()),
   'spectrum': (spectrum.wrapLook, const spectrum_bookmark_hint.BookmarkHint()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_bookmark_hint.BookmarkHint()),
   'streamline': (
     streamline.wrapLook,
     const streamline_bookmark_hint.BookmarkHint(),
@@ -161,6 +168,10 @@ final Map<String, (_Wrap, Widget)> _looks = {
   'studio': (studio.wrapLook, const studio_bookmark_hint.BookmarkHint()),
   'terminal': (terminal.wrapLook, const terminal_bookmark_hint.BookmarkHint()),
   'weui': (weui.wrapLook, const weui_bookmark_hint.BookmarkHint()),
+  'windows_95': (
+    windows_95.wrapLook,
+    const windows_95_bookmark_hint.BookmarkHint(),
+  ),
 };
 
 void main() {

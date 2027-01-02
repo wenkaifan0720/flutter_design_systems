@@ -1,0 +1,32 @@
+{
+  "widget": "showWin95Dialog",
+  "parameters": [
+    "builder",
+    "isAlert",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95Dialog",
+      "parameters": [
+        "title",
+        "icon",
+        "onHelp",
+        "actions",
+        "width",
+        "height",
+        "child"
+      ]
+    },
+    {
+      "widget": "Win95MessageBox",
+      "parameters": [
+        "title",
+        "icon",
+        "message",
+        "actions"
+      ]
+    }
+  ],
+  "keyboardNote": "`Win95MessageBox` asks one question and has a sign at its side. Escape closes either."
+}

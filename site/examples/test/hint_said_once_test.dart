@@ -65,6 +65,8 @@ import 'package:design_system_examples/components/search-field/sketch/find_title
     as sketch_find_title;
 import 'package:design_system_examples/components/search-field/spectrum/find_title.dart'
     as spectrum_find_title;
+import 'package:design_system_examples/components/search-field/mac_os_9/find_title.dart'
+    as mac_os_9_find_title;
 import 'package:design_system_examples/components/search-field/streamline/find_title.dart'
     as streamline_find_title;
 import 'package:design_system_examples/components/search-field/studio/find_title.dart'
@@ -73,6 +75,8 @@ import 'package:design_system_examples/components/search-field/terminal/find_tit
     as terminal_find_title;
 import 'package:design_system_examples/components/search-field/weui/find_title.dart'
     as weui_find_title;
+import 'package:design_system_examples/components/search-field/windows_95/find_title.dart'
+    as windows_95_find_title;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -97,10 +101,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -159,10 +165,12 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_find_title.FindTitle()),
   'spectrum': (spectrum.wrapLook, const spectrum_find_title.FindTitle()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_find_title.FindTitle()),
   'streamline': (streamline.wrapLook, const streamline_find_title.FindTitle()),
   'studio': (studio.wrapLook, const studio_find_title.FindTitle()),
   'terminal': (terminal.wrapLook, const terminal_find_title.FindTitle()),
   'weui': (weui.wrapLook, const weui_find_title.FindTitle()),
+  'windows_95': (windows_95.wrapLook, const windows_95_find_title.FindTitle()),
 };
 
 void main() {

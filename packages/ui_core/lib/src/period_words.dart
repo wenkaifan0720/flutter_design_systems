@@ -108,7 +108,7 @@ class RawPeriodWords {
     if (!ofDays && full(start) == full(end)) return full(end);
     if (start.year != end.year) return '${full(start)} – ${full(end)}';
     // Japanese and others begin with the year.
-    return !ofDays && full(end).startsWith(_names.year(end.year))
+    return full(end).startsWith(_names.year(end.year))
         ? '${full(start)} – ${short(end)}'
         : '${short(start)} – ${full(end)}';
   }

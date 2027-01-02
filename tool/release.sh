@@ -160,9 +160,9 @@ if [[ $push == 0 ]]; then
   exit 0
 fi
 
-# 4. CI: each package that goes out has passed its tests, and the check of its API docs and its archive, with the very code
-# it goes out with, in whichever runs of ci.yaml that was (tool/ci_pick.py --untested). A run by hand with packages=all has
-# all of it, one with their names what these need. The push to main tests none.
+# 4. CI: each package that goes out has passed its tests, and the check of its API docs and its archive, in a run of this
+# version of ui_core, and its own folder is the same since (tool/ci_pick.py --untested). The version's one run of everything
+# has all of it; what was red there has run again by its name. The push to main tests none.
 echo "== waiting for ci.yaml: every package that goes out, with the code of $sha"
 waiting=""
 for minute in $(seq 1 180); do
@@ -171,7 +171,7 @@ for minute in $(seq 1 180); do
   [[ -n "$waiting" ]] || break
   going="$(gh run list --workflow ci.yaml --commit "$sha" --json status --jq 'map(select(.status != "completed")) | length')"
   # A push takes some minutes to show as a run.
-  [[ "$going" != 0 || $minute -le 10 ]] || fail "no run of ci.yaml has passed all tests of these with their code of now; start one by hand with packages=all:" $waiting
+  [[ "$going" != 0 || $minute -le 10 ]] || fail "no run of ci.yaml has passed all tests of these with their code of now; start one by hand with their names:" $waiting
   sleep 60
 done
 [[ -z "$waiting" ]] || fail "ci.yaml has not passed these within three hours:" $waiting

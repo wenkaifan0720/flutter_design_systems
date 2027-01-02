@@ -1,0 +1,32 @@
+{
+  "widget": "MacOs9Schedule",
+  "parameters": [
+    "events",
+    "slotOf",
+    "labelOf",
+    "eventBuilder",
+    "onEventPressed",
+    "onCreate",
+    "onMove",
+    "canMove",
+    "onDaysChanged",
+    "controller",
+    "views",
+    "view",
+    "onViewChanged",
+    "workingHours",
+    "zone",
+    "zonesBeside",
+    "firstWeekday"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9ScheduleEvent",
+      "parameters": [
+        "event",
+        "tone",
+        "color"
+      ]
+    }
+  ]
+}

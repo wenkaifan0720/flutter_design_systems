@@ -1,0 +1,8 @@
+{
+  "widget": "Win95AvatarGroup",
+  "parameters": [
+    "children",
+    "max",
+    "semanticLabel"
+  ]
+}

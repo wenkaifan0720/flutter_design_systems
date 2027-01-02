@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9Slider",
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "onChangeStart",
+    "onChangeEnd",
+    "semanticLabel"
+  ]
+}

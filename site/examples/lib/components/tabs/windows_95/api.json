@@ -1,0 +1,21 @@
+{
+  "widget": "Win95Tabs",
+  "parameters": [
+    "tabs",
+    "selectedIndex",
+    "onChanged",
+    "semanticLabel",
+    "child"
+  ],
+  "also": [
+    {
+      "widget": "Win95Tab",
+      "parameters": [
+        "label",
+        "semanticLabel",
+        "enabled"
+      ]
+    }
+  ],
+  "keyboardNote": "Tabs that don't fit in one row stand in several. Ctrl and Tab go to the next page."
+}

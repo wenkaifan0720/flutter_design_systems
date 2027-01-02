@@ -4,6 +4,7 @@ library;
 export 'comic/balloons.dart'
     hide comicBalloonPath, ComicBurstFit, ComicBurstLedger;
 export 'comic/chrome.dart';
+export 'comic/contents.dart';
 export 'comic/nav.dart';
 export 'comic/app.dart';
 export 'comic/app_host.dart';
@@ -169,6 +170,7 @@ export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
 export 'comic/component_themes.dart' hide comicStates;
+export 'comic/device.dart';
 export 'comic/styled.dart'
     hide
         comicDisabledRowSide,

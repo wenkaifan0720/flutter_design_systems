@@ -103,8 +103,12 @@ import 'package:design_system_examples/components/popover/sketch/read_sharing_de
     as sketch_popover;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
     as spectrum_popover;
+import 'package:design_system_examples/components/popover/mac_os_9/read_sharing_details.dart'
+    as mac_os_9_popover;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
 import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart'
@@ -119,8 +123,12 @@ import 'package:design_system_examples/components/popover/terminal/read_sharing_
     as terminal_popover;
 import 'package:design_system_examples/components/menu/weui/sort_files.dart'
     as weui_menu;
+import 'package:design_system_examples/components/menu/windows_95/sort_files.dart'
+    as windows_95_menu;
 import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart'
     as weui_popover;
+import 'package:design_system_examples/components/popover/windows_95/read_sharing_details.dart'
+    as windows_95_popover;
 import 'package:design_system_examples/components/date-picker/ant/set_due_date.dart'
     as ant_date_picker;
 import 'package:design_system_examples/components/date-picker/appliance/set_due_date.dart'
@@ -163,6 +171,8 @@ import 'package:design_system_examples/components/date-picker/sketch/set_due_dat
     as sketch_date_picker;
 import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
     as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/mac_os_9/set_due_date.dart'
+    as mac_os_9_date_picker;
 import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
     as streamline_date_picker;
 import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
@@ -171,6 +181,8 @@ import 'package:design_system_examples/components/date-picker/terminal/set_due_d
     as terminal_date_picker;
 import 'package:design_system_examples/components/date-picker/weui/set_due_date.dart'
     as weui_date_picker;
+import 'package:design_system_examples/components/date-picker/windows_95/set_due_date.dart'
+    as windows_95_date_picker;
 import 'package:design_system_examples/components/date-range-picker/ant/book_dates.dart'
     as ant_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/appliance/book_dates.dart'
@@ -213,6 +225,8 @@ import 'package:design_system_examples/components/date-range-picker/sketch/book_
     as sketch_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/spectrum/book_dates.dart'
     as spectrum_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/mac_os_9/book_dates.dart'
+    as mac_os_9_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/streamline/book_dates.dart'
     as streamline_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/studio/book_dates.dart'
@@ -221,6 +235,8 @@ import 'package:design_system_examples/components/date-range-picker/terminal/boo
     as terminal_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/weui/book_dates.dart'
     as weui_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/windows_95/book_dates.dart'
+    as windows_95_date_range_picker;
 import 'package:design_system_examples/components/date-time-picker/ant/schedule_call.dart'
     as ant_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/appliance/schedule_call.dart'
@@ -263,6 +279,8 @@ import 'package:design_system_examples/components/date-time-picker/sketch/schedu
     as sketch_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/spectrum/schedule_call.dart'
     as spectrum_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/mac_os_9/schedule_call.dart'
+    as mac_os_9_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/streamline/schedule_call.dart'
     as streamline_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/studio/schedule_call.dart'
@@ -271,6 +289,8 @@ import 'package:design_system_examples/components/date-time-picker/terminal/sche
     as terminal_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/weui/schedule_call.dart'
     as weui_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/windows_95/schedule_call.dart'
+    as windows_95_date_time_picker;
 import 'package:design_system_examples/components/select/ant/choose_paper.dart'
     as ant_select;
 import 'package:design_system_examples/components/select/appliance/choose_paper.dart'
@@ -323,6 +343,8 @@ import 'package:design_system_examples/components/select/sketch/choose_paper.dar
     as sketch_select;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/select/streamline/choose_paper.dart'
     as streamline_select;
 import 'package:design_system_examples/components/select/studio/choose_paper.dart'
@@ -331,6 +353,8 @@ import 'package:design_system_examples/components/select/terminal/choose_paper.d
     as terminal_select;
 import 'package:design_system_examples/components/select/weui/choose_paper.dart'
     as weui_select;
+import 'package:design_system_examples/components/select/windows_95/choose_paper.dart'
+    as windows_95_select;
 import 'package:design_system_examples/components/split-button/ant/save_options.dart'
     as ant_split_button;
 import 'package:design_system_examples/components/split-button/appliance/save_options.dart'
@@ -385,6 +409,8 @@ import 'package:design_system_examples/components/split-button/sketch/save_optio
     as sketch_split_button;
 import 'package:design_system_examples/components/split-button/spectrum/save_options.dart'
     as spectrum_split_button;
+import 'package:design_system_examples/components/split-button/mac_os_9/save_options.dart'
+    as mac_os_9_split_button;
 import 'package:design_system_examples/components/split-button/streamline/save_options.dart'
     as streamline_split_button;
 import 'package:design_system_examples/components/split-button/studio/save_options.dart'
@@ -393,6 +419,8 @@ import 'package:design_system_examples/components/split-button/terminal/save_opt
     as terminal_split_button;
 import 'package:design_system_examples/components/split-button/weui/save_options.dart'
     as weui_split_button;
+import 'package:design_system_examples/components/split-button/windows_95/save_options.dart'
+    as windows_95_split_button;
 import 'package:design_system_examples/components/time-picker/ant/set_reminder.dart'
     as ant_time_picker;
 import 'package:design_system_examples/components/time-picker/comic/set_reminder.dart'
@@ -437,10 +465,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -825,6 +855,20 @@ _looks = {
     {},
     {},
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': mac_os_9_menu.SortFiles.new,
+      'a popover': mac_os_9_popover.ReadSharingDetails.new,
+      'a select': mac_os_9_select.ChoosePaper.new,
+      'a date picker': mac_os_9_date_picker.SetDueDate.new,
+      'a date range picker': mac_os_9_date_range_picker.BookDates.new,
+      'a date and time picker': mac_os_9_date_time_picker.ScheduleCall.new,
+      'a split button': mac_os_9_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
   'streamline': (
     streamline.wrapLook,
     {
@@ -878,6 +922,20 @@ _looks = {
       'a date range picker': weui_date_range_picker.BookDates.new,
       'a date and time picker': weui_date_time_picker.ScheduleCall.new,
       'a split button': weui_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a menu': windows_95_menu.SortFiles.new,
+      'a popover': windows_95_popover.ReadSharingDetails.new,
+      'a select': windows_95_select.ChoosePaper.new,
+      'a date picker': windows_95_date_picker.SetDueDate.new,
+      'a date range picker': windows_95_date_range_picker.BookDates.new,
+      'a date and time picker': windows_95_date_time_picker.ScheduleCall.new,
+      'a split button': windows_95_split_button.SaveOptions.new,
     },
     {},
     {},

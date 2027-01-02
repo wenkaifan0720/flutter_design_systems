@@ -1,0 +1,22 @@
+{
+  "widget": "MacOs9SegmentedControl",
+  "parameters": [
+    "segments",
+    "value",
+    "onChanged",
+    "expand",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Segment",
+      "parameters": [
+        "value",
+        "label",
+        "icon",
+        "showsLabel",
+        "enabled"
+      ]
+    }
+  ]
+}

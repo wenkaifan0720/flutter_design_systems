@@ -1,0 +1,16 @@
+{
+  "widget": "MacOs9Board",
+  "parameters": [
+    "columns",
+    "labelOf",
+    "itemBuilder",
+    "onMove",
+    "canMove",
+    "keyOf",
+    "onActivate",
+    "columnWidth",
+    "padding",
+    "controller",
+    "semanticLabel"
+  ]
+}

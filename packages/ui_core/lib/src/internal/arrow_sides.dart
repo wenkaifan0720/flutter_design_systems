@@ -9,6 +9,16 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+/// Whether a key with Shift that means [intent] is left to the browser.
+///
+/// Flutter leaves it the arrow keys, but not with Shift: then it moves the end of
+/// the selection and the browser moves it, too (DefaultTextEditingShortcuts, 3.47
+/// to 3.50.3). In Firefox nothing was selected.
+bool isTheBrowsers(DirectionalCaretMovementIntent intent) =>
+    kIsWeb &&
+    !intent.collapseSelection &&
+    HardwareKeyboard.instance.isShiftPressed;
+
 /// Takes the caret of the text field in [child] to the side the arrow key
 /// points to, where the text runs from right to left or both ways.
 ///
@@ -68,6 +78,18 @@ class _ArrowSidesState extends State<ArrowSides> {
   Action<T> _action<T extends DirectionalCaretMovementIntent>() =>
       Action<T>.overridable(defaultAction: _ToSide<T>(this), context: context);
 
+  Action<T> _leaves<T extends DirectionalCaretMovementIntent>() =>
+      Action<T>.overridable(
+        defaultAction: _ToBrowser<T>(this),
+        context: context,
+      );
+
+  // Whether the field takes the key that is down itself ([_onWebKey]).
+  bool _takes = false;
+
+  bool _isTheBrowsers(DirectionalCaretMovementIntent intent) =>
+      !_takes && isTheBrowsers(intent);
+
   // A browser moves the caret itself, in a text box of its own whose lines run
   // from left to right: from the start of an Arabic text Left went nowhere. Where
   // letters run from right to left the field takes the keys, when nothing round
@@ -90,7 +112,9 @@ class _ArrowSidesState extends State<ArrowSides> {
       if (result == KeyEventResult.handled) return result!;
       if (result == KeyEventResult.skipRemainingHandlers) break;
     }
+    _takes = true;
     Actions.maybeInvoke(focused!, intent);
+    _takes = false;
     return KeyEventResult.handled;
   }
 
@@ -160,6 +184,23 @@ class _ArrowSidesState extends State<ArrowSides> {
           _action<ExtendSelectionToLineBreakIntent>(),
       ExpandSelectionToLineBreakIntent:
           _action<ExpandSelectionToLineBreakIntent>(),
+      if (kIsWeb) ...{
+        // EditableText has one action for both, of this type.
+        ExtendSelectionVerticallyToAdjacentLineIntent:
+            _leaves<DirectionalCaretMovementIntent>(),
+        ExtendSelectionVerticallyToAdjacentPageIntent:
+            _leaves<DirectionalCaretMovementIntent>(),
+        ExtendSelectionToNextParagraphBoundaryIntent:
+            _leaves<ExtendSelectionToNextParagraphBoundaryIntent>(),
+        ExtendSelectionToNextParagraphBoundaryOrCaretLocationIntent:
+            _leaves<
+              ExtendSelectionToNextParagraphBoundaryOrCaretLocationIntent
+            >(),
+        ExtendSelectionToDocumentBoundaryIntent:
+            _leaves<ExtendSelectionToDocumentBoundaryIntent>(),
+        ExpandSelectionToDocumentBoundaryIntent:
+            _leaves<ExpandSelectionToDocumentBoundaryIntent>(),
+      },
     },
     child: widget.child,
   );
@@ -230,9 +271,10 @@ T _turned<T extends DirectionalCaretMovementIntent>(T intent) {
   return turned as T;
 }
 
-class _ToSide<T extends DirectionalCaretMovementIntent>
+// Does what the field does, but leaves the browser the keys that are its own.
+class _ToBrowser<T extends DirectionalCaretMovementIntent>
     extends ContextAction<T> {
-  _ToSide(this.state);
+  _ToBrowser(this.state);
 
   final _ArrowSidesState state;
 
@@ -240,7 +282,19 @@ class _ToSide<T extends DirectionalCaretMovementIntent>
   bool get isActionEnabled => callingAction?.isActionEnabled ?? false;
 
   @override
+  bool consumesKey(T intent) => !state._isTheBrowsers(intent);
+
+  @override
+  Object? invoke(T intent, [BuildContext? context]) =>
+      state._isTheBrowsers(intent) ? null : callingAction?.invoke(intent);
+}
+
+class _ToSide<T extends DirectionalCaretMovementIntent> extends _ToBrowser<T> {
+  _ToSide(super.state);
+
+  @override
   Object? invoke(T intent, [BuildContext? context]) {
+    if (state._isTheBrowsers(intent)) return null;
     final byLetter = intent is ExtendSelectionByCharacterIntent;
     final stops = !byLetter && (state.widget.stopsAtEnd?.call() ?? false);
     Object? go({required bool forward}) => forward && stops

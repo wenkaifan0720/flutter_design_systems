@@ -282,6 +282,22 @@ final Map<String, Widget Function()> everyPart = {
     value: WeTimeOfDay(hour: 9, minute: 15),
     onChanged: any,
   ),
+  'time range picker': () => const WeTimeRangePicker(
+    labelText: 'Open',
+    value: RawTimeRange(
+      WeTimeOfDay(hour: 22, minute: 0),
+      WeTimeOfDay(hour: 6, minute: 30),
+    ),
+    onChanged: any,
+  ),
+  'calendar of months': () => WeCalendar(
+    unit: RawCalendarUnit.month,
+    firstDate: DateTime(2020, 3),
+    lastDate: DateTime(2030, 9),
+    currentDate: DateTime(2026, 11, 12),
+    selectedDate: DateTime(2026, 9),
+    onDateChanged: any,
+  ),
   'ruler': () =>
       const WeRulerPicker(value: 64, semanticLabel: 'Weight', onChanged: any),
   'dial': () => const WeDialPicker(

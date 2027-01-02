@@ -1,0 +1,22 @@
+{
+  "widget": "Win95NavigationRail",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "leading",
+    "trailing",
+    "width"
+  ],
+  "also": [
+    {
+      "widget": "Win95Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge",
+        "semanticLabel"
+      ]
+    }
+  ]
+}

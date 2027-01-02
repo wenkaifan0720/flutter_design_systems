@@ -61,6 +61,8 @@ import 'package:design_system_examples/components/tree-view/sketch/browse_folder
     as sketch_tree_view;
 import 'package:design_system_examples/components/tree-view/spectrum/browse_folders.dart'
     as spectrum_tree_view;
+import 'package:design_system_examples/components/tree-view/mac_os_9/browse_folders.dart'
+    as mac_os_9_tree_view;
 import 'package:design_system_examples/components/tree-view/streamline/browse_folders.dart'
     as streamline_tree_view;
 import 'package:design_system_examples/components/tree-view/studio/browse_folders.dart'
@@ -69,6 +71,8 @@ import 'package:design_system_examples/components/tree-view/terminal/browse_fold
     as terminal_tree_view;
 import 'package:design_system_examples/components/tree-view/weui/browse_folders.dart'
     as weui_tree_view;
+import 'package:design_system_examples/components/tree-view/windows_95/browse_folders.dart'
+    as windows_95_tree_view;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -89,10 +93,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -141,10 +147,12 @@ final Map<String, (_Wrap, ValueGetter<Widget>)> _looks = {
   ),
   'sketch': (sketch.wrapLook, sketch_tree_view.BrowseFolders.new),
   'spectrum': (spectrum.wrapLook, spectrum_tree_view.BrowseFolders.new),
+  'mac_os_9': (mac_os_9.wrapLook, mac_os_9_tree_view.BrowseFolders.new),
   'streamline': (streamline.wrapLook, streamline_tree_view.BrowseFolders.new),
   'studio': (studio.wrapLook, studio_tree_view.BrowseFolders.new),
   'terminal': (terminal.wrapLook, terminal_tree_view.BrowseFolders.new),
   'weui': (weui.wrapLook, weui_tree_view.BrowseFolders.new),
+  'windows_95': (windows_95.wrapLook, windows_95_tree_view.BrowseFolders.new),
 };
 
 void main() {

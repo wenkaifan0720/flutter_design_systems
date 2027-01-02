@@ -38,6 +38,7 @@ import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_nothing/design/theme.dart' as nothing;
 import 'package:stint_one_design/design/theme.dart' as one_ui;
+import 'package:stint_mac_os_9/design/theme.dart' as mac_os_9;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -47,6 +48,7 @@ import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
 import 'package:stint_we_design/design/theme.dart' as weui;
+import 'package:stint_windows_95/design/theme.dart' as windows_95;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
 typedef SiteSwatches = List<Color> Function(
@@ -89,6 +91,11 @@ final looks =
         swatches: liquid_glass.siteSwatches,
         palettes: liquid_glass.sitePalettes,
         styles: liquid_glass.siteStyles,
+      ),
+      'mac_os_9': (
+        swatches: mac_os_9.siteSwatches,
+        palettes: mac_os_9.sitePalettes,
+        styles: mac_os_9.siteStyles,
       ),
       'pixel_art': (
         swatches: pixel_art.siteSwatches,
@@ -224,6 +231,11 @@ final looks =
         swatches: weui.siteSwatches,
         palettes: weui.sitePalettes,
         styles: weui.siteStyles,
+      ),
+      'windows_95': (
+        swatches: windows_95.siteSwatches,
+        palettes: windows_95.sitePalettes,
+        styles: windows_95.siteStyles,
       ),
     };
 

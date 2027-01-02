@@ -69,6 +69,17 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// The app of [StudioDevice]'s example.
+class FilmsApp extends StatelessWidget {
+  const FilmsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => StudioApp(
+    device: StudioDevice.adaptive(context),
+    home: const Text('Films'),
+  );
+}
+
 /// The home page the app examples open on.
 class Home extends StatelessWidget {
   /// A page.
@@ -850,6 +861,33 @@ final Map<String, DocExample> _examples = {
     steps: [Text('Record'), Text('Edit'), Text('Publish')],
     currentStep: 1,
   ),
+  'StudioContents': (context) => const StudioContents(
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StudioSectionHeader(Text('Install')),
+          Text('Add the package.'),
+          StudioSectionHeader(Text('Configure')),
+          Text('Choose a theme.'),
+        ],
+      ),
+    ),
+  ),
+  'StudioContents, an article built as it is read': (context) => StudioContents(
+    child: CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          headings: const {
+            0: RawContentsEntry('Install'),
+            40: RawContentsEntry('Configure'),
+          },
+          itemCount: 90,
+          itemBuilder: (context, index) => Text('Paragraph $index'),
+        ),
+      ],
+    ),
+  ),
   'StudioPageDots': (context) {
     const page = 0;
     void goTo(int index) {}
@@ -908,6 +946,14 @@ final Map<String, DocExample> _examples = {
       labelOf: (n) => '$n',
       semanticLabel: 'Takes',
       onChanged: (n) => setState(() => takes = n),
+    );
+  },
+  'StudioTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    return StudioTimeRangePicker(
+      labelText: 'Session',
+      value: hours,
+      onChanged: (next) => setState(() => hours = next),
     );
   },
   'StudioTimePicker': (context) => StudioTimePicker(
@@ -1098,6 +1144,7 @@ final Map<String, DocExample> _examples = {
       body: StudioListTile(title: Text('Room tone')),
     ),
   ),
+  'StudioDevice': (context) => const FilmsApp(),
   'StudioScrollBehavior': (context) => const StudioApp(
     scrollBehavior: StudioScrollBehavior(),
     home: StudioScreen(body: SizedBox()),

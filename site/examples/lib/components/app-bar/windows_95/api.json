@@ -1,0 +1,10 @@
+{
+  "widget": "Win95AppBar",
+  "parameters": [
+    "title",
+    "icon",
+    "leading",
+    "actions",
+    "automaticallyImplyLeading"
+  ]
+}

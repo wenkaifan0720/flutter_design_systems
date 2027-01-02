@@ -1,0 +1,10 @@
+{
+  "widget": "Win95WheelPicker",
+  "parameters": [
+    "columns",
+    "selection",
+    "onChanged",
+    "semanticLabel",
+    "visibleItemCount"
+  ]
+}

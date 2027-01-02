@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9AvatarGroup",
+  "parameters": [
+    "children",
+    "max",
+    "semanticLabel"
+  ]
+}

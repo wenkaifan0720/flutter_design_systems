@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9Disclosure",
+  "parameters": [
+    "label",
+    "value",
+    "isExpanded",
+    "initiallyExpanded",
+    "onChanged",
+    "child"
+  ]
+}

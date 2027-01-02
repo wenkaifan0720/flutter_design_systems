@@ -169,7 +169,7 @@ class TermMenuRow extends StatelessWidget {
     final text = theme.textStyle.merge(own.textStyle);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     return SizedBox(
       // A row's height: a line (two under a finger), or the app's size; it
       // spans the menu's width.

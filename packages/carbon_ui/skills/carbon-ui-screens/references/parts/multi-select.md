@@ -20,8 +20,11 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value from a typed text; null allows only the `options`.
 - `String Function(T) displayStringForOption`: The text of a value.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds what the list shows for an option, in place of its text.
+- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
+- `Duration? debounceDuration`: How long typing must pause before `search` runs; null runs it at once.
 - `String? labelText`: The label above it.
 - `Widget? label`: The label above it, in place of `labelText`.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 - `String? hintText`: Shown while it is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? helperText`: The help text under it.

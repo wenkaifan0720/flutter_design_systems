@@ -30,6 +30,11 @@ class _Live extends StatefulWidget {
 
 class _LiveState extends State<_Live> {
   DateTime _due = _day;
+  DateTime _month = DateTime(2026, 11);
+  RawTimeRange? _hours = const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  );
 
   @override
   Widget build(BuildContext context) => Column(
@@ -49,6 +54,20 @@ class _LiveState extends State<_Live> {
         value: _due,
         currentDate: kitNow,
         onChanged: (v) => setState(() => _due = v),
+      ),
+      const SizedBox.square(dimension: LedgerSpacing.s16),
+      LedgerDateField(
+        labelText: 'Statement month',
+        calendarUnit: RawCalendarUnit.month,
+        value: _month,
+        currentDate: kitNow,
+        onChanged: (v) => setState(() => _month = v),
+      ),
+      const SizedBox.square(dimension: LedgerSpacing.s16),
+      LedgerTimeRangePicker(
+        labelText: 'Opening hours',
+        value: _hours,
+        onChanged: (v) => setState(() => _hours = v),
       ),
       const SizedBox.square(dimension: LedgerSpacing.s16),
       LedgerDatePicker(

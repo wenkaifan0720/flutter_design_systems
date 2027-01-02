@@ -1,0 +1,8 @@
+{
+  "widget": "Win95WorkMark",
+  "parameters": [
+    "state",
+    "semanticLabel",
+    "color"
+  ]
+}

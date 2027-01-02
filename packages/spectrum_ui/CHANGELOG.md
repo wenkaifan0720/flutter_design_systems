@@ -14,6 +14,13 @@
 - `SpectrumTimeRangePicker` is a text field for a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`SpectrumDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. `density` and `quiet` are as in `SpectrumTable`.
+- `SpectrumFilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2", to
+  see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
+  `SpectrumFilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- `semanticLabel` names a `SpectrumTagInput` for a screen reader where it has no label.
 
 ### Changed
 
@@ -23,9 +30,10 @@
 
 ### Fixed
 
+- The edge round the days of a range is as thick at its round ends as over and under the days.
 - On a Mac, VoiceOver reads the value of `SpectrumStepProgress` and `SpectrumTimeline` after the name, such as "Payment, done". It
   read the name alone.
-- The edge round the days of a range is as thick at its round ends as over and under the days.
+- The box that a screen reader outlines for a `SpectrumTag` with both a press and a cross ends where the cross begins.
 
 ## 1.6.0
 

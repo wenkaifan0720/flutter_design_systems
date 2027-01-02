@@ -1,0 +1,20 @@
+{
+  "widget": "showMacOs9ActionSheet",
+  "parameters": [
+    "actions",
+    "title",
+    "message"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9SheetAction",
+      "parameters": [
+        "label",
+        "onPressed",
+        "icon",
+        "isDestructive"
+      ]
+    }
+  ],
+  "keyboardNote": "On a computer it opens as a dialog. The sheet closes first, then the action runs."
+}

@@ -9,6 +9,7 @@ import '../surface/face.dart';
 import '../theme/scale.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'choices.dart' show spectrumCheckFace;
 import 'common.dart';
 import 'opening.dart';
 
@@ -487,6 +488,7 @@ class SpectrumMenuRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.chosen = false,
+    this.hasCheckbox = false,
     this.isDestructiveAction = false,
     required this.states,
     this.columns = const SpectrumMenuColumns(),
@@ -513,6 +515,7 @@ class SpectrumMenuRow extends StatelessWidget {
            ? null
            : Text(entry.shortcut!),
        chosen = entry.checked ?? false,
+       hasCheckbox = false,
        isDestructiveAction = entry.isDestructiveAction;
 
   /// The label.
@@ -529,6 +532,10 @@ class SpectrumMenuRow extends StatelessWidget {
 
   /// Whether it has a check mark.
   final bool chosen;
+
+  /// Whether the check mark is in a checkbox, for a list where several can be
+  /// chosen.
+  final bool hasCheckbox;
 
   /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
@@ -602,7 +609,23 @@ class SpectrumMenuRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (columns.ticks) ...[
+                if (hasCheckbox) ...[
+                  first(
+                    spectrumCheckFace(
+                      SpectrumPart(
+                        context,
+                        [SpectrumTheme.of(context).checkboxStyle],
+                        {
+                          ...states.difference(const {WidgetState.focused}),
+                        },
+                        size: size,
+                      ),
+                      value: chosen,
+                      emphasized: false,
+                    ),
+                  ),
+                  SizedBox(width: part.boxGap),
+                ] else if (columns.ticks) ...[
                   SizedBox(
                     width: tick,
                     child: chosen

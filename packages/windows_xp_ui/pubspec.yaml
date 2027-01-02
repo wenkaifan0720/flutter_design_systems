@@ -1,0 +1,52 @@
+name: windows_xp_ui
+description: >-
+  A design system for Flutter in the style of Windows XP: blue and green, soft light on every button, small pixel
+  letters. Not made by or connected with Microsoft.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/windows_xp_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - components
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  ui_core_test: ^2.16.0
+
+flutter:
+  fonts:
+    - family: WinXp Sans
+      fonts:
+        - asset: assets/fonts/WinXpSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/WinXpSans-700.ttf
+          weight: 700
+    - family: Fira Sans
+      fonts:
+        - asset: assets/fonts/FiraSans-700.ttf
+          weight: 700
+    - family: Libre Franklin
+      fonts:
+        - asset: assets/fonts/LibreFranklin-600.ttf
+          weight: 600
+        - asset: assets/fonts/LibreFranklin-700Italic.ttf
+          weight: 700
+          style: italic

@@ -1,0 +1,12 @@
+{
+  "widget": "showMacOs9SideSheet",
+  "parameters": [
+    "builder",
+    "title",
+    "actions",
+    "edge",
+    "width",
+    "barrierDismissible",
+    "semanticLabel"
+  ]
+}

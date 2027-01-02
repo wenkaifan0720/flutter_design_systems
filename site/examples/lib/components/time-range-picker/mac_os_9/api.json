@@ -1,0 +1,12 @@
+{
+  "widget": "MacOs9TimeRangePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "onEditingComplete",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

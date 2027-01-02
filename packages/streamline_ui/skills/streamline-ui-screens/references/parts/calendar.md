@@ -16,13 +16,18 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `required ValueChanged<DateTime>? onDateChanged`: Called with the chosen day; null disables the calendar.
 - `DateTime? selectedDate`: The chosen day.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `StreamlineCalendar.range(…)`: A calendar to choose a range of days, with `months` months side by side. Also takes `required ValueChanged<StreamlineDateRange>? onRangeChanged`, `StreamlineDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

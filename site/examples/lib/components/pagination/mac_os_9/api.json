@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9Pagination",
+  "parameters": [
+    "page",
+    "pageCount",
+    "onChanged",
+    "semanticLabel"
+  ]
+}

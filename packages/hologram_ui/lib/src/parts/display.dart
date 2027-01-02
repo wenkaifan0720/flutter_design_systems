@@ -744,37 +744,40 @@ class HologramSectionHeader extends StatelessWidget {
     final c = theme.colors;
     final look = RawStyleOf([style, theme.sectionHeaderStyle], const {});
     final end = trailing;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.label
-                        .merge(look.textStyle)
-                        .copyWith(color: look.foregroundColor ?? c.inkMuted),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    child: text,
+    return hologramHeading(
+      text,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.label
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foregroundColor ?? c.inkMuted),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      child: text,
+                    ),
                   ),
                 ),
-              ),
-              if (end != null) ...[const SizedBox(width: 12), end],
-            ],
+                if (end != null) ...[const SizedBox(width: 12), end],
+              ],
+            ),
           ),
-        ),
-        if (ruled)
-          SizedBox(
-            height: 1,
-            child: ColoredBox(color: look.sideColor ?? c.rule),
-          ),
-      ],
+          if (ruled)
+            SizedBox(
+              height: 1,
+              child: ColoredBox(color: look.sideColor ?? c.rule),
+            ),
+        ],
+      ),
     );
   }
 }

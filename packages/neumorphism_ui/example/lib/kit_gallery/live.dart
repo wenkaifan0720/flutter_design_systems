@@ -9,7 +9,7 @@ import 'kit_grid.dart';
 import 'demos/actions.dart';
 import 'demos/changes.dart' show kitChangesSections;
 import 'demos/chrome.dart' show kitSpecimenNavigationRail;
-import 'demos/moves.dart' show kitSlide;
+import 'demos/moves.dart' show KitSpecimenContents, kitSlide;
 import 'demos/collections.dart';
 import 'demos/fields.dart';
 import 'demos/foundations.dart' show kitPaletteSamples;
@@ -1133,6 +1133,8 @@ class _LiveExampleState extends State<LiveExample> {
     _part('Calendar', [kitSpecimenCalendar()]),
     _part('Date range', [kitSpecimenDateRangePicker()]),
     _part('Day and time', [kitSpecimenDateTimePicker()]),
+    _part('Month', [kitSpecimenMonthPicker()]),
+    _part('Time range', [kitSpecimenTimeRangePicker()]),
     _part('Ruler', [kitSpecimenRulerPicker()]),
     _part('File drop', [
       NeumorphicFileUpload(
@@ -1390,6 +1392,7 @@ class _LiveExampleState extends State<LiveExample> {
         ),
       ]),
     ]),
+    _part('On this page', const [KitSpecimenContents()]),
   ]);
 
   // ---------------------------------------------------------------- Lists and tables

@@ -71,7 +71,7 @@ class SketchSectionHeader extends StatelessWidget {
         ),
       ),
     );
-    return sketchSized(
+    final header = sketchSized(
       layered,
       Padding(
         padding: sketchPadding(
@@ -97,6 +97,15 @@ class SketchSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = sketchStringOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 }
 

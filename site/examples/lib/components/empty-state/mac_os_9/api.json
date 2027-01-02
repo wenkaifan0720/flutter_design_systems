@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9StatusView",
+  "parameters": [
+    "picture",
+    "title",
+    "message",
+    "actions"
+  ]
+}

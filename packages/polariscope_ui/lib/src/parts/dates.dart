@@ -16,7 +16,8 @@ import 'common.dart';
 import 'field.dart';
 import 'named_ranges.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 /// The days from [start] to [end], both included.
 @immutable
@@ -44,10 +45,9 @@ class PolariscopeDateRange {
 /// A time of day, with hour, minute and second.
 typedef PolariscopeTimeOfDay = RawTimeOfDay;
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
 /// A calendar to choose a day, or a range of days with
 /// [PolariscopeCalendar.range].
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// The arrow keys move between the days, and Page Up and Page Down between the
 /// months.
@@ -61,8 +61,11 @@ class PolariscopeCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -78,8 +81,11 @@ class PolariscopeCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -107,13 +113,26 @@ class PolariscopeCalendar extends StatefulWidget {
   /// calendar.
   final ValueChanged<PolariscopeDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
+  /// It gets the first day of a week, a month, a quarter or a year.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months are side by side.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
@@ -147,6 +166,7 @@ class _CalendarState extends State<PolariscopeCalendar> {
   RawCalendarController _make() => RawCalendarController(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    unit: widget.unit,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
     selectedDate: widget.selectedDate,
     selectedRange: switch (widget.selectedRange) {
@@ -162,6 +182,7 @@ class _CalendarState extends State<PolariscopeCalendar> {
   void didUpdateWidget(PolariscopeCalendar old) {
     super.didUpdateWidget(old);
     final rebuilt =
+        old.unit != widget.unit ||
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old._range != widget._range;
@@ -169,7 +190,7 @@ class _CalendarState extends State<PolariscopeCalendar> {
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
@@ -184,7 +205,7 @@ class _CalendarState extends State<PolariscopeCalendar> {
 
   void _changed(DateTime day) {
     if (!widget._range) {
-      widget.onDateChanged?.call(day);
+      widget.onDateChanged?.call(_controller.selectedDate ?? day);
       return;
     }
     final r = _controller.selectedRange;
@@ -202,10 +223,13 @@ class _CalendarState extends State<PolariscopeCalendar> {
   ], _build);
 
   Widget _build(BuildContext context) {
+    final numbers = _hasNumbers(widget.unit, widget.showWeekNumbers);
     final calendar = _CalendarFace(
       controller: _controller,
       range: widget._range,
       months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      numbers: numbers,
       autofocus: widget.autofocus,
       onChanged: _changed,
     );
@@ -215,14 +239,19 @@ class _CalendarState extends State<PolariscopeCalendar> {
             controller: _controller,
             ranges: widget.namedRanges,
             months: widget.months,
-            width:
-                widget.months * 7 * _CalendarFace.cellOf(context) +
-                (widget.months - 1) * 24,
+            width: _CalendarFace.widthOf(
+              context,
+              months: widget.months,
+              numbers: numbers,
+            ),
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
   }
 }
+
+bool _hasNumbers(RawCalendarUnit unit, bool? showWeekNumbers) =>
+    showWeekNumbers ?? unit == RawCalendarUnit.week;
 
 /// The calendar of a [PolariscopeCalendar] and of a
 /// [PolariscopeDateTimePicker].
@@ -231,6 +260,8 @@ class _CalendarFace extends StatelessWidget {
     required this.controller,
     required this.range,
     this.months = 1,
+    this.firstWeekday,
+    this.numbers = false,
     this.autofocus = false,
     this.onChanged,
   });
@@ -244,6 +275,12 @@ class _CalendarFace extends StatelessWidget {
   /// How many months it shows.
   final int months;
 
+  /// The first day of the week; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it.
+  final bool numbers;
+
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
@@ -256,6 +293,14 @@ class _CalendarFace extends StatelessWidget {
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(14) + 24,
   );
 
+  /// The width of [months] side by side, of weeks with their [numbers] or
+  /// without.
+  static double widthOf(
+    BuildContext context, {
+    required int months,
+    required bool numbers,
+  }) => months * (numbers ? 8 : 7) * cellOf(context) + (months - 1) * 24;
+
   @override
   Widget build(BuildContext context) =>
       // A month is seven cells wide whatever the text size: past 130% the
@@ -265,64 +310,64 @@ class _CalendarFace extends StatelessWidget {
         child: Builder(builder: _build),
       );
 
-  int _index(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
-
-  bool _isFirst(DateTime month) => _index(month) <= 0;
-
-  bool _isLast(DateTime month) => _index(month) >= months - 1;
-
   Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     final cell = cellOf(context);
+    Widget dayOf(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      Widget? days,
+    }) => _Day(
+      day: day,
+      states: states,
+      cell: cell,
+      finished: switch (controller.selectedRange) {
+        final r? => range && r.end != null && r.start != r.end,
+        null => false,
+      },
+      days: days,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(
         // On a phone as wide as the page.
         maxWidth: MediaQuery.sizeOf(context).width < 480
             ? double.infinity
-            : months * cell * 7 + (months - 1) * 24,
+            : widthOf(context, months: months, numbers: numbers),
       ),
       child: RawCalendarDatePicker(
         controller: controller,
         months: months,
         autofocus: autofocus,
         onChanged: onChanged,
+        firstWeekday: firstWeekday,
+        showWeekNumbers: numbers,
         minDayWidth: cell,
         headerBuilder: (context, header) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(
             children: [
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8),
-                  child: Text(
-                    header.label,
-                    style: theme.textTheme.body.copyWith(
-                      color: c.ink,
-                      fontVariations: const [FontVariation.weight(600)],
-                    ),
-                  ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _MonthName(header.label, onPressed: header.zoomOut),
                 ),
               ),
               // Months side by side share one pair of arrows: back on the
               // first, on on the last.
-              if (_isFirst(header.month))
+              if (header.index == 0)
                 PolariscopeIconButton(
                   flat: true,
                   small: true,
                   onPressed: header.previous,
-                  semanticLabel: words.previousMonthTooltip,
+                  semanticLabel: header.previousLabel,
                   icon: const PolariscopeIcon(PolariscopeIcons.chevronStart),
                 ),
-              if (_isFirst(header.month) && _isLast(header.month)) const Gap(4),
+              if (months == 1) const Gap(4),
               // A middle one keeps the room of one, so that the weeks stand level.
-              if (months == 1 || !_isFirst(header.month))
+              if (months == 1 || header.index > 0)
                 Visibility(
-                  visible: _isLast(header.month),
+                  visible: header.index == months - 1,
                   maintainState: true,
                   maintainAnimation: true,
                   maintainSize: true,
@@ -330,7 +375,7 @@ class _CalendarFace extends StatelessWidget {
                     flat: true,
                     small: true,
                     onPressed: header.next,
-                    semanticLabel: words.nextMonthTooltip,
+                    semanticLabel: header.nextLabel,
                     icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
                   ),
                 ),
@@ -355,101 +400,207 @@ class _CalendarFace extends StatelessWidget {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) => _Day(
-          day: day,
-          states: states,
-          cell: cell,
-          finished: switch (controller.selectedRange) {
-            final r? => range && r.end != null && r.start != r.end,
-            null => false,
-          },
+        weekNumberBuilder: (context, number, label) => SizedBox(
+          height: cell,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: theme.textTheme.caption.copyWith(
+                color: c.inkSoft,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
         ),
+        weekBuilder: (context, week, states, days) =>
+            dayOf(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => dayOf(day, states),
+          RawCalendarUnit.week => SizedBox(
+            height: cell - 4,
+            child: _DayFigure(day: day, size: cell - 4),
+          ),
+          // Where the page of the months is as high as that of the days, each
+          // keeps its own height.
+          _ => Center(heightFactor: 1, child: dayOf(day, states)),
+        },
       ),
     );
   }
 }
 
+/// The name over the days, whose press shows the months of the year.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final name = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: ReliefText(
+        label,
+        style: theme.textTheme.body.copyWith(
+          color: theme.colors.ink,
+          fontVariations: const [FontVariation.weight(600)],
+        ),
+      ),
+    );
+    if (onPressed == null) return name;
+    return RawButton(
+      onPressed: onPressed,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) =>
+          MouldedItem(states: states, inset: 0, child: name),
+    );
+  }
+}
+
+/// The figures of [day], or the name of a month, a quarter or a year, with a dot
+/// for today.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({required this.day, required this.size});
+
+  final RawCalendarDayDetails day;
+
+  /// The height of its piece of plastic.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final printed = day.isChosen;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // The number keeps a halo of the day's plastic (of the print's ink
+        // when chosen), readable over the rings.
+        relieved(
+          Text(day.label, maxLines: 1, softWrap: false),
+          theme.textTheme.body.copyWith(
+            color: !day.enabled
+                ? c.inkFaint
+                : printed
+                ? c.onKey
+                : day.inMonth
+                ? c.ink
+                : c.inkSoft,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            fontVariations: [FontVariation.weight(printed ? 620 : 480)],
+          ),
+        ),
+        // Today: a dot printed under the number, in the words' ink (on a
+        // chosen day, the print's), never a ring round the day. It keeps inside
+        // the day's round piece and a range band's flat middle, clear of their
+        // stressed edges.
+        if (day.isToday)
+          Positioned.fill(
+            child: Center(
+              child: Transform.translate(
+                offset: Offset(0, size * 0.31),
+                child: _TodayDot(
+                  size: (size * 0.12).clamp(4.0, 7.0),
+                  color: printed ? c.onKey : (day.enabled ? c.ink : c.inkFaint),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A day, or a week with its [days], or a month, a quarter or a year.
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
     required this.states,
     required this.cell,
     required this.finished,
+    this.days,
   });
 
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
   final double cell;
   final bool finished;
+  final Widget? days;
 
   @override
   Widget build(BuildContext context) {
-    final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final printed =
-        day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-    final d = cell - 4;
+    final isDay = day.unit == RawCalendarUnit.day;
+    final printed = day.isChosen;
+    final size = cell - 4;
+    final isEnd = day.isRangeEnd || day.isPreviewEnd;
     final band =
-        (day.inRange || day.inPreview) && !(day.isRangeStart && !finished);
-    final ink = !day.enabled
-        ? c.inkFaint
-        : printed
-        ? c.onKey
-        : day.inMonth
-        ? c.ink
-        : c.inkSoft;
+        ((day.inRange || day.inPreview) && !(day.isRangeStart && !finished)) ||
+        ((day.isRangeStart || day.isRangeEnd) && finished);
+    // A whole week fills its row, and a month whose range goes on in the next
+    // row has no piece of the band there.
+    final showsBand =
+        band &&
+        (isDay ||
+            !printed ||
+            days == null &&
+                day.isRangeStart != isEnd &&
+                !(day.isRangeStart && day.isRowEnd) &&
+                !(isEnd && day.isRowStart));
+    final plastic = {...states, if (!day.enabled) WidgetState.disabled};
     return SizedBox(
       height: cell,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (band || ((day.isRangeStart || day.isRangeEnd) && finished))
+          if (showsBand)
             Positioned.fill(
               child: _Band(
                 // A span's band runs between its ends' centres.
                 from: day.isRangeStart ? 0.5 : 0,
-                to: day.isRangeEnd || day.isPreviewEnd ? 0.5 : 1,
-                rtl: rtl,
-                inset: (cell - d) / 2,
+                to: isEnd ? 0.5 : 1,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                inset: (cell - size) / 2,
                 preview: day.inPreview && !day.inRange,
               ),
             ),
           // The day is a round piece of the plastic: loaded under the
           // pointer, harder under a press, tinted while the grid holds the
           // keyboard's focus (the calendar marks the day focused then; the
-          // roving day alone is not a focus), printed when chosen.
-          SizedBox.square(
-            dimension: d,
-            child: MouldedItem(
-              states: {...states, if (!day.enabled) WidgetState.disabled},
-              selected: printed,
-              circle: true,
-              inset: 0,
-              // The number keeps a halo of the day's plastic (of the print's
-              // ink when chosen), readable over the rings.
-              child: Center(
-                child: relieved(
-                  Text(day.label),
-                  theme.textTheme.body.copyWith(
-                    color: ink,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    fontVariations: [FontVariation.weight(printed ? 620 : 480)],
-                  ),
-                ),
+          // roving day alone is not a focus), printed when chosen. A week and a
+          // month are longer pieces with round ends.
+          if (isDay)
+            SizedBox.square(
+              dimension: size,
+              child: MouldedItem(
+                states: plastic,
+                selected: printed,
+                circle: true,
+                inset: 0,
+                child: _DayFigure(day: day, size: size),
               ),
-            ),
-          ),
-          // Today: a dot printed under the number, in the words' ink (on a
-          // chosen day, the print's), never a ring round the day. It keeps inside the day's round piece and a
-          // range band's flat middle, clear of their stressed edges.
-          if (day.isToday)
-            IgnorePointer(
-              child: Transform.translate(
-                offset: Offset(0, d * 0.31),
-                child: _TodayDot(
-                  size: (d * 0.12).clamp(4.0, 7.0),
-                  color: printed ? c.onKey : (day.enabled ? c.ink : c.inkFaint),
+            )
+          else
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: days == null ? 2 : 0),
+              child: SizedBox(
+                width: double.infinity,
+                height: size,
+                child: MouldedItem(
+                  states: plastic.difference(const {WidgetState.selected}),
+                  selected: printed,
+                  radius: roundEnd(PolariscopeTheme.of(context), size / 2),
+                  nested: false,
+                  inset: 0,
+                  child:
+                      days ??
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: _DayFigure(day: day, size: size),
+                      ),
                 ),
               ),
             ),
@@ -660,6 +811,8 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
 );
 
 /// A field that opens a calendar to choose a day.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// {@category Inputs}
 class PolariscopeDatePicker extends StatelessWidget {
@@ -674,7 +827,10 @@ class PolariscopeDatePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.clearable = false,
     this.focusNode,
@@ -706,10 +862,22 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// Whether a day can be chosen.
+  /// It gets the first day of a week, a month, a quarter or a year.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// Whether the calendar has a button that clears the day.
@@ -736,6 +904,7 @@ class PolariscopeDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
+    final isOfDays = unit == RawCalendarUnit.day;
     return PolariscopeField(
       labelText: label,
       helperText: helperText,
@@ -752,8 +921,17 @@ class PolariscopeDatePicker extends StatelessWidget {
           enabled: change != null,
           error: errorText != null,
           glyph: PolariscopeIcons.calendar,
-          text: v == null ? null : words.formatMediumDate(v),
-          spoken: v == null ? null : words.formatFullDate(v),
+          text: v == null
+              ? null
+              : isOfDays
+              ? words.formatMediumDate(v)
+              : RawPeriodWords.of(context).dateLabel(
+                  v,
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
+          spoken: v == null || !isOfDays ? null : words.formatFullDate(v),
           hint: hintText,
         ),
         overlayBuilder: (context, info) => _pickerPlate(
@@ -766,7 +944,10 @@ class PolariscopeDatePicker extends StatelessWidget {
                 firstDate: firstDate,
                 lastDate: lastDate,
                 selectedDate: v,
+                unit: unit,
                 currentDate: currentDate,
+                firstWeekday: firstWeekday,
+                showWeekNumbers: showWeekNumbers,
                 selectableDayPredicate: selectableDayPredicate,
                 autofocus: true,
                 onDateChanged: (day) {
@@ -792,6 +973,7 @@ class PolariscopeDatePicker extends StatelessWidget {
 
 /// A field that opens a calendar to choose a range of days, with a press on its
 /// first day and one on its last.
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// {@category Inputs}
 class PolariscopeDateRangePicker extends StatelessWidget {
@@ -806,7 +988,10 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.focusNode,
     this.style,
@@ -836,8 +1021,19 @@ class PolariscopeDateRangePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
   /// calendar.
@@ -862,6 +1058,7 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
+    final isOfDays = unit == RawCalendarUnit.day;
     return PolariscopeField(
       labelText: label,
       helperText: helperText,
@@ -880,9 +1077,16 @@ class PolariscopeDateRangePicker extends StatelessWidget {
           glyph: PolariscopeIcons.calendar,
           text: v == null
               ? null
+              : !isOfDays
+              ? RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(v.start, v.end),
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                )
               : '${words.formatMediumDate(v.start)} – '
                     '${words.formatMediumDate(v.end)}',
-          spoken: v == null
+          spoken: v == null || !isOfDays
               ? null
               : '${words.dateRangeStartLabel} ${words.formatFullDate(v.start)}'
                     '${words.listSeparator}${words.dateRangeEndLabel} '
@@ -895,16 +1099,21 @@ class PolariscopeDateRangePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedRange: v,
+            unit: unit,
             currentDate: currentDate,
-            // Two months side by side where the window has room.
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
+            // Two months side by side where the window has room. Months,
+            // quarters and years are a page by themselves.
             months:
-                info.maxSize.width >=
-                    2 * 7 * 44 +
-                        24 +
-                        24 +
-                        (namedRanges.isEmpty
-                            ? 0
-                            : 4 + PolariscopeNamedRanges.room)
+                (isOfDays || unit == RawCalendarUnit.week) &&
+                    info.maxSize.width >=
+                        2 * (_hasNumbers(unit, showWeekNumbers) ? 8 : 7) * 44 +
+                            24 +
+                            24 +
+                            (namedRanges.isEmpty
+                                ? 0
+                                : 4 + PolariscopeNamedRanges.room)
                 ? 2
                 : 1,
             namedRanges: namedRanges,
@@ -1202,6 +1411,137 @@ class PolariscopeDateField extends StatelessWidget {
           enabled: enabled,
           error: error,
           glyph: PolariscopeIcons.calendar,
+        ),
+        literalBuilder: (context, literal) =>
+            _literal(context, literal, enabled),
+        segmentBuilder: (context, segment) =>
+            _segment(context, segment, enabled: enabled),
+      ),
+    );
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours. It shows how
+/// long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// PolariscopeTimeRangePicker(label: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+///
+/// {@category Inputs}
+class PolariscopeTimeRangePicker extends StatelessWidget {
+  /// A field for the range [value].
+  const PolariscopeTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.helperText,
+    this.errorText,
+    this.alwaysUse24HourFormat,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? label;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it, shown instead of [helperText].
+  final String? errorText;
+
+  /// Whether it has 24 hours; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// The name for a screen reader, for a field without a label.
+  final String? semanticLabel;
+
+  /// Its style, over [PolariscopeThemeData.timeFieldStyle], as
+  /// [PolariscopeTimeField.style].
+  final PolariscopeStyle? style;
+
+  @override
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).timeFieldStyle],
+    (context) =>
+        RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build),
+    ground: DressedGround.window,
+  );
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final periods = RawPeriodWords.of(context);
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    return PolariscopeField(
+      labelText: label,
+      helperText: helperText,
+      errorText: error,
+      enabled: enabled,
+      child: RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: semanticLabel ?? label,
+        frameBuilder: (context, states, times) => _segmentWindow(
+          kind: PolariscopeTimeRangePicker,
+          context,
+          states,
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // Where the figures begin, on a line of its own.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: ReliefText(
+                      [
+                        periods.durationLabel(range.duration),
+                        if (range.endsNextDay) periods.nextDayLabel,
+                      ].join(' · '),
+                      style: theme.textTheme.caption.copyWith(
+                        color: enabled ? c.inkSoft : c.annealedInk,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          enabled: enabled,
+          error: error != null,
+          glyph: PolariscopeIcons.clock,
+        ),
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _literal(context, '–', enabled),
         ),
         literalBuilder: (context, literal) =>
             _literal(context, literal, enabled),

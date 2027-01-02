@@ -1,0 +1,13 @@
+{
+  "widget": "Win95Slider",
+  "parameters": [
+    "value",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "onChangeStart",
+    "onChangeEnd",
+    "semanticLabel"
+  ]
+}

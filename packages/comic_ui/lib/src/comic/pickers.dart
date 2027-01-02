@@ -19,10 +19,12 @@ import 'raised.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'frames.dart' show comicPanelInset;
+import 'inputs.dart' show ComicCalendar;
 import 'styled.dart';
 import 'parts/cap_label.dart';
 import 'parts/day_color.dart';
 import 'parts/lamp_line.dart';
+import 'parts/month_name.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicTimeScaleMost;
 import 'knobs.dart' show ComicSpace;
 import 'parts/style_guard.dart';
@@ -34,7 +36,11 @@ DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
 
 /// A calendar of one month for choosing a day.
 ///
-/// The arrow keys move by a day or a week, Page Up and Page Down by a month.
+/// The arrow keys move by a day or a week, Page Up and Page Down by a month. A
+/// press on the month's name shows the months of the year.
+///
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// ```dart
 /// ComicDatePicker(value: day, firstDate: opens, lastDate: closes, onChanged: select)
@@ -49,8 +55,10 @@ class ComicDatePicker extends StatefulWidget {
     this.errorText,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.firstWeekday,
+    this.showWeekNumbers,
     this.monthNames,
     this.dayNames,
     this.previousLabel,
@@ -79,6 +87,9 @@ class ComicDatePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime? lastDate;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
@@ -86,8 +97,12 @@ class ComicDatePicker extends StatefulWidget {
   /// app's language when null.
   final int? firstWeekday;
 
-  /// The names of the months, starting with January; those of the app's
-  /// language when null.
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// The names of the months over the days, starting with January; those of the
+  /// app's language when null.
   final List<String>? monthNames;
 
   /// The short names of the weekdays, starting with Monday; those of the app's
@@ -153,7 +168,21 @@ class ComicDatePicker extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>('monthNames', monthNames, defaultValue: null),
       )
@@ -169,6 +198,45 @@ class ComicDatePicker extends StatefulWidget {
 class _ComicDatePickerState extends State<ComicDatePicker> {
   late DateTime _cursor, _month;
   final _nodes = List.generate(31, (_) => FocusNode());
+
+  // The calendar of whole weeks, months, quarters or years, and of days with the
+  // numbers of their weeks.
+  RawCalendarController? _periods;
+
+  // The months of the year, which a press on the month's name shows in place of
+  // the days, as high as they were.
+  RawCalendarController? _months;
+  double _height = 0;
+  final _daysKey = GlobalKey();
+
+  RawCalendarController? _newPeriods() =>
+      widget.unit == RawCalendarUnit.day && !(widget.showWeekNumbers ?? false)
+      ? null
+      : _calendarOf(widget.unit, widget.value);
+
+  RawCalendarController _calendarOf(RawCalendarUnit unit, DateTime? chosen) =>
+      RawCalendarController(
+        unit: unit,
+        firstDate: widget.firstDate ?? DateTime(1),
+        lastDate: widget.lastDate ?? DateTime(9999, 12, 31),
+        selectedDate: chosen,
+        currentDate: widget.currentDate,
+      );
+
+  void _showMonths() => setState(() {
+    _height = _daysKey.currentContext?.size?.height ?? 0;
+    _months = _calendarOf(RawCalendarUnit.month, _month);
+  });
+
+  void _showDaysOf(DateTime month) {
+    _months?.dispose();
+    _months = null;
+    final last = DateTime(month.year, month.month + 1, 0).day;
+    _walk(
+      _bound(DateTime(month.year, month.month, math.min(_cursor.day, last))),
+    );
+  }
+
   DateTime get _today => _day(widget.currentDate ?? DateTime.now());
   DateTime _bound(DateTime value) {
     if (widget.firstDate != null && value.isBefore(_day(widget.firstDate!))) {
@@ -188,11 +256,24 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     super.initState();
     _cursor = _bound(_day(widget.value ?? _today));
     _month = DateTime(_cursor.year, _cursor.month);
+    _periods = _newPeriods();
   }
 
   @override
   void didUpdateWidget(ComicDatePicker old) {
     super.didUpdateWidget(old);
+    final value = widget.value;
+    if (old.unit != widget.unit ||
+        old.showWeekNumbers != widget.showWeekNumbers ||
+        old.firstDate != widget.firstDate ||
+        old.lastDate != widget.lastDate ||
+        (old.value != value &&
+            !(value != null && (_periods?.isSelected(value) ?? true)))) {
+      _periods?.dispose();
+      _periods = _newPeriods();
+      _months?.dispose();
+      _months = null;
+    }
     if (old.value != widget.value && widget.value != null) {
       _cursor = _bound(_day(widget.value!));
       _month = DateTime(_cursor.year, _cursor.month);
@@ -205,6 +286,8 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
 
   @override
   void dispose() {
+    _periods?.dispose();
+    _months?.dispose();
     for (final node in _nodes) {
       node.dispose();
     }
@@ -288,6 +371,36 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     final t = ComicTheme.of(context),
         dates = RawWidgetsLocalizations.of(context);
     final (minimumDayWidth, narrowestDay) = _dayWidths(context, widget.style);
+    if (_months ?? _periods case final calendar?) {
+      final change = widget.onChanged;
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 7 * minimumDayWidth),
+          child: ComicPeriodHeight(
+            // Four rows of months under the arrows, as high as the days.
+            height: calendar == _months
+                ? math.max(0, (_height - comicTargetOf(context)) / 4 - 4)
+                : 0,
+            child: ComicCalendar(
+              key: ObjectKey(calendar),
+              style: widget.style,
+              controller: calendar,
+              firstWeekday: widget.firstWeekday,
+              showWeekNumbers: widget.showWeekNumbers,
+              autofocus: calendar == _months || widget.autofocus,
+              onChanged: calendar == _months
+                  ? _showDaysOf
+                  : change == null
+                  ? null
+                  : (date) => change(calendar.selectedDate ?? date),
+            ),
+          ),
+        ),
+      );
+    }
     final (_, leastDay) = _dayWidths(
       context,
       widget.style,
@@ -504,22 +617,12 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           ? () => _walk(_bound(_shiftMonth(1)), focus: false)
           : null,
     );
-    // The month's name grows at most twice too, as Material's calendar header: larger, "November" outgrew the space
-    // between the arrows and broke mid-word.
-    final month = Semantics(
-      header: true,
-      liveRegion: true,
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: comicCalendarScaleMost,
-        // Clear of the arrows beside it and their print.
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
-          child: Text(
-            heading,
-            style: t.type.title,
-            textAlign: TextAlign.center,
-          ),
-        ),
+    final month = Center(
+      heightFactor: 1,
+      child: ComicMonthName(
+        heading,
+        look: rest,
+        onPressed: widget.onChanged == null ? null : _showMonths,
       ),
     );
     return comicSized(
@@ -565,6 +668,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     final t = ComicTheme.of(context);
     final words = ComicLocalizations.of(context);
     return LayoutBuilder(
+      key: _daysKey,
       builder: (context, box) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -955,6 +1059,9 @@ const double _dayClearance = 4;
 /// A field that shows a date and opens a calendar when it is pressed. The date
 /// can't be typed.
 ///
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
+///
 /// With a [validator] it takes part in the `RawForm` around it.
 ///
 /// ```dart
@@ -975,6 +1082,10 @@ class ComicDateField extends StatefulWidget {
     this.required = false,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.validator,
     this.onSaved,
     this.autovalidateMode,
@@ -1018,6 +1129,20 @@ class ComicDateField extends StatefulWidget {
 
   /// The last day that can be chosen; null for no limit.
   final DateTime? lastDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
+  /// The day marked as today; the device's date when null.
+  final DateTime? currentDate;
+
+  /// The first day of the week, from 1 for Monday to 7 for Sunday; that of the
+  /// app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Checks [value] in the form, and returns the error text or null.
   final FormFieldValidator<DateTime>? validator;
@@ -1070,6 +1195,28 @@ class ComicDateField extends StatefulWidget {
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         ObjectFlagProperty<FormFieldValidator<DateTime>>.has(
           'validator',
           validator,
@@ -1120,6 +1267,10 @@ class _ComicDateFieldState extends State<ComicDateField> {
       value: widget.value,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
+      unit: widget.unit,
+      currentDate: widget.currentDate,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       title: widget.labelText,
     );
     if (day == null || !mounted) return;
@@ -1147,7 +1298,12 @@ class _ComicDateFieldState extends State<ComicDateField> {
           style: widget.style,
           value: value == null
               ? widget.hintText ?? ComicLocalizations.of(context).chooseDate
-              : RawWidgetsLocalizations.of(context).formatMediumDate(value),
+              : RawPeriodWords.of(context).dateLabel(
+                  value,
+                  unit: widget.unit,
+                  firstWeekday: widget.firstWeekday,
+                  numbersWeeks: widget.showWeekNumbers ?? true,
+                ),
           semanticLabel: widget.labelText == null ? widget.semanticLabel : null,
           focusNode: _node,
           autofocus: widget.autofocus,
@@ -1169,8 +1325,8 @@ class _ComicDateFieldState extends State<ComicDateField> {
   }
 }
 
-/// Asks for a day in a dialog with a calendar. Returns null when the user
-/// cancels.
+/// Asks for a day, or with [unit] a whole week, month, quarter or year, in a dialog
+/// with a calendar. Returns null when the user cancels.
 ///
 /// ```dart
 /// final day = await showComicDatePicker(context, value: selected);
@@ -1180,7 +1336,10 @@ Future<DateTime?> showComicDatePicker(
   DateTime? value,
   DateTime? firstDate,
   DateTime? lastDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   DateTime? currentDate,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   String? title,
   String? confirmText,
   String? cancelText,
@@ -1214,7 +1373,10 @@ Future<DateTime?> showComicDatePicker(
                   value: picked,
                   firstDate: firstDate,
                   lastDate: lastDate,
+                  unit: unit,
                   currentDate: currentDate,
+                  firstWeekday: firstWeekday,
+                  showWeekNumbers: showWeekNumbers,
                   onChanged: (day) => setState(() => picked = day),
                   // The keys start on the chosen day.
                   autofocus: true,

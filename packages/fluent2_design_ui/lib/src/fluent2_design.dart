@@ -43,6 +43,7 @@ export 'fluent2_design/components/dropdown/dropdown.dart';
 export 'fluent2_design/components/entries.dart';
 export 'fluent2_design/components/feedback/spinner.dart';
 export 'fluent2_design/components/field/field.dart';
+export 'fluent2_design/components/filter_editor.dart';
 export 'fluent2_design/components/follow_end/follow_end.dart';
 export 'fluent2_design/components/form/form.dart';
 export 'fluent2_design/components/gauge/gauge.dart';
@@ -93,7 +94,7 @@ export 'fluent2_design/components/ruler/ruler_picker.dart';
 export 'fluent2_design/components/scatter/scatter.dart';
 export 'fluent2_design/components/screen.dart';
 export 'fluent2_design/components/segmented/segmented.dart';
-export 'fluent2_design/components/sheet.dart';
+export 'fluent2_design/components/sheet.dart' hide fluent2SheetRoute;
 export 'fluent2_design/components/sheet_page.dart';
 export 'fluent2_design/components/shell_frame.dart';
 export 'fluent2_design/components/skeleton/skeleton.dart';
@@ -106,6 +107,7 @@ export 'fluent2_design/components/swap/swap.dart';
 export 'fluent2_design/components/swipe/swipe.dart';
 export 'fluent2_design/components/switch/switch.dart';
 export 'fluent2_design/components/table/table.dart';
+export 'fluent2_design/components/table_view.dart';
 export 'fluent2_design/components/tabs/tab_view.dart';
 export 'fluent2_design/components/tabs/tabs.dart';
 export 'fluent2_design/components/tag/tag.dart' hide Fluent2TagColors;
@@ -154,6 +156,18 @@ export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
 export 'package:ui_core/ui_core.dart' show RawDragArea;
+export 'package:ui_core/ui_core.dart'
+    show
+        RawFilter,
+        RawFilterCondition,
+        RawFilterDate,
+        RawFilterField,
+        RawFilterGroup,
+        RawFilterKind,
+        RawFilterOperator,
+        RawFilterOption,
+        RawFilterWords,
+        RawMoney;
 export 'package:ui_core/ui_core.dart' show RawFormField;
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;

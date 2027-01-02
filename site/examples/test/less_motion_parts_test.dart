@@ -362,18 +362,31 @@ import 'package:design_system_examples/components/switch/sketch/set_reminders.da
 import 'package:design_system_examples/components/segmented-control/sketch/choose_period.dart'
     as sketch_segments;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/components/accordion/spectrum/read_questions.dart'
     as spectrum_questions;
+import 'package:design_system_examples/components/accordion/mac_os_9/read_questions.dart'
+    as mac_os_9_questions;
 import 'package:design_system_examples/components/circular-progress/spectrum/sync_folder.dart'
     as spectrum_spinner;
+import 'package:design_system_examples/components/circular-progress/mac_os_9/sync_folder.dart'
+    as mac_os_9_spinner;
 import 'package:design_system_examples/components/skeleton/spectrum/load_file_details.dart'
     as spectrum_skeleton;
+import 'package:design_system_examples/components/skeleton/mac_os_9/load_file_details.dart'
+    as mac_os_9_skeleton;
 import 'package:design_system_examples/components/slide-to-confirm/spectrum/pay_invoice.dart'
     as spectrum_slide;
+import 'package:design_system_examples/components/slide-to-confirm/mac_os_9/pay_invoice.dart'
+    as mac_os_9_slide;
 import 'package:design_system_examples/components/switch/spectrum/set_reminders.dart'
     as spectrum_switch;
+import 'package:design_system_examples/components/switch/mac_os_9/set_reminders.dart'
+    as mac_os_9_switch;
 import 'package:design_system_examples/components/segmented-control/spectrum/choose_period.dart'
     as spectrum_segments;
+import 'package:design_system_examples/components/segmented-control/mac_os_9/choose_period.dart'
+    as mac_os_9_segments;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/components/accordion/streamline/read_questions.dart'
     as streamline_questions;
@@ -414,18 +427,31 @@ import 'package:design_system_examples/components/switch/terminal/set_reminders.
 import 'package:design_system_examples/components/segmented-control/terminal/choose_period.dart'
     as terminal_segments;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/components/accordion/weui/read_questions.dart'
     as weui_questions;
+import 'package:design_system_examples/components/accordion/windows_95/read_questions.dart'
+    as windows_95_questions;
 import 'package:design_system_examples/components/circular-progress/weui/sync_folder.dart'
     as weui_spinner;
+import 'package:design_system_examples/components/circular-progress/windows_95/sync_folder.dart'
+    as windows_95_spinner;
 import 'package:design_system_examples/components/skeleton/weui/load_file_details.dart'
     as weui_skeleton;
+import 'package:design_system_examples/components/skeleton/windows_95/load_file_details.dart'
+    as windows_95_skeleton;
 import 'package:design_system_examples/components/slide-to-confirm/weui/pay_invoice.dart'
     as weui_slide;
+import 'package:design_system_examples/components/slide-to-confirm/windows_95/pay_invoice.dart'
+    as windows_95_slide;
 import 'package:design_system_examples/components/switch/weui/set_reminders.dart'
     as weui_switch;
+import 'package:design_system_examples/components/switch/windows_95/set_reminders.dart'
+    as windows_95_switch;
 import 'package:design_system_examples/components/segmented-control/weui/choose_period.dart'
     as weui_segments;
+import 'package:design_system_examples/components/segmented-control/windows_95/choose_period.dart'
+    as windows_95_segments;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -690,6 +716,15 @@ const _looks =
         spectrum_switch.SetReminders(),
         spectrum_segments.ChoosePeriod(),
       ),
+      'mac_os_9': (
+        mac_os_9.wrapLook,
+        mac_os_9_questions.ReadQuestions(),
+        mac_os_9_spinner.SyncFolder(),
+        mac_os_9_skeleton.LoadFileDetails(),
+        mac_os_9_slide.PayInvoice(),
+        mac_os_9_switch.SetReminders(),
+        mac_os_9_segments.ChoosePeriod(),
+      ),
       'streamline': (
         streamline.wrapLook,
         streamline_questions.ReadQuestions(),
@@ -725,6 +760,15 @@ const _looks =
         weui_slide.PayInvoice(),
         weui_switch.SetReminders(),
         weui_segments.ChoosePeriod(),
+      ),
+      'windows_95': (
+        windows_95.wrapLook,
+        windows_95_questions.ReadQuestions(),
+        windows_95_spinner.SyncFolder(),
+        windows_95_skeleton.LoadFileDetails(),
+        windows_95_slide.PayInvoice(),
+        windows_95_switch.SetReminders(),
+        windows_95_segments.ChoosePeriod(),
       ),
     };
 

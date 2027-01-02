@@ -22,11 +22,13 @@
 /// ```
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/checks.dart';
 import 'src/internal/opened.dart';
 
 /// What the tested date picker gets.
@@ -58,13 +60,16 @@ typedef TimeRangePickerCase = ({
   ValueChanged<RawTimeRange?> onChanged,
 });
 
-/// Tests the weeks, months, quarters and years of a [picker] and, if given, of a [rangePicker]: what a press gives, the way
-/// from the days over the months to the years, the keyboard, and the room on a phone with large text, also from right to
-/// left.
+/// Tests the weeks, months, quarters and years of a [picker] and, if given, of a [rangePicker]: what a press gives, the
+/// way over the months to the years, the keyboard, and a phone with large text, also from right to left.
 ///
-/// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button. The
-/// button with the label [confirm] takes what is chosen, where there is one. Set [isInPage] where the calendar stands
-/// in the page. Set [hasWheels] where a phone has wheels in place of the calendar.
+/// [app] puts a page in the design system's app. A press on [opener] opens the picker, or else on its last button; the
+/// button [confirm] takes what is chosen. Set [isInPage] where the calendar stands in the page, [weekHasEnds] where a
+/// week is drawn by its first and its last day and not as one piece, [hasWheels] where a phone has wheels in place of
+/// the calendar, and [hasMonthWheels] where a press on the month's name opens wheels.
+///
+/// Set [hasWiderPages] to false where the month's name doesn't lead to the months and the years, and [opensByTab] to
+/// false where the calendar has a key of its own and Tab passes its button, as in Windows. Test those ways yourself.
 void testPeriodPickers({
   required Widget Function(Widget child, TextDirection direction) app,
   required Widget Function(PeriodPickerCase tested) picker,
@@ -72,7 +77,11 @@ void testPeriodPickers({
   Finder? opener,
   String? confirm,
   bool isInPage = false,
+  bool weekHasEnds = false,
   bool hasWheels = false,
+  bool hasMonthWheels = false,
+  bool hasWiderPages = true,
+  bool opensByTab = true,
 }) {
   Future<void> show(
     WidgetTester tester,
@@ -85,20 +94,24 @@ void testPeriodPickers({
     if (!isInPage) await _open(tester, opener, direction);
   }
 
-  Widget one(RawCalendarUnit unit, List<DateTime> told, {DateTime? value}) =>
-      _Held<DateTime>(
-        value: value ?? _today,
-        told: told,
-        builder: (value, onChanged) => picker((
-          unit: unit,
-          firstDate: DateTime(2016, 2, 16),
-          lastDate: DateTime(2030, 6, 20),
-          currentDate: _today,
-          firstWeekday: DateTime.monday,
-          value: value,
-          onChanged: onChanged,
-        )),
-      );
+  Widget one(
+    RawCalendarUnit unit,
+    List<DateTime> told, {
+    DateTime? value,
+    int firstWeekday = DateTime.monday,
+  }) => _Held<DateTime>(
+    value: value ?? _today,
+    told: told,
+    builder: (value, onChanged) => picker((
+      unit: unit,
+      firstDate: DateTime(2016, 2, 16),
+      lastDate: DateTime(2030, 6, 20),
+      currentDate: _today,
+      firstWeekday: firstWeekday,
+      value: value,
+      onChanged: onChanged,
+    )),
+  );
 
   Widget two(RawCalendarUnit unit, List<RawDateRange> told) =>
       _Held<RawDateRange>(
@@ -153,56 +166,105 @@ void testPeriodPickers({
     semantics.dispose();
   }, variant: _computers);
 
-  testWidgets("the month's name leads to the months and the years", (
-    tester,
-  ) async {
+  if (hasWiderPages) {
+    testWidgets(
+      "the month's name leads to the months and the years",
+      skip: hasMonthWheels,
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final told = <DateTime>[];
+        await show(tester, one(RawCalendarUnit.day, told));
+        for (final name in const [
+          'November 2026',
+          '2026',
+          '2024',
+          'March 2024',
+        ]) {
+          await _press(tester, name);
+          expect(tester.takeException(), isNull);
+          expect(told, isEmpty, reason: 'Only a day is a choice.');
+        }
+        await _press(tester, 'March 12, 2024');
+        await _take(tester, confirm);
+        expect(told, [DateTime(2024, 3, 12)]);
+        semantics.dispose();
+      },
+      variant: _computers,
+    );
+  }
+
+  if (opensByTab) {
+    testWidgets('the keyboard chooses a month', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final told = <DateTime>[];
+      await _show(
+        tester,
+        app(_page(one(RawCalendarUnit.month, told)), TextDirection.ltr),
+        _window,
+        1,
+      );
+      if (!isInPage) await openByKey(tester);
+      // The calendar is one stop for Tab, and the arrows go through its months.
+      bool isInside() {
+        final focused = FocusManager.instance.primaryFocus!;
+        if (focused is FocusScopeNode) return false;
+        return [
+          for (final name in const ['October 2026', 'November 2026'])
+            _find(tester, name),
+        ].every(
+          (place) => place != null && focused.rect.contains(place.center),
+        );
+      }
+
+      for (var tabs = 0; tabs < 12 && !isInside(); tabs++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(isInside(), isTrue, reason: 'Tab never comes to the months.');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await restOf(tester);
+      expect(told, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await restOf(tester);
+      await _take(tester, confirm);
+      expect(told, [DateTime(2026, 10)]);
+      semantics.dispose();
+    }, variant: _computers);
+  }
+
+  testWidgets('a week opens in the month that it begins in', (tester) async {
     final semantics = tester.ensureSemantics();
-    final told = <DateTime>[];
-    await show(tester, one(RawCalendarUnit.day, told));
-    for (final name in const ['November 2026', '2026', '2024', 'March 2024']) {
-      await _press(tester, name);
-      expect(tester.takeException(), isNull);
-      expect(told, isEmpty, reason: 'Only a day is a choice.');
-    }
-    await _press(tester, 'March 12, 2024');
-    await _take(tester, confirm);
-    expect(told, [DateTime(2024, 3, 12)]);
+    // A Sunday: where weeks begin on Monday, its week begins in October.
+    await show(
+      tester,
+      one(
+        RawCalendarUnit.week,
+        [],
+        value: DateTime(2026, 11),
+        firstWeekday: DateTime.sunday,
+      ),
+    );
+    // Its name is a button, or the heading where that leads nowhere.
+    expect(
+      _find(tester, 'November 2026') != null ||
+          find.bySemanticsLabel(RegExp('November 2026')).evaluate().isNotEmpty,
+      isTrue,
+      reason: 'Another month shows.',
+    );
     semantics.dispose();
   }, variant: _computers);
 
-  testWidgets('the keyboard chooses a month', (tester) async {
-    final semantics = tester.ensureSemantics();
-    final told = <DateTime>[];
-    await _show(
+  testWidgets('the days of a chosen week have one ink', skip: weekHasEnds, (
+    tester,
+  ) async {
+    await show(
       tester,
-      app(_page(one(RawCalendarUnit.month, told)), TextDirection.ltr),
-      _window,
-      1,
+      one(RawCalendarUnit.week, [], value: DateTime(2026, 11, 16)),
     );
-    if (!isInPage) await openByKey(tester);
-    // The calendar is one stop for Tab, and the arrows go through its months.
-    bool isInside() {
-      final focused = FocusManager.instance.primaryFocus!;
-      if (focused is FocusScopeNode) return false;
-      return [
-        for (final name in const ['October 2026', 'November 2026'])
-          _find(tester, name),
-      ].every((place) => place != null && focused.rect.contains(place.center));
-    }
-
-    for (var tabs = 0; tabs < 12 && !isInside(); tabs++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-    }
-    expect(isInside(), isTrue, reason: 'Tab never comes to the months.');
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await restOf(tester);
-    expect(told, isEmpty);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await restOf(tester);
-    await _take(tester, confirm);
-    expect(told, [DateTime(2026, 10)]);
-    semantics.dispose();
+    final inks = {
+      for (var day = 16; day <= 22; day++) '$day': _inkOf(tester, '$day'),
+    };
+    expect(inks.values.toSet(), hasLength(1), reason: '$inks');
   }, variant: _computers);
 
   if (rangePicker != null) {
@@ -328,6 +390,23 @@ void testTimeRangePicker({
     semantics.dispose();
   });
 
+  testWidgets('a screen reader hears the name of a range of times once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final window in const [_window, _phone]) {
+      await _show(
+        tester,
+        app(_page(part([], value: _day)), TextDirection.ltr),
+        window,
+        1,
+      );
+      final page = tester.element(find.byType(_Held<RawTimeRange?>));
+      const DesignFieldSemanticsCheck(label: 'The field').check(page).verify();
+    }
+    semantics.dispose();
+  });
+
   for (final direction in TextDirection.values) {
     for (final textScale in const [1.0, 2.0]) {
       testWidgets(
@@ -399,6 +478,15 @@ Future<void> _show(
   await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
   await restOf(tester);
   expect(tester.takeException(), isNull);
+}
+
+// The colour and the weight of [text].
+String _inkOf(WidgetTester tester, String text) {
+  final style = tester
+      .renderObject<RenderParagraph>(find.text(text, findRichText: true).last)
+      .text
+      .style;
+  return '${style?.color} ${style?.fontWeight} ${style?.fontVariations}';
 }
 
 // Opens the picker with [opener], or with the last button on the page.

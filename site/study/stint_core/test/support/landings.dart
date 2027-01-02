@@ -45,9 +45,23 @@ void checkLandings(StudioTester studio) {
     return found;
   }
 
+  // Whether the arrows choose from where the focus is, beside the page.
+  bool walks() {
+    var walks = false;
+    focus().context?.visitAncestorElements((at) {
+      if (at.widget case RawListSelection(:final arrowsSelect)) {
+        walks = arrowsSelect;
+        return false;
+      }
+      return true;
+    });
+    return walks && pageOf(focus()) == null;
+  }
+
   // Enter on the control [label] of the page, or of what is [beside] it. One that
   // has no focus of its own is pressed: a tab of Cupertino's bar, an answer in its
-  // alert, a row of the list beside a page of Liquid Glass.
+  // alert, a row of the list beside a page of Liquid Glass. So is a row of a list
+  // that the arrows choose from: nobody gets to it before it is chosen.
   Future<FocusNode?> enter(
     WidgetTester tester,
     Pattern label, {
@@ -61,7 +75,11 @@ void checkLandings(StudioTester studio) {
       node.requestFocus();
       await tester.pump();
       expect(focus(), node, reason: '$label');
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      walks()
+          ? tester.semantics.tap(
+              find.semantics.byPredicate((c) => c == control),
+            )
+          : await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await settle(tester);
       return node;
     }
@@ -86,36 +104,26 @@ void checkLandings(StudioTester studio) {
     expect(pageOf(focus()), place, reason: '$way, then Tab: ${at()}');
   }
 
-  // Whether the arrows choose from where the focus is, beside the page.
-  bool walks() {
-    var walks = false;
-    focus().context?.visitAncestorElements((at) {
-      if (at.widget case RawListSelection(:final arrowsSelect)) {
-        walks = arrowsSelect;
-        return false;
-      }
-      return true;
-    });
-    return walks && pageOf(focus()) == null;
-  }
+  Place? shown(WidgetTester tester) =>
+      tester.widget<PlaceOfPage>(find.byType(PlaceOfPage).first).place;
 
   // Goes to [place] by what stands beside the page.
   Future<void> goTo(WidgetTester tester, Place place, String way) async {
-    await enter(tester, starting(w.nameOf(place)), beside: true);
+    // A menu's name may begin with a place's.
+    final name = RegExp('^${RegExp.escape(w.nameOf(place))}\\b');
+    await enter(tester, name, beside: true);
     if (!walks()) return landed(tester, place, way);
     // A Mac's sidebar: to the next page with an arrow, and back.
-    Place? shown() =>
-        tester.widget<PlaceOfPage>(find.byType(PlaceOfPage).first).place;
     final row = focus();
-    expect(shown(), place, reason: way);
+    expect(shown(tester), place, reason: way);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await settle(tester);
     expect(walks(), isTrue, reason: '$way, then Down: ${at()}');
-    expect(shown(), isNot(place), reason: '$way, then Down');
+    expect(shown(tester), isNot(place), reason: '$way, then Down');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await settle(tester);
     expect(focus(), row, reason: '$way, then Down and Up: ${at()}');
-    expect(shown(), place, reason: '$way, then Down and Up');
+    expect(shown(tester), place, reason: '$way, then Down and Up');
   }
 
   testWidgets('Page Down and Home scroll a page that nobody has touched', (
@@ -186,7 +194,11 @@ void checkLandings(StudioTester studio) {
     await settle(tester);
     await enter(tester, starting(w.nameOf(Place.today)), beside: true);
     await enter(tester, w.discard, beside: true);
-    await landed(tester, Place.today, 'a place after a question');
+    const way = 'a place after a question';
+    // The row that led here has the focus again.
+    walks()
+        ? expect(shown(tester), Place.today, reason: way)
+        : await landed(tester, Place.today, way);
   }, variant: deviceAt(1440));
 
   testWidgets('the keyboard goes along to the next page of a phone, and back', (

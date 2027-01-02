@@ -1,8 +1,28 @@
 ## 5.15.0
 
+### Added
+
+- `ClayDevice` says which device the components are made for. With `desktop` controls are 40 high. With `mobile`, for
+  a phone and a tablet, they are 48 high. Set `device` on `ClayApp`, on a `ClayHost` or in `ClayThemeData`. Without it
+  the device decides, as before. With `mobile` a mouse gets the room of a finger too, for a till or a screen on a
+  wall. A `density` still sets the sizes whatever the device is.
+- `ClayContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
+- `ClayDatePicker`, `ClayDateRangePicker` and `ClayCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `ClayTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them. Its button opens drums.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ClayMeter` after the name, such as "Storage, 70%". It read the name alone.
+- A long date in a `ClayDatePicker` or a `ClayDateRangePicker` goes on in a second line. Its end was cut.
 
 ## 5.14.0
 

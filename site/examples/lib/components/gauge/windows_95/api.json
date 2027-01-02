@@ -1,0 +1,15 @@
+{
+  "widget": "Win95Gauge",
+  "parameters": [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "size",
+    "valueFormat",
+    "semanticLabel"
+  ]
+}

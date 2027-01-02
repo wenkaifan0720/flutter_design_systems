@@ -1,0 +1,13 @@
+{
+  "widget": "Win95ReorderableListView",
+  "parameters": [
+    "items",
+    "onReorder",
+    "labelOf",
+    "itemBuilder",
+    "keyOf",
+    "dragWithMouse",
+    "shrinkWrap",
+    "controller"
+  ]
+}

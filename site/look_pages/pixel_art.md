@@ -58,6 +58,10 @@ PixelButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:pixel_art_ui/pixel_art_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+There is no setting for the device: controls are 40 high everywhere, which suits a mouse and a finger, and other sizes would leave the grid of pixels. `pixelSize` makes everything larger or smaller together.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `PixelPaint` paints on the grid of pixels, a whole key with `canvas.key`, and `PixelFocusMark` draws the corners of the keyboard focus. What else moves does so in steps: `theme.motion.frames(4)` is how long four of them take.

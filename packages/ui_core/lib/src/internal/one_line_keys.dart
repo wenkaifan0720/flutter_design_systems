@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'arrow_sides.dart';
+
 /// Makes Up and Page Up go to the start of the text in [child], and Down and
 /// Page Down to its end, with Shift selecting on the way.
 ///
@@ -42,7 +44,12 @@ class _ToTextEnd extends ContextAction<DirectionalCaretMovementIntent> {
   bool get isActionEnabled => callingAction?.isActionEnabled ?? false;
 
   @override
+  bool consumesKey(DirectionalCaretMovementIntent intent) =>
+      !isTheBrowsers(intent);
+
+  @override
   void invoke(DirectionalCaretMovementIntent intent, [BuildContext? context]) {
+    if (isTheBrowsers(intent)) return;
     final field = context?.findAncestorStateOfType<EditableTextState>();
     if (field == null) {
       callingAction?.invoke(intent);

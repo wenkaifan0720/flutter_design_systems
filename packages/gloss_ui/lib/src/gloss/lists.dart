@@ -56,7 +56,7 @@ class GlossSectionHeader extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    return Padding(
+    final header = Padding(
       padding: const EdgeInsetsDirectional.only(
         start: GlossSpacing.regular,
         end: GlossSpacing.tight,
@@ -81,6 +81,18 @@ class GlossSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = switch (child) {
+      final Text words => words.data ?? words.textSpan?.toPlainText(),
+      _ => null,
+    };
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

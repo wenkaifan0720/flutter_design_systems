@@ -644,6 +644,26 @@ void main() {
       expect(c.selectedDate, DateTime(2026, 11, 9));
     });
 
+    test('until a calendar shows it, it is the day that was given', () {
+      // Where weeks begin on Sunday, a title over the calendar would else name
+      // the week before.
+      final sunday = DateTime(2026, 11, 8);
+      expect(
+        calendar(RawCalendarUnit.week, selected: sunday).selectedDate,
+        sunday,
+      );
+      final range = RawDateRange(sunday, DateTime(2026, 11, 21));
+      final c = RawCalendarController(
+        unit: RawCalendarUnit.week,
+        mode: RawCalendarMode.range,
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        selectedRange: range,
+      );
+      addTearDown(c.dispose);
+      expect(c.selectedRange, range);
+    });
+
     testWidgets('what is round a week knows whether it is chosen', (t) async {
       await show(t, calendar(RawCalendarUnit.week, selected: today));
       expect(

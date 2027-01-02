@@ -85,6 +85,10 @@ A field for a day.
 - `String? semanticLabel`: The name for a screen reader, for a field without a `labelText`.
 - `DateTime? firstDate`: The first day that can be chosen; null is 1 January 1900.
 - `DateTime? lastDate`: The last day that can be chosen; null is 31 December 2100.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `FormFieldValidator<DateTime>? validator`: Checks the day in a form and returns an error text, or null when it is right.
 - `FormFieldSetter<DateTime>? onSaved`: Called with the day when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
@@ -166,6 +170,8 @@ A button that is held, for what can't be undone.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RetroDesktopListTableColumn(label, …)`: A column of a `RetroDesktopListTable`.
 

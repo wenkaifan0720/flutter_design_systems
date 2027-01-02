@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9ReorderableListView",
+  "parameters": [
+    "items",
+    "onReorder",
+    "labelOf",
+    "itemBuilder",
+    "keyOf",
+    "dragWithMouse",
+    "shrinkWrap",
+    "controller"
+  ]
+}

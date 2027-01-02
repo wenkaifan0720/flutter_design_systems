@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`PixelTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`PixelDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`PixelNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

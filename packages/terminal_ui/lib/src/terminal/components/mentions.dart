@@ -154,7 +154,7 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final touch = termForFingers(context);
     final pressed = states.contains(WidgetState.pressed);
     final quiet = pressed
         ? theme.background

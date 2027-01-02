@@ -378,6 +378,22 @@ final Map<String, Widget Function()> everyPart = {
     value: HyperTimeOfDay(hour: 9, minute: 15),
     onChanged: _any,
   ),
+  'time range picker': () => const HyperTimeRangePicker(
+    labelText: 'Working hours',
+    value: RawTimeRange(
+      HyperTimeOfDay(hour: 22, minute: 0),
+      HyperTimeOfDay(hour: 6, minute: 30),
+    ),
+    onChanged: _any,
+  ),
+  'calendar of months': () => HyperCalendar(
+    unit: RawCalendarUnit.month,
+    firstDate: DateTime(2020, 3),
+    lastDate: DateTime(2030, 9),
+    currentDate: DateTime(2026, 11, 12),
+    selectedDate: DateTime(2026, 9),
+    onDateChanged: _any,
+  ),
   'ruler': () => const HyperRulerPicker(
     value: 64,
     semanticLabel: 'Weight',

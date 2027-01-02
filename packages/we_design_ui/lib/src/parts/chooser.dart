@@ -17,6 +17,12 @@ typedef WeChooserFieldBuilder = Widget Function(
   required VoidCallback open,
 });
 
+/// Whether a [WeChooser] opens a sheet: on a phone that is held upright.
+bool weChoosesInSheet(BuildContext context) {
+  final window = MediaQuery.sizeOf(context);
+  return weInSheet(context) && window.height > window.width;
+}
+
 /// A field that opens something to choose from: a popover, or on a phone a
 /// sheet.
 class WeChooser extends StatefulWidget {
@@ -39,7 +45,9 @@ class WeChooser extends StatefulWidget {
   /// Builds the field.
   final WeChooserFieldBuilder fieldBuilder;
 
-  /// Builds the content. Call `close` to close the popover or the sheet.
+  /// Builds the content. Call `close` to close the popover or the sheet. Its
+  /// context tells with [WeSpread.of] whether it is as wide as the sheet or the
+  /// field.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
   /// Whether the content is as wide as the sheet, or as a field that isn't much
@@ -62,11 +70,6 @@ class _WeChooserState extends State<WeChooser> {
     matchAnchorWidth: false,
   );
 
-  static bool _onPhone(BuildContext context) {
-    final window = MediaQuery.sizeOf(context);
-    return weInSheet(context) && window.height > window.width;
-  }
-
   Future<void> _showSheet() async {
     setState(() => _sheet = true);
     final name = widget.semanticLabel ?? widget.title;
@@ -75,7 +78,10 @@ class _WeChooserState extends State<WeChooser> {
       title: Text(widget.title),
       semanticLabel: name,
       builder: (context) {
-        final child = widget.builder(context, Navigator.of(context).pop);
+        final child = Builder(
+          builder: (context) =>
+              widget.builder(context, Navigator.of(context).pop),
+        );
         return widget.spreads
             ? WeSpread(child: child)
             : Center(heightFactor: 1, child: child);
@@ -92,7 +98,7 @@ class _WeChooserState extends State<WeChooser> {
     anchorBuilder: (context, anchor) => widget.fieldBuilder(
       context,
       isOpen: _sheet || anchor.isOpen,
-      open: _onPhone(context) ? _showSheet : anchor.toggle,
+      open: weChoosesInSheet(context) ? _showSheet : anchor.toggle,
     ),
     overlayBuilder: (context, info) {
       final field = info.anchorRect.width;
@@ -102,7 +108,9 @@ class _WeChooserState extends State<WeChooser> {
           widget.spreads &&
           (weIsPhone(context) || field <= _most) &&
           wide >= _least(context);
-      final child = widget.builder(context, info.close);
+      final child = Builder(
+        builder: (context) => widget.builder(context, info.close),
+      );
       return ConstrainedBox(
         constraints: BoxConstraints.loose(info.maxSize)
             .tighten(width: spread ? wide : null),

@@ -1,0 +1,33 @@
+{
+  "widget": "MacOs9Menu",
+  "parameters": [
+    "entries",
+    "builder",
+    "onOpenChanged",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9ContextMenu",
+      "parameters": [
+        "entries",
+        "semanticLabel",
+        "child"
+      ]
+    },
+    {
+      "widget": "MacOs9MenuEntry",
+      "parameters": [
+        "label",
+        "icon",
+        "shortcut",
+        "detail",
+        "checked",
+        "isRadio",
+        "children",
+        "onPressed"
+      ]
+    }
+  ],
+  "keyboardNote": "Press, drag to a command and let go, or click and choose. The chosen command blinks before it runs."
+}

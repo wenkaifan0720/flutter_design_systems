@@ -1,9 +1,30 @@
 ## 5.17.0
 
+### Added
+
+- `ComicDevice` gives a computer sizes of its own. With `desktop` controls and rows of a menu are 40 high and not 48.
+  With `mobile` they are as large as before, and a mouse gets the room of a finger too, for a till or a screen on a
+  wall. Set `device` on `ComicApp`, on a `ComicHost` or in `ComicThemeData`; `ComicDevice.adaptive(context)` asks the
+  device. Without it nothing changes, and a `density` still sets the sizes whatever the device is.
+- `ComicContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
+- `ComicDatePicker`, `ComicDateField`, `ComicDateRangePicker` and `ComicCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `ComicTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them. Its button opens a panel.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `ComicSparkline`, `ComicPageDots`, `ComicStepProgress`, `ComicTimeline`, `ComicMeter` and
   `ComicBadge` after the name, such as "Storage, 70%". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.16.0
 

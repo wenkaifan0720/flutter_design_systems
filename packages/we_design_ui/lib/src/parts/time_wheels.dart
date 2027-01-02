@@ -8,6 +8,7 @@ import 'button.dart';
 import 'calendar.dart' show WeSpread;
 import 'foot.dart';
 import 'pickers.dart';
+import 'segmented.dart';
 
 /// Wheels to choose a time, with buttons to cancel and to confirm.
 class WeTimeWheels extends StatefulWidget {
@@ -17,6 +18,8 @@ class WeTimeWheels extends StatefulWidget {
     required this.initialValue,
     required this.showSeconds,
     required this.alwaysUse24HourFormat,
+    this.head,
+    this.onChanged,
     required this.onCommit,
     required this.onCancel,
     this.style,
@@ -30,6 +33,12 @@ class WeTimeWheels extends StatefulWidget {
 
   /// Whether the hours are from 0 to 23, without AM and PM.
   final bool alwaysUse24HourFormat;
+
+  /// What is over the wheels; null for nothing.
+  final Widget? head;
+
+  /// Called with each time that the wheels are turned to.
+  final ValueChanged<RawTimeOfDay>? onChanged;
 
   /// Called with the chosen time.
   final ValueChanged<RawTimeOfDay> onCommit;
@@ -53,6 +62,14 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
     final now = DateTime.now();
     _time =
         widget.initialValue ?? RawTimeOfDay(hour: now.hour, minute: now.minute);
+  }
+
+  @override
+  void didUpdateWidget(WeTimeWheels old) {
+    super.didUpdateWidget(old);
+    if (widget.initialValue case final given? when given != old.initialValue) {
+      _time = given;
+    }
   }
 
   @override
@@ -133,6 +150,8 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.head case final head?)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: head),
           Directionality(
             textDirection: TextDirection.ltr,
             child: WeWheelPicker(
@@ -142,11 +161,14 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
               autofocus: true,
               columns: [for (final (column, _, _) in wheels) column],
               selection: [for (final (_, row, _) in wheels) row],
-              onChanged: (next) => setState(() {
-                for (final (index, (_, row, turned)) in wheels.indexed) {
-                  if (next[index] != row) _time = turned(next[index]);
-                }
-              }),
+              onChanged: (next) {
+                setState(() {
+                  for (final (index, (_, row, turned)) in wheels.indexed) {
+                    if (next[index] != row) _time = turned(next[index]);
+                  }
+                });
+                widget.onChanged?.call(_time);
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -170,6 +192,91 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Wheels for the two times of a range, one after the other.
+class WeTimeRangeWheels extends StatefulWidget {
+  /// Wheels that start at [initialValue].
+  const WeTimeRangeWheels({
+    super.key,
+    required this.initialValue,
+    required this.alwaysUse24HourFormat,
+    required this.onCommit,
+    required this.onCancel,
+    this.style,
+  });
+
+  /// The range they start at; null takes the hour that comes.
+  final RawTimeRange? initialValue;
+
+  /// Whether the hours are from 0 to 23, without AM and PM.
+  final bool alwaysUse24HourFormat;
+
+  /// Called with the range that was accepted.
+  final ValueChanged<RawTimeRange> onCommit;
+
+  /// Called when it is cancelled.
+  final VoidCallback onCancel;
+
+  /// The style of the buttons.
+  final WeStyle? style;
+
+  @override
+  State<WeTimeRangeWheels> createState() => _WeTimeRangeWheelsState();
+}
+
+class _WeTimeRangeWheelsState extends State<WeTimeRangeWheels> {
+  late RawTimeRange _range;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final next = DateTime.now().hour + 1;
+    _range =
+        widget.initialValue ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final long = widget.alwaysUse24HourFormat;
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: long)}';
+    return WeTimeWheels(
+      initialValue: _isEnd ? _range.end : _range.start,
+      showSeconds: false,
+      alwaysUse24HourFormat: long,
+      head: WeSegmentedButton(
+        expand: true,
+        segments: [
+          WeSegment(
+            value: false,
+            label: named(periods.startTimeLabel, _range.start),
+          ),
+          WeSegment(
+            value: true,
+            label: named(periods.endTimeLabel, _range.end),
+          ),
+        ],
+        value: _isEnd,
+        onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+      ),
+      onChanged: (time) => setState(
+        () => _range = _isEnd
+            ? RawTimeRange(_range.start, time)
+            : RawTimeRange(time, _range.end),
+      ),
+      onCommit: (_) => widget.onCommit(_range),
+      onCancel: widget.onCancel,
+      style: widget.style,
     );
   }
 }

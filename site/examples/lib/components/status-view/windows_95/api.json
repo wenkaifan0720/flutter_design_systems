@@ -1,0 +1,9 @@
+{
+  "widget": "Win95StatusView",
+  "parameters": [
+    "picture",
+    "title",
+    "message",
+    "actions"
+  ]
+}

@@ -117,7 +117,9 @@ class _ReadConversationState extends State<ReadConversation> {
       senderOf: (m) => m.sender,
       timeOf: (m) => m.time,
     );
+    // Room for the shadows, which the scroll view would cut.
     return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(

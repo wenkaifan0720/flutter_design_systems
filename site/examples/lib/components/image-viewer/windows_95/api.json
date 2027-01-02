@@ -1,0 +1,10 @@
+{
+  "widget": "Win95Thumbnail",
+  "parameters": [
+    "images",
+    "index",
+    "child",
+    "onPressed",
+    "semanticLabel"
+  ]
+}

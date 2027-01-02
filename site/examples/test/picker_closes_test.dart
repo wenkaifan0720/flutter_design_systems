@@ -58,6 +58,8 @@ import 'package:design_system_examples/components/date-picker/sketch/set_due_dat
     as sketch_date_picker;
 import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
     as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/mac_os_9/set_due_date.dart'
+    as mac_os_9_date_picker;
 import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
     as streamline_date_picker;
 import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
@@ -66,6 +68,8 @@ import 'package:design_system_examples/components/date-picker/terminal/set_due_d
     as terminal_date_picker;
 import 'package:design_system_examples/components/date-picker/weui/set_due_date.dart'
     as weui_date_picker;
+import 'package:design_system_examples/components/date-picker/windows_95/set_due_date.dart'
+    as windows_95_date_picker;
 import 'package:design_system_examples/components/date-range-picker/ant/book_dates.dart'
     as ant_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/appliance/book_dates.dart'
@@ -110,6 +114,8 @@ import 'package:design_system_examples/components/date-range-picker/sketch/book_
     as sketch_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/spectrum/book_dates.dart'
     as spectrum_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/mac_os_9/book_dates.dart'
+    as mac_os_9_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/streamline/book_dates.dart'
     as streamline_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/studio/book_dates.dart'
@@ -118,6 +124,8 @@ import 'package:design_system_examples/components/date-range-picker/terminal/boo
     as terminal_date_range_picker;
 import 'package:design_system_examples/components/date-range-picker/weui/book_dates.dart'
     as weui_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/windows_95/book_dates.dart'
+    as windows_95_date_range_picker;
 import 'package:design_system_examples/components/date-time-picker/ant/schedule_call.dart'
     as ant_date_time_picker;
 import 'package:design_system_examples/components/date-time-picker/appliance/schedule_call.dart'
@@ -221,10 +229,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -446,6 +456,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a range of dates': spectrum_date_range_picker.BookDates.new,
     },
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a date': mac_os_9_date_picker.SetDueDate.new,
+      'a range of dates': mac_os_9_date_range_picker.BookDates.new,
+    },
+  ),
   'streamline': (
     streamline.wrapLook,
     {
@@ -477,6 +494,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a time': weui_time_picker.SetReminder.new,
       'a date and a time': weui_date_time_picker.ScheduleCall.new,
       'a range of dates': weui_date_range_picker.BookDates.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a date': windows_95_date_picker.SetDueDate.new,
+      'a range of dates': windows_95_date_range_picker.BookDates.new,
     },
   ),
 };

@@ -44,10 +44,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2Switch;
 import 'package:frosted_ui/frosted_ui.dart'
     show FrostedSwitch, FrostedSwitchRow;
@@ -74,10 +76,12 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
 import 'package:sketch_ui/sketch_ui.dart'
     show SketchSwitch, SketchSwitchListTile;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumSwitch;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Switch;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineSwitch;
 import 'package:studio_ui/studio_ui.dart' show StudioListTile, StudioSwitch;
 import 'package:terminal_ui/terminal_ui.dart' show TermSwitch;
 import 'package:we_design_ui/we_design_ui.dart' show WeListTile, WeSwitch;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95Switch;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -298,6 +302,14 @@ final Map<String, (_Wrap, _Switch)> _looks = {
       semanticLabel: 'Reminders',
     ),
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (value, onChanged) => MacOs9Switch(
+      value: value,
+      onChanged: onChanged,
+      semanticLabel: 'Reminders',
+    ),
+  ),
   'streamline': (
     streamline.wrapLook,
     (value, onChanged) => StreamlineSwitch(
@@ -325,6 +337,14 @@ final Map<String, (_Wrap, _Switch)> _looks = {
   'weui': (
     weui.wrapLook,
     (value, onChanged) => WeSwitch(
+      value: value,
+      onChanged: onChanged,
+      semanticLabel: 'Reminders',
+    ),
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    (value, onChanged) => Win95Switch(
       value: value,
       onChanged: onChanged,
       semanticLabel: 'Reminders',

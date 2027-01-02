@@ -1,0 +1,44 @@
+import 'package:mac_os_9_ui/mac_os_9_ui.dart';
+
+class BrowseRooms extends StatefulWidget {
+  const BrowseRooms({super.key});
+
+  @override
+  State<BrowseRooms> createState() => _BrowseRoomsState();
+}
+
+class _BrowseRoomsState extends State<BrowseRooms> {
+  static const rooms = ['Hall', 'Studio', 'Loft'];
+  // The app's own pager: it turns the carousel, and its page follows a swipe.
+  final pages = MacOs9CarouselController();
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        MacOs9CarouselView(
+          controller: pages,
+          semanticLabel: 'Rooms',
+          height: 110,
+          children: [for (final room in rooms) Center(child: Text(room))],
+        ),
+        ListenableBuilder(
+          listenable: pages,
+          builder: (context, _) => MacOs9Button(
+            onPressed: pages.page == 0 ? null : () => pages.animateToPage(0),
+            child: Text('Back to the ${rooms.first}'),
+          ),
+        ),
+      ],
+    ),
+  );
+}

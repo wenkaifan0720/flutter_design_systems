@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`CyberdeckDatePicker`](date-picker.md) for a single day.
+- [`CyberdeckDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`CyberdeckRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,7 +18,10 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange?>? onChanged`: Called with the new range; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: The day that is marked as today; null takes the device's.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null takes that of the app's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days".
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while there is no `value`.
@@ -27,6 +31,8 @@ A date range picker takes a first and a last day.
 - `CyberdeckStyle? calendarStyle`: The style of its calendar, as `CyberdeckCalendar.style`.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 

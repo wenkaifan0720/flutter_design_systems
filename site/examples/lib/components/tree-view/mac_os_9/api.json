@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9Tree",
+  "parameters": [
+    "controller",
+    "labelOf",
+    "onSelected",
+    "onActivate",
+    "iconOf",
+    "hasFrame",
+    "semanticLabel"
+  ],
+  "keyboardNote": "`MacOs9Table.tree` adds columns."
+}

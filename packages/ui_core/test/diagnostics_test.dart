@@ -152,6 +152,7 @@ final Map<String, List<Object>> _expected = {
     'has rowBuilder',
     'has labelOf',
   ],
+  'RawTypeToFind': [],
   'RawValueHandle': ['value: 0.5', 'has builder'],
 };
 
@@ -665,6 +666,7 @@ Map<String, Widget> _parts() {
       labelOf: (node) => node,
       rowBuilder: _b2,
     ),
+    'RawTypeToFind': const RawTypeToFind(child: _box),
     'RawValueHandle': const RawValueHandle(
       value: .5,
       onChanged: null,

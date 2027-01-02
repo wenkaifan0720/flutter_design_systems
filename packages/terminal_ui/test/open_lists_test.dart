@@ -106,6 +106,8 @@ String? _chosenRow() {
 
 // The days wrapped in the keys' brackets (the month's arrows wear theirs
 // as their face, lit or not: whether one has the focus is [_arrowFocused]).
+// The days in brackets. The month's name over them is a button, with brackets of
+// its own.
 List<String> _bracketed() => [
   for (final e
       in find
@@ -121,7 +123,9 @@ List<String> _bracketed() => [
                 matching: find.byType(Text),
               )
               .evaluate())
-        (t.widget as Text).data!.trim(),
+        if ((t.widget as Text).data!.trim() case final name
+            when int.tryParse(name) != null)
+          name,
 ];
 
 bool _arrowFocused() {

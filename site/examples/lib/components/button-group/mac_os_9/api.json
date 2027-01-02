@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9ButtonGroup",
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ]
+}

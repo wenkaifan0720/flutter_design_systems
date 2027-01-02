@@ -11,6 +11,14 @@
   is, and an end before the start is on the next day.
 - `Fluent2Contents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above the
   page opens the list.
+- `Fluent2FilterEditor` lets people put conditions together, such as "Due date: before Friday" or "Hours: more than 2",
+  to see only the rows they ask for. Each condition is a tag that opens in a popover, or in a sheet on a phone.
+  `Fluent2FilterEditor.panel` shows them open below each other, with groups of which all or any count. Your app gets a
+  `RawFilterGroup`, tests its rows with it or reads it for a query. It needs ui_core 3.29.0.
+- **`Fluent2TableView` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
+  totals, trees, pinned columns and rows that a server loads. With `Fluent2Device.windows` it has Windows' colours and lines. It needs
+  ui_core 3.29.0. A `Fluent2DataGrid` is still the one for some dozens of rows.
+- `Fluent2ColorPicker.showRgb` adds fields for red, green and blue, and for the opacity with `showAlpha`.
 
 ### Changed
 
@@ -23,11 +31,17 @@
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `Fluent2Spinner`, `Fluent2StepProgress` and `Fluent2PageDots` after the name, such as
-  "Payment, done". It read the name alone.
 - In the list of a `Fluent2Select`, the second text of an option is no longer cut while there is room, and the scroll
   bar no longer touches it.
 - On a phone the label of a `Fluent2FormField` stands as close to a `Fluent2TimePicker` as to other fields.
+- On a Mac, VoiceOver reads the value of `Fluent2Spinner`, `Fluent2StepProgress` and `Fluent2PageDots` after the name, such as
+  "Payment, done". It read the name alone.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
+- The bar and the footer of a `Fluent2Scaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text, and such a body is as wide as the window,
+  where it ended at 1120.
+- The hex field of a `Fluent2ColorPicker` shows the colour again when somebody leaves it with a text that is no colour.
 
 ## 5.15.0
 

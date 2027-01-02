@@ -1,0 +1,12 @@
+{
+  "widget": "Win95CodeBlock",
+  "parameters": [
+    "label",
+    "lineNumbers",
+    "wrap",
+    "textDirection",
+    "copyable",
+    "onCopy",
+    "lines"
+  ]
+}

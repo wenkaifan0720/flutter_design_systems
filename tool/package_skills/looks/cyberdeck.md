@@ -205,6 +205,8 @@ class _FleetPageState extends State<FleetPage> {
   For a long list set `scroll: false` on it and give it a `ListView.builder`.
 - A page with a button of its own (Save) has it as `footer:` of its `CyberdeckScreen`. It is as wide as the page on a phone
   and as wide as its label from 600 wide: put no `SizedBox` around it.
+- On a computer buttons are 40 high and fields 36; on a phone and a tablet both are 44 high. That comes by itself. Set `device: CyberdeckDevice.mobile` on `CyberdeckApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(CyberdeckPageRoute<void>(builder: (context) => const FleetPage()))`. Its
   `CyberdeckAppBar` gets `onBack: () => Navigator.of(context).pop()`.
 

@@ -24,6 +24,7 @@ The app itself: theme, dark theme, background, toasts, page motion.
 - `Brightness? brightness`: Light or dark; null uses that of the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the app has, as `FrostedHost.platform`; null uses the real one.
 - `FrostedDensity? density`: How close the controls are, as `FrostedHost.density`.
+- `FrostedDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Locale? locale`: The language, as `WidgetsApp.locale`; null uses that of the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of your app, which come before those of ui_core and Frosted, as `WidgetsApp.localizationsDelegates`.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the language from the list of the device, as `WidgetsApp.localeListResolutionCallback`.
@@ -49,7 +50,7 @@ Every page: its bar, its scrolling body, its footer with the main act.
 - `Widget? topBar`: The bar at the top, usually a `FrostedAppBar`; null uses the one that the route needs.
 - `Widget? footer`: What stays at the bottom, usually the main button of the page.
 - `bool scroll = true`: Whether the page scrolls.
-- `EdgeInsetsGeometry? padding`: The padding of the content, when the page scrolls; null uses the default.
+- `EdgeInsetsGeometry? padding`: The space around the content; null uses the default.
 - `bool lights = true`: Whether the theme's backdrop is behind the page; false uses its plain background.
 - `double? maxWidth`: The greatest width of the content, with its padding, also for the bar and the footer; null uses the whole width.
 
@@ -114,5 +115,7 @@ A pane that says what couldn't be loaded, with a button to try again.
 
 - `double horizontal = 0`: The steps for the padding at the sides.
 - `double vertical = 0`: The steps for the height.
+
+`FrostedDevice`: `desktop`, `mobile`
 
 `FrostedWordmarkForm`: `mark`, `type`, `badge`

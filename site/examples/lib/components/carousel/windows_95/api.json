@@ -1,0 +1,15 @@
+{
+  "widget": "Win95CarouselView",
+  "parameters": [
+    "children",
+    "height",
+    "viewportFraction",
+    "loop",
+    "autoplay",
+    "initialPage",
+    "onPageChanged",
+    "controller",
+    "semanticLabel",
+    "showControls"
+  ]
+}

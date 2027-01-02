@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9Rating",
+  "parameters": [
+    "value",
+    "onChanged",
+    "count",
+    "allowHalf",
+    "readOnly",
+    "semanticLabel"
+  ]
+}

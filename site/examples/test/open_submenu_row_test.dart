@@ -33,9 +33,11 @@ import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
 import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2MenuBar;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedMenuBar;
 import 'package:hyper_design_ui/hyper_design_ui.dart' show HyperMenuBar;
@@ -54,10 +56,14 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopMenuBar;
 import 'package:spectrum_ui/spectrum_ui.dart'
     show SpectrumMenuBar, SpectrumMenuEntry;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart'
+    show MacOs9MenuBar, MacOs9MenuEntry;
 import 'package:streamline_ui/streamline_ui.dart'
     show StreamlineMenuBar, StreamlineMenuEntry;
 import 'package:terminal_ui/terminal_ui.dart' show TermMenuBar;
 import 'package:we_design_ui/we_design_ui.dart' show WeMenuBar;
+import 'package:windows_95_ui/windows_95_ui.dart'
+    show Win95MenuBar, Win95MenuEntry;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -209,6 +215,26 @@ final Map<String, (_Wrap, Widget)> _looks = {
       ],
     ),
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    MacOs9MenuBar(
+      menus: [
+        MacOs9MenuEntry(
+          label: 'Edit',
+          children: [
+            MacOs9MenuEntry(
+              label: 'Send to',
+              children: [
+                for (final name in _places)
+                  MacOs9MenuEntry(label: name, onPressed: () {}),
+              ],
+            ),
+            MacOs9MenuEntry(label: 'Copy', onPressed: () {}),
+          ],
+        ),
+      ],
+    ),
+  ),
   'streamline': (
     streamline.wrapLook,
     StreamlineMenuBar(
@@ -231,6 +257,26 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'terminal': (terminal.wrapLook, TermMenuBar(menus: _raw)),
   'weui': (weui.wrapLook, WeMenuBar(menus: _raw)),
+  'windows_95': (
+    windows_95.wrapLook,
+    Win95MenuBar(
+      menus: [
+        Win95MenuEntry(
+          label: 'Edit',
+          children: [
+            Win95MenuEntry(
+              label: 'Send to',
+              children: [
+                for (final name in _places)
+                  Win95MenuEntry(label: name, onPressed: () {}),
+              ],
+            ),
+            Win95MenuEntry(label: 'Copy', onPressed: () {}),
+          ],
+        ),
+      ],
+    ),
+  ),
 };
 
 void main() {

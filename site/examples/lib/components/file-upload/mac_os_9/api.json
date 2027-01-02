@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9DropZone",
+  "parameters": [
+    "child",
+    "isDropTarget",
+    "semanticLabel"
+  ]
+}

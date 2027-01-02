@@ -53,6 +53,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    const _Contents(),
     KitSection(
       title: 'Menu bar',
       note: 'For a desk: Down opens a menu, the arrows move along the bar.',
@@ -129,3 +130,59 @@ final _commands = [
     onPressed: () {},
   ),
 ];
+
+const _guide = [
+  (
+    'Borrow',
+    'Four books at a time, for a month each. Ask for more at the desk.',
+  ),
+  (
+    'Keep it longer',
+    'Twice, unless somebody waits for it. The list of your books says so.',
+  ),
+  (
+    'Read here',
+    'The long room is open until ten in the evening. The lamps are yours to move.',
+  ),
+  (
+    'Give a book',
+    'We take books in good condition on the first Monday of each month.',
+  ),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = LacquerTheme.of(context).textTheme;
+    return KitSection(
+      title: 'On this page',
+      children: [
+        SizedBox(
+          height: 300,
+          child: LacquerContents(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  for (final (title, text) in _guide) ...[
+                    RawContentsHeading(
+                      label: title,
+                      child: Text(title, style: t.heading),
+                    ),
+                    Text(text, style: t.body),
+                    const SizedBox(height: 40),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

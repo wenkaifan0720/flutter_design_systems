@@ -201,6 +201,10 @@ final Map<String, DocExample> _examples = {
       body: Text('Stoner'),
     ),
   ),
+  'ComicDevice': (context) => ComicApp(
+    device: ComicDevice.adaptive(context),
+    home: const Text('Books'),
+  ),
   'ComicPageRoute': (context) {
     void example() {
       Navigator.of(context).push(
@@ -1013,6 +1017,33 @@ final Map<String, DocExample> _examples = {
       onPageChanged: select,
     );
   },
+  'ComicContents': (context) => const ComicContents(
+    child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ComicSectionHeader(Text('Install')),
+          Text('Add the package.'),
+          ComicSectionHeader(Text('Configure')),
+          Text('Choose a theme.'),
+        ],
+      ),
+    ),
+  ),
+  'ComicContents 2': (context) => ComicContents(
+    child: CustomScrollView(
+      slivers: [
+        RawSliverList.builder(
+          headings: const {
+            0: RawContentsEntry('Install'),
+            40: RawContentsEntry('Configure'),
+          },
+          itemCount: 90,
+          itemBuilder: (context, index) => Text('Paragraph $index'),
+        ),
+      ],
+    ),
+  ),
   'ComicStepProgress': (context) => const ComicStepProgress(
     count: 3,
     currentStep: 1,
@@ -1074,6 +1105,15 @@ final Map<String, DocExample> _examples = {
       value: const ComicTime(19, 30),
       minuteStep: 15,
       onChanged: select,
+    );
+  },
+  'ComicTimeRangePicker': (context) {
+    RawTimeRange? hours;
+    void setState(VoidCallback change) {}
+    return ComicTimeRangePicker(
+      labelText: 'Doors',
+      value: hours,
+      onChanged: (next) => setState(() => hours = next),
     );
   },
   'showComicDatePicker': (context) {

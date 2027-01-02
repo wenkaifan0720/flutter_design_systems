@@ -93,8 +93,11 @@ import 'package:design_system_examples/sketch/theme.dart' as sketch_look;
 import 'package:design_system_examples/components/chat-bubble/sketch/compare_answers.dart'
     as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum_look;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9_look;
 import 'package:design_system_examples/components/chat-bubble/spectrum/compare_answers.dart'
     as spectrum;
+import 'package:design_system_examples/components/chat-bubble/mac_os_9/compare_answers.dart'
+    as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart'
     as streamline_look;
 import 'package:design_system_examples/components/chat-bubble/streamline/compare_answers.dart'
@@ -106,8 +109,12 @@ import 'package:design_system_examples/terminal/theme.dart' as terminal_look;
 import 'package:design_system_examples/components/chat-bubble/terminal/compare_answers.dart'
     as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui_look;
+import 'package:design_system_examples/windows_95/theme.dart'
+    as windows_95_look;
 import 'package:design_system_examples/components/chat-bubble/weui/compare_answers.dart'
     as weui;
+import 'package:design_system_examples/components/chat-bubble/windows_95/compare_answers.dart'
+    as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -174,6 +181,7 @@ final _examples = <String, (_Wrap, Widget Function())>{
   ),
   'sketch': (sketch_look.wrapLook, () => const sketch.CompareAnswers()),
   'spectrum': (spectrum_look.wrapLook, () => const spectrum.CompareAnswers()),
+  'mac_os_9': (mac_os_9_look.wrapLook, () => const mac_os_9.CompareAnswers()),
   'streamline': (
     streamline_look.wrapLook,
     () => const streamline.CompareAnswers(),
@@ -181,6 +189,10 @@ final _examples = <String, (_Wrap, Widget Function())>{
   'studio': (studio_look.wrapLook, () => const studio.CompareAnswers()),
   'terminal': (terminal_look.wrapLook, () => const terminal.CompareAnswers()),
   'weui': (weui_look.wrapLook, () => const weui.CompareAnswers()),
+  'windows_95': (
+    windows_95_look.wrapLook,
+    () => const windows_95.CompareAnswers(),
+  ),
 };
 
 void main() {

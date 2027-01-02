@@ -20,6 +20,7 @@ import 'parts/error_under.dart';
 import 'parts/field_frame.dart';
 
 import 'button.dart';
+import 'choices.dart';
 import 'controls.dart';
 import 'parts/focus_light.dart';
 import 'select.dart';
@@ -29,7 +30,8 @@ import 'words.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 // The space on both sides of a figure, for its light.
 const double _figureRoom = 3;
@@ -100,10 +102,9 @@ class StudioTime {
   String toString() => 'StudioTime($readout)';
 }
 
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
 /// A calendar to choose a day in, or with [StudioCalendar.range] several days
-/// in a row. Today has a small light.
+/// in a row. Today has a small light. With [unit] it is for whole weeks, months,
+/// quarters or years.
 ///
 /// The arrow keys move between the days, Page Up and Page Down between the
 /// months, and Enter chooses.
@@ -119,8 +120,11 @@ class StudioCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -137,8 +141,11 @@ class StudioCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -165,13 +172,26 @@ class StudioCalendar extends StatefulWidget {
   /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<StudioDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null allows all.
+  /// Whether a day can be chosen; null allows all. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// How many months show side by side. With months, quarters or years as [unit]
+  /// they are pages of them.
   final int months;
 
   /// Ranges to choose by name, as "Last 7 days", beside the months or in a row
@@ -200,6 +220,21 @@ class StudioCalendar extends StatefulWidget {
         DiagnosticsProperty<StudioDateRange>('selectedRange', selectedRange),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
         ], ifEmpty: null),
@@ -226,6 +261,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -242,13 +278,14 @@ class _StudioCalendarState extends State<StudioCalendar> {
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old._range != widget._range ||
+        old.unit != widget.unit ||
         (old.onDateChanged == null) != (widget.onDateChanged == null) ||
         (old.onRangeChanged == null) != (widget.onRangeChanged == null);
     final selection = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || selection) {
       _controller.dispose();
       _controller = _make();
@@ -261,11 +298,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
     super.dispose();
   }
 
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
+  int get _columns => _columnsOf(widget.unit, widget.showWeekNumbers);
 
   void _changed(DateTime day) {
     if (!widget._range) {
@@ -285,7 +318,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
           controller: _controller,
           ranges: widget.namedRanges,
           months: widget.months,
-          width: widget.months * _calendarFloor,
+          width: widget.months * _calendarFloorOf(_columns),
           onChanged: (range) => _changed(range.end!),
           calendar: _display(context),
         );
@@ -294,11 +327,9 @@ class _StudioCalendarState extends State<StudioCalendar> {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final words = RawWidgetsLocalizations.of(context);
     final layers = [widget.style, theme.components.calendar];
     final frame = RawStyleOf(layers, const {});
     final dayHeight = _dayHeight(context);
-    final night = c.brightness == Brightness.dark;
     // Months side by side share a pair of arrows: back over the first, on over
     // the last. The others keep the room, so that each name is in the middle.
     Widget turn(
@@ -324,6 +355,8 @@ class _StudioCalendarState extends State<StudioCalendar> {
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: _columns == 8,
         autofocus: widget.autofocus,
         onChanged: _changed,
         headerBuilder: (context, header) => Padding(
@@ -332,29 +365,22 @@ class _StudioCalendarState extends State<StudioCalendar> {
             children: [
               turn(
                 RawGlyph.chevronStart,
-                words.previousMonthTooltip,
+                header.previousLabel,
                 header.previous,
-                shown: _placeOf(header.month) == 0,
+                shown: header.index == 0,
               ),
               Expanded(
                 child: Center(
                   // At large text in a narrow month the year goes under
                   // the month's name rather than off the head.
-                  child: Text(
-                    header.label,
-                    textAlign: TextAlign.center,
-                    style: t.label.copyWith(
-                      color: c.onDisplay,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: _MonthName(header),
                 ),
               ),
               turn(
                 RawGlyph.chevronEnd,
-                words.nextMonthTooltip,
+                header.nextLabel,
                 header.next,
-                shown: _placeOf(header.month) == widget.months - 1,
+                shown: header.index == widget.months - 1,
               ),
             ],
           ),
@@ -372,160 +398,56 @@ class _StudioCalendarState extends State<StudioCalendar> {
             ),
           ),
         ),
-        dayBuilder: (context, day, states) {
-          final pressed = states.contains(WidgetState.pressed);
-          final focused = states.contains(WidgetState.focused);
-          final end =
-              day.selected ||
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd;
-          final middle = !end && (day.inRange || day.inPreview);
-          final layered = RawStyleOf(layers, {
-            ...states,
-            if (end) WidgetState.selected,
-          });
-          // A chosen day is lit in its slot: in light mode the slot glows in
-          // the indicator's light under a dark figure, in dark mode its figure
-          // glows in the dark glass.
-          final lit = end && day.enabled;
-          final litFill = Color.lerp(
-            c.display,
-            c.indicator,
-            night ? 0.08 : 0.42,
-          )!;
-          final litFillLow = Color.lerp(
-            c.displayLow,
-            c.indicator,
-            night ? 0.04 : 0.3,
-          )!;
-          final Color figures;
-          if (!day.enabled) {
-            figures = end ? c.onDisplayMuted : c.disabled;
-          } else if (end) {
-            figures = night ? c.indicator : c.onIndicator;
-          } else if (middle) {
-            figures = night
-                ? Color.lerp(c.onDisplay, c.indicator, 0.6)!
-                : c.onDisplay;
-          } else {
-            figures = day.inMonth
-                ? layered.foregroundColor ?? c.onDisplay
-                : c.onDisplayMuted;
-          }
-          // Its edges on whole pixels, so that a week's band is one piece.
-          final band = ColoredBox(
-            color: Color.lerp(c.displayLow, c.shadow, 0.05)!,
-            isAntiAlias: false,
-          );
-          // The span's band runs from one end's slot to the other's: whole
-          // under a day inside it, half under an end, toward the span.
-          final Widget? span = !widget._range || !(day.inRange || day.inPreview)
-              ? null
-              : middle
-              ? band
-              : day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd)
-              ? null
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: day.isRangeStart
-                      ? [const Spacer(), Expanded(child: band)]
-                      : [Expanded(child: band), const Spacer()],
-                );
-          return SizedBox(
-            height: dayHeight,
-            child: Stack(
-              children: [
-                if (span != null)
-                  Positioned.fill(top: 3, bottom: 3, child: span),
-                // A day's slot keeps a key's proportions however wide the
-                // month is spread.
-                Positioned.fill(
-                  child: LayoutBuilder(
-                    builder: (context, room) => Center(
-                      child: SizedBox(
-                        width: math.min(room.maxWidth, dayHeight + 12),
-                        height: room.maxHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(StudioSpacing.hair),
-                          child: StudioFocusLight(
-                            edge: c.focusRing.withValues(alpha: 0),
-                            radius: theme.radiusSmall,
-                            child: AnimatedStudioSurface(
-                              style: layered,
-                              states: states,
-                              motion: StudioTheme.of(context).motion.lamp,
-                              decoration: StudioDecoration(
-                                fill: lit
-                                    ? litFill
-                                    : Color.lerp(c.displayLow, c.shadow, 0.06)!,
-                                fillLow: lit
-                                    ? litFillLow
-                                    : Color.lerp(c.display, c.shadow, 0.03)!,
-                                depth: StudioDepth.sunk,
-                                radius: theme.radiusSmall,
-                                edge: c.indicator.withValues(
-                                  alpha: lit && !night && !focused ? 0.75 : 0,
-                                ),
-                                // The keyboard's day glows from inside its recess; under a
-                                // pointer its legend is lit from behind.
-                                focus: focused
-                                    ? c.focusRing
-                                    : day.enabled
-                                    ? studioEdgeLight(c, states)
-                                    : c.focusRing.withValues(alpha: 0),
-                                presence: end || pressed || focused ? 1 : 0,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        day.label,
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        style: layered
-                                            .text(
-                                              t.readout.copyWith(
-                                                fontSize: 15,
-                                                height: 20 / 15,
-                                              ),
-                                            )
-                                            .copyWith(
-                                              color: figures,
-                                              fontWeight: end || day.isToday
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w500,
-                                              shadows: _glow(
-                                                figures,
-                                                lit && night,
-                                              ),
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                  // Today's lamp, lit on a chosen day too,
-                                  // as a latched key keeps its lamp lit.
-                                  SizedBox(
-                                    height: 4,
-                                    child: day.isToday
-                                        ? const StudioLamp(on: true, size: 4)
-                                        : null,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+        weekNumberBuilder: (context, number, label) => SizedBox(
+          height: dayHeight,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: t.caption.copyWith(
+                color: c.onDisplayMuted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          );
+          ),
+        ),
+        // A chosen week is one long slot, with its days in it.
+        weekBuilder: (context, week, states, days) => _Slot(
+          day: week,
+          states: states,
+          layers: layers,
+          height: dayHeight,
+          width: double.infinity,
+          child: days,
+        ),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.week => SizedBox(
+            height: dayHeight,
+            child: _Figure(day: day, states: states, layers: layers),
+          ),
+          RawCalendarUnit.day => _Slot(
+            day: day,
+            states: states,
+            layers: layers,
+            height: dayHeight,
+            // A day's slot keeps a key's proportions however wide the month is
+            // spread.
+            width: dayHeight + 12,
+            child: _Figure(day: day, states: states, layers: layers),
+          ),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: _Slot(
+              day: day,
+              states: states,
+              layers: layers,
+              height: dayHeight + 8,
+              width: double.infinity,
+              child: _Figure(day: day, states: states, layers: layers),
+            ),
+          ),
         },
       ),
     );
@@ -556,6 +478,247 @@ class _StudioCalendarState extends State<StudioCalendar> {
         ),
         child: body,
       ),
+    );
+  }
+}
+
+// The name of the month over its days. Pressed, it gives way to the months of the
+// year, and then to the years.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    Widget name(Color ink, {bool lit = false}) => Text(
+      header.label,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.label.copyWith(
+        color: ink,
+        fontWeight: FontWeight.w600,
+        shadows: _glow(c.litLegend, lit),
+      ),
+    );
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) return name(c.onDisplay);
+    return RawButton(
+      onPressed: zoomOut,
+      builder: (context, states, _) => StudioFocusLight(
+        edge: studioEdgeLight(
+          c,
+          states.difference(const {WidgetState.hovered}),
+        ),
+        radius: theme.radiusSmall,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: StudioSpacing.small,
+            vertical: StudioSpacing.tight,
+          ),
+          child: name(
+            Color.lerp(c.onDisplay, c.litLegend, studioControlLight(states))!,
+            lit: states.contains(WidgetState.pressed),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The slot of a day, a week, a month, a quarter or a year. A chosen one is lit:
+// in light mode the slot glows in the indicator's light under a dark figure, in
+// dark mode its figure glows in the dark glass.
+class _Slot extends StatelessWidget {
+  const _Slot({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.height,
+    required this.width,
+    required this.child,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<StudioStyle?> layers;
+
+  /// The height of its row.
+  final double height;
+
+  /// The most it spreads in its column.
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final night = c.brightness == Brightness.dark;
+    final pressed = states.contains(WidgetState.pressed);
+    final focused = states.contains(WidgetState.focused);
+    final end = day.isChosen;
+    final middle = !end && (day.inRange || day.inPreview);
+    final lit = end && day.enabled;
+    // Its edges on whole pixels, so that a week's band is one piece.
+    final band = ColoredBox(
+      color: Color.lerp(c.displayLow, c.shadow, 0.05)!,
+      isAntiAlias: false,
+    );
+    // The span's band runs from one end's slot to the other's: whole under a day
+    // inside it, half under an end, toward the span.
+    final Widget? span = !(day.inRange || day.inPreview)
+        ? null
+        : middle
+        ? band
+        : day.unit == RawCalendarUnit.week ||
+              day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd)
+        ? null
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: day.isRangeStart
+                ? [const Spacer(), Expanded(child: band)]
+                : [Expanded(child: band), const Spacer()],
+          );
+    return SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          if (span != null) Positioned.fill(top: 3, bottom: 3, child: span),
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, room) => Center(
+                child: SizedBox(
+                  width: math.min(room.maxWidth, width),
+                  height: room.maxHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(StudioSpacing.hair),
+                    child: StudioFocusLight(
+                      edge: c.focusRing.withValues(alpha: 0),
+                      radius: theme.radiusSmall,
+                      child: AnimatedStudioSurface(
+                        style: RawStyleOf(layers, _statesOf(day, states)),
+                        states: states,
+                        motion: theme.motion.lamp,
+                        decoration: StudioDecoration(
+                          fill: lit
+                              ? Color.lerp(
+                                  c.display,
+                                  c.indicator,
+                                  night ? 0.08 : 0.42,
+                                )!
+                              : Color.lerp(c.displayLow, c.shadow, 0.06)!,
+                          fillLow: lit
+                              ? Color.lerp(
+                                  c.displayLow,
+                                  c.indicator,
+                                  night ? 0.04 : 0.3,
+                                )!
+                              : Color.lerp(c.display, c.shadow, 0.03)!,
+                          depth: StudioDepth.sunk,
+                          radius: theme.radiusSmall,
+                          edge: c.indicator.withValues(
+                            alpha: lit && !night && !focused ? 0.75 : 0,
+                          ),
+                          // The keyboard's day glows from inside its recess; under a
+                          // pointer its legend is lit from behind.
+                          focus: focused
+                              ? c.focusRing
+                              : day.enabled
+                              ? studioEdgeLight(c, states)
+                              : c.focusRing.withValues(alpha: 0),
+                          presence: end || pressed || focused ? 1 : 0,
+                        ),
+                        child: day.unit == RawCalendarUnit.week ? null : child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // The days of a week stand in their own columns.
+          if (day.unit == RawCalendarUnit.week) child,
+        ],
+      ),
+    );
+  }
+}
+
+// Between the ends of a range nothing is lit, though a week there counts as
+// selected.
+Set<WidgetState> _statesOf(
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) => {
+  ...states.difference(const {WidgetState.selected}),
+  if (day.isChosen) WidgetState.selected,
+};
+
+// The number or the name of a day, a month, a quarter or a year, with a lamp
+// under it for today.
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.day,
+    required this.states,
+    required this.layers,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<StudioStyle?> layers;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StudioTheme.of(context).textTheme;
+    final c = StudioTheme.of(context).colors;
+    final night = c.brightness == Brightness.dark;
+    final end = day.isChosen;
+    final layered = RawStyleOf(layers, _statesOf(day, states));
+    final Color figures;
+    if (!day.enabled) {
+      figures = end ? c.onDisplayMuted : c.disabled;
+    } else if (end) {
+      figures = night ? c.indicator : c.onIndicator;
+    } else if (day.inRange || day.inPreview) {
+      figures = night
+          ? Color.lerp(c.onDisplay, c.indicator, 0.6)!
+          : c.onDisplay;
+    } else {
+      figures = day.inMonth
+          ? layered.foregroundColor ?? c.onDisplay
+          : c.onDisplayMuted;
+    }
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              day.label,
+              maxLines: 1,
+              softWrap: false,
+              style: layered
+                  .text(t.readout.copyWith(fontSize: 15, height: 20 / 15))
+                  .copyWith(
+                    color: figures,
+                    fontWeight: end || day.isToday
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    shadows: _glow(figures, end && day.enabled && night),
+                  ),
+            ),
+          ),
+        ),
+        // Today's lamp, lit on a chosen day too, as a latched key keeps its lamp
+        // lit.
+        SizedBox(
+          height: 4,
+          child: day.isToday ? const StudioLamp(on: true, size: 4) : null,
+        ),
+      ],
     );
   }
 }
@@ -730,14 +893,25 @@ RawPopoverPlacement _calendarPlacement(BuildContext context) =>
       fit: RawPopoverFit.whole,
     );
 
-// The least width a month needs: seven 40 px days inside the bezel.
-const double _calendarFloor =
-    7 * 40 + 2 * (StudioSpacing.small + StudioMetrics.recessInset);
+// How many columns a month of [unit] has: a day's each, and one for the numbers
+// of the weeks.
+int _columnsOf(RawCalendarUnit unit, bool? showWeekNumbers) =>
+    switch (unit) {
+      RawCalendarUnit.day => showWeekNumbers ?? false,
+      RawCalendarUnit.week => showWeekNumbers ?? true,
+      _ => false,
+    }
+    ? 8
+    : 7;
 
-// The widest a month spreads: seven days at a key's widest slot inside the
+// The least width a month needs: its 40 px columns inside the bezel.
+double _calendarFloorOf(int columns) =>
+    columns * 40 + 2 * (StudioSpacing.small + StudioMetrics.recessInset);
+
+// The widest a month spreads: its columns at a key's widest slot inside the
 // bezel (about 390 px, more as the text grows), so the week still scans.
-double _calendarCap(BuildContext context) =>
-    7 * (_dayHeight(context) + 12) +
+double _calendarCap(BuildContext context, int columns) =>
+    columns * (_dayHeight(context) + 12) +
     2 * (StudioSpacing.small + StudioMetrics.recessInset);
 
 // A calendar with a Clear key under it while the field holds a value:
@@ -778,14 +952,20 @@ Widget _panel(
   RawPopoverInfo info,
   Widget child, {
   double beside = 0,
+  int columns = 7,
 }) => FadeTransition(
   opacity: info.animation,
   child: SizedBox(
-    width: beside > 0 && info.maxSize.width >= _calendarFloor + beside + 24
-        ? math.min(info.maxSize.width, _calendarCap(context) + beside)
+    width:
+        beside > 0 &&
+            info.maxSize.width >= _calendarFloorOf(columns) + beside + 24
+        ? math.min(info.maxSize.width, _calendarCap(context, columns) + beside)
         : math.min(
             info.maxSize.width,
-            info.anchorRect.width.clamp(_calendarFloor, _calendarCap(context)),
+            info.anchorRect.width.clamp(
+              _calendarFloorOf(columns),
+              _calendarCap(context, columns),
+            ),
           ),
     child: StudioListBezel(
       child: _InPopover(child: SingleChildScrollView(child: child)),
@@ -1226,6 +1406,7 @@ class StudioDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -1235,6 +1416,8 @@ class StudioDatePicker extends StatelessWidget {
     this.helper,
     this.error,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.clearable = true,
     this.style,
   });
@@ -1255,10 +1438,14 @@ class StudioDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The label above it.
   final String? labelText;
 
-  /// Shown while it is empty; null says "Choose a day" in the user's language.
+  /// Shown while it is empty; null says "Choose a day" in the user's language, or
+  /// "Select date" with another [unit].
   final String? hintText;
 
   /// The help text under it.
@@ -1282,6 +1469,14 @@ class StudioDatePicker extends StatelessWidget {
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// The style of the calendar.
   ///
   /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
@@ -1292,9 +1487,21 @@ class StudioDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final hint =
         this.hint ??
-        Text(hintText ?? StudioLocalizations.of(context).datePickerHintText);
+        Text(
+          hintText ??
+              (unit == RawCalendarUnit.day
+                  ? StudioLocalizations.of(context).datePickerHintText
+                  : words.datePickerHelpText),
+        );
     final enabled = onChanged != null;
-    final text = value == null ? null : words.formatMediumDate(value!);
+    final text = value == null
+        ? null
+        : RawPeriodWords.of(context).dateLabel(
+            value!,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
     return _labelled(
       !enabled
           ? _PickerWindow(
@@ -1334,7 +1541,10 @@ class StudioDatePicker extends StatelessWidget {
                     firstDate: firstDate,
                     lastDate: lastDate,
                     selectedDate: value,
+                    unit: unit,
                     currentDate: currentDate,
+                    firstWeekday: firstWeekday,
+                    showWeekNumbers: showWeekNumbers,
                     autofocus: true,
                     style: style,
                     onDateChanged: (d) {
@@ -1349,6 +1559,7 @@ class StudioDatePicker extends StatelessWidget {
                           onChanged?.call(null);
                         },
                 ),
+                columns: _columnsOf(unit, showWeekNumbers),
               ),
             ),
       label: labelText,
@@ -1366,6 +1577,21 @@ class StudioDatePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', labelText, defaultValue: null))
       ..add(
         FlagProperty('clearable', value: clearable, ifFalse: 'not clearable'),
@@ -1388,6 +1614,7 @@ class StudioDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -1397,6 +1624,8 @@ class StudioDateRangePicker extends StatelessWidget {
     this.helper,
     this.error,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.clearable = true,
     this.style,
@@ -1418,11 +1647,14 @@ class StudioDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The label above it.
   final String? labelText;
 
   /// Shown while it is empty; null says "Choose the days" in the user's
-  /// language.
+  /// language, or "Select date range" with another [unit].
   final String? hintText;
 
   /// The help text under it.
@@ -1446,6 +1678,14 @@ class StudioDateRangePicker extends StatelessWidget {
   /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// Ranges to choose by name, as "Last 7 days", beside the calendar or in a
   /// row above it.
   final List<RawNamedDateRange> namedRanges;
@@ -1461,11 +1701,21 @@ class StudioDateRangePicker extends StatelessWidget {
     final hint =
         this.hint ??
         Text(
-          hintText ?? StudioLocalizations.of(context).dateRangePickerHintText,
+          hintText ??
+              (unit == RawCalendarUnit.day
+                  ? StudioLocalizations.of(context).dateRangePickerHintText
+                  : words.dateRangePickerHelpText),
         );
     final enabled = onChanged != null;
     final text = value == null
         ? null
+        : unit != RawCalendarUnit.day
+        ? RawPeriodWords.of(context).rangeLabel(
+            RawDateRange(value!.start, value!.end),
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          )
         : '${words.formatMediumDate(value!.start)} – '
               '${words.formatMediumDate(value!.end)}';
     return _labelled(
@@ -1507,7 +1757,10 @@ class StudioDateRangePicker extends StatelessWidget {
                     firstDate: firstDate,
                     lastDate: lastDate,
                     selectedRange: value,
+                    unit: unit,
                     currentDate: currentDate,
+                    firstWeekday: firstWeekday,
+                    showWeekNumbers: showWeekNumbers,
                     namedRanges: namedRanges,
                     autofocus: true,
                     style: style,
@@ -1524,6 +1777,7 @@ class StudioDateRangePicker extends StatelessWidget {
                         },
                 ),
                 beside: namedRanges.isEmpty ? 0 : StudioNamedRanges.room,
+                columns: _columnsOf(unit, showWeekNumbers),
               ),
             ),
       label: labelText,
@@ -1552,6 +1806,21 @@ class StudioDateRangePicker extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('label', labelText, defaultValue: null))
       ..add(
         FlagProperty('clearable', value: clearable, ifFalse: 'not clearable'),
@@ -1574,6 +1843,7 @@ Widget _drums(
   required ValueChanged<List<int>>? onChanged,
   required double width,
   String? semanticLabel,
+  bool autofocus = false,
   Widget Function(BuildContext context, List<Widget> columns)? layout,
 }) {
   final theme = StudioTheme.of(context);
@@ -1585,6 +1855,7 @@ Widget _drums(
       stiffness: StudioTheme.of(context).motion.move.stiffness,
     ),
     columns: (_) => columns,
+    autofocus: autofocus,
     selection: selection,
     onChanged: onChanged,
     itemExtent: _drumRow,
@@ -1922,6 +2193,371 @@ class StudioTimePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<StudioTime>('value', value));
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// StudioTimeRangePicker(labelText: 'Session', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class StudioTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const StudioTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.minuteInterval = 1,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// The name for a screen reader, where there is no [labelText].
+  final String? semanticLabel;
+
+  /// The step between the minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether it uses a 24-hour clock; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Doesn't use `iconColor`, `alignment`, `iconSize` and `mouseCursor`. Also
+  /// uses `motion`.
+  final StudioStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = StudioTheme.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final h24 =
+        alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    Widget field(RawOverlayAnchor? anchor) {
+      final window = _segmentWindow(
+        context,
+        style: style,
+        enabled: enabled,
+        error: error != null,
+        beside: true,
+        trailing: RawOpener(
+          isOpen: anchor?.isOpen,
+          child: StudioIconButton(
+            icon: const StudioGlyph(RawGlyph.clock),
+            tooltip: words.timePickerDialHelpText,
+            selected: anchor?.isOpen,
+            onPressed: anchor?.toggle,
+          ),
+        ),
+      );
+      return RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: h24,
+        semanticLabel: labelText ?? semanticLabel,
+        frameBuilder: (context, states, times) => window.frame(
+          context,
+          states,
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: StudioSpacing.medium,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // Where the figures begin, and clear of the window's foot on
+                    // a line of its own.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _figureRoom,
+                      vertical: StudioSpacing.small,
+                    ),
+                    child: Text(
+                      [
+                        periods.durationLabel(range.duration),
+                        if (range.endsNextDay) periods.nextDayLabel,
+                      ].join(' · '),
+                      style: theme.textTheme.caption.copyWith(
+                        color: theme.colors.onDisplayMuted,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.tight),
+          child: window.literal(context, '–'),
+        ),
+        literalBuilder: window.literal,
+        segmentBuilder: window.segment,
+      );
+    }
+
+    return _labelled(
+      !enabled
+          ? field(null)
+          : RawPopover(
+              motion: RawMotion.spring(
+                dampingRatio: theme.motion.overlay.dampingRatio,
+                stiffness: theme.motion.overlay.stiffness,
+              ),
+              semanticLabel: words.timePickerDialHelpText,
+              placement: _calendarPlacement(context),
+              anchorBuilder: (context, anchor) => field(anchor),
+              overlayBuilder: (context, info) => _panel(
+                context,
+                info,
+                _TimeRangePanel(
+                  value: range,
+                  h24: h24,
+                  minuteInterval: minuteInterval,
+                  onCancel: info.close,
+                  onCommit: (next) {
+                    info.close();
+                    change(next);
+                  },
+                ),
+              ),
+            ),
+      label: labelText,
+      helper: helperText,
+      error: error,
+      enabled: enabled,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(StringProperty('label', labelText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 1));
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangePanel extends StatefulWidget {
+  const _TimeRangePanel({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangePanel> createState() => _TimeRangePanelState();
+}
+
+class _TimeRangePanelState extends State<_TimeRangePanel> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _turn(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  Widget _wheels(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final pattern = words.timeFieldPattern(
+      alwaysUse24HourFormat: widget.h24,
+      showSeconds: false,
+    );
+    final clock = RegExp('[hHkK]').firstMatch(pattern)?.group(0) ?? 'H';
+    final twelve = clock == 'h' || clock == 'K';
+    // The clock starts at 1 where midnight is 12 or 24.
+    final named = clock == 'h' || clock == 'k';
+    final half = twelve ? 12 : 24;
+    String two(int n) => n < 10
+        ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
+        : words.formatDecimal(n);
+    final first = twelve && pattern.indexOf('a') < pattern.indexOf(clock);
+    final dayPeriod = RawPickerColumn(
+      itemCount: 2,
+      itemLabel: (i) => i == 0
+          ? words.anteMeridiemAbbreviation
+          : words.postMeridiemAbbreviation,
+      semanticLabel: words.timeFieldDayPeriodLabel,
+    );
+    final time = _isEnd ? _draft.end : _draft.start;
+    final at = [
+      time.hour % half,
+      time.minute ~/ widget.minuteInterval,
+      if (twelve) time.hour ~/ 12,
+    ];
+    // A clock's hours stand left of its minutes in every language.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: _drums(
+        context,
+        autofocus: true,
+        width: 64,
+        columns: [
+          if (first) dayPeriod,
+          RawPickerColumn(
+            itemCount: half,
+            itemLabel: (i) {
+              final shown = named && i == 0 ? half : i;
+              return pattern.contains('$clock$clock')
+                  ? two(shown)
+                  : words.formatDecimal(shown);
+            },
+            looping: true,
+            semanticLabel: words.timePickerHourLabel,
+          ),
+          RawPickerColumn(
+            itemCount: 60 ~/ widget.minuteInterval,
+            itemLabel: (i) => two(i * widget.minuteInterval),
+            looping: true,
+            semanticLabel: words.timePickerMinuteLabel,
+          ),
+          if (twelve && !first) dayPeriod,
+        ],
+        selection: first ? [at[2], at[0], at[1]] : at,
+        onChanged: (s) {
+          final [hour, minute, ...rest] = first ? [s[1], s[2], s[0]] : s;
+          _turn(
+            RawTimeOfDay(
+              hour: hour + (rest.isEmpty ? 0 : 12 * rest.single),
+              minute: minute * widget.minuteInterval,
+            ),
+          );
+        },
+        layout: (context, drums) =>
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: drums),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(StudioSpacing.small),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: StudioSpacing.medium,
+          children: [
+            StudioSegmentedButton(
+              expand: true,
+              segments: [
+                StudioSegment(
+                  value: false,
+                  label: Text(named(periods.startTimeLabel, _draft.start)),
+                ),
+                StudioSegment(
+                  value: true,
+                  label: Text(named(periods.endTimeLabel, _draft.end)),
+                ),
+              ],
+              value: _isEnd,
+              onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+            ),
+            _housing(
+              theme.colors,
+              theme.radiusBank,
+              _wheels(context),
+              layered: RawStyleOf([theme.components.timePicker], const {}),
+            ),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: StudioSpacing.small,
+              runSpacing: StudioSpacing.small,
+              children: [
+                StudioButton(
+                  Text(words.cancelButtonLabel),
+                  onPressed: widget.onCancel,
+                ),
+                StudioButton.lit(Text(words.okButtonLabel), onPressed: commit),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

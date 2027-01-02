@@ -30,8 +30,6 @@ import 'check.dart';
 import 'chip.dart';
 import 'combobox.dart';
 import 'icon_button.dart';
-import 'input.dart';
-import 'input_group.dart';
 import 'menu.dart';
 import 'pressable.dart';
 import 'radio.dart';
@@ -58,9 +56,9 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// ```dart
 /// MinimalFilterEditor(
-///   fields: [
-///     RawFilterField.text('title', label: 'Title', valueOf: (Task task) => task.title),
-///     RawFilterField.date('due', label: 'Due date', valueOf: (Task task) => task.due),
+///   fields: <RawFilterField<Task>>[
+///     RawFilterField.text('title', label: 'Title', valueOf: (task) => task.title),
+///     RawFilterField.date('due', label: 'Due date', valueOf: (task) => task.due),
 ///   ],
 ///   filter: filter,
 ///   onChanged: (next) => setState(() => filter = next),
@@ -192,16 +190,7 @@ class MinimalFilterEditor extends StatelessWidget {
   ) {
     final rows = _Rows(
       semanticLabel: details.semanticLabel,
-      rows: [
-        for (final (i, label) in details.labels.indexed)
-          _Row(
-            label: label,
-            onPressed: switch (details.onSelected) {
-              final choose? => () => choose(i),
-              null => null,
-            },
-          ),
-      ],
+      rows: details.rows,
     );
     return inSheet
         ? _Hanging(child: rows)
@@ -281,8 +270,6 @@ abstract final class _FilterMetrics {
   static const double row = 540;
   // The names of the dates beside the calendar.
   static const double names = 168;
-  // More choices than these are found by typing.
-  static const int choices = 12;
   static const double remove = 18;
 }
 
@@ -661,87 +648,13 @@ class _Value extends StatelessWidget {
   final bool inSheet;
 
   @override
-  Widget build(BuildContext context) {
-    final field = details.field;
-    final value = details.value;
-    final onChanged = details.onChanged;
-    final inRange = details.operator == RawFilterOperator.between;
-    switch (field.kind) {
-      case RawFilterKind.text:
-        return _TextValue(details: details);
-      case RawFilterKind.number:
-        final range = value is (num?, num?) ? value : (null, null);
-        return inRange
-            ? _range(
-                context,
-                (label) => _number(label, range.$1, (a) => (a, range.$2)),
-                (label) => _number(label, range.$2, (b) => (range.$1, b)),
-              )
-            : _number(field.label, value is num ? value : null, (a) => a);
-      case RawFilterKind.money:
-        final range = value is (RawMoney?, RawMoney?) ? value : (null, null);
-        return inRange
-            ? _range(
-                context,
-                (label) => _money(label, range.$1, (a) => (a, range.$2)),
-                (label) => _money(label, range.$2, (b) => (range.$1, b)),
-              )
-            : _money(field.label, value is RawMoney ? value : null, (a) => a);
-      case RawFilterKind.date:
-        return details.isInPanel
-            ? _DateField(details: details, currentDate: currentDate)
-            : _Dates(
-                details: details,
-                currentDate: currentDate,
-                isBeside: !inSheet,
-              );
-      case RawFilterKind.choice || RawFilterKind.choices:
-        return details.isInPanel ||
-                field.search != null ||
-                field.options.length > _FilterMetrics.choices
-            ? MinimalMultiSelect<RawFilterOption>(
-                semanticLabel: field.label,
-                values: details.selectedOptions,
-                options: field.options,
-                search: field.search,
-                debounceDuration: field.search == null
-                    ? null
-                    : const Duration(milliseconds: 250),
-                displayStringForOption: (option) => option.label,
-                onChanged: details.onOptionsChanged,
-              )
-            : _choices(field);
-      case RawFilterKind.yesNo:
-        return MinimalRadioGroup<bool>(
-          semanticLabel: field.label,
-          direction: Axis.horizontal,
-          value: value is bool ? value : null,
-          onChanged: onChanged,
-          options: [
-            MinimalRadioOption(
-              value: true,
-              label: Text(details.words.yesLabel),
-            ),
-            MinimalRadioOption(
-              value: false,
-              label: Text(details.words.noLabel),
-            ),
-          ],
-        );
-    }
-  }
-
-  Widget _range(
-    BuildContext context,
-    Widget Function(String label) first,
-    Widget Function(String label) last,
-  ) {
-    final words = RawWidgetsLocalizations.of(context);
-    final name = details.field.label;
-    return Row(
+  Widget build(BuildContext context) => RawFilterValue(
+    details: details,
+    entryBuilder: (context, entry) => _Entry(entry: entry),
+    rangeBuilder: (context, start, end) => Row(
       spacing: MinimalSpacing.s8,
       children: [
-        Expanded(child: first('$name, ${words.rangeSliderStartLabel}')),
+        Expanded(child: start),
         ExcludeSemantics(
           child: Text(
             '–',
@@ -750,178 +663,78 @@ class _Value extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(child: last('$name, ${words.rangeSliderEndLabel}')),
+        Expanded(child: end),
       ],
-    );
-  }
-
-  Widget _number(
-    String label,
-    num? value,
-    Object? Function(num? number) changed,
-  ) {
-    final onChanged = details.onChanged;
-    final set = onChanged == null
-        ? null
-        : (double? number) => onChanged(
-            changed(
-              number != null && number == number.truncateToDouble()
-                  ? number.toInt()
-                  : number,
-            ),
-          );
-    return RawNumberField(
-      semanticLabel: label,
-      value: value?.toDouble(),
-      fractionDigits: _decimals,
-      onChanged: set,
-      layoutBuilder: (context, field, _, _) => field,
-      buttonBuilder: (context, button) => const SizedBox.shrink(),
-      fieldBuilder: (context, field) => _NumberEntry(
-        field: field,
-        // At every key, as the other values. The number field itself waits
-        // for Enter.
-        onChanged: set == null
-            ? null
-            : (text) {
-                final number = RawWidgetsLocalizations.of(context)
-                    .parseDecimal(text.trim());
-                if (number == null && text.trim().isNotEmpty) return;
-                set(
-                  number == null
-                      ? null
-                      : double.parse(number.toStringAsFixed(_decimals)),
-                );
-              },
-        onSubmitted: details.onSubmitted,
-      ),
-    );
-  }
-
-  static const int _decimals = 3;
-
-  Widget _money(
-    String label,
-    RawMoney? value,
-    Object? Function(RawMoney? amount) changed,
-  ) => RawMoneyField(
-    value: value,
-    currencies: [details.field.currency!],
-    onChanged: switch (details.onChanged) {
-      final onChanged? => (amount) => onChanged(changed(amount)),
-      null => null,
-    },
-    fieldBuilder: (context, field) => Semantics(
-      label: '$label, ${field.currency}',
-      child: MinimalInputGroup(
-        controller: field.controller,
-        focusNode: field.focusNode,
-        keyboardType: field.keyboardType,
-        inputFormatters: field.inputFormatters,
-        enabled: details.onChanged != null,
-        mono: true,
-        prefixText: field.signFirst ? field.sign : null,
-        suffixText: field.signFirst ? null : field.sign,
-        onSubmitted: (_) => details.onSubmitted?.call(),
-      ),
+    ),
+    dateBuilder: (context) => details.isInPanel
+        ? _DateField(details: details, currentDate: currentDate)
+        : _Dates(
+            details: details,
+            currentDate: currentDate,
+            isBeside: !inSheet,
+          ),
+    optionsBuilder: (context, rows) => _Hanging(
+      child: _Rows(semanticLabel: details.field.label, rows: rows),
+    ),
+    searchBuilder: (context) => MinimalMultiSelect<RawFilterOption>(
+      semanticLabel: details.field.label,
+      values: details.selectedOptions,
+      options: details.field.options,
+      search: details.field.search,
+      debounceDuration: details.field.search == null
+          ? null
+          : const Duration(milliseconds: 250),
+      displayStringForOption: (option) => option.label,
+      onChanged: details.onOptionsChanged,
+    ),
+    yesNoBuilder: (context, answers) => MinimalRadioGroup<int>(
+      semanticLabel: answers.semanticLabel,
+      direction: Axis.horizontal,
+      value: answers.selected,
+      onChanged: answers.onSelected,
+      options: [
+        for (final (i, label) in answers.labels.indexed)
+          MinimalRadioOption(value: i, label: Text(label)),
+      ],
     ),
   );
-
-  Widget _choices(RawFilterField<Object?> field) {
-    final chosen = details.selectedOptions;
-    final onChanged = details.onOptionsChanged;
-    return _Hanging(
-      child: _Rows(
-        semanticLabel: field.label,
-        rows: [
-          for (final option in {...field.options, ...chosen})
-            _Row(
-              label: option.label,
-              leading: option.leading,
-              isCheckbox: true,
-              isChosen: chosen.contains(option),
-              onPressed: onChanged == null
-                  ? null
-                  : () => onChanged([
-                      for (final other in chosen)
-                        if (other != option) other,
-                      if (!chosen.contains(option)) option,
-                    ]),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
-class _TextValue extends StatefulWidget {
-  const _TextValue({required this.details});
+// A text field for words, a number or an amount, whose name is round it.
+class _Entry extends StatelessWidget {
+  const _Entry({required this.entry});
 
-  final RawFilterValueDetails details;
-
-  @override
-  State<_TextValue> createState() => _TextValueState();
-}
-
-class _TextValueState extends State<_TextValue> {
-  late final TextEditingController _text = TextEditingController(
-    text: _valueOf(widget),
-  );
-
-  static String _valueOf(_TextValue widget) =>
-      widget.details.value as String? ?? '';
-
-  @override
-  void didUpdateWidget(_TextValue old) {
-    super.didUpdateWidget(old);
-    final value = _valueOf(widget);
-    if (value != _valueOf(old) && value != _text.text) _text.text = value;
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => MinimalTextField(
-    controller: _text,
-    enabled: widget.details.onChanged != null,
-    onChanged: (text) =>
-        widget.details.onChanged?.call(text.isEmpty ? null : text),
-    onSubmitted: (_) => widget.details.onSubmitted?.call(),
-    fieldBuilder: (field) =>
-        Semantics(label: widget.details.field.label, child: field),
-  );
-}
-
-// A text field for a number. The number field round it says its name and its
-// value to a screen reader, so it has neither.
-class _NumberEntry extends StatelessWidget {
-  const _NumberEntry({
-    required this.field,
-    required this.onChanged,
-    required this.onSubmitted,
-  });
-
-  final RawNumberFieldDetails field;
-  final ValueChanged<String>? onChanged;
-  final VoidCallback? onSubmitted;
+  final RawFilterEntryDetails entry;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final enabled = onChanged != null;
-    final so = RawStyleOf([t.components.textField], field.states);
+    final states = entry.states;
+    final enabled = entry.enabled;
+    final so = RawStyleOf([t.components.textField], states);
     final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    final isWrong = field.states.contains(WidgetState.error);
+    final isWrong = states.contains(WidgetState.error);
     final height = minimalGrownHeight(
       context,
       t.density.height(MinimalChromeMetrics.control),
     );
+    final style = so.text(
+      entry.keyboardType == null ? t.body : t.monoValue,
+      enabled ? t.foreground : t.mutedForeground,
+    );
+    final sign = entry.sign == null
+        ? null
+        : ExcludeSemantics(
+            child: Text(
+              entry.sign!,
+              style: t.body.copyWith(
+                fontSize: t.monoValue.fontSize,
+                color: t.mutedForeground,
+              ),
+            ),
+          );
     return MinimalTextFieldFrame(
-      focusNode: field.focusNode,
+      focusNode: entry.focusNode,
       frame: (text) => MinimalTapBand(
         childHeight: height,
         child: Container(
@@ -939,30 +752,29 @@ class _NumberEntry extends StatelessWidget {
           ),
           foregroundDecoration: minimalFocusEdge(
             t,
-            shown: field.states.contains(WidgetState.focused),
+            shown: states.contains(WidgetState.focused),
             invalid: isWrong,
             shape: shape,
           ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: minimalCapLabel(text),
+          child: Row(
+            spacing: MinimalSpacing.s8,
+            children: [
+              if (entry.signFirst) ?sign,
+              Expanded(child: minimalCapLabel(text)),
+              if (!entry.signFirst) ?sign,
+            ],
           ),
         ),
       ),
       child: MinimalBareTextField(
-        controller: field.controller,
-        focusNode: field.focusNode,
-        keyboardType: field.keyboardType,
-        inputFormatters: field.inputFormatters,
+        controller: entry.controller,
+        focusNode: entry.focusNode,
+        keyboardType: entry.keyboardType,
+        inputFormatters: entry.inputFormatters,
         enabled: enabled,
-        onChanged: onChanged,
-        onEditingComplete: () {
-          field.onEditingComplete();
-          onSubmitted?.call();
-        },
-        style: so.text(t.monoValue, enabled ? t.foreground : t.mutedForeground),
+        onChanged: entry.onChanged,
+        onEditingComplete: entry.onEditingComplete,
+        style: style,
       ),
     );
   }
@@ -997,29 +809,16 @@ class _Dates extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = currentDate ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final value = details.value;
-    final chosen = value is RawFilterDate ? value : null;
-    final days = chosen?.rangeOn(today);
     final calendar = MinimalCalendar(
       firstDate: DateTime(today.year - 100),
       lastDate: DateTime(today.year + 100, 12, 31),
       currentDate: today,
-      value: days != null && days.start == days.end ? days.start : null,
+      value: details.dayOn(today),
       onChanged: switch (details.onChanged) {
         final onChanged? => (day) => onChanged(RawFilterDate.day(day)),
         null => null,
       },
     );
-    bool isDay(RawFilterDate date) {
-      final days = date.rangeOn(today);
-      return days.start == days.end;
-    }
-
-    final dates = details.dates;
-    VoidCallback? choose(RawFilterDate date) => switch (details.onChanged) {
-      final onChanged? => () => onChanged(date),
-      null => null,
-    };
     if (!isBeside) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1027,24 +826,16 @@ class _Dates extends StatelessWidget {
         spacing: MinimalSpacing.s8,
         children: [
           // The single days, and below them the longer times.
-          for (final single in [true, false])
+          for (final dates in details.dateGroups)
             MinimalEdgeFade(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  spacing: MinimalSpacing.s8,
-                  children: [
-                    for (final date in dates)
-                      if (isDay(date) == single)
-                        _ShownWhenChosen(
-                          isChosen: date == chosen,
-                          child: MinimalChip(
-                            Text(details.words.dateTitle(date)),
-                            selected: date == chosen,
-                            onPressed: choose(date),
-                          ),
-                        ),
-                  ],
+              child: RawFilterRows.chips(
+                semanticLabel: details.field.label,
+                rows: dates,
+                chipBuilder: (context, row, node) => MinimalChip(
+                  Text(row.label),
+                  selected: row.isChosen,
+                  focusNode: node,
+                  onPressed: row.onPressed,
                 ),
               ),
             ),
@@ -1081,17 +872,7 @@ class _Dates extends StatelessWidget {
                 ),
                 child: _Rows(
                   semanticLabel: details.field.label,
-                  rows: [
-                    for (final (i, date) in dates.indexed)
-                      _Row(
-                        label: details.words.dateTitle(date),
-                        isChosen: date == chosen,
-                        // A line between single days and longer times.
-                        startsGroup:
-                            i > 0 && isDay(date) != isDay(dates[i - 1]),
-                        onPressed: choose(date),
-                      ),
-                  ],
+                  rows: details.dateRows,
                 ),
               ),
             ),
@@ -1197,147 +978,42 @@ class _DateField extends StatelessWidget {
   }
 }
 
-@immutable
-class _Row {
-  const _Row({
-    required this.label,
-    required this.onPressed,
-    this.leading,
-    this.isCheckbox = false,
-    this.isChosen = false,
-    this.startsGroup = false,
-  });
-
-  final String label;
-  final Widget? leading;
-  final bool isCheckbox;
-  final bool isChosen;
-  final bool startsGroup;
-  final VoidCallback? onPressed;
-}
-
-// The rows of a list in a popover or a sheet. Tab reaches it once, the arrow
-// keys move in it, and letters go to a row.
-class _Rows extends StatefulWidget {
+// The rows of a list in a popover or a sheet.
+class _Rows extends StatelessWidget {
   const _Rows({required this.semanticLabel, required this.rows});
 
   final String semanticLabel;
-  final List<_Row> rows;
-
-  @override
-  State<_Rows> createState() => _RowsState();
-}
-
-class _RowsState extends State<_Rows> {
-  final List<FocusNode> _nodes = [];
-
-  @override
-  void dispose() {
-    for (final node in _nodes) {
-      node.dispose();
-    }
-    super.dispose();
-  }
+  final List<RawFilterRow> rows;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    while (_nodes.length < widget.rows.length) {
-      _nodes.add(FocusNode(debugLabel: 'MinimalFilterEditor row'));
-    }
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: widget.semanticLabel,
-      child: RawRovingFocusGroup(
-        orientation: Axis.vertical,
-        child: RawTypeToFind(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, row) in widget.rows.indexed) ...[
-                if (row.startsGroup)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: MinimalSpacing.s4,
-                    ),
-                    child: Container(height: t.hairline, color: t.border),
-                  ),
-                RawRovingFocusItem(
-                  focusNode: _nodes[i],
-                  selected: !row.isCheckbox && row.isChosen,
-                  child: _ShownWhenChosen(
-                    isChosen: row.isChosen && !row.isCheckbox,
-                    child: RawTapTargetPadding(child: _button(_nodes[i], row)),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _button(FocusNode node, _Row row) {
-    final leading = row.leading;
-    return RawButton(
-      focusNode: node,
-      onPressed: row.onPressed,
-      semanticLabel: row.label,
-      role: row.isCheckbox ? RawButtonRole.checkbox : RawButtonRole.button,
-      checked: row.isCheckbox ? row.isChosen : null,
-      semanticSelected: row.isChosen && !row.isCheckbox ? true : null,
+    return RawFilterRows(
+      semanticLabel: semanticLabel,
+      rows: rows,
       mouseCursor: SystemMouseCursors.basic,
-      builder: (context, states, _) => MinimalKitRow(
+      separator: Padding(
+        padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+        child: Container(height: t.hairline, color: t.border),
+      ),
+      rowBuilder: (context, row, states) => MinimalKitRow(
         states: states,
         label: Text(row.label),
-        leading: !row.isCheckbox && leading == null
+        leading: !row.isCheckbox && row.leading == null
             ? null
-            : ExcludeSemantics(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: MinimalSpacing.s8,
-                  children: [
-                    if (row.isCheckbox) MinimalCheckMark(value: row.isChosen),
-                    ?leading,
-                  ],
-                ),
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: MinimalSpacing.s8,
+                children: [
+                  if (row.isCheckbox) MinimalCheckMark(value: row.isChosen),
+                  ?row.leading,
+                ],
               ),
         checked: row.isChosen && !row.isCheckbox,
         ring: true,
       ),
     );
   }
-}
-
-// Scrolls to [child] at the start, when it is the chosen one.
-class _ShownWhenChosen extends StatefulWidget {
-  const _ShownWhenChosen({required this.isChosen, required this.child});
-
-  final bool isChosen;
-  final Widget child;
-
-  @override
-  State<_ShownWhenChosen> createState() => _ShownWhenChosenState();
-}
-
-class _ShownWhenChosenState extends State<_ShownWhenChosen> {
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.isChosen) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Only the list around it, not the popover or the sheet.
-      Scrollable.maybeOf(context)?.position
-          .ensureVisible(context.findRenderObject()!, alignment: 0.5);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 // Rows whose texts and marks line up with the controls above them: the rows'

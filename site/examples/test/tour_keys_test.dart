@@ -67,6 +67,8 @@ import 'package:design_system_examples/components/tour/sketch/take_tour.dart'
     as sketch_tour;
 import 'package:design_system_examples/components/tour/spectrum/take_tour.dart'
     as spectrum_tour;
+import 'package:design_system_examples/components/tour/mac_os_9/take_tour.dart'
+    as mac_os_9_tour;
 import 'package:design_system_examples/components/tour/streamline/take_tour.dart'
     as streamline_tour;
 import 'package:design_system_examples/components/tour/studio/take_tour.dart'
@@ -75,6 +77,8 @@ import 'package:design_system_examples/components/tour/terminal/take_tour.dart'
     as terminal_tour;
 import 'package:design_system_examples/components/tour/weui/take_tour.dart'
     as weui_tour;
+import 'package:design_system_examples/components/tour/windows_95/take_tour.dart'
+    as windows_95_tour;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -99,10 +103,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -148,10 +154,12 @@ final Map<String, (_Wrap, ValueGetter<Widget>)> _looks = {
   'retro_desktop': (retro_desktop.wrapLook, retro_desktop_tour.TakeTour.new),
   'sketch': (sketch.wrapLook, sketch_tour.TakeTour.new),
   'spectrum': (spectrum.wrapLook, spectrum_tour.TakeTour.new),
+  'mac_os_9': (mac_os_9.wrapLook, mac_os_9_tour.TakeTour.new),
   'streamline': (streamline.wrapLook, streamline_tour.TakeTour.new),
   'studio': (studio.wrapLook, studio_tour.TakeTour.new),
   'terminal': (terminal.wrapLook, terminal_tour.TakeTour.new),
   'weui': (weui.wrapLook, weui_tour.TakeTour.new),
+  'windows_95': (windows_95.wrapLook, windows_95_tour.TakeTour.new),
 };
 
 // Some looks write in capitals.

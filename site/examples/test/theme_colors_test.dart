@@ -25,10 +25,12 @@ import 'package:polariscope_ui/polariscope_ui.dart'
     show PolariscopeTextTheme, PolariscopeThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchTextTheme, SketchThemeData;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumThemeData;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9ThemeData;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineThemeData;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
 import 'package:ui_core/ui_core.dart' show RawTypeface;
 import 'package:we_design_ui/we_design_ui.dart' show WeThemeData;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95ThemeData;
 
 /// The type an app sets.
 const _own = TextStyle(fontSize: 21, fontWeight: FontWeight.w800);
@@ -169,6 +171,14 @@ void main() {
       final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
       return (own.body.m, now.textTheme.body.m, dark.textTheme.body.m);
     },
+    'mac_os_9': () {
+      final light = MacOs9ThemeData.light(), dark = MacOs9ThemeData.dark();
+      final own = light.textTheme.copyWith(
+        body: light.textTheme.body.merge(_own),
+      );
+      final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
+      return (own.body, now.textTheme.body, dark.textTheme.body);
+    },
     'streamline': () {
       final light = StreamlineThemeData.light(),
           dark = StreamlineThemeData.dark();
@@ -188,6 +198,14 @@ void main() {
     },
     'we_design': () {
       final light = WeThemeData.light(), dark = WeThemeData.dark();
+      final own = light.textTheme.copyWith(
+        body: light.textTheme.body.merge(_own),
+      );
+      final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
+      return (own.body, now.textTheme.body, dark.textTheme.body);
+    },
+    'windows_95': () {
+      final light = Win95ThemeData.light(), dark = Win95ThemeData.dark();
       final own = light.textTheme.copyWith(
         body: light.textTheme.body.merge(_own),
       );

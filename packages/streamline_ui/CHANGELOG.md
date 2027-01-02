@@ -1,5 +1,25 @@
 ## 5.14.0
 
+### Added
+
+- `StreamlineDevice` gives a computer sizes of its own. With `desktop` buttons are 40 high and not 48, fields 42 and
+  not 50, rows of a menu 36 and not 44. With `mobile` they are as large as before, and a mouse gets the room of a
+  finger too, for a till or a screen on a wall. Set `device` on `StreamlineApp`, on a `StreamlineHost` or in
+  `StreamlineThemeData`; `StreamlineDevice.adaptive(context)` asks the device. Without it nothing changes, and a
+  `density` still sets the sizes whatever the device is.
+- `StreamlineContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
+  them. On a phone a button above the page opens the list.
+- `StreamlineDatePicker`, `StreamlineDateRangePicker` and `StreamlineCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `StreamlineTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `StreamlineStepProgress` and `StreamlineTimeline` after the name, such as "Payment,

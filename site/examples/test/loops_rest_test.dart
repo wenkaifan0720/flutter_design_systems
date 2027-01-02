@@ -1,6 +1,7 @@
 // What moves without an end, in every look: a spinner, a progress bar without a
 // value and a skeleton ask for no frames while nobody sees them. The skeletons
-// of Polariscope and Streamline stand still, and nothing moves in Retro Desktop.
+// of Mac OS 9, Polariscope, Streamline and Windows 95 stand still, and nothing moves in Retro
+// Desktop.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawRefreshIndicatorMode;
@@ -34,10 +35,12 @@ import 'package:design_system_examples/pixel_art/theme.dart' as pixel_art;
 import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:ant_design_ui/ant_design_ui.dart' as kit_ant;
 import 'package:appliance_ui/appliance_ui.dart' as kit_appliance;
 import 'package:brutal_ui/brutal_ui.dart' as kit_brutal;
@@ -66,10 +69,12 @@ import 'package:pixel_art_ui/pixel_art_ui.dart' as kit_pixel_art;
 import 'package:polariscope_ui/polariscope_ui.dart' as kit_polariscope;
 import 'package:sketch_ui/sketch_ui.dart' as kit_sketch;
 import 'package:spectrum_ui/spectrum_ui.dart' as kit_spectrum;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' as kit_mac_os_9;
 import 'package:streamline_ui/streamline_ui.dart' as kit_streamline;
 import 'package:studio_ui/studio_ui.dart' as kit_studio;
 import 'package:terminal_ui/terminal_ui.dart' as kit_terminal;
 import 'package:we_design_ui/we_design_ui.dart' as kit_weui;
+import 'package:windows_95_ui/windows_95_ui.dart' as kit_windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -335,6 +340,13 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
       'pixel loader': () => const kit_spectrum.SpectrumPixelLoader(),
     },
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'spinner': () => const kit_mac_os_9.MacOs9CircularProgressIndicator(),
+      'progress bar': () => const kit_mac_os_9.MacOs9ProgressBar(value: null),
+    },
+  ),
   'streamline': (
     streamline.wrapLook,
     {
@@ -363,6 +375,13 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
       'spinner': () => const kit_weui.WeSpinner(),
       'progress bar': () => const kit_weui.WeProgressBar(value: null),
       'skeleton': () => const kit_weui.WeSkeleton(),
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'spinner': () => const kit_windows_95.Win95CircularProgressIndicator(),
+      'progress bar': () => const kit_windows_95.Win95ProgressBar(value: null),
     },
   ),
 };

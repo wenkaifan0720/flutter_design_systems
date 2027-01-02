@@ -279,6 +279,7 @@ class _RunsPageState extends State<RunsPage> {
 | A setting that takes effect at once | `ExpressiveSwitch` | `ExpressiveCheckbox` |
 | A yes or no that is sent with a form | `ExpressiveCheckbox` | `ExpressiveSwitch` |
 | A condition that narrows a list, on or off | `ExpressiveChip` | `ExpressiveTabBar`, `ExpressiveFilledButton` |
+| Conditions that people put together, each a field, a comparison and a value | `ExpressiveFilterEditor` | a `ExpressiveDialog` with a field for every fact |
 | Items of one kind, one under the other | `ExpressiveListTile` in a `ExpressiveListSection` | a `ExpressiveCard` for each item |
 | One subject with its own content and acts | `ExpressiveCard` | cards inside cards |
 | The facts of one record | `ExpressiveDescriptionList` | `ExpressiveTable` |
@@ -317,6 +318,7 @@ class _RunsPageState extends State<RunsPage> {
 | How far something has come that the page is about | `ExpressiveLinearProgressIndicator(wavy: true)` | the same wave on every row |
 | Rows of a page | `ExpressiveListSection`: each row its own container, two apart | rows with a divider between them |
 | Tools for what is on the page | `ExpressiveFloatingToolbar` | a second app bar |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `ExpressiveDataGrid` | `ExpressiveDataTable` with a field in every cell |
 | Commands on one thing, on a phone | `showExpressiveBottomSheet` with rows in it | a dialog with a list |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:

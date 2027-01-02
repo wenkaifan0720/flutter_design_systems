@@ -1,0 +1,17 @@
+{
+  "widget": "Win95Calendar",
+  "parameters": [
+    "selectedDate",
+    "onDateChanged",
+    "unit",
+    "firstDate",
+    "lastDate",
+    "currentDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "selectableDayPredicate",
+    "selectedRange",
+    "onRangeChanged",
+    "namedRanges"
+  ]
+}

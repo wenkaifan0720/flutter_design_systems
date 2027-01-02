@@ -1,9 +1,34 @@
 ## 5.17.0
 
+### Added
+
+- `FrostedDevice` says which device the components are made for. With `desktop` controls are 36 high. With `mobile`,
+  for a phone and a tablet, they are 44 high. Set `device` on `FrostedApp`, on a `FrostedHost` or in
+  `FrostedThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the room of a finger too,
+  for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+- `FrostedContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
+  On a phone a button above the page opens the list.
+- `FrostedDateField`, `FrostedDateRangeField`, `FrostedDatePicker`, `showFrostedDatePicker`, `FrostedCalendar` and
+  `FrostedDateRangePicker` take whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the
+  week of a timesheet. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `FrostedDateField` has `currentDate` for the day marked as today.
+- `FrostedTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
   "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
+- The bar and the footer of a `FrostedScaffold` keep the space beside them when its `padding` is zero. The scroll bar of a
+  body that scrolls by itself is then at the edge of the window, not on its text.
+- A long date in a `FrostedDateField` or a `FrostedDateRangeField` goes on in a second line. Its end was cut.
 
 ## 5.16.0
 

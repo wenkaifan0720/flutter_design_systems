@@ -1,0 +1,25 @@
+{
+  "widget": "MacOs9Accordion",
+  "parameters": [
+    "children",
+    "multiple",
+    "collapsible",
+    "expanded",
+    "initiallyExpanded",
+    "onExpansionChanged"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Disclosure",
+      "parameters": [
+        "label",
+        "value",
+        "isExpanded",
+        "initiallyExpanded",
+        "onChanged",
+        "child"
+      ]
+    }
+  ],
+  "keyboardNote": "With `multiple: false`, opening one closes the others."
+}

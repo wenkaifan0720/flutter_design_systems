@@ -1,0 +1,12 @@
+{
+  "widget": "Win95RadioGroup",
+  "parameters": [
+    "options",
+    "groupValue",
+    "labelOf",
+    "onChanged",
+    "isEnabled",
+    "direction",
+    "semanticLabel"
+  ]
+}

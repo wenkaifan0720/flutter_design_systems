@@ -1,0 +1,10 @@
+{
+  "widget": "Win95Checkbox",
+  "parameters": [
+    "value",
+    "onChanged",
+    "tristate",
+    "semanticLabel",
+    "label"
+  ]
+}

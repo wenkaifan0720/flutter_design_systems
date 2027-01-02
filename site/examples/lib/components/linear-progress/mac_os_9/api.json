@@ -1,0 +1,7 @@
+{
+  "widget": "MacOs9ProgressBar",
+  "parameters": [
+    "value",
+    "semanticLabel"
+  ]
+}

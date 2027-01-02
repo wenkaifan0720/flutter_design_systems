@@ -1,0 +1,12 @@
+{
+  "widget": "Win95TimeRangePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "onEditingComplete",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

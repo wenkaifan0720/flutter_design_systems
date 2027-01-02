@@ -2,6 +2,7 @@
 library;
 
 export 'retro_desktop/app.dart';
+export 'retro_desktop/contents.dart';
 export 'retro_desktop/palette_swatch.dart';
 export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';
@@ -86,6 +87,7 @@ export 'retro_desktop/board.dart';
 export 'retro_desktop/code_block.dart';
 export 'retro_desktop/confirm.dart';
 export 'retro_desktop/counter.dart';
+export 'retro_desktop/device.dart';
 export 'retro_desktop/follow_end.dart';
 export 'retro_desktop/image_viewer.dart';
 export 'retro_desktop/mentions.dart';

@@ -1,0 +1,8 @@
+{
+  "widget": "Win95DropZone",
+  "parameters": [
+    "child",
+    "isDropTarget",
+    "semanticLabel"
+  ]
+}

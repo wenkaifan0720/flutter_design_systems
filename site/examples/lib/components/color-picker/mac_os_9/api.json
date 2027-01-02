@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9ColorPicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "showAlpha"
+  ]
+}

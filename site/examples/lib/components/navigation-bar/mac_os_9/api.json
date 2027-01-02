@@ -1,0 +1,18 @@
+{
+  "widget": "MacOs9NavigationBar",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge"
+      ]
+    }
+  ]
+}

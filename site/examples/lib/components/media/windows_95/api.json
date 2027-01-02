@@ -1,0 +1,9 @@
+{
+  "widget": "Win95Media",
+  "parameters": [
+    "aspectRatio",
+    "caption",
+    "semanticLabel",
+    "child"
+  ]
+}

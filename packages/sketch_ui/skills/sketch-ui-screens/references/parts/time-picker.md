@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`SketchTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`SketchDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`SketchNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

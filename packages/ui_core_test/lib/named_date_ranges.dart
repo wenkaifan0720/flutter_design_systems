@@ -47,7 +47,8 @@ typedef NamedDateRangesCase = ({
 ///
 /// [shown] returns how the design system writes a name, such as in capitals. Set [oneBand] to false if the days of a
 /// range aren't one band, or if the background isn't plain. [offMiddle] is how far the days can be from the middle of a
-/// phone's page.
+/// phone's page. Set [besideTitle] to false if the names beside the days begin elsewhere than on the line of the month's
+/// title, as in a list with an edge of its own.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
   Widget Function(NamedDateRangesCase tested)? calendar,
@@ -57,6 +58,7 @@ void testNamedDateRanges({
   String Function(String name)? shown,
   bool oneBand = true,
   double offMiddle = 0,
+  bool besideTitle = true,
 }) {
   assert(calendar != null || field != null, 'Nothing to test.');
   final opens = calendar == null;
@@ -265,16 +267,18 @@ void testNamedDateRanges({
           greaterThan(-1),
         );
       }
-      final month = RegExp(r'(oct|nov)[a-z]*\.? 2026', caseSensitive: false);
-      final line = lineOf(tester, named('Today'));
-      expect(
-        [
-          for (final found in find.textContaining(month).evaluate())
-            (lineOf(tester, find.byWidget(found.widget)) - line).abs(),
-        ],
-        contains(lessThanOrEqualTo(1)),
-        reason: "the first name is not on the line of a month's",
-      );
+      if (besideTitle) {
+        final month = RegExp(r'(oct|nov)[a-z]*\.? 2026', caseSensitive: false);
+        final line = lineOf(tester, named('Today'));
+        expect(
+          [
+            for (final found in find.textContaining(month).evaluate())
+              (lineOf(tester, find.byWidget(found.widget)) - line).abs(),
+          ],
+          contains(lessThanOrEqualTo(1)),
+          reason: "the first name is not on the line of a month's",
+        );
+      }
       expect(isChosen(tester, 'Last 7 days'), isTrue);
       expect(isChosen(tester, 'Last month'), isFalse);
       await tester.tap(named('Last month'));

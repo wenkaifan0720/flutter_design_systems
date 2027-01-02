@@ -27,7 +27,8 @@ import 'shared/words_fit.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -102,6 +103,7 @@ ClaySurfaceDecoration _dayFace(
 
 /// A calendar to choose a day in, or with [ClayCalendar.range] a range. The
 /// arrow keys move between the days.
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// ClayCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 19), onDateChanged: (day) {})
@@ -114,8 +116,11 @@ class ClayCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -131,8 +136,11 @@ class ClayCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -159,13 +167,25 @@ class ClayCalendar extends StatefulWidget {
   /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<ClayDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// How many months show side by side.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
@@ -190,6 +210,21 @@ class ClayCalendar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(DiagnosticsProperty<ClayDateRange>('selectedRange', selectedRange))
       ..add(
@@ -212,6 +247,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -227,12 +263,13 @@ class _ClayCalendarState extends State<ClayCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final selection = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || selection) {
       _controller.dispose();
       _controller = _make();
@@ -243,12 +280,6 @@ class _ClayCalendarState extends State<ClayCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -278,7 +309,6 @@ class _ClayCalendarState extends State<ClayCalendar> {
       RawTapTargets.of(context).touch.height,
       dayScaler.scale(15) * 1.4 + 12,
     );
-    final dayFontSize = theme.textTheme.body.fontSize ?? 16;
     // The widest day a month shows, in the reader's digits and the chosen
     // day's weight: every day is drawn at the one size that fits it, so 1
     // to 9 stand no bigger than 10 to 31.
@@ -297,10 +327,27 @@ class _ClayCalendarState extends State<ClayCalendar> {
       iconSize: WidgetStatePropertyAll(18),
     );
     final frame = RawStyleOf(layers, const {});
-    final band = Color.lerp(c.well, c.accent, 0.22)!;
-    // A neighbouring month's day: a quiet tone, well below the month's own
-    // days ([ClayColors.textQuiet]).
-    final outside = c.textQuiet;
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final range = _controller.selectedRange;
+    final finished =
+        widget._range && range?.end != null && range!.start != range.end;
+    Widget ball(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      double? height,
+      Widget? days,
+    }) => _DayBall(
+      day: day,
+      states: states,
+      layers: layers,
+      height: height ?? dayHeight,
+      textScaler: dayScaler,
+      widest: widestDay,
+      isFinished: finished,
+      days: days,
+    );
     // A month is at most 420 wide (its days at 60).
     // On a phone it is as wide as the page.
     final window = MediaQuery.sizeOf(context).width;
@@ -312,24 +359,21 @@ class _ClayCalendarState extends State<ClayCalendar> {
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: numbers,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
         headerBuilder: (context, header) {
-          final place = _placeOf(header.month);
+          final place = header.index;
           return Padding(
             padding: const EdgeInsets.only(bottom: ClaySpacing.small),
             child: Row(
               children: [
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: ClaySpacing.small,
-                    ),
-                    child: Text(
-                      header.label,
-                      style: theme.textTheme.label.copyWith(color: c.text),
-                    ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _MonthName(header),
                   ),
                 ),
                 // Months side by side share a pair of arrows: back over the first,
@@ -337,7 +381,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                 if (place == 0)
                   ClayIconButton(
                     onPressed: header.previous,
-                    tooltip: words.previousMonthTooltip,
+                    tooltip: header.previousLabel,
                     style: turnStyle,
                     icon: clayGlyph(context, RawGlyph.chevronStart),
                   ),
@@ -352,7 +396,7 @@ class _ClayCalendarState extends State<ClayCalendar> {
                     maintainSize: true,
                     child: ClayIconButton(
                       onPressed: header.next,
-                      tooltip: words.nextMonthTooltip,
+                      tooltip: header.nextLabel,
                       style: turnStyle,
                       icon: clayGlyph(context, RawGlyph.chevronEnd),
                     ),
@@ -383,142 +427,37 @@ class _ClayCalendarState extends State<ClayCalendar> {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) {
-          final layered = RawStyleOf(layers, states);
-          // A waiting range's preview ends as a finished range does: a ball
-          // on the day under the pointer (or the keys), the groove stopping
-          // at it.
-          final end =
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd ||
-              (states.contains(WidgetState.selected) && !widget._range);
-          final within = (day.inRange || day.inPreview) && !end;
-          final range = _controller.selectedRange;
-          final finished =
-              widget._range && range?.end != null && range!.start != range.end;
-          final bandFrom =
-              day.isRangeStart &&
-              (finished || (day.inPreview && !day.isPreviewEnd));
-          final bandTo =
-              (day.isRangeEnd && finished) ||
-              (day.isPreviewEnd && !day.isRangeStart);
-          final fill = layered.backgroundColor ?? c.accent;
-          final ink = end
-              ? c.onColor(fill)
-              : !day.enabled
-              ? c.textDisabled
-              // A neighbouring month's day takes a tap: its figure stands in
-              // its own quiet tone, as Cupertino draws its secondary days.
-              : !day.inMonth
-              ? outside
-              : day.isToday
-              ? c.accentText
-              : c.text;
-          final weight = end || day.isToday ? FontWeight.w600 : FontWeight.w400;
-          final ball = dayHeight - 4;
-          return LayoutBuilder(
-            builder: (context, box) {
-              // The ball is as wide as the day, at most [ball]; its figures
-              // keep 8 from its sides.
-              final side = math.min(ball, math.min(box.maxWidth, dayHeight));
-              final scaler = clayScalerToFit(
-                dayScaler,
-                fontSize: dayFontSize,
-                widest: widestDay,
-                maxWidth: side - 16,
-              );
-              return SizedBox(
-                height: dayHeight,
-                child: Stack(
-                  fit: StackFit.expand,
-                  clipBehavior: Clip.none,
-                  children: [
-                    // A range's groove runs behind its days, end to end; each
-                    // day's piece reaches a pixel into its neighbours, so the
-                    // days' fractional edges leave no seam.
-                    if (within || bandFrom || bandTo)
-                      PositionedDirectional(
-                        top: 5,
-                        bottom: 5,
-                        start: bandFrom ? 20 : -1,
-                        end: bandTo ? 20 : -1,
-                        child: ColoredBox(color: band),
-                      ),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints.loose(Size.square(ball)),
-                        child: AspectRatio(
-                          aspectRatio: 1,
-                          // Each day in the style's outline, line, depth and
-                          // shadows.
-                          child: AnimatedClaySurface(
-                            decoration: clayStyledDecoration(
-                              _dayFace(
-                                c,
-                                states,
-                                end: end,
-                                radius: ball / 2,
-                                fill: fill,
-                              ),
-                              theme,
-                              layered,
-                              RawCorner.full,
-                            ),
-                            foreground: ink,
-                            // At a large text size the figures shrink to keep
-                            // inside their ball, all of them alike, so a row's
-                            // days never run together on a phone.
-                            builder: (context, ink) => Padding(
-                              padding:
-                                  layered.padding(Directionality.of(context)) ??
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    // The reader's digits: Arabic-Indic in
-                                    // Arabic, as the month is named.
-                                    day.label,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    textScaler: scaler,
-                                    style: theme.textTheme.body
-                                        .copyWith(
-                                          color: ink,
-                                          fontWeight: weight,
-                                          fontVariations: clayWeight(weight),
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        )
-                                        .merge(layered.textStyle),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (day.isToday && !end)
-                      Align(
-                        alignment: const Alignment(0, 0.8),
-                        child: SizedBox.square(
-                          dimension: 4,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              shape: const CircleBorder(),
-                              color: c.accentText,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          );
+        weekNumberBuilder: (context, number, label) => Center(
+          heightFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            textScaler: dayScaler,
+            style: theme.textTheme.caption.copyWith(
+              color: c.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        weekBuilder: (context, week, states, days) =>
+            ball(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => ball(day, states),
+          RawCalendarUnit.week => SizedBox(
+            height: dayHeight,
+            child: _DayFigure(
+              day: day,
+              layers: layers,
+              states: states,
+              textScaler: dayScaler,
+            ),
+          ),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: ball(day, states, height: dayHeight + 4),
+          ),
         },
       ),
     );
@@ -534,6 +473,302 @@ class _ClayCalendarState extends State<ClayCalendar> {
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
+  }
+}
+
+// The name over the days. A press shows the months of the year, and another the
+// years.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final style = theme.textTheme.label.copyWith(color: theme.colors.text);
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
+        child: Text(header.label, style: style),
+      );
+    }
+    return ClayButton.text(
+      onPressed: zoomOut,
+      style: ClayStyle(
+        foregroundColor: WidgetStatePropertyAll(theme.colors.text),
+        textStyle: WidgetStatePropertyAll(style),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: ClaySpacing.small),
+        ),
+      ),
+      child: Text(header.label),
+    );
+  }
+}
+
+RawStyleOf _dayStyle(
+  List<ClayStyle?> layers,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) => RawStyleOf(layers, {
+  ...states.difference(const {WidgetState.selected}),
+  if (day.isChosen) WidgetState.selected,
+});
+
+// The colour of the figures of [day].
+Color _dayInk(ClayColors c, RawStyleOf layered, RawCalendarDayDetails day) =>
+    day.isChosen
+    ? c.onColor(layered.backgroundColor ?? c.accent)
+    : !day.enabled
+    ? c.textDisabled
+    // A neighbouring month's day takes a tap: its figure stands in its own
+    // quiet tone, as Cupertino draws its secondary days.
+    : !day.inMonth
+    ? c.textQuiet
+    : day.isToday
+    ? c.accentText
+    : c.text;
+
+// A day on its ball, or a week, a month, a quarter or a year on a longer piece of
+// clay. A chosen one is risen; the groove of a range runs behind the others.
+class _DayBall extends StatelessWidget {
+  const _DayBall({
+    required this.day,
+    required this.states,
+    required this.layers,
+    required this.height,
+    required this.textScaler,
+    required this.widest,
+    required this.isFinished,
+    required this.days,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final List<ClayStyle?> layers;
+
+  // The height of its row.
+  final double height;
+  final TextScaler textScaler;
+
+  // The width of the widest day of a month.
+  final double widest;
+
+  // Whether a range of several days is chosen.
+  final bool isFinished;
+
+  // The days of a week.
+  final Widget? days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final layered = _dayStyle(layers, day, states);
+    final ball = height - 4;
+    final isDay = day.unit == RawCalendarUnit.day;
+    // A waiting range's preview ends as a finished range does: a ball on the day
+    // under the pointer (or the keys), the groove stopping at it.
+    final isEnd = day.isChosen;
+    final isWithin = (day.inRange || day.inPreview) && !isEnd;
+    // A month whose range goes on in the next row has no piece of it.
+    final bandFrom =
+        days == null &&
+        (isDay || !day.isRowEnd) &&
+        day.isRangeStart &&
+        (isFinished || (day.inPreview && !day.isPreviewEnd));
+    final bandTo =
+        days == null &&
+        (isDay || !day.isRowStart) &&
+        ((day.isRangeEnd && isFinished) ||
+            (day.isPreviewEnd && !day.isRangeStart));
+    Widget surface(Widget Function(BuildContext context, Color ink) builder) =>
+        // Each day in the style's outline, line, depth and shadows.
+        AnimatedClaySurface(
+          decoration: clayStyledDecoration(
+            _dayFace(
+              c,
+              states,
+              end: isEnd,
+              radius: ball / 2,
+              fill: layered.backgroundColor ?? c.accent,
+            ),
+            theme,
+            layered,
+            RawCorner.full,
+          ),
+          foreground: _dayInk(c, layered, day),
+          builder: builder,
+        );
+    Widget stand(Widget child) => SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          // A range's groove runs behind its days, end to end; each day's piece
+          // reaches a pixel into its neighbours, so the days' fractional edges
+          // leave no seam.
+          if (isWithin || bandFrom || bandTo)
+            PositionedDirectional(
+              top: 5,
+              bottom: 5,
+              start: bandFrom ? 20 : -1,
+              end: bandTo ? 20 : -1,
+              child: ColoredBox(color: Color.lerp(c.well, c.accent, 0.22)!),
+            ),
+          child,
+          ?days,
+          if (days == null && day.isToday && !isEnd)
+            Align(
+              alignment: const Alignment(0, 0.8),
+              child: SizedBox.square(
+                dimension: 4,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const CircleBorder(),
+                    color: c.accentText,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!isDay) {
+      return stand(
+        Padding(
+          padding: const EdgeInsets.all(2),
+          child: surface(
+            (context, ink) => days != null
+                ? const SizedBox.expand()
+                : _words(context, layered, ink, textScaler),
+          ),
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The ball is as wide as the day, at most [ball]; its figures keep 8 from
+        // its sides.
+        final side = math.min(ball, math.min(box.maxWidth, height));
+        // At a large text size the figures shrink to keep inside their ball, all
+        // of them alike, so a row's days never run together on a phone.
+        final scaler = clayScalerToFit(
+          textScaler,
+          fontSize: theme.textTheme.body.fontSize ?? 16,
+          widest: widest,
+          maxWidth: side - 16,
+        );
+        return stand(
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints.loose(Size.square(ball)),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: surface(
+                  (context, ink) => _words(context, layered, ink, scaler),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _words(
+    BuildContext context,
+    RawStyleOf layered,
+    Color ink,
+    TextScaler scaler,
+  ) => Padding(
+    padding:
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: 8),
+    child: Center(child: _dayWords(context, day, layered, ink, scaler)),
+  );
+}
+
+// The number of a day, or the name of a month, a quarter or a year.
+Widget _dayWords(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  RawStyleOf layered,
+  Color ink,
+  TextScaler scaler,
+) {
+  final weight = day.isChosen || day.isToday
+      ? FontWeight.w600
+      : FontWeight.w400;
+  return FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      // The reader's digits: Arabic-Indic in Arabic, as the month is named.
+      day.label,
+      maxLines: 1,
+      softWrap: false,
+      textScaler: scaler,
+      style: ClayTheme.of(context).textTheme.body
+          .copyWith(
+            color: ink,
+            fontWeight: weight,
+            fontVariations: clayWeight(weight),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          )
+          .merge(layered.textStyle),
+    ),
+  );
+}
+
+// A day of a week that is one button. Today has a dot under it.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({
+    required this.day,
+    required this.layers,
+    required this.states,
+    required this.textScaler,
+  });
+
+  final RawCalendarDayDetails day;
+  final List<ClayStyle?> layers;
+  final Set<WidgetState> states;
+  final TextScaler textScaler;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ClayTheme.of(context).colors;
+    final layered = _dayStyle(layers, day, states);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Center(
+          child: _dayWords(
+            context,
+            day,
+            layered,
+            _dayInk(c, layered, day),
+            textScaler,
+          ),
+        ),
+        if (day.isToday && !day.isChosen)
+          Align(
+            alignment: const Alignment(0, 0.8),
+            child: SizedBox.square(
+              dimension: 4,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: const CircleBorder(),
+                  color: c.accentText,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -630,9 +865,9 @@ class _PickerField extends StatelessWidget {
         // Its height is a floor: a date on two lines makes the well taller.
         final box = layered.boxOf(BoxConstraints(minHeight: height));
         final ball = math.max(0.0, box.minHeight - 12);
-        // A long date at a large text size takes a second line rather than
-        // losing its month.
-        final lines = MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1;
+        // A long date takes a second line rather than losing its month or its
+        // year.
+        const lines = 2;
         final style = theme.textTheme.body
             .merge(layered.textStyle)
             .copyWith(
@@ -774,6 +1009,8 @@ Widget _calendarPanel(
 );
 
 /// A field that shows a date and opens a calendar to choose it.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// ```dart
 /// ClayDatePicker(labelText: 'Starts on', value: DateTime(2026, 11, 23), firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (day) {})
@@ -794,7 +1031,10 @@ class ClayDatePicker extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.style,
   });
 
@@ -834,8 +1074,19 @@ class ClayDatePicker extends StatelessWidget {
   /// A widget in place of [errorText].
   final Widget? error;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The style; it overrides [ClayThemeData.datePickerStyle]. It is for the field.
   ///
@@ -876,8 +1127,17 @@ class ClayDatePicker extends StatelessWidget {
           anchor: anchor,
           // The day as the app's locale writes it ("Oct 2, 2026" in English),
           // said in full.
-          text: value == null ? null : words.formatMediumDate(value!),
-          spoken: value == null ? null : words.formatFullDate(value!),
+          text: value == null
+              ? null
+              : RawPeriodWords.of(context).dateLabel(
+                  value!,
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
+          spoken: value == null || unit != RawCalendarUnit.day
+              ? null
+              : words.formatFullDate(value!),
           hint: hintText ?? clayTextOf(hint),
           hintWidget: hint,
           icon: RawGlyph.calendar,
@@ -901,7 +1161,10 @@ class ClayDatePicker extends StatelessWidget {
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: value,
+              unit: unit,
               currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               autofocus: true,
               onDateChanged: (day) {
                 info.close();
@@ -918,6 +1181,21 @@ class ClayDatePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null));
@@ -926,6 +1204,7 @@ class ClayDatePicker extends StatelessWidget {
 
 /// A field that shows a range of days and opens a calendar to choose it: first the first day, then the last one. With
 /// enough space it shows two months.
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// ClayDateRangePicker(labelText: 'Break', value: null, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (range) {})
@@ -946,7 +1225,10 @@ class ClayDateRangePicker extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.style,
   });
@@ -987,8 +1269,19 @@ class ClayDateRangePicker extends StatelessWidget {
   /// A widget in place of [errorText].
   final Widget? error;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
   final List<RawNamedDateRange> namedRanges;
@@ -1035,7 +1328,14 @@ class ClayDateRangePicker extends StatelessWidget {
           anchor: anchor,
           text: value == null
               ? null
-              : _rangeWords(words, value!, currentDate ?? DateTime.now()),
+              : unit == RawCalendarUnit.day
+              ? _rangeWords(words, value!, currentDate ?? DateTime.now())
+              : RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(value!.start, value!.end),
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
           hint: hintText ?? clayTextOf(hint),
           hintWidget: hint,
           icon: ClayGlyph.dateRange,
@@ -1059,7 +1359,10 @@ class ClayDateRangePicker extends StatelessWidget {
               firstDate: firstDate,
               lastDate: lastDate,
               selectedRange: value,
+              unit: unit,
               currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               months: wide ? 2 : 1,
               namedRanges: namedRanges,
               autofocus: true,
@@ -1078,6 +1381,21 @@ class ClayDateRangePicker extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<ClayDateRange>('value', value))
       ..add(
         IterableProperty<String>('namedRanges', [

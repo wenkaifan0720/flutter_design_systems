@@ -115,6 +115,10 @@ A day in a form, chosen from a calendar.
 - `required ValueChanged<DateTime>? onChanged`: Called with the selected day; null disables it.
 - `DateTime? firstDate`: The first day that can be selected; null for no limit.
 - `DateTime? lastDate`: The last day that can be selected; null for no limit.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is selected: a day, or a whole week, month, quarter or year.
+- `DateTime? currentDate`: Today; null uses the clock.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the reader's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `String? hintText`: The hint while no day is selected; null uses "Select a date".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`: The help text below it.
@@ -138,7 +142,10 @@ A first and a last day in a form.
 - `required ValueChanged<RawDateRange>? onChanged`: Called with the selected range, with both ends; null disables it.
 - `required DateTime firstDate`: The first day that can be selected.
 - `required DateTime lastDate`: The last day that can be selected.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is selected: days, or whole weeks, months, quarters or years.
 - `DateTime? currentDate`: Today; null uses the clock.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the reader's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: The ranges by name in the calendar, as "Last 7 days".
 - `String? hintText`: The hint while no range is selected; null uses ui_core's `dateRangePickerHelpText`, "Select range".
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
@@ -280,6 +287,8 @@ An amount over a small note at a row's end.
 - `bool enabled = true`: Whether it can be selected.
 
 `FrostedTone`: `quiet`, `info`, `success`, `warning`, `danger`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 

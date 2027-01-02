@@ -24,11 +24,14 @@ export 'package:ui_core/ui_core.dart'
     show
         RawCalendarController,
         RawCalendarMode,
+        RawCalendarUnit,
         RawDateRange,
-        RawNamedDateRange;
+        RawNamedDateRange,
+        RawTimeRange;
 
-/// A month for choosing a day, a range or several days. For a field that opens
-/// one, use a [CyberdeckDatePicker].
+/// A month for choosing a day, a range or several days, or with [unit] whole
+/// weeks, months, quarters or years. For a field that opens one, use a
+/// [CyberdeckDatePicker].
 ///
 /// ```dart
 /// CyberdeckCalendar(firstDate: DateTime(2025), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 23), onChanged: (_) {})
@@ -42,8 +45,11 @@ class CyberdeckCalendar extends StatefulWidget {
     this.selectedDate,
     this.selectedRange,
     this.mode = RawCalendarMode.single,
+    this.unit = RawCalendarUnit.day,
     this.controller,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.onChanged,
     this.onRangeChanged,
@@ -65,12 +71,24 @@ class CyberdeckCalendar extends StatefulWidget {
   /// Whether one day, a range or several days can be chosen.
   final RawCalendarMode mode;
 
+  /// What is chosen, without a [controller]: days, or whole weeks, months,
+  /// quarters or years.
+  final RawCalendarUnit unit;
+
   /// Reads and sets the chosen days and the month from outside.
   final RawCalendarController? controller;
 
   /// The day that is marked as today, without a [controller]; null takes the
   /// device's.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// takes that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days", for [RawCalendarMode.range].
   final List<RawNamedDateRange> namedRanges;
@@ -101,6 +119,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
         firstDate: widget.firstDate,
         lastDate: widget.lastDate,
         mode: widget.mode,
+        unit: widget.unit,
         selectedDate: widget.selectedDate,
         selectedRange: widget.selectedRange,
         currentDate: widget.currentDate,
@@ -113,17 +132,29 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
   @override
   void initState() {
     super.initState();
+    _listen();
+  }
+
+  void _listen() {
     _told = _controller.selectedRange;
     _controller.addListener(_onController);
+    // Once the calendar stands, a week begins where the language has it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _told = _controller.selectedRange;
+    });
   }
 
   @override
   void didUpdateWidget(CyberdeckCalendar old) {
     super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
+    final isOfNewUnit = widget.controller == null && old.unit != widget.unit;
+    if (old.controller != widget.controller || isOfNewUnit) {
       (old.controller ?? _own)?.removeListener(_onController);
-      _told = _controller.selectedRange;
-      _controller.addListener(_onController);
+      if (isOfNewUnit) {
+        _own?.dispose();
+        _own = null;
+      }
+      _listen();
     }
   }
 
@@ -172,15 +203,37 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     final over = _CalendarRoom.over(context);
     final frameBorder = over ? cyberdeckWholeEdge(theme, frame) : frame;
     final ground = layered.backgroundColor ?? (over ? c.raised : c.surface);
-    final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
-    final words = RawWidgetsLocalizations.of(context);
     final side = cyberdeckStateSide(
       layered,
       over ? c.fillEdge : c.edge,
       theme.stroke * (over ? 1.5 : 1),
     );
+    Widget cell(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      Widget? days,
+    }) {
+      final cell = _DayCell(
+        day: day,
+        states: states,
+        style: widget.style,
+        layered: layered,
+        ground: ground,
+        days: days,
+      );
+      final opens =
+          _controller.selectedDate == null && _controller.selectedRange == null
+          ? day.isToday
+          : _controller.mode == RawCalendarMode.range
+          ? day.isRangeStart
+          : day.selected;
+      return opens && day.inMonth ? CyberdeckOpeningDay(child: cell) : cell;
+    }
+
     final calendar = RawCalendarDatePicker(
       controller: _controller,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: _hasNumbers(_controller.unit, widget.showWeekNumbers),
       onChanged: widget.onChanged,
       headerBuilder: (context, header) => Padding(
         padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
@@ -188,20 +241,18 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
           children: [
             CyberdeckIconButton(
               icon: cyberdeckGlyph(context, RawGlyph.chevronStart),
-              semanticLabel: words.previousMonthTooltip,
+              semanticLabel: header.previousLabel,
               onPressed: header.previous,
             ),
             Expanded(
               child: Center(
-                child: DefaultTextStyle(
-                  style: cyberdeckLabelStyle(context, theme.textTheme.label),
-                  child: cyberdeckCaps(context, Text(header.label)),
-                ),
+                heightFactor: 1,
+                child: _MonthName(header, ground: ground),
               ),
             ),
             CyberdeckIconButton(
               icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
-              semanticLabel: words.nextMonthTooltip,
+              semanticLabel: header.nextLabel,
               onPressed: header.next,
             ),
           ],
@@ -220,87 +271,33 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
           ),
         ),
       ),
-      dayBuilder: (context, day, states) {
-        final own = RawStyleOf([widget.style, theme.calendarStyle], states);
-        final picked = day.selected || day.isRangeStart || day.isRangeEnd;
-        final mark = cyberdeckMarkOf(theme, picked);
-        final chosen = picked && mark == null;
-        final inSpan = day.inRange && !picked;
-        final rest = cyberdeckMarkedFill(theme, mark != null, ground);
-        final fill = chosen
-            ? c.fill
-            : inSpan
-            ? c.fill.withValues(alpha: 0.22)
-            : cyberdeckStateFill(
-                own,
-                states,
-                rest: rest,
-                stated: cyberdeckTouchedFill(c, states, rest),
-              );
-        // Under the pointer or a press a day's box is outlined, as a
-        // button's; a chosen day keeps its block.
-        final touched = !chosen && day.enabled && cyberdeckTouched(states);
-        final ink = !day.enabled
-            ? c.textFaint
-            : chosen
-            ? c.onFill
-            : day.inMonth
-            ? c.text
-            : c.textFaint;
-        final cell = RawTapTargetPadding(
-          child: CyberdeckPips(
-            // While the grid holds the keyboard: the day it would move
-            // from is not marked at rest.
-            shown: states.contains(WidgetState.focused),
-            color: c.focus,
-            border: dayBorder,
-            spec: const CyberdeckPipSpec.cut(4),
-            child: CyberdeckSurface(
-              style: layered,
-              fill: fill,
-              edge: chosen
-                  ? c.fillEdge
-                  : day.isToday || touched
-                  ? c.line
-                  : rest,
-              width: theme.stroke * (chosen || day.isToday ? 1.5 : 1),
-              foreground: ink,
-              border: dayBorder,
-              builder: (context, fg) => CustomPaint(
-                foregroundPainter: mark,
-                child: SizedBox(
-                  height: cyberdeckIndicatorSize(
-                    own,
-                    Size(0, own.minimumSize?.height ?? 36),
-                  ).height,
-                  child: Center(
-                    child: Text(
-                      day.label,
-                      style: cyberdeckTextOf(
-                        theme.textTheme.mono.copyWith(
-                          fontSize: 13,
-                          fontWeight: picked || day.isToday
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: fg,
-                        ),
-                        own.textStyle,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+      weekNumberBuilder: (context, number, label) => Center(
+        heightFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: theme.textTheme.mono.copyWith(
+            fontSize: 11,
+            color: c.textMuted,
           ),
-        );
-        final opens =
-            _controller.selectedDate == null &&
-                _controller.selectedRange == null
-            ? day.isToday
-            : _controller.mode == RawCalendarMode.range
-            ? day.isRangeStart
-            : day.selected;
-        return opens && day.inMonth ? CyberdeckOpeningDay(child: cell) : cell;
+        ),
+      ),
+      weekBuilder: (context, week, states, days) =>
+          cell(week, states, days: days),
+      dayBuilder: (context, day, states) => switch (day.unit) {
+        RawCalendarUnit.day => cell(day, states),
+        RawCalendarUnit.week => Center(
+          child: _DayOfWeek(day: day, style: widget.style),
+        ),
+        // Where the page is as high as that of the days, it keeps its own
+        // height.
+        _ => Center(
+          heightFactor: 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: cell(day, states),
+          ),
+        ),
       },
     );
     return DecoratedBox(
@@ -321,10 +318,257 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 controller: _controller,
                 ranges: widget.namedRanges,
                 months: 1,
-                width: 7 * 40,
+                width:
+                    40.0 *
+                    (_hasNumbers(_controller.unit, widget.showWeekNumbers)
+                        ? 8
+                        : 7),
                 onChanged: _named,
                 calendar: calendar,
               ),
+      ),
+    );
+  }
+}
+
+// Whether a calendar for [unit] shows the numbers of the weeks.
+bool _hasNumbers(RawCalendarUnit unit, bool? showWeekNumbers) => switch (unit) {
+  RawCalendarUnit.day => showWeekNumbers ?? false,
+  RawCalendarUnit.week => showWeekNumbers ?? true,
+  _ => false,
+};
+
+// The name over the days. A press shows the months of the year, and another the
+// years.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header, {required this.ground});
+
+  final RawCalendarHeaderDetails header;
+
+  // The colour of the calendar.
+  final Color ground;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final name = DefaultTextStyle(
+      style: cyberdeckLabelStyle(context, theme.textTheme.label),
+      textAlign: TextAlign.center,
+      child: cyberdeckCaps(context, Text(header.label)),
+    );
+    if (header.zoomOut == null) return name;
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
+    return RawButton(
+      onPressed: header.zoomOut,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => CyberdeckPips(
+        shown: states.contains(WidgetState.focused),
+        color: c.focus,
+        border: border,
+        spec: const CyberdeckPipSpec.cut(4),
+        child: CyberdeckSurface(
+          style: const RawStyleOf([], {}),
+          fill: cyberdeckTouchedFill(c, states, ground),
+          edge: cyberdeckTouched(states) ? c.line : ground,
+          width: theme.stroke,
+          foreground: c.text,
+          border: border,
+          builder: (context, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CyberdeckSpacing.small,
+              ),
+              child: Center(widthFactor: 1, heightFactor: 1, child: name),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Whether [day] is a block in the fill colour: it is chosen, or the first or the
+// last of a range. All days of a chosen week are.
+bool _isPicked(RawCalendarDayDetails day) => day.unit == RawCalendarUnit.day
+    ? day.selected || day.isRangeStart || day.isRangeEnd
+    : day.isChosen;
+
+// The number of [day], or the name of a month, a quarter or a year.
+Widget _figure(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  RawStyleOf own,
+  Color ink,
+) => Text(
+  day.label,
+  maxLines: 1,
+  softWrap: false,
+  style: cyberdeckTextOf(
+    CyberdeckTheme.of(context).textTheme.mono.copyWith(
+      fontSize: 13,
+      fontWeight: _isPicked(day) || day.isToday
+          ? FontWeight.w700
+          : FontWeight.w400,
+      color: ink,
+    ),
+    own.textStyle,
+  ),
+);
+
+Color _inkOf(
+  CyberdeckColors c,
+  RawCalendarDayDetails day, {
+  required bool isOnFill,
+}) => !day.enabled
+    ? c.textFaint
+    : isOnFill
+    ? c.onFill
+    : day.inMonth
+    ? c.text
+    : c.textFaint;
+
+// A day of a week that is one button. Today is outlined.
+class _DayOfWeek extends StatelessWidget {
+  const _DayOfWeek({required this.day, required this.style});
+
+  final RawCalendarDayDetails day;
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final isOnFill = _isPicked(day) && cyberdeckMarkOf(theme, true) == null;
+    return SizedBox(
+      width: 30,
+      height: 26,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: cyberdeckBorder(theme, RawCorner.extraSmall).copyWith(
+            side: day.isToday
+                ? BorderSide(
+                    color: isOnFill ? c.onFill : c.line,
+                    width: theme.stroke * 1.5,
+                  )
+                : BorderSide.none,
+          ),
+        ),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _figure(
+              context,
+              day,
+              RawStyleOf([style, theme.calendarStyle], const {}),
+              _inkOf(c, day, isOnFill: isOnFill),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// A day, or a week with its [days], or a month, a quarter or a year, which is a
+// longer block.
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.states,
+    required this.style,
+    required this.layered,
+    required this.ground,
+    required this.days,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final CyberdeckStyle? style;
+
+  // The style of the calendar, and its colour.
+  final RawStyleOf layered;
+  final Color ground;
+
+  final Widget? days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
+    final picked = _isPicked(day);
+    final own = RawStyleOf(
+      [style, theme.calendarStyle],
+      day.unit == RawCalendarUnit.day || picked
+          ? states
+          : states.difference(const {WidgetState.selected}),
+    );
+    final mark = cyberdeckMarkOf(theme, picked);
+    final chosen = picked && mark == null;
+    final inSpan = day.inRange && !picked;
+    final rest = cyberdeckMarkedFill(theme, mark != null, ground);
+    final fill = chosen
+        ? c.fill
+        : inSpan
+        ? c.fill.withValues(alpha: 0.22)
+        : cyberdeckStateFill(
+            own,
+            states,
+            rest: rest,
+            stated: cyberdeckTouchedFill(c, states, rest),
+          );
+    // Under the pointer or a press a day's box is outlined, as a button's; a
+    // chosen day keeps its block.
+    final touched = !chosen && day.enabled && cyberdeckTouched(states);
+    final isToday = day.isToday && days == null;
+    return RawTapTargetPadding(
+      child: CyberdeckPips(
+        // While the grid holds the keyboard: the day it would move from is not
+        // marked at rest.
+        shown: states.contains(WidgetState.focused),
+        color: c.focus,
+        border: border,
+        spec: const CyberdeckPipSpec.cut(4),
+        child: CyberdeckSurface(
+          style: layered,
+          fill: fill,
+          edge: chosen
+              ? c.fillEdge
+              : isToday || touched
+              ? c.line
+              : rest,
+          width: theme.stroke * (chosen || isToday ? 1.5 : 1),
+          foreground: _inkOf(c, day, isOnFill: chosen),
+          border: border,
+          builder: (context, ink) => CustomPaint(
+            foregroundPainter: mark,
+            child: SizedBox(
+              height: cyberdeckIndicatorSize(
+                own,
+                Size(0, own.minimumSize?.height ?? 36),
+              ).height,
+              child: switch (days) {
+                final days? => days,
+                _ when day.unit == RawCalendarUnit.day => Center(
+                  child: _figure(context, day, own, ink),
+                ),
+                _ => Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.tight,
+                      ),
+                      child: _figure(context, day, own, ink),
+                    ),
+                  ),
+                ),
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -375,6 +619,8 @@ class _CalendarRoom extends InheritedWidget {
 }
 
 /// A field for a day, which opens a [CyberdeckCalendar].
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// ```dart
 /// CyberdeckDatePicker(labelText: 'Date started', value: DateTime(2026, 11, 23), firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: (_) {})
@@ -387,6 +633,10 @@ class CyberdeckDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.labelText,
     this.hintText,
     this.errorText,
@@ -408,6 +658,20 @@ class CyberdeckDatePicker extends StatelessWidget {
 
   /// The last day that can be chosen.
   final DateTime lastDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
+  /// The day that is marked as today; null takes the device's.
+  final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// takes that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// The label above it.
   final String? labelText;
@@ -451,16 +715,24 @@ class CyberdeckDatePicker extends StatelessWidget {
         hintText ?? cyberdeckSemanticLabelOf(hint) ?? words.datePickerHelpText;
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
-    final formatted = value == null ? null : words.formatMediumDate(value!);
+    final formatted = value == null
+        ? null
+        : RawPeriodWords.of(context).dateLabel(
+            value!,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          );
+    final numbers = _hasNumbers(unit, showWeekNumbers);
     final picker = RawPopover(
       motion: RawMotion.none,
       semanticLabel: named,
       // The month takes the side that holds it whole, above the field near
       // the screen's foot; where neither does (a phone on its side), the
       // roomier one, and scrolls there.
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
         matchAnchorWidth: false,
-        maxWidth: 340,
+        maxWidth: 340 + (numbers ? _numbersWidth : 0),
         fit: RawPopoverFit.whole,
       ),
       // The label stands in the anchor, so a month that opens above the
@@ -621,11 +893,15 @@ class CyberdeckDatePicker extends StatelessWidget {
         child: _CalendarRoom(
           height: info.maxSize.height,
           child: SizedBox(
-            width: _monthWidth(info),
+            width: _monthWidth(info, hasNumbers: numbers),
             child: CyberdeckCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: value,
+              unit: unit,
+              currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               style: _openedMonth(theme, calendarStyle),
               onChanged: (d) {
                 info.close();
@@ -645,11 +921,15 @@ class CyberdeckDatePicker extends StatelessWidget {
   }
 }
 
+// How much wider a month is with the numbers of its weeks.
+const double _numbersWidth = 32;
+
 // A month opened over a page is as wide as a field of about its width, as a
 // phone's is.
-double _monthWidth(RawPopoverInfo info) {
+double _monthWidth(RawPopoverInfo info, {required bool hasNumbers}) {
   final field = info.anchorRect.width;
-  return field > 312 && field <= 340 ? field : 312;
+  final own = 312.0 + (hasNumbers ? _numbersWidth : 0);
+  return field > own && field <= own + 28 ? field : own;
 }
 
 // A month opened over a page has its whole edge. A card's may be its corners
@@ -671,6 +951,7 @@ CyberdeckStyle? _openedMonth(CyberdeckThemeData theme, CyberdeckStyle? style) {
 }
 
 /// A field for a range of days, which opens a [CyberdeckCalendar].
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// CyberdeckDateRangePicker(labelText: 'Reading sprint', value: RawDateRange(DateTime(2026, 11, 20), DateTime(2026, 11, 27)), firstDate: DateTime(2025), lastDate: DateTime(2030), onChanged: (_) {})
@@ -683,7 +964,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.labelText,
     this.hintText,
@@ -706,8 +990,19 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day that is marked as today; null takes the device's.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// takes that of the app's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
@@ -751,10 +1046,19 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     final date = words.formatMediumDate;
     final formatted = value == null
         ? null
+        : unit != RawCalendarUnit.day
+        ? RawPeriodWords.of(context).rangeLabel(
+            value!,
+            unit: unit,
+            firstWeekday: firstWeekday,
+            numbersWeeks: showWeekNumbers ?? true,
+          )
         : end == null
         ? date(value!.start)
         : '${date(value!.start)} – ${date(end)}';
+    final numbers = _hasNumbers(unit, showWeekNumbers);
     final beside = namedRanges.isEmpty ? 0.0 : CyberdeckNamedRanges.room;
+    final month = 312 + (numbers ? _numbersWidth : 0);
     final picker = RawPopover(
       motion: RawMotion.none,
       semanticLabel: named,
@@ -763,7 +1067,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
       // roomier one, and scrolls there.
       placement: RawPopoverPlacement(
         matchAnchorWidth: false,
-        maxWidth: 340 + beside,
+        maxWidth: month + 28 + beside,
         fit: RawPopoverFit.whole,
       ),
       // The label stands in the anchor, so a month that opens above the
@@ -882,7 +1186,9 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                                         formatted == null
                                             ? shownHint ?? const Text('')
                                             : Text(
-                                                end == null
+                                                end == null ||
+                                                        unit !=
+                                                            RawCalendarUnit.day
                                                     ? formatted
                                                     : rangeWords(
                                                         context,
@@ -937,15 +1243,18 @@ class CyberdeckDateRangePicker extends StatelessWidget {
           height: info.maxSize.height,
           child: SizedBox(
             // A month, and what stands beside it where the window has the room.
-            width: info.maxSize.width >= 312 + beside
-                ? 312 + beside
-                : _monthWidth(info),
+            width: info.maxSize.width >= month + beside
+                ? month + beside
+                : _monthWidth(info, hasNumbers: numbers),
             child: CyberdeckCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
               mode: RawCalendarMode.range,
               selectedRange: value,
+              unit: unit,
               currentDate: currentDate,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               namedRanges: namedRanges,
               style: _openedMonth(theme, calendarStyle),
               onRangeChanged: (r) {

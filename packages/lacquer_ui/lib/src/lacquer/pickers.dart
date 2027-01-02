@@ -5,12 +5,14 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'error_under.dart';
 
 import 'button.dart';
+import 'choices.dart' show LacquerSegment, LacquerSegmentedButton;
 import 'fonts.dart';
 import 'corners.dart';
 import 'paint.dart';
@@ -21,7 +23,8 @@ import 'text_field.dart';
 import 'parts/named_ranges.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -67,7 +70,8 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
     ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
     : words.formatDecimal(n);
 
-/// A calendar with the days of a month, to choose one day or a range.
+/// A calendar with the days of a month, to choose one day or a range. With [unit]
+/// it is for whole weeks, months, quarters or years.
 ///
 /// The arrow keys move between the days, Page Up and Page Down between the
 /// months, and Enter or Space chooses a day.
@@ -83,8 +87,11 @@ class LacquerCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -101,8 +108,11 @@ class LacquerCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -129,13 +139,26 @@ class LacquerCalendar extends StatefulWidget {
   /// Called with the range once both its ends are chosen; null disables it.
   final ValueChanged<LacquerDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null means that all can.
+  /// Whether a day can be chosen; null means that all can. Of a month, a quarter
+  /// or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months are side by side.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// How many months are side by side. With months, quarters or years as [unit]
+  /// they are pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
@@ -165,6 +188,21 @@ class LacquerCalendar extends StatefulWidget {
         DiagnosticsProperty<LacquerDateRange>('selectedRange', selectedRange),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
         ], ifEmpty: null),
@@ -187,6 +225,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: widget.selectedRange == null
         ? null
@@ -202,12 +241,13 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final selection = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || selection) {
       _controller.dispose();
       _controller = _make();
@@ -218,12 +258,6 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = _controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
   }
 
   void _changed(DateTime day) {
@@ -243,7 +277,6 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     // The days' figures grow to twice their size and no further, as
     // Material's day grid caps them on a phone.
     final dayScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2);
@@ -252,8 +285,26 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
       RawTapTargets.of(context).touch.height,
       dayScaler.scale(15) * 1.4 + 12,
     );
-    // A neighbouring month's day: a quiet ink of its own.
-    final outside = c.textOutsideMonth;
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
+    final range = _controller.selectedRange;
+    final finished =
+        widget._range && range?.end != null && range!.start != range.end;
+    Widget plaque(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      double? height,
+      Widget? days,
+    }) => _DayPlaque(
+      day: day,
+      states: states,
+      style: widget.style,
+      height: height ?? dayHeight,
+      textScaler: dayScaler,
+      isFinished: finished,
+      days: days,
+    );
     const turnStyle = LacquerStyle(iconSize: WidgetStatePropertyAll(18));
     // On a phone it is as wide as the page.
     final window = MediaQuery.sizeOf(context).width;
@@ -265,26 +316,21 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
       child: RawCalendarDatePicker(
         controller: _controller,
         months: widget.months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: numbers,
         autofocus: widget.autofocus,
         onChanged: _changed,
         minDayWidth: 40,
         headerBuilder: (context, header) {
-          final place = _placeOf(header.month);
+          final place = header.index;
           return Padding(
             padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
             child: Row(
               children: [
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: LacquerSpacing.small,
-                    ),
-                    child: lacquerCaps(
-                      Text(
-                        header.label,
-                        style: theme.textTheme.label.copyWith(color: c.text),
-                      ),
-                    ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _MonthName(header),
                   ),
                 ),
                 // Months side by side share a pair of arrows: back over the first,
@@ -292,7 +338,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                 if (place == 0)
                   LacquerIconButton(
                     onPressed: header.previous,
-                    semanticLabel: words.previousMonthTooltip,
+                    semanticLabel: header.previousLabel,
                     style: turnStyle,
                     icon: lacquerGlyph(context, RawGlyph.chevronStart),
                   ),
@@ -307,7 +353,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                     maintainSize: true,
                     child: LacquerIconButton(
                       onPressed: header.next,
-                      semanticLabel: words.nextMonthTooltip,
+                      semanticLabel: header.nextLabel,
                       style: turnStyle,
                       icon: lacquerGlyph(context, RawGlyph.chevronEnd),
                     ),
@@ -334,139 +380,37 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) {
-          final end =
-              day.isRangeStart ||
-              day.isRangeEnd ||
-              day.isPreviewEnd ||
-              (states.contains(WidgetState.selected) && !widget._range);
-          final within = (day.inRange || day.inPreview) && !end;
-          final range = _controller.selectedRange;
-          final finished =
-              widget._range && range?.end != null && range!.start != range.end;
-          final bandFrom =
-              day.isRangeStart &&
-              (finished || (day.inPreview && !day.isPreviewEnd));
-          final bandTo =
-              (day.isRangeEnd && finished) ||
-              (day.isPreviewEnd && !day.isRangeStart);
-          final rest = !day.enabled
-              ? c.textDisabled
-              : !day.inMonth
-              ? outside
-              : day.isToday
-              ? c.accent
-              : c.text;
-          final weight = end || day.isToday ? FontWeight.w600 : FontWeight.w400;
-          final look = RawStyleOf(
-            [widget.style, theme.calendarStyle],
-            {...states, if (end) WidgetState.selected},
-          );
-          final cell = lacquerSizeOf(look, Size(double.infinity, dayHeight));
-          return lacquerTarget(
-            look,
-            SizedBox(
-              width: cell.width.isFinite ? cell.width : null,
-              height: cell.height,
-              child: Stack(
-                fit: StackFit.expand,
-                clipBehavior: Clip.none,
-                children: [
-                  // A range runs behind its days between two brass lines. The
-                  // days' pieces meet on whole pixels, so there is no seam.
-                  if (within || bandFrom || bandTo)
-                    PositionedDirectional(
-                      top: 4,
-                      bottom: 4,
-                      start: bandFrom ? 20 : 0,
-                      end: bandTo ? 20 : 0,
-                      child: CustomPaint(
-                        painter: _BandPainter(
-                          fill: c.text.withValues(alpha: 0.06),
-                          line:
-                              look.sideColor ?? c.metal.withValues(alpha: 0.6),
-                          stroke: theme.stroke,
-                        ),
-                      ),
-                    ),
-                  LacquerStateSprings(
-                    states: {...states, if (end) WidgetState.selected},
-                    builder: (context, v, _) {
-                      final ink =
-                          look.foregroundColor ??
-                          lacquerInkOnPlaque(c, rest, v.select);
-                      return Padding(
-                        padding:
-                            look.padding(Directionality.of(context)) ??
-                            const EdgeInsets.all(2),
-                        child: CustomPaint(
-                          painter: LacquerPlatePainter(
-                            lacquerPlaque(
-                              theme,
-                              v,
-                              shape: lacquerShape(
-                                theme,
-                                RawCorner.extraSmall,
-                                corners: look.corners,
-                                shape: look.shape,
-                                borderRadius: look.borderRadius,
-                              ),
-                              foregroundColor: ink,
-                              side: !day.enabled
-                                  ? lacquerStateSide(
-                                      look.at({
-                                        ...look.states,
-                                        WidgetState.disabled,
-                                      }),
-                                      theme,
-                                    )
-                                  : null,
-                              chosen: v.select,
-                            ),
-                            Directionality.of(context),
-                          ),
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: LacquerSpacing.tight,
-                                ),
-                                child: Text(
-                                  // The reader's digits, as the month is named.
-                                  day.label,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  textScaler: dayScaler,
-                                  style: theme.textTheme.body
-                                      .copyWith(
-                                        color: ink,
-                                        fontWeight: weight,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      )
-                                      .merge(look.textStyle),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  if (day.isToday && !end)
-                    Align(
-                      alignment: const Alignment(0, 0.82),
-                      child: CustomPaint(
-                        size: const Size(5, 5),
-                        painter: _LozengePainter(look.iconColor ?? c.accent),
-                      ),
-                    ),
-                ],
-              ),
+        weekNumberBuilder: (context, number, label) => Center(
+          heightFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            textScaler: dayScaler,
+            style: theme.textTheme.secondary.copyWith(
+              color: c.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-          );
+          ),
+        ),
+        weekBuilder: (context, week, states, days) =>
+            plaque(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => plaque(day, states),
+          RawCalendarUnit.week => SizedBox(
+            height: dayHeight,
+            child: _DayFigure(
+              day: day,
+              states: states,
+              style: widget.style,
+              textScaler: dayScaler,
+            ),
+          ),
+          // Where the page is as high as that of the days, it keeps its own
+          // height.
+          _ => Center(
+            heightFactor: 1,
+            child: plaque(day, states, height: dayHeight + 4),
+          ),
         },
       ),
     );
@@ -483,6 +427,276 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
+  }
+}
+
+// The name over the days. A press shows the months of the year, and another the
+// years.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.header);
+
+  final RawCalendarHeaderDetails header;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final name = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: LacquerSpacing.small,
+        vertical: LacquerSpacing.tight,
+      ),
+      child: lacquerCaps(
+        Text(
+          header.label,
+          style: theme.textTheme.label.copyWith(color: c.text),
+        ),
+      ),
+    );
+    final zoomOut = header.zoomOut;
+    if (zoomOut == null) return name;
+    return RawButton(
+      onPressed: zoomOut,
+      builder: (context, states, _) => LacquerStateSprings(
+        states: states,
+        builder: (context, v, _) => CustomPaint(
+          painter: LacquerPlatePainter(
+            lacquerPlaque(
+              theme,
+              v,
+              shape: lacquerShape(theme, RawCorner.extraSmall),
+              foregroundColor: c.text,
+              chosen: 0,
+            ),
+            Directionality.of(context),
+          ),
+          child: name,
+        ),
+      ),
+    );
+  }
+}
+
+// A day, a week, a month, a quarter or a year. A chosen one stands on a lacquer
+// plaque; a range runs behind the others between two brass lines.
+class _DayPlaque extends StatelessWidget {
+  const _DayPlaque({
+    required this.day,
+    required this.states,
+    required this.style,
+    required this.height,
+    required this.textScaler,
+    required this.isFinished,
+    required this.days,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final LacquerStyle? style;
+
+  // The height of its row.
+  final double height;
+  final TextScaler textScaler;
+
+  // Whether a range of several days is chosen.
+  final bool isFinished;
+
+  // The days of a week.
+  final Widget? days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final isEnd = day.isChosen;
+    final isWithin = (day.inRange || day.inPreview) && !isEnd;
+    // A month whose range goes on in the next row has no piece of it.
+    final isLast = day.unit != RawCalendarUnit.day && day.isRowEnd;
+    final isFirst = day.unit != RawCalendarUnit.day && day.isRowStart;
+    final bandFrom =
+        days == null &&
+        !isLast &&
+        day.isRangeStart &&
+        (isFinished || (day.inPreview && !day.isPreviewEnd));
+    final bandTo =
+        days == null &&
+        !isFirst &&
+        ((day.isRangeEnd && isFinished) ||
+            (day.isPreviewEnd && !day.isRangeStart));
+    // Between the ends of a range it has no plaque, though a week there counts as
+    // selected.
+    final shown = {
+      ...states.difference(const {WidgetState.selected}),
+      if (isEnd) WidgetState.selected,
+    };
+    final look = RawStyleOf([style, theme.calendarStyle], shown);
+    final cell = lacquerSizeOf(look, Size(double.infinity, height));
+    return lacquerTarget(
+      look,
+      SizedBox(
+        width: cell.width.isFinite ? cell.width : null,
+        height: cell.height,
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [
+            // A range runs behind its days between two brass lines. The days'
+            // pieces meet on whole pixels, so there is no seam.
+            if (isWithin || bandFrom || bandTo)
+              PositionedDirectional(
+                top: 4,
+                bottom: 4,
+                start: bandFrom ? 20 : 0,
+                end: bandTo ? 20 : 0,
+                child: RawCalendarBand(
+                  child: CustomPaint(
+                    painter: _BandPainter(
+                      fill: c.text.withValues(alpha: 0.06),
+                      line: look.sideColor ?? c.metal.withValues(alpha: 0.6),
+                      stroke: theme.stroke,
+                    ),
+                  ),
+                ),
+              ),
+            LacquerStateSprings(
+              states: shown,
+              builder: (context, v, child) => Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(2),
+                child: CustomPaint(
+                  painter: LacquerPlatePainter(
+                    lacquerPlaque(
+                      theme,
+                      v,
+                      shape: lacquerShape(
+                        theme,
+                        RawCorner.extraSmall,
+                        corners: look.corners,
+                        shape: look.shape,
+                        borderRadius: look.borderRadius,
+                      ),
+                      foregroundColor: _inkOf(c, look, day, v.select),
+                      side: !day.enabled
+                          ? lacquerStateSide(
+                              look.at({...look.states, WidgetState.disabled}),
+                              theme,
+                            )
+                          : null,
+                      chosen: v.select,
+                    ),
+                    Directionality.of(context),
+                  ),
+                ),
+              ),
+            ),
+            days ??
+                _DayFigure(
+                  day: day,
+                  states: states,
+                  style: style,
+                  textScaler: textScaler,
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// The colour of the figures of [day], [chosen] of the way to a plaque's.
+Color _inkOf(
+  LacquerColors c,
+  RawStyleOf look,
+  RawCalendarDayDetails day,
+  double chosen,
+) =>
+    look.foregroundColor ??
+    lacquerInkOnPlaque(
+      c,
+      !day.enabled
+          ? c.textDisabled
+          // A neighbouring month's day: a quiet ink of its own.
+          : !day.inMonth
+          ? c.textOutsideMonth
+          : day.isToday
+          ? c.accent
+          : c.text,
+      chosen,
+    );
+
+// The number or the name of a day, a month, a quarter or a year. Today has a
+// lozenge under it.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({
+    required this.day,
+    required this.states,
+    required this.style,
+    required this.textScaler,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+  final LacquerStyle? style;
+  final TextScaler textScaler;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final isEnd = day.isChosen;
+    final shown = {
+      ...states.difference(const {WidgetState.selected}),
+      if (isEnd) WidgetState.selected,
+    };
+    final look = RawStyleOf([style, theme.calendarStyle], shown);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(2),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LacquerSpacing.tight,
+                ),
+                child: LacquerStateSprings(
+                  states: shown,
+                  builder: (context, v, _) => Text(
+                    // The reader's digits, as the month is named.
+                    day.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: textScaler,
+                    style: theme.textTheme.body
+                        .copyWith(
+                          color: _inkOf(c, look, day, v.select),
+                          fontWeight: isEnd || day.isToday
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        )
+                        .merge(look.textStyle),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (day.isToday && !isEnd)
+          Align(
+            alignment: const Alignment(0, 0.82),
+            child: CustomPaint(
+              size: const Size(5, 5),
+              painter: _LozengePainter(look.iconColor ?? c.accent),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -632,13 +846,9 @@ class _PickerWell extends StatelessWidget {
                             capHeightFactor: lacquerCapHeightFactor,
                             child: Text(
                               text ?? hint ?? '',
-                              // A long date at a large text size takes a
-                              // second line rather than losing its month.
-                              maxLines:
-                                  MediaQuery.textScalerOf(context).scale(10) >=
-                                      15
-                                  ? 2
-                                  : 1,
+                              // A long date takes a second line rather than
+                              // losing its month or its year.
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.body
                                   .copyWith(
@@ -712,7 +922,8 @@ const RawPopoverPlacement _calendarPlacement = RawPopoverPlacement(
   matchAnchorWidth: false,
 );
 
-/// A date field that opens a calendar below it.
+/// A date field that opens a calendar below it. With [unit] it is for a whole
+/// week, month, quarter or year, and [value] is its first day.
 ///
 /// It writes the day as
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)` does; use that
@@ -733,7 +944,10 @@ class LacquerDatePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.style,
   });
@@ -762,10 +976,22 @@ class LacquerDatePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; null means that all can.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// Whether a day can be chosen; null means that all can. Of a month, a quarter
+  /// or a year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// Its style, over [LacquerThemeData.selectStyle]. It isn't for the calendar.
@@ -790,8 +1016,17 @@ class LacquerDatePicker extends StatelessWidget {
         anchorBuilder: (context, anchor) => _PickerWell(
           anchor: anchor,
           // The day as the app's locale writes it, said in full.
-          text: value == null ? null : words.formatMediumDate(value!),
-          spoken: value == null ? null : words.formatFullDate(value!),
+          text: value == null
+              ? null
+              : RawPeriodWords.of(context).dateLabel(
+                  value!,
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                ),
+          spoken: value == null || unit != RawCalendarUnit.day
+              ? null
+              : words.formatFullDate(value!),
           hint: hintText,
           icon: RawGlyph.calendar,
           enabled: enabled,
@@ -806,7 +1041,10 @@ class LacquerDatePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedDate: value,
+            unit: unit,
             currentDate: currentDate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             selectableDayPredicate: selectableDayPredicate,
             autofocus: true,
             onDateChanged: (day) {
@@ -824,6 +1062,21 @@ class LacquerDatePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null));
   }
 }
@@ -851,7 +1104,7 @@ String _rangeWords(
 /// A field for a range of days, which opens a calendar.
 ///
 /// The calendar closes when both ends are chosen. It shows two months in a wide
-/// window.
+/// window. With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// LacquerDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
@@ -868,7 +1121,10 @@ class LacquerDateRangePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.style,
   });
@@ -897,8 +1153,19 @@ class LacquerDateRangePicker extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
   /// calendar.
@@ -930,8 +1197,15 @@ class LacquerDateRangePicker extends StatelessWidget {
           anchor: anchor,
           text: value == null
               ? null
+              : unit != RawCalendarUnit.day
+              ? RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(value!.start, value!.end),
+                  unit: unit,
+                  firstWeekday: firstWeekday,
+                  numbersWeeks: showWeekNumbers ?? true,
+                )
               : _rangeWords(words, value!, currentDate ?? DateTime.now()),
-          spoken: value == null
+          spoken: value == null || unit != RawCalendarUnit.day
               ? null
               : '${words.formatFullDate(value!.start)} – '
                     '${words.formatFullDate(value!.end)}',
@@ -948,7 +1222,10 @@ class LacquerDateRangePicker extends StatelessWidget {
             firstDate: firstDate,
             lastDate: lastDate,
             selectedRange: value,
+            unit: unit,
             currentDate: currentDate,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             months: wide ? 2 : 1,
             namedRanges: namedRanges,
             autofocus: true,
@@ -967,6 +1244,21 @@ class LacquerDateRangePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<LacquerDateRange>('value', value))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
@@ -1899,6 +2191,308 @@ class LacquerTimePicker extends StatelessWidget {
       ..add(
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// LacquerTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class LacquerTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const LacquerTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.minuteInterval = 1,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// The name for a screen reader, where there is no [labelText].
+  final String? semanticLabel;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether it uses a 24-hour clock; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Its style, over [LacquerThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `foregroundColor`.
+  final LacquerStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final h24 =
+        alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final name = labelText ?? semanticLabel;
+    return LacquerField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: error,
+      enabled: enabled,
+      child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
+        semanticLabel: name,
+        placement: _calendarPlacement,
+        anchorBuilder: (context, anchor) {
+          final well = _segmentWell(
+            context,
+            style: style,
+            enabled: enabled,
+            error: error != null,
+            trailing: (size) => RawOpener(
+              isOpen: anchor.isOpen,
+              child: LacquerIconButton(
+                onPressed: enabled ? anchor.toggle : null,
+                semanticLabel: words.timePickerDialHelpText,
+                selected: anchor.isOpen,
+                style: LacquerStyle(iconSize: WidgetStatePropertyAll(size)),
+                icon: lacquerGlyph(context, RawGlyph.clock),
+              ),
+            ),
+          );
+          return RawTimeRangeField(
+            value: range,
+            onChanged: change,
+            alwaysUse24HourFormat: h24,
+            semanticLabel: name,
+            frameBuilder: (context, states, times) => well.frame(
+              context,
+              states,
+              // On one line, or under one another where that is too long.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: LacquerSpacing.small,
+                children: [
+                  times,
+                  if (range != null && !isWrong)
+                    // A screen reader hears it with the range.
+                    ExcludeSemantics(
+                      child: Padding(
+                        // Where the figures begin, and clear of the well's foot
+                        // on a line of its own.
+                        padding: const EdgeInsetsDirectional.only(
+                          start: LacquerSpacing.tight,
+                          top: LacquerSpacing.tight,
+                          bottom: LacquerSpacing.small,
+                        ),
+                        child: Text(
+                          [
+                            periods.durationLabel(range.duration),
+                            if (range.endsNextDay) periods.nextDayLabel,
+                          ].join(' · '),
+                          style: theme.textTheme.secondary.copyWith(
+                            color: enabled ? c.textMuted : c.textDisabled,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            separatorBuilder: (context) => Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: LacquerSpacing.tight,
+              ),
+              child: well.literal(context, '–'),
+            ),
+            literalBuilder: well.literal,
+            segmentBuilder: well.segment,
+          );
+        },
+        overlayBuilder: (context, info) => _calendarPanel(
+          info,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: _TimeRangeDrums(
+              value: range,
+              h24: h24,
+              minuteInterval: minuteInterval,
+              onCancel: info.close,
+              onCommit: (next) {
+                info.close();
+                change?.call(next);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawTimeRange>('value', value))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 1))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeDrums extends StatefulWidget {
+  const _TimeRangeDrums({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeDrums> createState() => _TimeRangeDrumsState();
+}
+
+class _TimeRangeDrumsState extends State<_TimeRangeDrums> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          LacquerTime(hour: next % 24, minute: 0),
+          LacquerTime(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, LacquerTime time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LacquerSpacing.medium,
+        children: [
+          LacquerSegmentedButton(
+            expand: true,
+            segments: [
+              LacquerSegment(
+                value: false,
+                label: Text(named(periods.startTimeLabel, _draft.start)),
+              ),
+              LacquerSegment(
+                value: true,
+                label: Text(named(periods.endTimeLabel, _draft.end)),
+              ),
+            ],
+            value: _isEnd,
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          Center(
+            heightFactor: 1,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: widget.h24),
+              child: LacquerTimePicker(
+                value: _isEnd ? _draft.end : _draft.start,
+                minuteInterval: widget.minuteInterval,
+                onChanged: (time) => setState(
+                  () => _draft = _isEnd
+                      ? RawTimeRange(_draft.start, time)
+                      : RawTimeRange(time, _draft.end),
+                ),
+              ),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: LacquerSpacing.small,
+            runSpacing: LacquerSpacing.small,
+            children: [
+              LacquerButton(
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              LacquerButton.primary(
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 

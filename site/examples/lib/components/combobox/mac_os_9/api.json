@@ -1,0 +1,19 @@
+{
+  "widget": "MacOs9Combobox",
+  "parameters": [
+    "options",
+    "onSelected",
+    "value",
+    "displayStringForOption",
+    "search",
+    "debounceDuration",
+    "hintText",
+    "helperText",
+    "errorText",
+    "labelText",
+    "labelWidth",
+    "semanticLabel",
+    "requireSelection",
+    "enabled"
+  ]
+}

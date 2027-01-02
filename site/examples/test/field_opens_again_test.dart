@@ -71,6 +71,8 @@ import 'package:design_system_examples/components/combobox/sketch/find_city.dart
     as sketch_combobox;
 import 'package:design_system_examples/components/combobox/spectrum/find_city.dart'
     as spectrum_combobox;
+import 'package:design_system_examples/components/combobox/mac_os_9/find_city.dart'
+    as mac_os_9_combobox;
 import 'package:design_system_examples/components/combobox/streamline/find_city.dart'
     as streamline_combobox;
 import 'package:design_system_examples/components/combobox/studio/find_city.dart'
@@ -79,6 +81,8 @@ import 'package:design_system_examples/components/combobox/terminal/find_city.da
     as terminal_combobox;
 import 'package:design_system_examples/components/combobox/weui/find_city.dart'
     as weui_combobox;
+import 'package:design_system_examples/components/combobox/windows_95/find_city.dart'
+    as windows_95_combobox;
 import 'package:design_system_examples/components/multi-select/ant/tag_draft.dart'
     as ant_multi_select;
 import 'package:design_system_examples/components/multi-select/appliance/tag_draft.dart'
@@ -129,12 +133,16 @@ import 'package:design_system_examples/components/multi-select/sketch/tag_draft.
     as sketch_multi_select;
 import 'package:design_system_examples/components/multi-select/spectrum/tag_draft.dart'
     as spectrum_multi_select;
+import 'package:design_system_examples/components/multi-select/mac_os_9/tag_draft.dart'
+    as mac_os_9_multi_select;
 import 'package:design_system_examples/components/multi-select/studio/tag_draft.dart'
     as studio_multi_select;
 import 'package:design_system_examples/components/multi-select/terminal/tag_draft.dart'
     as terminal_multi_select;
 import 'package:design_system_examples/components/multi-select/weui/tag_draft.dart'
     as weui_multi_select;
+import 'package:design_system_examples/components/multi-select/windows_95/tag_draft.dart'
+    as windows_95_multi_select;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -159,10 +167,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -361,6 +371,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
       'a field for tags': spectrum_multi_select.TagDraft.new,
     },
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a combobox': mac_os_9_combobox.FindCity.new,
+      'a field for tags': mac_os_9_multi_select.TagDraft.new,
+    },
+  ),
   'streamline': (
     streamline.wrapLook,
     {'a combobox': streamline_combobox.FindCity.new},
@@ -384,6 +401,13 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
     {
       'a combobox': weui_combobox.FindCity.new,
       'a field for tags': weui_multi_select.TagDraft.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a combobox': windows_95_combobox.FindCity.new,
+      'a field for tags': windows_95_multi_select.TagDraft.new,
     },
   ),
 };

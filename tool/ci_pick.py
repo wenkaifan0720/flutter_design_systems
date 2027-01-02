@@ -1,31 +1,30 @@
 #!/usr/bin/env python3
 """Picks what CI tests, so that a change waits only for what it can break.
 
-  By hand with packages=all     everything. A release waits for this run.
+  By hand with packages=all     everything: once for a version of ui_core, on the commit that closes it. What is red there is
+                                mended and runs again by its name, and the release takes the rest as tested (untested()).
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
                                 "packages" is every package without them, "site" the whole documentation and every
                                 edition: the two halves of a run of everything, but for the tests named below.
                                 "published" is only what pub.dev makes of every package, its API docs and its archive, and
                                 Liquid Glass's shaders in WebKit on the latest Flutter. "newest" is the shared checks on
-                                the newest Flutters, as every week.
+                                the newest Flutters: every design system's tests that call a check of ui_core_test on the
+                                latest stable, with those of ui_core and ui_core_test, and on the beta these two and three
+                                design systems. The jobs are named for their Flutter and their packages, as in
+                                "Flutter 3.50.4: clay_ui, gloss_ui". They tell what a new Flutter breaks: no release and
+                                no run with packages=untested looks at them.
   By hand with packages=untested  what has not passed yet with the code it has now, and what was red the last time. A
                                 package runs again if its own folder has changed. If only ui_core or ui_core_test has, they,
                                 the skill's samples and three design systems run, every package is analyzed, and in the
                                 others only the tests that call a changed check do. Of the documentation and Stint a share
                                 runs again that was red, and the pages and the edition of a design system that has changed;
                                 all of them only for what they are all made from. The summary names what is left out, so
-                                this is for a version on its way: a release still waits for packages=all.
+                                this is for a version on its way.
   A pull request                what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
-                                three design systems run their tests; the release's run has them all.
+                                three design systems run their tests; the run of its version has them all.
   A push to main                nothing: it has passed by the time it gets there, in the run of its release or of its pull
                                 request, and a run would take the machines that the release's documentation waits for.
-  Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
-                                the latest Flutter; otherwise that runs before a release alone, with "published". And on
-                                Flutter's latest stable the tests of every design system that call a check of ui_core_test,
-                                and those of ui_core and ui_core_test; on its beta three design systems and these two. The
-                                jobs are named for their Flutter and their packages, as in "Flutter 3.50.4: clay_ui,
-                                gloss_ui". They tell what a new Flutter breaks: no release and no run with
-                                packages=untested looks at them.
+  By the clock                  nothing.
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
 value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
@@ -116,9 +115,9 @@ WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
 
 # What a package's tests read besides its own folder. None reads the pictures of a README.
 # Nor what ui_core and ui_core_test have for themselves (CORE_ALONE).
-SHARED = ['packages/ui_core', 'packages/ui_core_test', 'pubspec.yaml', 'analysis_options.yaml',
-          *(f':(exclude,glob)packages/ui_core*/{own}' for own in ('test/**', 'example/**', 'doc/**', '*.md'))]
 PICTURES = ':(exclude,glob)packages/*/screenshots/**'
+# What is only read: a change there asks for no run.
+WORDS = [PICTURES, ':(exclude,glob)packages/*/*.md', ':(exclude,glob)packages/*/skills/**']
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 # For packages=untested: what of ui_core and ui_core_test no other package reads, what no tool and no API docs read of a
@@ -237,7 +236,7 @@ class Pick:
                 self.published.update(self.repository.published)
             elif file.startswith('site/'):
                 study = re.match(r'site/study/([^/]+)/', file)
-                page = re.match(r'site/look_pages/(\w+)\.md$', file)
+                page = re.match(r'site/look_pages/(\w+)(?:/[\w-]+)?\.md$', file)
                 example = re.match(r'site/examples/lib/components/[^/]+/(\w+)/', file)
                 system = own.get(study[1]) if study else page[1] if page else example[1] if example else None
                 if system in systems:
@@ -307,9 +306,8 @@ class Pick:
             stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
                       'run': f"--part {part}/{parts} {' '.join(editions)}"}
                      for part in range(1, parts + 1)]
-        # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only weekly and before a release.
-        weekly = self.newest and self.site
-        webkit = ['3.47.0'] * (weekly or 'liquid_glass_design_ui' in self.packages) + [''] * self.newest
+        # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only before a release.
+        webkit = ['3.47.0'] * ('liquid_glass_design_ui' in self.packages) + [''] * self.newest
         webkit = webkit if self.webkit is None else self.webkit
         published = sorted((self.packages | self.published if self.docs is None else self.docs) & self.repository.published)
         return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'apps': apps, 'stint': stint,
@@ -411,16 +409,21 @@ def flutter(commit):
 def runs():
     """The latest runs with the Flutter of HEAD, the newest first: each one's commit and its number."""
     # A pull request is tested merged with its base, which is another commit than the run names.
-    return [(run['head_sha'], run['id']) for run in github('actions/workflows/ci.yaml/runs?per_page=30')['workflow_runs']
+    return [(run['head_sha'], run['id']) for run in github('actions/workflows/ci.yaml/runs?per_page=50')['workflow_runs']
             if run['event'] != 'pull_request' and known(run['head_sha'])
             and set(flutter(run['head_sha'])) == set(flutter('HEAD'))]
 
 
-def runs_with(paths):
-    """The latest runs that had the code of HEAD in [paths], and its Flutter: each one's commit, and its jobs with whether
-    they passed."""
+@functools.cache
+def version_of_core(commit):
+    return re.search(r'^version: *(\S+)', git('show', f'{commit}:packages/ui_core/pubspec.yaml'), flags=re.M)[1]
+
+
+def runs_of_version():
+    """The latest runs of HEAD's version of ui_core, with its Flutter: each one's commit, and its jobs with whether they
+    passed."""
     for commit, run in runs():
-        if same_code(commit, paths):
+        if version_of_core(commit) == version_of_core('HEAD'):
             yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs_of(run)}
 
 
@@ -431,17 +434,22 @@ def finished(run):
 
 
 def reads(folder):
-    """What the tests in [folder] read besides SHARED: the tools read every package and the documentation's examples."""
-    return [folder, PICTURES] if folder.startswith('packages/') else [
+    """What has to be the same for the tests in [folder] to count: a package's own folder, for ui_core and ui_core_test both of
+    theirs, and for a tool all that it reads, the packages and the documentation's examples."""
+    if CORE.match(folder + '/') and folder.startswith('packages/'):
+        return ['packages/ui_core', 'packages/ui_core_test', *WORDS]
+    return [folder, *WORDS] if folder.startswith('packages/') else [
         folder, 'packages', 'site/examples/lib/components', 'site/looks.json', PICTURES]
 
 
 def untested(repository, packages):
-    """Those of [packages] whose tests, in all their parts, no run has passed with the code they have at HEAD, or whose API
-    docs and archive none has. A run without the tests tagged `sweep` doesn't count."""
+    """Those of [packages] whose tests, in all their parts, no run of this version of ui_core has passed, or whose API docs and
+    archive none has, or whose own folder has changed since (reads()). So a version has one run of everything: a small mend of
+    ui_core after it asks for ui_core and ui_core_test again, and not for every design system. A run without the tests tagged
+    `sweep` doesn't count."""
     tests = set(packages)
     published = {job: tests & repository.published for job in PUBLISHED}
-    for commit, jobs in runs_with(SHARED):
+    for commit, jobs in runs_of_version():
         passed, picked = {}, set()
         for name, green in jobs.items():
             label = re.fullmatch(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?', name)
@@ -732,8 +740,6 @@ def main():
             Untested(pick.repository).pick_into(pick)
         else:
             pick.named(filter(None, names.split(',')))
-    elif event == 'schedule':
-        pick.site = pick.newest = pick.ahead = True
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
 
@@ -749,7 +755,7 @@ def main():
         lines += [f"Test files for what they call or read: "
                   f"{', '.join(f'{name} {len(some)}' for name, some in sorted(pick.some.items())) or 'none'}",
                   f"Not tested with the ui_core of now: {', '.join(sorted(pick.left_out - pick.packages)) or 'none'}",
-                  'Not enough for a release, which waits for packages=all']
+                  'Not enough for a release, which waits for one run of everything in its version of ui_core']
     print('\n'.join(lines))
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:

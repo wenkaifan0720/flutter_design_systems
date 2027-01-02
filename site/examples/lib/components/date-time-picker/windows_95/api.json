@@ -1,0 +1,20 @@
+{
+  "widget": "Win95DatePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "unit",
+    "firstDate",
+    "lastDate",
+    "showTime",
+    "currentDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ],
+  "keyboardNote": "`showTime` adds the time after the date."
+}

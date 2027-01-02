@@ -1,0 +1,17 @@
+{
+  "widget": "MacOs9DatePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "firstDate",
+    "lastDate",
+    "showTime",
+    "currentDate",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ],
+  "keyboardNote": "`showTime` adds the time after the date."
+}

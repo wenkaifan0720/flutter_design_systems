@@ -12,6 +12,7 @@ class _Button extends StatelessWidget {
     this.ink = _black,
     this.under = false,
     this.foot = false,
+    this.beside = 0,
   });
 
   final String name;
@@ -22,6 +23,9 @@ class _Button extends StatelessWidget {
 
   /// Whether the mark is a line under it, and no ring.
   final bool foot;
+
+  /// How much farther its ring goes at the right, round what stands there.
+  final double beside;
 
   @override
   Widget build(BuildContext context) => RawButton(
@@ -47,7 +51,7 @@ class _Button extends StatelessWidget {
           Positioned.fill(
             left: foot ? 0 : -4,
             top: foot ? 0 : -4,
-            right: foot ? 0 : -4,
+            right: foot ? 0 : -4 - beside,
             bottom: -4,
             child: IgnorePointer(
               child: DecoratedBox(
@@ -157,6 +161,34 @@ void main() {
       ),
       ["the focus's mark on a button \"Row\" is cut at its foot (0 of 4 px)"],
     );
+  });
+
+  testWidgets('a ring round a button and what stands beside it', (
+    tester,
+  ) async {
+    Widget row({required bool isCut}) {
+      const button = Padding(
+        padding: EdgeInsets.fromLTRB(4, 4, 36, 4),
+        child: _Button('Tag', beside: 32),
+      );
+      return Align(
+        alignment: Alignment.topLeft,
+        child: isCut
+            ? const ClipRect(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  widthFactor: 124 / 160,
+                  child: button,
+                ),
+              )
+            : button,
+      );
+    }
+
+    expect(await read(tester, row(isCut: false)), isEmpty);
+    expect(await read(tester, row(isCut: true)), [
+      "the focus's mark on a button \"Tag\" is cut at its right (0 of 4 px)",
+    ]);
   });
 
   testWidgets('a page without a control', (tester) async {

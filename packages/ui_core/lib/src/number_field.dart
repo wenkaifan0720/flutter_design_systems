@@ -558,7 +558,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     }
     final ungrouped = (group.isEmpty ? text : text.replaceAll(group, ''))
         .replaceAll(RegExp(r'[\s  ]'), '');
-    bool reads(String t) => l.parseDecimal(t) != null;
+    bool reads(String t) => l.parseDecimal(t)?.isFinite ?? false;
     return reads(ungrouped) || reads('${ungrouped}0') || reads('${text}0');
   }
 

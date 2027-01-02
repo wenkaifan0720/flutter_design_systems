@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [`LacquerTimeRangePicker`](time-range-picker.md) for a start and an end.
 - [`LacquerDateTimePicker`](date-time-picker.md) for a time on a certain day.
 - [`LacquerNumberField`](number-field.md) for a length of time, such as 45 minutes.
 

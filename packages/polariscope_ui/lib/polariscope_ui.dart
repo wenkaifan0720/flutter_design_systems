@@ -61,6 +61,7 @@ export 'src/parts/card.dart';
 export 'src/parts/charts.dart';
 export 'src/parts/choices.dart';
 export 'src/parts/collections.dart' hide PolariscopeIconButtonSmall;
+export 'src/parts/contents.dart';
 export 'src/parts/data.dart';
 export 'src/parts/dates.dart';
 export 'src/parts/dialog.dart';

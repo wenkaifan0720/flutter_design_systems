@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'calendar.dart' show NeumorphicCalendar;
 import 'controls.dart';
 import 'component_themes.dart';
 import 'styled.dart';
@@ -24,10 +25,13 @@ import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
 import 'helpers/error_under.dart';
 import 'helpers/out_of_use.dart';
+import 'helpers/month_name.dart';
 import 'helpers/moulded.dart';
 import 'helpers/icon_slot.dart';
 
 import 'package:ui_core/ui_core.dart';
+
+export 'package:ui_core/ui_core.dart' show RawTimeRange;
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 bool _sameDay(DateTime? a, DateTime? b) =>
@@ -44,7 +48,10 @@ DateTime _clampDay(DateTime date, DateTime first, DateTime last) =>
     : date;
 
 /// A calendar of one month to choose a day in. The arrow keys move through the days, Page Up and Page Down through the
-/// months, and Enter chooses. For a field that opens one, use a `NeumorphicDateField`.
+/// months, and Enter chooses. A press on the month's name shows the months of the year. For a field that opens one, use a
+/// `NeumorphicDateField`.
+///
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is its first day.
 ///
 /// ```dart
 /// NeumorphicDatePicker(value: date, onChanged: chooseDate)
@@ -57,7 +64,10 @@ class NeumorphicDatePicker extends StatefulWidget {
     this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
     this.errorText,
@@ -80,8 +90,17 @@ class NeumorphicDatePicker extends StatefulWidget {
   /// The last day that can be chosen; null uses 31 December 2100.
   final DateTime? lastDate;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether the chosen day, or else today, takes the focus when the calendar first appears.
   final bool autofocus;
@@ -122,6 +141,21 @@ class NeumorphicDatePicker extends StatefulWidget {
         ),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<bool>('autofocus', autofocus, defaultValue: false),
       )
       ..add(
@@ -144,11 +178,55 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   DateTime get _first => _day(widget.firstDate ?? DateTime(1900));
   DateTime get _last => _day(widget.lastDate ?? DateTime(2100, 12, 31));
   DateTime get _today => _day(widget.currentDate ?? DateTime.now());
+  int get _firstWeekday =>
+      widget.firstWeekday ?? NeumorphicLocalizations.of(context).firstDayOfWeek;
+
+  // The calendar of whole weeks, months, quarters or years, and of days with the numbers of their weeks.
+  RawCalendarController? _periods;
+
+  // The months of the year, which a press on the month's name shows in place of the days, as high as they were.
+  RawCalendarController? _months;
+  double _height = 0;
+  final _daysKey = GlobalKey();
+
+  RawCalendarController? _newPeriods() =>
+      widget.unit == RawCalendarUnit.day && !(widget.showWeekNumbers ?? false)
+      ? null
+      : _calendarOf(widget.unit, widget.value);
+
+  RawCalendarController _calendarOf(RawCalendarUnit unit, DateTime? chosen) =>
+      RawCalendarController(
+        unit: unit,
+        firstDate: _first,
+        lastDate: _last,
+        selectedDate: chosen,
+        currentDate: widget.currentDate,
+        selectable: widget.onChanged == null ? (_) => false : null,
+      );
+
+  void _showMonths() => setState(() {
+    _height = _daysKey.currentContext?.size?.height ?? 0;
+    _months = _calendarOf(RawCalendarUnit.month, _month);
+  });
+
+  void _showDaysOf(DateTime month) {
+    _months?.dispose();
+    _months = null;
+    _move(
+      _inMonth(
+        _focused,
+        (month.year - _focused.year) * 12 + month.month - _focused.month,
+      ),
+    );
+  }
+
   void _validate() {
     if (_first.isAfter(_last)) {
       throw ArgumentError('first must not be after last');
     }
-    if (widget.value != null &&
+    // The first day of a month that is chosen may be before the first date.
+    if (widget.unit == RawCalendarUnit.day &&
+        widget.value != null &&
         (_day(widget.value!).isBefore(_first) ||
             _day(widget.value!).isAfter(_last))) {
       throw ArgumentError.value(
@@ -165,12 +243,26 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
     _validate();
     _focused = _clampDay(_day(widget.value ?? _today), _first, _last);
     _month = DateTime(_focused.year, _focused.month);
+    _periods = _newPeriods();
   }
 
   @override
   void didUpdateWidget(NeumorphicDatePicker old) {
     super.didUpdateWidget(old);
     _validate();
+    final value = widget.value;
+    if (old.unit != widget.unit ||
+        (old.onChanged == null) != (widget.onChanged == null) ||
+        old.showWeekNumbers != widget.showWeekNumbers ||
+        old.firstDate != widget.firstDate ||
+        old.lastDate != widget.lastDate ||
+        (old.value != value &&
+            !(value != null && (_periods?.isSelected(value) ?? true)))) {
+      _periods?.dispose();
+      _periods = _newPeriods();
+      _months?.dispose();
+      _months = null;
+    }
     if (widget.value != old.value && widget.value != null) {
       _focused = _day(widget.value!);
       _month = DateTime(_focused.year, _focused.month);
@@ -183,6 +275,8 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
 
   @override
   void dispose() {
+    _periods?.dispose();
+    _months?.dispose();
     for (final node in _nodes) {
       node.dispose();
     }
@@ -225,7 +319,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
       return KeyEventResult.ignored;
     }
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final first = NeumorphicLocalizations.of(context).firstDayOfWeek;
+    final first = _firstWeekday;
     final offset = (date.weekday - first + 7) % 7;
     final key = event.logicalKey;
     final target = switch (key) {
@@ -301,7 +395,33 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   Widget _picker(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
-    final firstWeekday = words.firstDayOfWeek;
+    if (_months ?? _periods case final calendar?) {
+      final change = widget.onChanged;
+      final isOfMonths = calendar == _months;
+      return NeumorphicPeriodHeight(
+        // Four rows of months under the arrows, as high as the days.
+        height: isOfMonths
+            ? math.max(
+                0,
+                (_height - NeumorphicChromeMetrics.lineOf(context) - 12) / 4,
+              )
+            : 0,
+        child: NeumorphicCalendar(
+          key: ObjectKey(calendar),
+          controller: calendar,
+          firstWeekday: widget.firstWeekday,
+          showWeekNumbers: widget.showWeekNumbers,
+          autofocus: isOfMonths || widget.autofocus,
+          style: widget.style,
+          onChanged: isOfMonths
+              ? _showDaysOf
+              : change == null
+              ? null
+              : (date) => change(calendar.selectedDate ?? date),
+        ),
+      );
+    }
+    final firstWeekday = _firstWeekday;
     final lead = (_month.weekday - firstWeekday + 7) % 7;
     final length = DateTime(_month.year, _month.month + 1, 0).day;
     final rows = ((lead + length) / 7).ceil();
@@ -314,6 +434,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
     ).isBefore(_first);
     final canNext = !next.isAfter(_last);
     return Column(
+      key: _daysKey,
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -327,13 +448,11 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                   : () => _move(_inMonth(_focused, -1), requestFocus: false),
             ),
             Expanded(
-              child: Semantics(
-                liveRegion: true,
-                header: true,
-                child: Text(
+              child: Center(
+                heightFactor: 1,
+                child: NeumorphicMonthName(
                   words.formatMonthYear(_month),
-                  style: t.textTheme.title,
-                  textAlign: TextAlign.center,
+                  onPressed: widget.onChanged == null ? null : _showMonths,
                 ),
               ),
             ),
@@ -817,7 +936,8 @@ class NeumorphicTimePicker extends StatelessWidget {
   }
 }
 
-/// Opens a calendar in a sheet and completes with the chosen day, or with null if the user cancels.
+/// Opens a calendar in a sheet and completes with the chosen day, or with null if the user cancels. With [unit] it is
+/// for a whole week, month, quarter or year.
 ///
 /// [value] is the day chosen at first. Without it, that is [currentDate], or else today. [style] is for the days; it
 /// overrides [NeumorphicThemeData.datePickerStyle].
@@ -830,7 +950,10 @@ Future<DateTime?> showNeumorphicDatePicker(
   DateTime? value,
   DateTime? firstDate,
   DateTime? lastDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   DateTime? currentDate,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   String? title,
   String? confirmLabel,
   String? cancelLabel,
@@ -877,7 +1000,10 @@ Future<DateTime?> showNeumorphicDatePicker(
               value: selected,
               firstDate: start,
               lastDate: end,
+              unit: unit,
               currentDate: current,
+              firstWeekday: firstWeekday,
+              showWeekNumbers: showWeekNumbers,
               onChanged: (v) => setState(() => selected = v),
             ),
           ),
@@ -954,97 +1080,6 @@ class NeumorphicDateTimePicker extends StatelessWidget {
   /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
   final NeumorphicStyle? style;
 
-  // The groove a text field sinks, the figures in it; [label] over it,
-  // lit while the keys are in it; [trailing] at its end.
-  ({
-    RawDateFieldFrameBuilder frame,
-    RawDateLiteralBuilder literal,
-    RawDateSegmentBuilder segment,
-  })
-  _groove(
-    BuildContext context, {
-    required bool enabled,
-    String? label,
-    required Widget trailing,
-  }) {
-    final t = NeumorphicTheme.of(context);
-    final c = t.colors;
-    final figures = t.textTheme.body.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return (
-      frame: (context, states, segments) {
-        final all = {
-          ...states,
-          if (errorText != null || RawInputDecorator.isErrorOf(context))
-            WidgetState.error,
-        };
-        final box = NeumorphicOutOfUse(
-          off: !enabled,
-          child: NeumorphicFieldBox(
-            style: style,
-            states: all,
-            child: Padding(
-              padding: t.density.padding(
-                const EdgeInsets.symmetric(vertical: 6),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: segments,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  trailing,
-                ],
-              ),
-            ),
-          ),
-        );
-        if (label == null) return box;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The one label style, lit in the pigment's ink while focused,
-            // as a text field's.
-            NeumorphicFieldLabel(
-              focused: enabled && states.contains(WidgetState.focused),
-              style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
-              child: ExcludeSemantics(child: Text(label)),
-            ),
-            const SizedBox(height: 8),
-            box,
-          ],
-        );
-      },
-      literal: (context, literal) =>
-          Text(literal, style: figures.copyWith(color: c.textSecondary)),
-      segment: (context, segment) {
-        final on = enabled && segment.states.contains(WidgetState.focused);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: on ? c.quiet.withValues(alpha: .45) : null,
-            borderRadius: BorderRadius.circular(
-              math.min(4, NeumorphicTheme.of(context).shapes.least),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              segment.text,
-              style: figures.copyWith(
-                color: segment.isPlaceholder ? c.textTertiary : c.text,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> _open(BuildContext context) async {
     final words = NeumorphicLocalizations.of(context);
     final raw = RawWidgetsLocalizations.of(context);
@@ -1073,6 +1108,8 @@ class NeumorphicDateTimePicker extends StatelessWidget {
               final time = _groove(
                 context,
                 enabled: true,
+                style: style,
+                isError: errorText != null,
                 trailing: neumorphicGlyph(
                   context,
                   RawGlyph.clock,
@@ -1137,6 +1174,8 @@ class NeumorphicDateTimePicker extends StatelessWidget {
     final groove = _groove(
       context,
       enabled: enabled,
+      style: style,
+      isError: errorText != null,
       label: labelText,
       trailing: NeumorphicIconButton(
         neumorphicGlyph(
@@ -1150,28 +1189,11 @@ class NeumorphicDateTimePicker extends StatelessWidget {
         onPressed: enabled ? () => _open(context) : null,
       ),
     );
-    return RawInputDecorator(
+    return _underlined(
+      context,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          parts.control,
-          // The help or the failure eases in under the groove.
-          NeumorphicHintSlot(
-            child: errorText != null
-                ? NeumorphicErrorLine(live: false, child: parts.error!)
-                : helperText != null
-                ? DefaultTextStyle.merge(
-                    style: t.textTheme.caption,
-                    child: parts.helper!,
-                  )
-                : null,
-          ),
-        ],
-      ),
       child: RawDateTimeField(
         value: value,
         onChanged: onChanged,
@@ -1240,6 +1262,384 @@ class NeumorphicDateTimePicker extends StatelessWidget {
         ),
       );
   }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens a sheet with both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// NeumorphicTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class NeumorphicTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const NeumorphicTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.minuteStep = 5,
+    this.alwaysUse24HourFormat,
+    this.style,
+  }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// The step between minutes on the keys.
+  final int minuteStep;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  /// The style; it overrides [NeumorphicThemeData.textFieldStyle].
+  final NeumorphicStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = NeumorphicTheme.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    Future<void> open() async {
+      final next = await showNeumorphicBottomSheet<RawTimeRange>(
+        context,
+        builder: (context) => _TimesSheet(
+          title: labelText ?? words.timePickerDialHelpText,
+          value: range,
+          minuteStep: minuteStep,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+        ),
+      );
+      if (next != null) change?.call(next);
+    }
+
+    final groove = _groove(
+      context,
+      enabled: enabled,
+      style: style,
+      isError: errorText != null,
+      label: labelText,
+      trailing: NeumorphicIconButton(
+        neumorphicGlyph(
+          context,
+          RawGlyph.clock,
+          size: 18,
+          color: t.colors.textSecondary,
+        ),
+        semanticLabel: words.timePickerDialHelpText,
+        size: 36,
+        onPressed: enabled ? open : null,
+      ),
+    );
+    return _underlined(
+      context,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      child: RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: labelText,
+        frameBuilder: (context, states, times) => groove.frame(
+          context,
+          states,
+          // On one line, or under one another where that is too long.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Padding(
+                    // Where the figures begin, on a line of its own.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      [
+                        periods.durationLabel(range.duration),
+                        if (range.endsNextDay) periods.nextDayLabel,
+                      ].join(' · '),
+                      style: t.textTheme.caption,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        separatorBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: groove.literal(context, '–'),
+        ),
+        literalBuilder: groove.literal,
+        segmentBuilder: groove.segment,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteStep', minuteStep, defaultValue: 5))
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+// The start and the end on one set of keys. They change a draft until it is taken.
+class _TimesSheet extends StatefulWidget {
+  const _TimesSheet({
+    required this.title,
+    required this.value,
+    required this.minuteStep,
+    required this.alwaysUse24HourFormat,
+  });
+
+  final String title;
+  final RawTimeRange? value;
+  final int minuteStep;
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  State<_TimesSheet> createState() => _TimesSheetState();
+}
+
+class _TimesSheetState extends State<_TimesSheet> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(NeumorphicTime picked) => setState(() {
+    final time = RawTimeOfDay(hour: picked.hour, minute: picked.minute);
+    _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final words = NeumorphicLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final time = _isEnd ? _draft.end : _draft.start;
+    return NeumorphicBottomSheet(
+      title: Text(widget.title),
+      actions: [
+        NeumorphicButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(words.cancel),
+        ),
+        NeumorphicButton.filled(
+          onPressed: _draft.isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_draft),
+          child: Text(words.choose),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          NeumorphicSegmentedButton<bool>(
+            semanticLabel: widget.title,
+            value: _isEnd,
+            segments: [
+              NeumorphicButtonSegment(
+                false,
+                label: Text(periods.startTimeLabel),
+              ),
+              NeumorphicButtonSegment(true, label: Text(periods.endTimeLabel)),
+            ],
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          NeumorphicTimePicker(
+            value: NeumorphicTime(time.hour, time.minute),
+            minuteStep: widget.minuteStep,
+            twentyFour: widget.alwaysUse24HourFormat,
+            errorText: _draft.isEmpty ? periods.sameTimesLabel : null,
+            onChanged: _setTime,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// A field with its help or its error under it, which ease in.
+Widget _underlined(
+  BuildContext context, {
+  required String? helperText,
+  required String? errorText,
+  required bool enabled,
+  required Widget child,
+}) => RawInputDecorator(
+  helperText: helperText,
+  errorText: errorText,
+  enabled: enabled,
+  builder: (context, parts) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      parts.control,
+      NeumorphicHintSlot(
+        child: errorText != null
+            ? NeumorphicErrorLine(live: false, child: parts.error!)
+            : helperText != null
+            ? DefaultTextStyle.merge(
+                style: NeumorphicTheme.of(context).textTheme.caption,
+                child: parts.helper!,
+              )
+            : null,
+      ),
+    ],
+  ),
+  child: child,
+);
+
+// The groove a text field sinks, the figures in it; [label] over it,
+// lit while the keys are in it; [trailing] at its end.
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_groove(
+  BuildContext context, {
+  required bool enabled,
+  required NeumorphicStyle? style,
+  bool isError = false,
+  String? label,
+  required Widget trailing,
+}) {
+  final t = NeumorphicTheme.of(context);
+  final c = t.colors;
+  final figures = t.textTheme.body.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  return (
+    frame: (context, states, segments) {
+      final all = {
+        ...states,
+        if (isError || RawInputDecorator.isErrorOf(context)) WidgetState.error,
+      };
+      final box = NeumorphicOutOfUse(
+        off: !enabled,
+        child: NeumorphicFieldBox(
+          style: style,
+          states: all,
+          child: Padding(
+            padding: t.density.padding(const EdgeInsets.symmetric(vertical: 6)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: segments,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                trailing,
+              ],
+            ),
+          ),
+        ),
+      );
+      if (label == null) return box;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The one label style, lit in the pigment's ink while focused,
+          // as a text field's.
+          NeumorphicFieldLabel(
+            focused: enabled && states.contains(WidgetState.focused),
+            style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
+            child: ExcludeSemantics(child: Text(label)),
+          ),
+          const SizedBox(height: 8),
+          box,
+        ],
+      );
+    },
+    literal: (context, literal) =>
+        Text(literal, style: figures.copyWith(color: c.textSecondary)),
+    segment: (context, segment) {
+      final on = enabled && segment.states.contains(WidgetState.focused);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: on ? c.quiet.withValues(alpha: .45) : null,
+          borderRadius: BorderRadius.circular(
+            math.min(4, NeumorphicTheme.of(context).shapes.least),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            segment.text,
+            style: figures.copyWith(
+              color: segment.isPlaceholder ? c.textTertiary : c.text,
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// Opens a choice of a time in a sheet and completes with the chosen time, or with null if the user cancels.

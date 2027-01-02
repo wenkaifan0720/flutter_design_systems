@@ -65,6 +65,8 @@ import 'package:design_system_examples/components/slider/sketch/set_volume.dart'
     as sketch_set_volume;
 import 'package:design_system_examples/components/slider/spectrum/set_volume.dart'
     as spectrum_set_volume;
+import 'package:design_system_examples/components/slider/mac_os_9/set_volume.dart'
+    as mac_os_9_set_volume;
 import 'package:design_system_examples/components/slider/streamline/set_volume.dart'
     as streamline_set_volume;
 import 'package:design_system_examples/components/slider/studio/set_volume.dart'
@@ -73,6 +75,8 @@ import 'package:design_system_examples/components/slider/terminal/set_volume.dar
     as terminal_set_volume;
 import 'package:design_system_examples/components/slider/weui/set_volume.dart'
     as weui_set_volume;
+import 'package:design_system_examples/components/slider/windows_95/set_volume.dart'
+    as windows_95_set_volume;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -97,10 +101,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -158,10 +164,12 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_set_volume.SetVolume()),
   'spectrum': (spectrum.wrapLook, const spectrum_set_volume.SetVolume()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_set_volume.SetVolume()),
   'streamline': (streamline.wrapLook, const streamline_set_volume.SetVolume()),
   'studio': (studio.wrapLook, const studio_set_volume.SetVolume()),
   'terminal': (terminal.wrapLook, const terminal_set_volume.SetVolume()),
   'weui': (weui.wrapLook, const weui_set_volume.SetVolume()),
+  'windows_95': (windows_95.wrapLook, const windows_95_set_volume.SetVolume()),
 };
 
 void main() {

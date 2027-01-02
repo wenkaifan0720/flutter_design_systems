@@ -18,8 +18,9 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the day the user chose, or with null when the field is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `String? labelText`: The label above it.
-- `String? hintText`: Shown while it is empty; null says "Choose a day" in the user's language.
+- `String? hintText`: Shown while it is empty; null says "Choose a day" in the user's language, or "Select date" with another `unit`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
@@ -27,7 +28,13 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `bool clearable = true`: Whether the field can be cleared.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

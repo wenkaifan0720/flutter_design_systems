@@ -1,0 +1,15 @@
+{
+  "widget": "MacOs9OtpField",
+  "parameters": [
+    "length",
+    "controller",
+    "onChanged",
+    "onCompleted",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "obscureText",
+    "enabled"
+  ]
+}

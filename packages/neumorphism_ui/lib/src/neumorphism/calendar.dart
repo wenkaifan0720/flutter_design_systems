@@ -22,16 +22,14 @@ import 'theme.dart';
 import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/day_face.dart';
 import 'helpers/out_of_use.dart';
+import 'helpers/month_name.dart';
 import 'helpers/moulded.dart';
 import 'helpers/named_ranges.dart';
 import 'helpers/relief.dart';
 import 'helpers/icon_slot.dart';
 import 'helpers/inner_shade.dart';
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
-
-bool _sameMonth(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month;
+export 'package:ui_core/ui_core.dart' show RawCalendarUnit, RawNamedDateRange;
 
 /// The name of a month, with the buttons for the month before and the one after. Of several months, the first and the
 /// last have one button each.
@@ -41,26 +39,21 @@ Widget _header(
   required bool first,
   required bool last,
 }) {
-  final t = NeumorphicTheme.of(context);
   final words = NeumorphicLocalizations.of(context);
-  final title = Semantics(
-    header: true,
-    liveRegion: true,
-    child: Text(
-      words.formatMonthYear(h.month),
-      style: t.textTheme.title,
-      textAlign: TextAlign.center,
-    ),
+  final isOfDays = h.unit.index <= RawCalendarUnit.week.index;
+  final title = NeumorphicMonthName(
+    isOfDays ? words.formatMonthYear(h.month) : h.label,
+    onPressed: h.zoomOut,
   );
   final back = NeumorphicIconButton(
     neumorphicGlyph(context, RawGlyph.chevronStart),
-    semanticLabel: words.previousMonth,
+    semanticLabel: isOfDays ? words.previousMonth : h.previousLabel,
     onPressed: h.previous,
   );
   final forward = neumorphicAtEnd(
     NeumorphicIconButton(
       neumorphicGlyph(context, RawGlyph.chevronEnd),
-      semanticLabel: words.nextMonth,
+      semanticLabel: isOfDays ? words.nextMonth : h.nextLabel,
       onPressed: h.next,
     ),
   );
@@ -75,7 +68,7 @@ Widget _header(
     child: Row(
       children: [
         first ? back : room(back),
-        Expanded(child: title),
+        Expanded(child: Center(heightFactor: 1, child: title)),
         last ? forward : room(forward),
       ],
     ),
@@ -90,27 +83,47 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
+/// The number of a week beside it.
+Widget _weekNumber(BuildContext context, int number, String label) => Center(
+  heightFactor: 1,
+  child: Text(
+    label,
+    maxLines: 1,
+    style: NeumorphicTheme.of(context).textTheme.micro.tabular,
+  ),
+);
+
+bool _isEnd(RawCalendarDayDetails day) =>
+    // All days of a chosen week.
+    day.unit == RawCalendarUnit.week && day.isChosen ||
+    day.selected ||
+    day.isRangeStart ||
+    day.isRangeEnd ||
+    // The day a waiting range's preview ends on (the pointer's, or the keyboard's) is drawn as its end until a press
+    // makes it one.
+    (day.isPreviewEnd && (day.inRange || day.inPreview));
+
+/// A day, or a week with its [days], or a month, a quarter or a year, which is as wide as its place.
 Widget _day(
   BuildContext context,
   RawCalendarDayDetails day,
   Set<WidgetState> states,
   NeumorphicStyle? style,
   RawCalendarController controller,
-  int firstWeekday,
-) {
+  int firstWeekday, [
+  Widget? days,
+]) {
   final t = NeumorphicTheme.of(context);
   final c = t.colors;
-  // The day a waiting range's preview ends on (the pointer's, or the keyboard's) is drawn as its end until a press
-  // makes it one.
-  final previewEnd = day.isPreviewEnd && (day.inRange || day.inPreview);
-  final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
-  final look = neumorphicStyleOf(
-    [style, t.datePickerStyle],
-    {...states, if (end) WidgetState.selected},
-  );
-  final cell = t.shapes.corner(t.shapes.cap);
+  final end = _isEnd(day);
+  final isDay = day.unit == RawCalendarUnit.day;
+  final own = {
+    ...isDay ? states : states.difference(const {WidgetState.selected}),
+    if (end) WidgetState.selected,
+  };
+  final look = neumorphicStyleOf([style, t.datePickerStyle], own);
   final enabled = day.enabled;
-  final run = _runOf(day, controller, firstWeekday);
+  final run = isDay ? _runOf(day, controller, firstWeekday) : _periodRunOf(day);
   // A day is a key in a row: it stands at the medium line (NeumorphicChromeMetrics.lineOf), as a button beside it would,
   // and grows with the reader's text: its figure's measured line, its mark, its insets and the face's rim.
   final painter = TextPainter(
@@ -124,8 +137,15 @@ Widget _day(
   )..layout();
   final line = painter.height;
   painter.dispose();
+  final height = math.max(
+    math.max(NeumorphicChromeMetrics.lineOf(context), line + 6 + 6 + 6),
+    isDay || days != null ? 0.0 : NeumorphicPeriodHeight.of(context),
+  );
+  // A day is as good as square, with the look's round corners. A longer one is round at both ends, as a range is.
+  final cap = isDay ? t.shapes.cap : height / 2 - _wellInset;
+  final cell = t.shapes.corner(cap);
   return SizedBox(
-    height: math.max(NeumorphicChromeMetrics.lineOf(context), line + 6 + 6 + 6),
+    height: height,
     // A day is a figure on the calendar's own surface. The chosen days are pressed in: one well for a day, and for a
     // range one smooth pressed channel along each week, its own ends marked by their figures.
     child: CustomPaint(
@@ -135,30 +155,42 @@ Widget _day(
               c,
               neumorphicElevation(t, look),
               run,
-              cap: t.shapes.cap,
+              cap: cap,
               flat: NeumorphicFlatScope.of(context),
               rtl: Directionality.of(context) == TextDirection.rtl,
               preview: !day.inRange && day.inPreview,
             ),
-      child: Padding(
-        padding: const EdgeInsets.all(_wellInset),
-        child: CustomPaint(
-          foregroundPainter: states.contains(WidgetState.focused)
-              ? neumorphicFocusLift(t, cell)
-              : null,
-          child: NeumorphicOutOfUse(
-            off: !enabled,
-            child: NeumorphicDaySurface(
-              shape: cell,
-              hovered: run == null && states.contains(WidgetState.hovered),
-              pressed: states.contains(WidgetState.pressed),
-              style: style,
-              themeStyle: t.datePickerStyle,
-              states: {...states, if (!enabled) WidgetState.disabled},
-              child: _figure(t, day, end: end, look: look),
+      // The days stand on the week's whole width, over its well.
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(_wellInset),
+            child: CustomPaint(
+              foregroundPainter: states.contains(WidgetState.focused)
+                  ? neumorphicFocusLift(t, cell)
+                  : null,
+              child: NeumorphicOutOfUse(
+                off: !enabled,
+                child: NeumorphicDaySurface(
+                  shape: cell,
+                  hovered: run == null && states.contains(WidgetState.hovered),
+                  pressed: states.contains(WidgetState.pressed),
+                  style: style,
+                  themeStyle: t.datePickerStyle,
+                  states: {
+                    ...isDay ? states : own,
+                    if (!enabled) WidgetState.disabled,
+                  },
+                  child: days == null
+                      ? _figure(t, day, end: end, look: look)
+                      : const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
-        ),
+          ?days,
+        ],
       ),
     ),
   );
@@ -166,6 +198,27 @@ Widget _day(
 
 /// The space round the background of a chosen day.
 const double _wellInset = 3;
+
+/// The same for a whole week, month, quarter or year: its piece of the channel ends with the range, and with the row.
+({int index, int count, bool deepFirst, bool deepLast})? _periodRunOf(
+  RawCalendarDayDetails day,
+) {
+  if (!day.inRange && !day.inPreview) {
+    return day.selected
+        ? (index: 0, count: 1, deepFirst: true, deepLast: true)
+        : null;
+  }
+  final isWeek = day.unit == RawCalendarUnit.week;
+  final isLast = day.isRangeEnd || day.isPreviewEnd;
+  final isFirst = day.isRangeStart || isWeek || day.isRowStart;
+  final isLastOfRow = isLast || isWeek || day.isRowEnd;
+  return (
+    index: isFirst ? 0 : 1,
+    count: 1 + (isFirst ? 0 : 1) + (isLastOfRow ? 0 : 1),
+    deepFirst: day.isRangeStart,
+    deepLast: isLast,
+  );
+}
 
 /// Where [day] is among the chosen days of its week, and whether the first and the last of them are the ends of the
 /// range. Null when [day] isn't chosen.
@@ -353,6 +406,8 @@ Widget _figure(
 /// A calendar to choose a day in, or a range or several days, as the [controller] says. The arrow keys move between the
 /// days, Page Up and Page Down between the months, and Enter chooses.
 ///
+/// With a [RawCalendarUnit] it is for whole weeks, months, quarters or years.
+///
 /// Without a [controller] it chooses one day between [firstDate] and [lastDate], and calls [onChanged]. Create a
 /// controller once, such as in `initState`, and dispose it.
 ///
@@ -373,7 +428,10 @@ class NeumorphicCalendar extends StatefulWidget {
     this.initialDate,
     this.months = 1,
     this.onChanged,
+    this.unit = RawCalendarUnit.day,
     this.firstWeekday,
+    this.showWeekNumbers,
+    this.autofocus = false,
     this.style,
   }) : assert(months >= 1),
        assert((firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7),
@@ -395,14 +453,23 @@ class NeumorphicCalendar extends StatefulWidget {
   /// The day that is chosen at first, without a [controller]. Later changes do nothing.
   final DateTime? initialDate;
 
-  /// How many months show side by side.
+  /// How many months show side by side. With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Called with the day that the user chose.
   final ValueChanged<DateTime>? onChanged;
 
+  /// What is chosen, without a [controller]: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The first day of the week, such as `DateTime.monday`; null follows the language.
   final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// Whether the chosen day, or else today, takes the focus when the calendar first appears.
+  final bool autofocus;
 
   /// The style; it overrides [NeumorphicThemeData.datePickerStyle]. It is for the days, in each state.
   final NeumorphicStyle? style;
@@ -445,7 +512,22 @@ class NeumorphicCalendar extends StatefulWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
       )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
@@ -463,17 +545,20 @@ mixin _OwnCalendar<W extends StatefulWidget> on State<W> {
   RawCalendarController? get _handed;
   DateTime? get _first;
   DateTime? get _last;
+  RawCalendarUnit get _unit;
   RawCalendarController _make(RawCalendarController? before);
 
   RawCalendarController get _controller => _handed ?? (_own ??= _make(null));
 
-  void _update(DateTime? oldFirst, DateTime? oldLast) {
+  void _update(DateTime? oldFirst, DateTime? oldLast, RawCalendarUnit oldUnit) {
     final own = _own;
     if (own == null) return;
     if (_handed != null) {
       own.dispose();
       _own = null;
-    } else if (!_sameDay(_first, oldFirst) || !_sameDay(_last, oldLast)) {
+    } else if (_unit != oldUnit ||
+        !_sameDay(_first, oldFirst) ||
+        !_sameDay(_last, oldLast)) {
       _own = _make(own);
       own.dispose();
     }
@@ -508,6 +593,8 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
   DateTime? get _first => widget.firstDate;
   @override
   DateTime? get _last => widget.lastDate;
+  @override
+  RawCalendarUnit get _unit => widget.unit;
 
   @override
   RawCalendarController _make(RawCalendarController? before) {
@@ -515,6 +602,7 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
     return RawCalendarController(
       firstDate: first,
       lastDate: last,
+      unit: widget.unit,
       selectedDate: before == null
           ? widget.initialDate
           : _within(before.selectedDate, first, last),
@@ -525,7 +613,7 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
   @override
   void didUpdateWidget(NeumorphicCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _update(oldWidget.firstDate, oldWidget.lastDate);
+    _update(oldWidget.firstDate, oldWidget.lastDate, oldWidget.unit);
   }
 
   @override
@@ -539,18 +627,14 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
       controller: controller,
       months: months,
       onChanged: widget.onChanged,
+      autofocus: widget.autofocus,
       firstWeekday: firstWeekday ?? words.firstDayOfWeek,
+      showWeekNumbers:
+          widget.showWeekNumbers ?? controller.unit == RawCalendarUnit.week,
       monthLabel: words.formatMonthYear,
       dayLabel: words.formatFullDate,
-      headerBuilder: (context, h) => _header(
-        context,
-        h,
-        first: _sameMonth(h.month, controller.month),
-        last: _sameMonth(
-          h.month,
-          DateTime(controller.month.year, controller.month.month + months - 1),
-        ),
-      ),
+      headerBuilder: (context, h) =>
+          _header(context, h, first: h.index == 0, last: h.index == months - 1),
       weekdayBuilder: _weekday,
       monthsBuilder: (context, list) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,14 +645,39 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
           ],
         ],
       ),
-      dayBuilder: (context, day, states) => _day(
+      weekNumberBuilder: _weekNumber,
+      weekBuilder: (context, week, states, days) => _day(
         context,
-        day,
+        week,
         states,
         style,
         controller,
         firstWeekday ?? words.firstDayOfWeek,
+        days,
       ),
+      dayBuilder: (context, day, states) {
+        if (day.unit == RawCalendarUnit.week) {
+          final t = NeumorphicTheme.of(context);
+          return _figure(
+            t,
+            day,
+            end: _isEnd(day),
+            look: neumorphicStyleOf([style, t.datePickerStyle], states),
+          );
+        }
+        final cell = _day(
+          context,
+          day,
+          states,
+          style,
+          controller,
+          firstWeekday ?? words.firstDayOfWeek,
+        );
+        // Where the page of the months is as high as that of the days, each keeps its own height.
+        return day.unit == RawCalendarUnit.day
+            ? cell
+            : Center(heightFactor: 1, child: cell);
+      },
     );
     final least = NeumorphicCalendar.minMonthWidth * months + 28 * (months - 1);
     // The widest a month is laid out from a medium window up: seven days of the medium line, never under 44 each.
@@ -609,7 +718,8 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
   }
 }
 
-/// A calendar to choose a range of days in, with the chosen range written above it. From a width of 640 it shows two
+/// A calendar to choose a range of days in, or with [unit] of whole weeks, months, quarters or years, with the chosen
+/// range written above it. From a width of 640 it shows two
 /// months. To open it in a dialog, use [showNeumorphicDateRangePicker].
 ///
 /// Without a [controller] it chooses a range between [firstDate] and [lastDate], and calls [onChanged]. Create a
@@ -631,6 +741,10 @@ class NeumorphicDateRangePicker extends StatefulWidget {
     this.lastDate,
     this.initialDateRange,
     this.namedRanges = const [],
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.onChanged,
     this.nightsLabel,
     this.style,
@@ -659,10 +773,22 @@ class NeumorphicDateRangePicker extends StatefulWidget {
   /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
   final List<RawNamedDateRange> namedRanges;
 
+  /// What is chosen, without a [controller]: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
+  /// The day marked as today, without a [controller]; null takes the device's date.
+  final DateTime? currentDate;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// Called with the new range. Its `end` is null while only the first day is chosen.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// Writes the number of nights after the dates; null uses [NeumorphicLocalizations.nights].
+  /// Writes the number of nights after the dates of a range of days; null uses [NeumorphicLocalizations.nights].
   final String Function(int nights)? nightsLabel;
 
   /// The style; it overrides [NeumorphicThemeData.datePickerStyle]. It is for the days, in each state.
@@ -707,6 +833,28 @@ class NeumorphicDateRangePicker extends StatefulWidget {
         ], ifEmpty: null),
       )
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         ObjectFlagProperty<ValueChanged<RawDateRange?>>.has(
           'onChanged',
           onChanged,
@@ -736,6 +884,8 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
   DateTime? get _first => widget.firstDate;
   @override
   DateTime? get _last => widget.lastDate;
+  @override
+  RawCalendarUnit get _unit => widget.unit;
 
   @override
   RawCalendarController _make(RawCalendarController? before) {
@@ -751,6 +901,8 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
       firstDate: first,
       lastDate: last,
       mode: RawCalendarMode.range,
+      unit: widget.unit,
+      currentDate: widget.currentDate,
       selectedRange: kept ? range : null,
       initialMonth: before?.month,
     );
@@ -759,7 +911,7 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
   @override
   void didUpdateWidget(NeumorphicDateRangePicker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _update(oldWidget.firstDate, oldWidget.lastDate);
+    _update(oldWidget.firstDate, oldWidget.lastDate, oldWidget.unit);
   }
 
   @override
@@ -788,6 +940,8 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
           final calendar = NeumorphicCalendar(
             controller: controller,
             months: months,
+            firstWeekday: widget.firstWeekday,
+            showWeekNumbers: widget.showWeekNumbers,
             style: widget.style,
             onChanged: (_) => onChanged?.call(controller.selectedRange),
           );
@@ -797,6 +951,14 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
               : r.end!.difference(r.start).inDays;
           final span = r == null
               ? '${words.startDate} – ${words.endDate}'
+              : controller.unit != RawCalendarUnit.day
+              ? RawPeriodWords.of(context).rangeLabel(
+                      r,
+                      unit: controller.unit,
+                      firstWeekday: widget.firstWeekday ?? words.firstDayOfWeek,
+                      numbersWeeks: widget.showWeekNumbers ?? true,
+                    ) +
+                    (r.end == null ? ' – …' : '')
               : '${words.formatFullDate(r.start)} – ${r.end == null ? '…' : words.formatFullDate(r.end!)}'
                     '${nights == null ? '' : ', ${nightsLabel?.call(nights) ?? words.nights(nights)}'}';
           return Column(
@@ -886,6 +1048,9 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   RawDateRange? initialDateRange,
   DateTime? currentDate,
   List<RawNamedDateRange> namedRanges = const [],
+  RawCalendarUnit unit = RawCalendarUnit.day,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   String? title,
   String? doneLabel,
   String Function(int nights)? nightsLabel,
@@ -898,10 +1063,13 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
         firstDate: firstDate,
         lastDate: lastDate,
         mode: RawCalendarMode.range,
+        unit: unit,
         selectedRange: initialDateRange,
         currentDate: currentDate,
       ),
       namedRanges: namedRanges,
+      firstWeekday: firstWeekday,
+      showWeekNumbers: showWeekNumbers,
       nightsLabel: nightsLabel,
       title: title ?? words.chooseDates,
       cancelLabel: words.cancel,
@@ -915,6 +1083,8 @@ class _RangeDialog extends StatefulWidget {
   const _RangeDialog({
     required this.controller,
     required this.namedRanges,
+    required this.firstWeekday,
+    required this.showWeekNumbers,
     required this.nightsLabel,
     required this.title,
     required this.cancelLabel,
@@ -923,6 +1093,8 @@ class _RangeDialog extends StatefulWidget {
 
   final RawCalendarController Function() controller;
   final List<RawNamedDateRange> namedRanges;
+  final int? firstWeekday;
+  final bool? showWeekNumbers;
   final String Function(int nights)? nightsLabel;
   final String title, cancelLabel, doneLabel;
 
@@ -947,6 +1119,8 @@ class _RangeDialogState extends State<_RangeDialog> {
       NeumorphicDateRangePicker(
         controller: _controller,
         namedRanges: widget.namedRanges,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
         nightsLabel: widget.nightsLabel,
       ),
     ],

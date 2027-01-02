@@ -376,7 +376,11 @@ class ExpressiveChip extends StatelessWidget {
       contentColor: c.contentColorFor(s.container) ?? c.onSurface,
       side: s.side,
       elevation: s.elevation,
-      role: _selectable
+      // An input chip that opens something, such as a condition of a filter, is
+      // a button that says whether it is open.
+      role:
+          _selectable &&
+              !(_kind == _ChipKind.input && RawOpener.maybeOf(context) != null)
           ? ExpressivePressRole.checkbox
           : ExpressivePressRole.button,
       selected: _selectable && selected,

@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9Popover",
+  "parameters": [
+    "builder",
+    "content",
+    "semanticLabel",
+    "side",
+    "alignEnd",
+    "width"
+  ]
+}

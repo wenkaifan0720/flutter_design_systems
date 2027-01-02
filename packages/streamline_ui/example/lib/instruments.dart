@@ -113,6 +113,11 @@ class _InstrumentsState extends State<Instruments> {
   StreamlineTimeOfDay? leaves = const StreamlineTimeOfDay(hour: 10, minute: 40);
   DateTime? born = DateTime(1934, 5, 26);
   StreamlineTimeOfDay? wake;
+  DateTime? period = DateTime(2026, 11);
+  RawTimeRange? shift = const RawTimeRange(
+    StreamlineTimeOfDay(hour: 22, minute: 0),
+    StreamlineTimeOfDay(hour: 6, minute: 0),
+  );
   bool sentAgain = false;
 
   late final trains =
@@ -446,6 +451,26 @@ class _InstrumentsState extends State<Instruments> {
             label: 'Wake me at',
             value: wake,
             onChanged: (t) => setState(() => wake = t),
+          ),
+        ),
+        wide(
+          280,
+          StreamlineDatePicker(
+            label: 'Statement for',
+            unit: RawCalendarUnit.month,
+            value: period,
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2027, 12, 31),
+            currentDate: _today,
+            onChanged: (d) => setState(() => period = d),
+          ),
+        ),
+        wide(
+          340,
+          StreamlineTimeRangePicker(
+            label: 'Night train runs',
+            value: shift,
+            onChanged: (r) => setState(() => shift = r),
           ),
         ),
         wide(

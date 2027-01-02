@@ -68,6 +68,8 @@ import 'package:design_system_examples/components/toolbar/sketch/format_note.dar
     as sketch_format_note;
 import 'package:design_system_examples/components/toolbar/spectrum/format_note.dart'
     as spectrum_format_note;
+import 'package:design_system_examples/components/toolbar/mac_os_9/format_note.dart'
+    as mac_os_9_format_note;
 import 'package:design_system_examples/components/toolbar/streamline/format_note.dart'
     as streamline_format_note;
 import 'package:design_system_examples/components/toolbar/studio/format_note.dart'
@@ -76,6 +78,8 @@ import 'package:design_system_examples/components/toolbar/terminal/format_note.d
     as terminal_format_note;
 import 'package:design_system_examples/components/toolbar/weui/format_note.dart'
     as weui_format_note;
+import 'package:design_system_examples/components/toolbar/windows_95/format_note.dart'
+    as windows_95_format_note;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -100,10 +104,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -161,6 +167,7 @@ final Map<String, (_Wrap, Widget)> _looks = {
   ),
   'sketch': (sketch.wrapLook, const sketch_format_note.FormatNote()),
   'spectrum': (spectrum.wrapLook, const spectrum_format_note.FormatNote()),
+  'mac_os_9': (mac_os_9.wrapLook, const mac_os_9_format_note.FormatNote()),
   'streamline': (
     streamline.wrapLook,
     const streamline_format_note.FormatNote(),
@@ -168,6 +175,10 @@ final Map<String, (_Wrap, Widget)> _looks = {
   'studio': (studio.wrapLook, const studio_format_note.FormatNote()),
   'terminal': (terminal.wrapLook, const terminal_format_note.FormatNote()),
   'weui': (weui.wrapLook, const weui_format_note.FormatNote()),
+  'windows_95': (
+    windows_95.wrapLook,
+    const windows_95_format_note.FormatNote(),
+  ),
 };
 
 void main() {

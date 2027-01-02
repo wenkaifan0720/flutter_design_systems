@@ -187,6 +187,8 @@ class RecipesPage extends StatelessWidget {
   no `Expanded` around it. Keep a page that is one form in a `ConstrainedBox` of 760. For a long list set `scroll: false`
   and give it a `ListView.builder`.
 - A page's own main action (Save) is the `footer:` of its `GlossScreen`.
+- On a computer controls are 40 high and rows of a menu 36; on a phone and a tablet controls are 48 high and rows of a menu 44. That comes by itself. Set `device: GlossDevice.mobile` on `GlossApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(GlossPageRoute<void>(builder: (context) => const JarsPage()))`. Its `GlossTopBar`
   takes `onBack: () => Navigator.of(context).pop()`.
 

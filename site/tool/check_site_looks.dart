@@ -35,6 +35,7 @@ const designSystems = [
   'northern_lights',
   'nothing',
   'one_ui',
+  'mac_os_9',
   'pixel_art',
   'polariscope',
   'retro_desktop',
@@ -44,6 +45,7 @@ const designSystems = [
   'studio',
   'terminal',
   'weui',
+  'windows_95',
 ];
 
 /// Fails when a look the site should show is missing: every design system in

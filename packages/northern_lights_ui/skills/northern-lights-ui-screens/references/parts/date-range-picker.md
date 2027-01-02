@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`AuroraDatePicker`](date-picker.md) for a single day.
+- [`AuroraDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`AuroraRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,6 +18,7 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<AuroraDateRange>? onChanged`: Called with the new range when both ends are chosen; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
@@ -24,6 +26,8 @@ A date range picker takes a first and a last day.
 - `bool required = false`: Whether it has to be filled in.
 - `DateTime? currentDate`: The day marked as today; null takes that of the device.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it, and the field shows a week by its number.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges that can be chosen by a name, such as "Last 7 days".
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `AuroraStyle? calendarStyle`: The style of the calendar, over `AuroraThemeData.calendarStyle`.
@@ -34,6 +38,8 @@ A date range picker takes a first and a last day.
 
 - `required DateTime start`: The first day.
 - `required DateTime end`: The last day.
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

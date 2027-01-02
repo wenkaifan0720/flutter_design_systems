@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9Counter",
+  "parameters": [
+    "value",
+    "format",
+    "textStyle"
+  ]
+}

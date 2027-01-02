@@ -2807,7 +2807,8 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
 // ---------------------------------------------------------------------------
 
 /// A field for a day, which opens a calendar ([showFrostedDatePicker]) with the days from [firstDate] to [lastDate].
-/// Without a [value] it shows the [hintText].
+/// Without a [value] it shows the [hintText]. With [unit] it is for a whole week, month, quarter or year, and [value]
+/// is its first day.
 ///
 /// A calendar that is cancelled changes nothing. With null as [onChanged] the field is disabled. A screen reader reads
 /// a button with the label and the day.
@@ -2824,6 +2825,10 @@ class FrostedDateField extends StatelessWidget {
     required this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.hintText,
     this.hint,
     this.helperText,
@@ -2856,6 +2861,18 @@ class FrostedDateField extends StatelessWidget {
 
   /// The last day that can be selected; null for no limit.
   final DateTime? lastDate;
+
+  /// What is selected: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
+  /// Today; null uses the clock.
+  final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows them where weeks are selected.
+  final bool? showWeekNumbers;
 
   /// The hint while no day is selected; null uses "Select a date".
   final String? hintText;
@@ -2905,6 +2922,10 @@ class FrostedDateField extends StatelessWidget {
         initialDate: day,
         first: firstDate,
         last: lastDate,
+        unit: unit,
+        currentDate: currentDate,
+        firstWeekday: firstWeekday,
+        showWeekNumbers: showWeekNumbers,
         title: fw.labelPlainText,
       );
       if (picked != null && picked != day) change(picked);
@@ -2913,7 +2934,16 @@ class FrostedDateField extends StatelessWidget {
     return _frostedPickedField(
       context,
       fw: fw,
-      shown: day == null ? null : words.shortDate(day),
+      shown: day == null
+          ? null
+          : unit == RawCalendarUnit.day
+          ? words.shortDate(day)
+          : RawPeriodWords.of(context).dateLabel(
+              day,
+              unit: unit,
+              firstWeekday: firstWeekday,
+              numbersWeeks: showWeekNumbers ?? true,
+            ),
       hint: hint,
       hintText: hintText ?? words.selectDate,
       style: style,
@@ -2946,6 +2976,28 @@ class FrostedDateField extends StatelessWidget {
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
       )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
@@ -2964,7 +3016,7 @@ class FrostedDateField extends StatelessWidget {
 }
 
 /// A field for a range of days, as [FrostedDateField] is for one day. It opens a [FrostedDateRangePicker], in which the
-/// first press sets the start and the second the end.
+/// first press sets the start and the second the end. With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// A calendar that is cancelled changes nothing. With null as [onChanged] the field is disabled. A screen reader reads
 /// a button with the label and the range.
@@ -2981,7 +3033,10 @@ class FrostedDateRangeField extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.hintText,
     this.hint,
@@ -3016,8 +3071,18 @@ class FrostedDateRangeField extends StatelessWidget {
   /// The last day that can be selected.
   final DateTime lastDate;
 
+  /// What is selected: days, or whole weeks, months, quarters or years. The range is then from the first day of one to
+  /// the last day of another.
+  final RawCalendarUnit unit;
+
   /// Today; null uses the clock.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows them where weeks are selected.
+  final bool? showWeekNumbers;
 
   /// The ranges by name in the calendar, as "Last 7 days". The one that is the same as the selected range is marked.
   final List<RawNamedDateRange> namedRanges;
@@ -3073,7 +3138,10 @@ class FrostedDateRangeField extends StatelessWidget {
         value: span,
         firstDate: firstDate,
         lastDate: lastDate,
+        unit: unit,
         currentDate: currentDate,
+        firstWeekday: firstWeekday,
+        showWeekNumbers: showWeekNumbers,
         namedRanges: namedRanges,
         title: fw.labelPlainText,
       );
@@ -3085,6 +3153,13 @@ class FrostedDateRangeField extends StatelessWidget {
       fw: fw,
       shown: start == null || end == null
           ? null
+          : unit != RawCalendarUnit.day
+          ? RawPeriodWords.of(context).rangeLabel(
+              span!,
+              unit: unit,
+              firstWeekday: firstWeekday,
+              numbersWeeks: showWeekNumbers ?? true,
+            )
           : '${start.year == end.year ? raw.formatShortMonthDay(start) : words.shortDate(start)}'
                 ' – ${words.shortDate(end)}',
       hint: hint,
@@ -3105,6 +3180,21 @@ class FrostedDateRangeField extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<RawDateRange>('value', value, defaultValue: null),
       )
@@ -3193,11 +3283,13 @@ Widget _frostedPickedField(
         enabled: onPressed != null,
         padding: const EdgeInsets.symmetric(
           horizontal: FrostedChromeMetrics.fieldInset,
+          vertical: FrostedSpacing.s4,
         ),
         child: Row(
           spacing: FrostedSpacing.s8,
           children: [
             Expanded(
+              // A long date takes a second line rather than losing its year.
               child: ExcludeSemantics(
                 child: ownHint != null
                     ? DefaultTextStyle.merge(
@@ -3205,16 +3297,14 @@ Widget _frostedPickedField(
                             .line(19.2)
                             .c(t.colorScheme.textTertiary)
                             .merge(layers.textStyle),
-                        maxLines: 1,
-                        softWrap: false,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         child: ownHint,
                       )
                     : frostedCapCentred(
                         Text(
                           shown ?? hintText,
-                          maxLines: 1,
-                          softWrap: false,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style:
                               (shown == null

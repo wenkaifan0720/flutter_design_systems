@@ -1,0 +1,15 @@
+{
+  "widget": "MacOs9CarouselView",
+  "parameters": [
+    "children",
+    "height",
+    "viewportFraction",
+    "loop",
+    "autoplay",
+    "initialPage",
+    "onPageChanged",
+    "controller",
+    "semanticLabel",
+    "showControls"
+  ]
+}

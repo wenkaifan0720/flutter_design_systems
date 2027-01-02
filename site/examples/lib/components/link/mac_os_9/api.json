@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9Link",
+  "parameters": [
+    "onPressed",
+    "child",
+    "semanticLabel"
+  ]
+}

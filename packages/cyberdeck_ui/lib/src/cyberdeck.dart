@@ -65,11 +65,13 @@ export 'cyberdeck/choices.dart'
 export 'cyberdeck/code_block.dart';
 export 'cyberdeck/confirm.dart';
 export 'cyberdeck/containers.dart';
+export 'cyberdeck/contents.dart';
 export 'cyberdeck/counter.dart';
 export 'cyberdeck/date_time_picker.dart';
 export 'cyberdeck/dial_picker.dart';
 export 'cyberdeck/cut.dart'
     show CyberdeckCutBorder, CyberdeckDiamondBorder, CyberdeckSurface;
+export 'cyberdeck/device.dart';
 export 'cyberdeck/feedback.dart';
 export 'cyberdeck/follow_end.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;

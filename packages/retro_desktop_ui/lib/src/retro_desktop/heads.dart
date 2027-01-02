@@ -168,11 +168,14 @@ class RetroDesktopSectionHeader extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
-    context,
-    component: const RetroDesktopStyle(),
-    style: style,
-    child: _bare(context),
+  Widget build(BuildContext context) => retroDesktopHeading(
+    title,
+    retroDesktopPartStyled(
+      context,
+      component: const RetroDesktopStyle(),
+      style: style,
+      child: _bare(context),
+    ),
   );
 
   Widget _bare(BuildContext context) {

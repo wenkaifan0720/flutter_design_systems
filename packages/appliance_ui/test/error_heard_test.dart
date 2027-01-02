@@ -21,6 +21,12 @@ void main() => testErrorHeard(
     ),
     'a number field': (error) =>
         ApplianceStepper(value: 2, onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => ApplianceTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => ApplianceDateTimePicker(
       value: null,
       onChanged: (_) {},

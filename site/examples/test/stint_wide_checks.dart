@@ -68,7 +68,9 @@ const formed = {
 /// Pages whose side is a window of its own, which stands over the page's end
 /// and, where there is room, beside the page.
 const windows = {
+  'mac_os_9': {'the assistant'},
   'retro_desktop': {'the assistant'},
+  'windows_95': {'the assistant'},
 };
 
 /// The bars that Liquid Glass sets over its pages along the whole window, as a

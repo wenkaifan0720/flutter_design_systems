@@ -5,7 +5,9 @@
   "opens": "click",
   "opener": "country",
   "scrollsIn": [
-    "minimal"
+    "mac_os_9",
+    "minimal",
+    "windows_95"
   ],
   "previewHeight": 480,
   "examples": {

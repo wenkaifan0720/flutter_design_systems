@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9SoundBars",
+  "parameters": [
+    "levels",
+    "position",
+    "duration",
+    "onSeek",
+    "semanticLabel",
+    "level"
+  ]
+}

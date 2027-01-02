@@ -18,7 +18,7 @@ import '../../parts/glyph_slot.dart';
 import '../../parts/named_ranges.dart';
 
 // A date's caller reads the range it holds; a time's caller, the time.
-export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
+export 'package:ui_core/ui_core.dart' show RawTimeOfDay, RawTimeRange;
 
 /// A field to type a date, with a button that opens a calendar.
 ///
@@ -26,7 +26,8 @@ export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 /// English, set the app's locale to `Locale('en', 'GB')`.
 ///
 /// For a date that people know, such as a date of birth, a [CivicDateInput] is
-/// quicker.
+/// quicker. With [unit] the field is for a whole week, month, quarter or year,
+/// and [value] is its first day.
 ///
 /// ```dart
 /// CivicDatePicker(
@@ -47,6 +48,10 @@ class CivicDatePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.labelText,
     this.helperText,
     this.errorText,
@@ -68,6 +73,20 @@ class CivicDatePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
+  /// The day marked as today; the device's date when null.
+  final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that
+  /// of the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// The label.
   final String? labelText;
 
@@ -78,7 +97,9 @@ class CivicDatePicker extends StatefulWidget {
   final String? errorText;
 
   /// The label of the button for the calendar; "Choose date" in the app's
-  /// language when null.
+  /// language when null, and "Choose month" with [RawCalendarUnit.month]. A week,
+  /// a quarter and a year have no button beside them: the field opens the
+  /// calendar, and shows the label while nothing is chosen.
   final String? chooseLabel;
 
   /// {@macro civic.autofocus}
@@ -136,6 +157,21 @@ class CivicDatePicker extends StatefulWidget {
       )
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
@@ -149,13 +185,17 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
 
   RawCalendarController _make() {
     final value = widget.value;
+    // A month can begin before the first day that can be chosen.
     final inRange =
         value != null &&
-        !value.isBefore(widget.firstDate) &&
-        !value.isAfter(widget.lastDate);
+        (widget.unit != RawCalendarUnit.day ||
+            !value.isBefore(widget.firstDate) &&
+                !value.isAfter(widget.lastDate));
     return RawCalendarController(
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
+      unit: widget.unit,
+      currentDate: widget.currentDate,
       selectedDate: inRange ? value : null,
       initialMonth: inRange ? value : null,
     );
@@ -166,7 +206,9 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
     super.didUpdateWidget(old);
     if (old.value != widget.value ||
         old.firstDate != widget.firstDate ||
-        old.lastDate != widget.lastDate) {
+        old.lastDate != widget.lastDate ||
+        old.currentDate != widget.currentDate ||
+        old.unit != widget.unit) {
       _dates.dispose();
       _dates = _make();
     }
@@ -182,25 +224,10 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final change = widget.onChanged;
+    final unit = widget.unit;
     final hasError =
         widget.errorText != null || RawInputDecorator.isErrorOf(context);
-    final field = RawDateField(
-      value: widget.value,
-      onChanged: change,
-      firstDate: widget.firstDate,
-      lastDate: widget.lastDate,
-      semanticLabel: widget.labelText,
-      autofocus: widget.autofocus,
-      segmentBuilder: (context, details) => CivicDateSegment(details: details),
-      literalBuilder: civicSegmentLiteral,
-      frameBuilder: (context, states, segments) => civicSegmentWell(
-        context,
-        states,
-        segments,
-        styles: [widget.style, t.textFieldStyle],
-        isError: hasError,
-      ),
-    );
+    final choose = widget.chooseLabel ?? _chooseLabel(context, unit);
     final framed =
         widget.labelText != null ||
         widget.helperText != null ||
@@ -208,25 +235,63 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
         RawInputDecorator.isErrorOf(context);
     return _CalendarButton(
       field: [widget.style, t.textFieldStyle],
-      label:
-          widget.chooseLabel ??
-          civicLocalizedText(
-            context,
-            'Choose date',
-            RawWidgetsLocalizations.of(context).datePickerHelpText,
-          ),
+      label: choose,
+      hasNumbers: _hasNumbers(unit, widget.showWeekNumbers),
       enabled: change != null,
       // The calendar opens from the whole field, its label and help too, so
       // above the field it stands clear of the label.
-      around: (button) {
+      around: (anchor, button) {
         // The typed date takes its line's width beside the button, as a
         // text field takes its column's.
-        final row = _LevelWrap(
-          spacing: CivicSpacing.s8,
-          runSpacing: CivicSpacing.s8,
-          fillFirst: true,
-          slots: [(null, field), (null, button())],
-        );
+        final row = _isTyped(unit)
+            ? _LevelWrap(
+                spacing: CivicSpacing.s8,
+                runSpacing: CivicSpacing.s8,
+                fillFirst: true,
+                slots: [
+                  (
+                    null,
+                    RawDateField(
+                      value: widget.value,
+                      onChanged: change,
+                      showDay: unit == RawCalendarUnit.day,
+                      firstDate: widget.firstDate,
+                      lastDate: widget.lastDate,
+                      semanticLabel: widget.labelText,
+                      autofocus: widget.autofocus,
+                      segmentBuilder: (context, details) =>
+                          CivicDateSegment(details: details),
+                      literalBuilder: civicSegmentLiteral,
+                      frameBuilder: (context, states, segments) =>
+                          civicSegmentWell(
+                            context,
+                            states,
+                            segments,
+                            styles: [widget.style, t.textFieldStyle],
+                            isError: hasError,
+                          ),
+                    ),
+                  ),
+                  (null, button()),
+                ],
+              )
+            : _ChosenField(
+                label: widget.labelText ?? choose,
+                text: switch (widget.value) {
+                  null => null,
+                  final value => RawPeriodWords.of(context).dateLabel(
+                    value,
+                    unit: unit,
+                    firstWeekday: widget.firstWeekday,
+                    numbersWeeks: widget.showWeekNumbers ?? true,
+                  ),
+                },
+                emptyText: choose,
+                styles: [widget.style, t.textFieldStyle],
+                isError: hasError,
+                autofocus: widget.autofocus,
+                onPressed: change == null ? null : anchor.toggle,
+              );
         if (!framed) return row;
         return RawInputDecorator(
           labelText: widget.labelText,
@@ -239,11 +304,114 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
       },
       builder: (context, close) => CivicCalendar(
         controller: _dates,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
         autofocus: true,
         onChanged: (day) {
           close();
           change?.call(day);
         },
+      ),
+    );
+  }
+}
+
+// Whether a [unit] is typed into the field, and not only chosen.
+bool _isTyped(RawCalendarUnit unit) =>
+    unit == RawCalendarUnit.day || unit == RawCalendarUnit.month;
+
+// Whether the numbers of the weeks stand beside them in the calendar.
+bool _hasNumbers(RawCalendarUnit unit, bool? shown) => switch (unit) {
+  RawCalendarUnit.day => shown ?? false,
+  RawCalendarUnit.week => shown ?? true,
+  _ => false,
+};
+
+// What the button for the calendar says.
+String _chooseLabel(
+  BuildContext context,
+  RawCalendarUnit unit, {
+  bool isRange = false,
+}) {
+  final words = RawWidgetsLocalizations.of(context);
+  final one = switch (unit) {
+    RawCalendarUnit.day => 'date',
+    RawCalendarUnit.week => 'week',
+    RawCalendarUnit.month => 'month',
+    RawCalendarUnit.quarter => 'quarter',
+    RawCalendarUnit.year => 'year',
+  };
+  return civicLocalizedText(
+    context,
+    isRange ? 'Choose ${one}s' : 'Choose $one',
+    isRange ? words.dateRangePickerHelpText : words.datePickerHelpText,
+  );
+}
+
+/// A field whose value is only chosen: the whole of it opens the calendar.
+class _ChosenField extends StatelessWidget {
+  const _ChosenField({
+    required this.label,
+    required this.text,
+    required this.emptyText,
+    required this.styles,
+    required this.isError,
+    required this.onPressed,
+    this.autofocus = false,
+  });
+
+  final String label;
+
+  /// The value; null for none, where [emptyText] is shown.
+  final String? text;
+  final String emptyText;
+  final List<CivicStyle?> styles;
+  final bool isError, autofocus;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final text = this.text;
+    final enabled = onPressed != null;
+    return RawButton(
+      onPressed: onPressed,
+      autofocus: autofocus,
+      semanticLabel: label,
+      semanticValue: text,
+      builder: (context, states, _) => civicSegmentWell(
+        context,
+        states,
+        Row(
+          spacing: CivicSpacing.s8,
+          children: [
+            Expanded(
+              child: Padding(
+                // Where a typed figure stands.
+                padding: const EdgeInsetsDirectional.only(
+                  start: CivicSpacing.s4,
+                ),
+                child: Text(
+                  text ?? emptyText,
+                  style: context.civicText.body.copyWith(
+                    color: !enabled
+                        ? t.textDisabled
+                        : text == null
+                        ? t.textSecondary
+                        : t.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            CivicGlyphSlot(
+              const CivicGlyph(RawGlyph.calendar),
+              size: 24,
+              color: enabled ? t.textPrimary : t.textDisabled,
+            ),
+          ],
+        ),
+        styles: styles,
+        isError: isError,
       ),
     );
   }
@@ -257,6 +425,7 @@ class _CalendarButton extends StatelessWidget {
     required this.builder,
     required this.around,
     this.months = 1,
+    this.hasNumbers = false,
     this.beside = 0,
     this.enabled = true,
     this.joined = false,
@@ -267,8 +436,12 @@ class _CalendarButton extends StatelessWidget {
   /// The styles of the field, for the corners.
   final List<CivicStyle?> field;
   final Widget Function(BuildContext context, VoidCallback close) builder;
-  final Widget Function(Widget Function() button) around;
+  final Widget Function(RawOverlayAnchor anchor, Widget Function() button)
+  around;
   final int months;
+
+  /// Whether the numbers of the weeks stand beside them.
+  final bool hasNumbers;
 
   /// The width of the list beside the months.
   final double beside;
@@ -281,7 +454,7 @@ class _CalendarButton extends StatelessWidget {
   // side, each day a finger's floor wide, the gap between them, and the
   // surface's padding.
   double _widthOf(BuildContext context) =>
-      months * 7 * RawTapTargets.of(context).touch.width +
+      months * (hasNumbers ? 8 : 7) * RawTapTargets.of(context).touch.width +
       (months - 1) * CivicCalendar.monthGap +
       2 * CivicSpacing.s16;
 
@@ -301,6 +474,7 @@ class _CalendarButton extends StatelessWidget {
         gap: CivicSpacing.s8,
       ),
       anchorBuilder: (context, anchor) => around(
+        anchor,
         () => RawOpener(
           isOpen: anchor.isOpen,
           child: joined
@@ -354,7 +528,8 @@ class _CalendarButton extends StatelessWidget {
 }
 
 /// Two fields to type the start and the end of a range of dates, each with a
-/// button that opens a calendar.
+/// button that opens a calendar. With [unit] they are for whole weeks, months,
+/// quarters or years.
 ///
 /// ```dart
 /// CivicDateRangePicker(
@@ -373,7 +548,10 @@ class CivicDateRangePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.labelText,
     this.helperText,
@@ -399,8 +577,20 @@ class CivicDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years. The range
+  /// is then from the first day of one to the last day of another.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that
+  /// of the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the
+  /// numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
   /// calendar.
@@ -450,6 +640,21 @@ class CivicDateRangePicker extends StatefulWidget {
           onChanged,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(
         DiagnosticsProperty<DateTime>(
@@ -483,6 +688,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
       mode: RawCalendarMode.range,
+      unit: widget.unit,
       selectedRange: value,
       initialMonth: value?.start,
       currentDate: widget.currentDate,
@@ -502,7 +708,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
         old.value?.end != widget.value?.end ||
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
-        old.currentDate != widget.currentDate) {
+        old.currentDate != widget.currentDate ||
+        old.unit != widget.unit) {
       _dates.dispose();
       _dates = _make();
     }
@@ -523,23 +730,35 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       if (widget.value != null) change(null);
       return;
     }
+    final (first, last) = end.isBefore(start) ? (end, start) : (start, end);
     change(
-      end.isBefore(start) ? RawDateRange(end, start) : RawDateRange(start, end),
+      RawDateRange(
+        first,
+        // A typed month is its first day.
+        widget.unit == RawCalendarUnit.month
+            ? DateTime(last.year, last.month + 1, 0)
+            : last,
+      ),
     );
   }
 
   // One end: its name over its well, the calendar [control] joined at the
-  // well's end over its edge, as a text field's suffixIcon stands.
+  // well's end over its edge, as a text field's suffixIcon stands. [open] opens
+  // the calendar where nothing is typed.
   Widget _field(
     BuildContext context,
     String label,
     DateTime? value,
     ValueChanged<DateTime?> set,
-    Widget control,
+    Widget Function() control,
+    VoidCallback open,
   ) {
     final t = context.civicTheme;
     final text = context.civicText;
     final room = CivicMetrics.controlHeight;
+    final enabled = widget.onChanged != null;
+    final isError =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -548,40 +767,56 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
           child: Text(label, style: text.body.copyWith(color: t.textPrimary)),
         ),
         const SizedBox(height: CivicSpacing.s4),
-        Stack(
-          fit: StackFit.passthrough,
-          children: [
-            RawDateField(
-              value: value,
-              onChanged: widget.onChanged == null ? null : set,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              // The field says the question once; each end says only its own
-              // name (From, To).
-              semanticLabel: label,
-              segmentBuilder: (context, details) =>
-                  CivicDateSegment(details: details),
-              literalBuilder: civicSegmentLiteral,
-              frameBuilder: (context, states, segments) => civicSegmentWell(
-                context,
-                states,
-                segments,
-                styles: [widget.style, t.textFieldStyle],
-                isError:
-                    widget.errorText != null ||
-                    RawInputDecorator.isErrorOf(context),
-                endRoom: room,
+        if (!_isTyped(widget.unit))
+          _ChosenField(
+            label: label,
+            text: value == null
+                ? null
+                : RawPeriodWords.of(context).dateLabel(
+                    value,
+                    unit: widget.unit,
+                    firstWeekday: widget.firstWeekday,
+                    numbersWeeks: widget.showWeekNumbers ?? true,
+                  ),
+            emptyText: _chooseLabel(context, widget.unit),
+            styles: [widget.style, t.textFieldStyle],
+            isError: isError,
+            onPressed: enabled ? open : null,
+          )
+        else
+          Stack(
+            fit: StackFit.passthrough,
+            children: [
+              RawDateField(
+                value: value,
+                onChanged: enabled ? set : null,
+                showDay: widget.unit == RawCalendarUnit.day,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                // The field says the question once; each end says only its own
+                // name (From, To).
+                semanticLabel: label,
+                segmentBuilder: (context, details) =>
+                    CivicDateSegment(details: details),
+                literalBuilder: civicSegmentLiteral,
+                frameBuilder: (context, states, segments) => civicSegmentWell(
+                  context,
+                  states,
+                  segments,
+                  styles: [widget.style, t.textFieldStyle],
+                  isError: isError,
+                  endRoom: room,
+                ),
               ),
-            ),
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: 0,
-              width: room,
-              child: control,
-            ),
-          ],
-        ),
+              PositionedDirectional(
+                top: 0,
+                bottom: 0,
+                end: 0,
+                width: room,
+                child: control(),
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -598,17 +833,14 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       field: [widget.style, context.civicTheme.textFieldStyle],
       label:
           widget.chooseLabel ??
-          civicLocalizedText(
-            context,
-            'Choose dates',
-            RawWidgetsLocalizations.of(context).dateRangePickerHelpText,
-          ),
+          _chooseLabel(context, widget.unit, isRange: true),
+      hasNumbers: _hasNumbers(widget.unit, widget.showWeekNumbers),
       months: months,
       beside: beside,
       enabled: change != null,
       joined: true,
       // The calendar opens from the whole field, its legend and help too.
-      around: (button) => RawInputDecorator(
+      around: (anchor, button) => RawInputDecorator(
         labelText: widget.labelText,
         helperText: widget.helperText,
         errorText: widget.errorText,
@@ -635,7 +867,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                 _start = d;
                 _typed();
               },
-              button(),
+              button,
+              anchor.toggle,
             ),
             const SizedBox(height: CivicSpacing.s16),
             _field(
@@ -651,7 +884,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                 _end = d;
                 _typed();
               },
-              button(),
+              button,
+              anchor.toggle,
             ),
           ],
         ),
@@ -659,6 +893,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
       builder: (context, close) => CivicCalendar(
         controller: _dates,
         months: months,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
         namedRanges: widget.namedRanges,
         autofocus: true,
         onChanged: (_) {
@@ -1052,6 +1288,174 @@ class CivicTimeInput extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// Two fields to type the start and the end of a range of times, such as opening
+/// hours. Under them stands how long it is.
+///
+/// An end before the start is on the next day, as of a night shift, and the
+/// field says so.
+///
+/// ```dart
+/// CivicTimeRangePicker(
+///   labelText: 'When is the office open?',
+///   value: hours,
+///   onChanged: (next) => setState(() => hours = next),
+/// )
+/// ```
+class CivicTimeRangePicker extends StatelessWidget {
+  /// Fields for a range of times.
+  const CivicTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.startLabel,
+    this.endLabel,
+    this.alwaysUse24HourFormat,
+    this.isQuestion = false,
+    this.style,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label.
+  final String? labelText;
+
+  /// The help text under the label, such as an example.
+  final String? helperText;
+
+  /// The error text; null when there is no error.
+  final String? errorText;
+
+  /// The label of the first time; "Start" in the app's language when null.
+  final String? startLabel;
+
+  /// The label of the second time; "End" in the app's language when null.
+  final String? endLabel;
+
+  /// Whether it uses 24 hours; as the device or the language does when null.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
+  final bool isQuestion;
+
+  /// The style of the fields, over [CivicThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `foreground`, `iconSize`, `textStyle` and `shadows`.
+  final CivicStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final t = context.civicTheme;
+    final text = context.civicText;
+    final words = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    return RawInputDecorator(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText ?? (isWrong ? words.sameTimesLabel : null),
+      enabled: change != null,
+      builder: (context, parts) =>
+          CivicFieldFrame(parts: parts, isLegend: isQuestion),
+      child: RawTimeRangeField(
+        value: range,
+        onChanged: change,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: labelText,
+        runSpacing: CivicSpacing.s16,
+        segmentBuilder: (context, details) =>
+            CivicDateSegment(details: details),
+        literalBuilder: civicSegmentLiteral,
+        separatorBuilder: (context) => const SizedBox(width: CivicSpacing.s16),
+        timeBuilder: (context, isEnd, states, segments) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: CivicSpacing.s4,
+          children: [
+            // The field has the name for a screen reader.
+            ExcludeSemantics(
+              child: Text(
+                isEnd
+                    ? endLabel ?? words.endTimeLabel
+                    : startLabel ?? words.startTimeLabel,
+                style: text.body.copyWith(color: t.textPrimary),
+              ),
+            ),
+            civicSegmentWell(
+              context,
+              states,
+              segments,
+              styles: [style, t.textFieldStyle],
+              isError:
+                  errorText != null ||
+                  isWrong ||
+                  RawInputDecorator.isErrorOf(context),
+            ),
+          ],
+        ),
+        frameBuilder: (context, states, times) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: CivicSpacing.s8,
+            children: [
+              times,
+              if (range != null && !isWrong)
+                // A screen reader hears it with the range.
+                ExcludeSemantics(
+                  child: Text(
+                    [
+                      words.durationLabel(range.duration),
+                      if (range.endsNextDay) words.nextDayLabel,
+                    ].join(' · '),
+                    style: text.caption,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('isQuestion', value: isQuestion, ifTrue: 'question'))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

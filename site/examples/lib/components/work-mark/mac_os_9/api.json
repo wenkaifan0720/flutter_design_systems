@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9WorkMark",
+  "parameters": [
+    "state",
+    "semanticLabel",
+    "color"
+  ]
+}

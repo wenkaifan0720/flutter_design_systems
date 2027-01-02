@@ -93,6 +93,12 @@ void main() => testErrorHeard(
       labelText: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => CivicTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a time input': (error) => CivicTimeInput(
       value: null,
       onChanged: (_) {},

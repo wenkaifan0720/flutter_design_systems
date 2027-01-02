@@ -15,6 +15,8 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
     kitSection('A day', children: [kitSpecimenDatePicker()]),
     kitSection('A time', children: [kitSpecimenTimePicker()]),
     kitSection('A day and its time', children: [kitSpecimenDateTimePicker()]),
+    kitSection('A month in a field', children: [kitSpecimenMonthPicker()]),
+    kitSection('Two times', children: [kitSpecimenTimeRangePicker()]),
     kitSection('A month laid open', children: [kitSpecimenCalendar()]),
     kitSection('A span of days', children: [kitSpecimenDateRangePicker()]),
     kitSection(

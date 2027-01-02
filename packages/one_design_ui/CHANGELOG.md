@@ -6,6 +6,14 @@
   Set `device` on `OneApp`, on a `OneHost` or in `OneThemeData`. `OneDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
 - `RawDensity` comes with the package, for the `density` of a theme.
+- `OneContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
+- `OneDatePicker`, `OneDateRangePicker` and `OneCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `OneTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
+  choose them on wheels behind the clock button.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Fixed
 
@@ -13,6 +21,8 @@
   gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `OneStepProgress` and `OneTimeline` after the name, such as "Payment, done". It read the
   name alone.
+- The band behind a range of days reaches the disc of the last day. It ended one day before. On a narrow phone it has no
+  darker lines between the days.
 
 ## 1.5.0
 

@@ -5,15 +5,27 @@
 - `NothingDevice` says which device the components are made for: `desktop`, or `mobile` for a phone and a tablet. Set
   `device` on `NothingApp`, on a `NothingHost` or in `NothingThemeData`. `NothingDevice.adaptive(context)` asks the
   device. A `density` still sets the sizes whatever the device is.
+- `NothingContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them.
+  On a phone a button above the page opens the list.
+- `NothingDatePicker`, `NothingDateRangePicker` and `NothingCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `NothingTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
+  choose them on wheels behind the clock button.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
-- On a Mac, VoiceOver reads the value of `NothingStepProgress` and `NothingTimeline` after the name, such as "Payment, done". It
-  read the name alone.
 - On a computer the controls no longer change their size as the window gets wider than 900. They have the sizes for a
   computer in a narrow window too. For the larger ones set `device: NothingDevice.mobile`.
 - On a computer the words of an empty `NothingTagInput` and of the options under a `NothingCombobox` begin where those
   of a `NothingTextField` do, and all fields are as high as it with large text too.
+- On a Mac, VoiceOver reads the value of `NothingStepProgress` and `NothingTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 
 ## 1.5.0
 

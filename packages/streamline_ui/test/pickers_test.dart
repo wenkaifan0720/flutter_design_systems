@@ -256,7 +256,7 @@ void main() {
 
       await tester.tap(find.text('Nov 13, 2026'));
       await _settled(tester);
-      await tester.tap(find.byType(StreamlineButton));
+      await tester.tap(find.byType(StreamlineButton).last);
       await _settled(tester);
       expect(day, isNull);
       expect(find.byType(StreamlineCalendar), findsNothing);

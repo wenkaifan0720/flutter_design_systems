@@ -1,0 +1,8 @@
+{
+  "widget": "Win95Skeleton",
+  "parameters": [
+    "width",
+    "height",
+    "semanticLabel"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "Win95Stat",
+  "parameters": [
+    "label",
+    "value",
+    "change",
+    "trend",
+    "increaseIsPositive",
+    "comparison",
+    "footnote",
+    "history",
+    "historySummary"
+  ]
+}

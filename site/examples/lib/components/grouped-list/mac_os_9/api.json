@@ -1,0 +1,24 @@
+{
+  "widget": "MacOs9List",
+  "parameters": [
+    "children",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9ListTile",
+      "parameters": [
+        "title",
+        "description",
+        "leading",
+        "trailing",
+        "onPressed",
+        "onLongPress",
+        "isSelected",
+        "onSelectedChanged",
+        "enabled",
+        "semanticLabel"
+      ]
+    }
+  ]
+}

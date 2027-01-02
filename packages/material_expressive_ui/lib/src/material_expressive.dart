@@ -54,12 +54,14 @@ export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
 export 'material_expressive/components/content.dart';
 export 'material_expressive/components/contents.dart';
+export 'material_expressive/components/data_grid.dart';
 export 'material_expressive/components/data_table.dart';
 export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';
 export 'material_expressive/components/feedback.dart';
 export 'material_expressive/components/file_input.dart';
 export 'material_expressive/components/fieldset.dart';
+export 'material_expressive/components/filter_editor.dart';
 export 'material_expressive/components/follow_end.dart';
 export 'material_expressive/components/form.dart';
 export 'material_expressive/components/host.dart';
@@ -70,7 +72,12 @@ export 'material_expressive/components/loading.dart';
 export 'material_expressive/components/media.dart';
 export 'material_expressive/components/mentions.dart';
 export 'material_expressive/components/menus.dart'
-    hide showExpressivePickerPopover;
+    hide
+        expressiveChoiceRow,
+        expressiveMenuLine,
+        expressiveMenuPane,
+        expressiveMenuRow,
+        showExpressivePickerPopover;
 export 'material_expressive/components/nav.dart';
 export 'material_expressive/components/overlays.dart' hide expressiveSettleTime;
 export 'material_expressive/components/page.dart';
@@ -82,7 +89,7 @@ export 'material_expressive/components/screen.dart';
 export 'material_expressive/components/select.dart';
 export 'material_expressive/components/selection.dart';
 export 'material_expressive/components/sheet.dart'
-    hide expressiveSheetPageRoute;
+    hide expressiveBottomSheetRoute, expressiveSheetPageRoute;
 export 'material_expressive/components/sheet_page.dart';
 export 'material_expressive/components/shell_insets.dart';
 export 'material_expressive/components/sliders.dart';

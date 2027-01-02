@@ -29,11 +29,13 @@ import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeSlider;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart' show RetroDesktopSlider;
 import 'package:sketch_ui/sketch_ui.dart' show SketchSlider;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumSlider;
+import 'package:mac_os_9_ui/mac_os_9_ui.dart' show MacOs9Slider;
 import 'package:streamline_ui/streamline_ui.dart' show StreamlineSlider;
 import 'package:studio_ui/studio_ui.dart' show StudioFader;
 import 'package:terminal_ui/terminal_ui.dart' show TermSlider;
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:we_design_ui/we_design_ui.dart' show WeSlider;
+import 'package:windows_95_ui/windows_95_ui.dart' show Win95Slider;
 
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
@@ -65,10 +67,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Slider = Widget Function(
   double value,
@@ -395,6 +399,18 @@ final Map<String, (_Wrap, _Slider)> _looks = {
       onChangeEnd: onChangeEnd,
     ),
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    (value, onChanged, onChangeEnd) => MacOs9Slider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      semanticLabel: 'Volume',
+      semanticFormatterCallback: (value) => '${value.round()}%',
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+    ),
+  ),
   'streamline': (
     streamline.wrapLook,
     (value, onChanged, onChangeEnd) => StreamlineSlider(
@@ -426,6 +442,18 @@ final Map<String, (_Wrap, _Slider)> _looks = {
       divisions: 20,
       semanticLabel: 'Volume',
       label: '${value.round()}%',
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+    ),
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    (value, onChanged, onChangeEnd) => Win95Slider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      semanticLabel: 'Volume',
+      semanticFormatterCallback: (value) => '${value.round()}%',
       onChanged: onChanged,
       onChangeEnd: onChangeEnd,
     ),

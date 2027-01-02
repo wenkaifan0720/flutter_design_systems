@@ -90,12 +90,28 @@ class DesignFocusMarkCheck implements DesignCheck {
         );
         continue;
       }
-      for (final (side, shown, whole) in _cut(
-        reach,
-        place,
-        clip,
-        isWhole: !isField,
-      )) {
+      var cuts = _cut(reach, place, clip, isWhole: !isField);
+      if (cuts.isNotEmpty && !isField) {
+        // A ring round more than the control, such as round a tag and its
+        // cross, ends farther out.
+        final wide = place.inflate(_roundField).intersect(window);
+        final marked = await _read(tester, wide);
+        node.unfocus();
+        await _settle(tester, 6);
+        final plain = await _read(tester, wide);
+        if (node.context == null) continue;
+        node.requestFocus();
+        await _settle(tester, 2);
+        final far = marked.reachPast(place.shift(-wide.topLeft), plain, _seen);
+        final ends = {
+          for (final (i, side) in _sides.indexed) side: far[i] ?? 0,
+        };
+        cuts = [
+          for (final cut in cuts)
+            if (ends[cut.$1]! <= _round) cut,
+        ];
+      }
+      for (final (side, shown, whole) in cuts) {
         found.add(
           'the focus\'s mark on $name is cut at its $side (${_px(shown)} of '
           '${_px(whole)} px)',
@@ -134,6 +150,9 @@ class DesignFocusMarkCheck implements DesignCheck {
   // What of a mark is told from what is round it, a glow's edge too.
   static const double _seen = 1.3;
 
+  // In the order of [DrawnPixels.reachPast].
+  static const List<String> _sides = ['top', 'foot', 'left', 'right'];
+
   // The sides at which a mark that stands out of [place] alike is cut, by how far
   // it [reach]es out at each, with how far elsewhere: one side where the other
   // three are alike round a control that [isWhole], or those at which [clip] ends
@@ -144,11 +163,14 @@ class DesignFocusMarkCheck implements DesignCheck {
     Rect clip, {
     required bool isWhole,
   }) {
+    final rooms = [
+      place.top - clip.top,
+      clip.bottom - place.bottom,
+      place.left - clip.left,
+      clip.right - place.right,
+    ];
     final sides = [
-      ('top', reach[0], place.top - clip.top),
-      ('foot', reach[1], clip.bottom - place.bottom),
-      ('left', reach[2], place.left - clip.left),
-      ('right', reach[3], clip.right - place.right),
+      for (final (i, side) in _sides.indexed) (side, reach[i], rooms[i]),
     ];
     final whole = reach.fold(0.0, (most, it) => math.max(most, it ?? 0));
     if (whole < 1.5) return const [];

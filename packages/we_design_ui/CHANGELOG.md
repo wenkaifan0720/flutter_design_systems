@@ -5,11 +5,25 @@
 - `WeDevice` says which device the components are made for: `desktop`, with fields and rows 44 high, buttons 40 and text of 15, or `mobile` for a phone and a tablet.
   Set `device` on `WeApp`, on a `WeHost` or in `WeThemeData`. `WeDevice.adaptive(context)` asks the device.
   Without it nothing changes.
+- `WeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a
+  phone a button above the page opens the list.
+- `WeDatePicker`, `WeDateRangePicker` and `WeCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. On a phone a month or a year is chosen on
+  wheels. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `WeTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
+  choose them on wheels behind the clock button.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
 
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `WeStepProgress` and `WeTimeline` after the name, such as "Payment, done". It read the
   name alone.
+- `WeDateRangePicker` shows one month where its calendar is as wide as the field. It showed two, and the days ran into
+  each other.
 
 ## 1.5.0
 

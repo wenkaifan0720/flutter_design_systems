@@ -5,6 +5,14 @@
 - `HyperDevice` says which device the components are made for: `desktop`, with fields 46 high and buttons 42, or `mobile` for a phone and a tablet.
   Set `device` on `HyperApp`, on a `HyperHost` or in `HyperThemeData`. `HyperDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
+- `HyperContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On
+  a phone a button above the page opens the list.
+- `HyperDatePicker`, `HyperDateRangePicker` and `HyperCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `HyperTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times, or
+  choose them on wheels behind the clock button.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
 
 ### Fixed
 
@@ -12,6 +20,7 @@
   46 high and was 52. Nothing gets lower than 28 by it.
 - On a Mac, VoiceOver reads the value of `HyperStepProgress` and `HyperTimeline` after the name, such as "Payment, done". It read
   the name alone.
+- The band behind a range of days has no darker lines between the days on a narrow phone.
 
 ## 1.5.0
 

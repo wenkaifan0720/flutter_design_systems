@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9Chip",
+  "parameters": [
+    "label",
+    "selected",
+    "onSelected",
+    "onPressed",
+    "onDeleted",
+    "deleteLabel",
+    "icon",
+    "enabled"
+  ]
+}

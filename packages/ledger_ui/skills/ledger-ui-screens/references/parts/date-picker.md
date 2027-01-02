@@ -24,9 +24,16 @@ A date picker takes one day, chosen from a calendar or typed.
 - `DateTime? firstDate`: The first day that can be chosen.
 - `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
+- `RawCalendarUnit calendarUnit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `VoidCallback? onClear`: Called when the day is cleared; null shows no button for it.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Set a due date
 

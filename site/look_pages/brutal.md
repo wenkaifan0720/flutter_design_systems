@@ -53,6 +53,19 @@ BrutalButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:brutal_ui/brutal_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+On a computer controls are 40 high. On a phone and a tablet they are 48 high. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+BrutalApp(
+  device: BrutalDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `BrutalDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `AnimatedBrutalSurface` draws the box with its line and its hard shadow, and moves towards the shadow when it is pressed. For what else moves, `theme.motion` has Brutalism's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.

@@ -61,7 +61,7 @@ class KeycapSectionHeader extends StatelessWidget {
             .copyWith(color: layered.foregroundColor),
       ),
     );
-    return keycapSized(
+    final header = keycapSized(
       layered,
       Padding(
         padding:
@@ -86,6 +86,15 @@ class KeycapSectionHeader extends StatelessWidget {
               ),
       ),
     );
+    // For the contents of a page.
+    final name = semanticLabel ?? keycapTextOf(text);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

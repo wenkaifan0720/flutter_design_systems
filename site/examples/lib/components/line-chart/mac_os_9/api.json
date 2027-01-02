@@ -1,0 +1,17 @@
+{
+  "widget": "MacOs9LineChart",
+  "parameters": [
+    "series",
+    "semanticLabel",
+    "categories",
+    "xAxis",
+    "formatX",
+    "yIncludesZero",
+    "height",
+    "valueFormat",
+    "semanticSummary",
+    "emptyLabel",
+    "onActivePointChanged",
+    "onShowTable"
+  ]
+}

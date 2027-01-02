@@ -46,6 +46,29 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             onChanged: set,
           ),
         ),
+        KitLive<DateTime>(
+          initial: DateTime(2026, 11),
+          builder: (context, v, set) => LacquerDatePicker(
+            labelText: 'Invoice month',
+            unit: RawCalendarUnit.month,
+            value: v,
+            onChanged: set,
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2027, 12, 31),
+            currentDate: DateTime(2026, 11, 23),
+          ),
+        ),
+        KitLive<RawTimeRange?>(
+          initial: const RawTimeRange(
+            LacquerTime(hour: 9, minute: 0),
+            LacquerTime(hour: 17, minute: 30),
+          ),
+          builder: (context, v, set) => LacquerTimeRangePicker(
+            labelText: 'Reading room open',
+            value: v,
+            onChanged: set,
+          ),
+        ),
       ],
     ),
     KitSection(

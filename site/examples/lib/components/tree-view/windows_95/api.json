@@ -1,0 +1,14 @@
+{
+  "widget": "Win95Tree",
+  "parameters": [
+    "controller",
+    "labelOf",
+    "onSelected",
+    "onActivate",
+    "iconOf",
+    "isBold",
+    "countOf",
+    "semanticLabel"
+  ],
+  "keyboardNote": "`Win95Table.tree` adds columns."
+}

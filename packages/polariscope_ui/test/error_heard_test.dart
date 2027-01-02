@@ -33,6 +33,12 @@ void main() => testErrorHeard(
       label: 'City',
       errorText: error,
     ),
+    'a time range picker': (error) => PolariscopeTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      label: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => PolariscopeDateTimePicker(
       value: null,
       onChanged: (_) {},

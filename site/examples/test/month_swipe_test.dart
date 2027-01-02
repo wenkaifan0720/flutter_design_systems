@@ -66,6 +66,8 @@ import 'package:design_system_examples/components/calendar/sketch/pick_day.dart'
     as sketch_calendar;
 import 'package:design_system_examples/components/calendar/spectrum/pick_day.dart'
     as spectrum_calendar;
+import 'package:design_system_examples/components/calendar/mac_os_9/pick_day.dart'
+    as mac_os_9_calendar;
 import 'package:design_system_examples/components/calendar/streamline/pick_day.dart'
     as streamline_calendar;
 import 'package:design_system_examples/components/calendar/studio/pick_day.dart'
@@ -74,6 +76,8 @@ import 'package:design_system_examples/components/calendar/terminal/pick_day.dar
     as terminal_calendar;
 import 'package:design_system_examples/components/calendar/weui/pick_day.dart'
     as weui_calendar;
+import 'package:design_system_examples/components/calendar/windows_95/pick_day.dart'
+    as windows_95_calendar;
 import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
 import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
 import 'package:design_system_examples/frosted/theme.dart' as frosted;
@@ -98,10 +102,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness brightness,
@@ -147,10 +153,12 @@ const Map<String, (_Wrap, Widget)> _looks = {
   'retro_desktop': (retro_desktop.wrapLook, retro_desktop_calendar.PickDay()),
   'sketch': (sketch.wrapLook, sketch_calendar.PickDay()),
   'spectrum': (spectrum.wrapLook, spectrum_calendar.PickDay()),
+  'mac_os_9': (mac_os_9.wrapLook, mac_os_9_calendar.PickDay()),
   'streamline': (streamline.wrapLook, streamline_calendar.PickDay()),
   'studio': (studio.wrapLook, studio_calendar.PickDay()),
   'terminal': (terminal.wrapLook, terminal_calendar.PickDay()),
   'weui': (weui.wrapLook, weui_calendar.PickDay()),
+  'windows_95': (windows_95.wrapLook, windows_95_calendar.PickDay()),
 };
 
 void main() {

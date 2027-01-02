@@ -1,0 +1,20 @@
+{
+  "widget": "Win95NavigationBar",
+  "parameters": [
+    "destinations",
+    "selectedIndex",
+    "onDestinationSelected",
+    "menu"
+  ],
+  "also": [
+    {
+      "widget": "Win95Destination",
+      "parameters": [
+        "icon",
+        "label",
+        "badge",
+        "semanticLabel"
+      ]
+    }
+  ]
+}

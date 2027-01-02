@@ -358,10 +358,32 @@ void renderDirectories() {
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
       ${reference == null ? lookFacts(id, e.value) : ''}
       ${reference == null ? addHtml(id, package, skillOf(id)) : ''}
-      ${lookWordsHtml(id)}
+      ${wordsHtml(lookWords(id) ?? '')}
       ${reference == null ? lookPartsHtml(id, e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
+    for (final guide in guidesOf(id)) {
+      final slug = 'looks/$id/${guide.slug}';
+      textFile('$slug.md', [
+        '# ${guide.title}',
+        wholeLinks(guide.lead, '$slug/'),
+        wholeLinks(guide.words, '$slug/'),
+      ]);
+      pageFile(
+        '$slug/index.html',
+        root: '../../../',
+        slug: slug,
+        fixedLook: id,
+        title: guide.title,
+        description: '${guide.title}, a guide to ${e.value['name']}.',
+        content:
+            '''
+      <div class="breadcrumb"><a href="../../">Design systems</a> <span aria-hidden="true">/</span> <a href="../">$name</a></div>
+      <div class="page-head"><h1>${escape(guide.title)}</h1>${pageText('../../../', '$slug.md')}
+      ${html(guide.lead).replaceAll('<p>', '<p class="lead">')}</div>
+      ${wordsHtml(guide.words)}''',
+      );
+    }
   }
 }
 

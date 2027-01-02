@@ -128,7 +128,10 @@ mixin ColumnHandling<W extends StatefulWidget>
   bool canHide(int i) =>
       onLayoutChanged != null &&
       model.columns[i].hideable &&
-      model.order.length > 1 &&
+      model.order
+          .where((j) => model.columns[j].label != '')
+          .skip(1)
+          .isNotEmpty &&
       !model.hidden.value.contains(i);
 
   /// Whether people can show the column [i], which is hidden.

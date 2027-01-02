@@ -64,7 +64,7 @@ class LacquerSectionHeader extends StatelessWidget {
         ? c
         : c.copyWith(metal: layered.sideColor);
     final head = lacquerText(title, style: text, caps: true);
-    return Semantics(
+    final header = Semantics(
       header: true,
       child: lacquerSized(
         layered,
@@ -130,6 +130,15 @@ class LacquerSectionHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = lacquerTextOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

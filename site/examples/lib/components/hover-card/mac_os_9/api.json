@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9HoverCard",
+  "parameters": [
+    "card",
+    "width",
+    "child"
+  ],
+  "keyboardNote": "A tooltip has words alone; a hover card takes any widget."
+}

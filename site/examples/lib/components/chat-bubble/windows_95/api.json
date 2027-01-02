@@ -1,0 +1,14 @@
+{
+  "widget": "Win95ChatBubble",
+  "parameters": [
+    "side",
+    "text",
+    "position",
+    "sender",
+    "avatar",
+    "time",
+    "status",
+    "onRetry",
+    "child"
+  ]
+}

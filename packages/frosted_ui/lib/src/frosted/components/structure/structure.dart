@@ -672,7 +672,7 @@ class FrostedCardHeader extends StatelessWidget {
     final trailing = this.trailing;
     // .tile-h { align-items: center; justify-content: space-between; gap:
     // 12px; margin-bottom: 12px; min-height: 24px }
-    return Padding(
+    final header = Padding(
       padding: const EdgeInsetsDirectional.only(
         bottom: FrostedChromeMetrics.tileHeadGap,
       ),
@@ -694,6 +694,15 @@ class FrostedCardHeader extends StatelessWidget {
         ),
       ),
     );
+    // For the contents of a page.
+    final name = frostedPlainText(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
@@ -749,7 +758,7 @@ class FrostedSectionHeader extends StatelessWidget {
     final trailing = this.trailing;
     // .sec-h { align-items: baseline; justify-content: space-between;
     // padding: 10px 2px 0 }
-    return Padding(
+    final header = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         FrostedChromeMetrics.sectionHeadInset,
         FrostedChromeMetrics.sectionHeadTop,
@@ -773,6 +782,15 @@ class FrostedSectionHeader extends StatelessWidget {
         ],
       ),
     );
+    // For the contents of a page.
+    final name = frostedPlainText(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override

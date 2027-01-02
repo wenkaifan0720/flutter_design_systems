@@ -1,0 +1,7 @@
+{
+  "widget": "Win95Mentions",
+  "parameters": [
+    "triggers",
+    "child"
+  ]
+}

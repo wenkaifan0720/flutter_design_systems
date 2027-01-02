@@ -19,6 +19,7 @@ Widget kitChipsDemo(Brightness brightness) => kitScreen(
     _Suggestion(),
     _Rows(),
     _EdgeRow(),
+    _Conditions(),
   ],
 );
 
@@ -385,6 +386,59 @@ class _EdgeRowState extends State<_EdgeRow> {
           ),
         ),
       ),
+    ],
+  );
+}
+
+/// Conditions that people put together, as chips and all open in a panel.
+class _Conditions extends StatefulWidget {
+  const _Conditions();
+
+  @override
+  State<_Conditions> createState() => _ConditionsState();
+}
+
+class _ConditionsState extends State<_Conditions> {
+  static const List<RawFilterField<Object?>> _fields =
+      <RawFilterField<Object?>>[
+        RawFilterField.date('due', label: 'Due date'),
+        RawFilterField.choice(
+          'project',
+          label: 'Project',
+          options: <RawFilterOption>[
+            RawFilterOption('guide', 'Field guide'),
+            RawFilterOption('shop', 'Workshop'),
+          ],
+        ),
+        RawFilterField.number('hours', label: 'Hours'),
+        RawFilterField.yesNo('done', label: 'Done'),
+      ];
+
+  RawFilterGroup _filter = const RawFilterGroup.all(<RawFilter>[
+    RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+    RawFilterGroup.any(<RawFilter>[
+      RawFilterCondition('project', RawFilterOperator.anyOf, <String>{'guide'}),
+      RawFilterCondition('done', RawFilterOperator.equalTo, true),
+    ]),
+  ]);
+
+  void _change(RawFilterGroup next) => setState(() => _filter = next);
+
+  @override
+  Widget build(BuildContext context) => kitSection(
+    'Filter editor · conditions as chips, and open in a panel',
+    children: <Widget>[
+      ExpressiveFilterEditor(
+        fields: _fields,
+        filter: _filter,
+        onChanged: _change,
+      ),
+      if (!KitLiveViewport.of(context))
+        ExpressiveFilterEditor.panel(
+          fields: _fields,
+          filter: _filter,
+          onChanged: _change,
+        ),
     ],
   );
 }

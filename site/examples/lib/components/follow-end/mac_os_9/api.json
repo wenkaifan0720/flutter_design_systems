@@ -1,0 +1,13 @@
+{
+  "widget": "MacOs9FollowEnd",
+  "parameters": [
+    "controller",
+    "keepInView",
+    "alignment",
+    "newCount",
+    "newLabel",
+    "onFollowingChanged",
+    "semanticLabel",
+    "child"
+  ]
+}

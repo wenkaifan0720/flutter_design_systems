@@ -1,0 +1,15 @@
+{
+  "widget": "Win95RangeSlider",
+  "parameters": [
+    "values",
+    "onChanged",
+    "min",
+    "max",
+    "divisions",
+    "minGap",
+    "onChangeStart",
+    "onChangeEnd",
+    "startLabel",
+    "endLabel"
+  ]
+}

@@ -18,6 +18,7 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 import 'parts/common.dart';
 import 'parts/layout.dart' show RetroDesktopReach;
+import 'parts/month_name.dart';
 import 'parts/named_ranges.dart';
 import 'format.dart' show RetroDesktopFormat;
 import 'press.dart';
@@ -26,7 +27,7 @@ import 'tokens.dart';
 import 'parts/words.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart' show RawCalendarUnit, RawNamedDateRange;
 
 /// The thumb of a slider, with its focus.
 // A slider's grip at its own size (16 by 24), the focus ring round it.
@@ -616,69 +617,84 @@ class _ColorPickerHostState extends State<_ColorPickerHost> {
       widget.picker._draw(context, _controller);
 }
 
-/// A day of a calendar.
-Widget _day(
-  BuildContext context,
-  RawCalendarDayDetails day,
-  Set<WidgetState> states,
-) {
+Color _inkOf(RetroDesktopThemeData t, RawCalendarDayDetails day) => day.isChosen
+    ? t.colors.onHighlight
+    : (!day.enabled || !day.inMonth)
+    ? t.colors.textTertiary
+    : t.colors.text;
+
+/// The number of a day, or the name of a month, a quarter or a year.
+Widget _figure(BuildContext context, RawCalendarDayDetails day) {
   final t = RetroDesktopTheme.of(context);
-  final c = t.colors;
-  final lit =
-      day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-  final tint = !lit && (day.inRange || day.inPreview);
-  final ink = lit
-      ? c.onHighlight
-      : (!day.enabled || !day.inMonth)
-      ? c.textTertiary
-      : c.text;
-  Widget cell = DecoratedBox(
-    decoration: day.isToday && !lit
+  final Widget label = Center(
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: RetroDesktopCaps(
+        Text(
+          day.label,
+          style: t.textTheme.body.copyWith(color: _inkOf(t, day)),
+          maxLines: 1,
+          softWrap: false,
+        ),
+      ),
+    ),
+  );
+  return DecoratedBox(
+    decoration: day.isToday && !day.isChosen
         ? ShapeDecoration(
             shape: t.shapes.small.copyWith(
-              side: BorderSide(color: c.text, width: t.strokes.regular),
+              side: BorderSide(color: t.colors.text, width: t.strokes.regular),
             ),
           )
         : const BoxDecoration(),
-    // The month's numbers shrink together to their cells, the widest with a
-    // gap either side, rather than running into each other (twice the text
-    // size on a phone read "21222324", and 4 px apart "1920" still read as
-    // one number), as Flutter's own calendar caps its day numbers.
-    child: LayoutBuilder(
-      builder: (context, box) {
-        Widget number = Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: RetroDesktopCaps(
-              Text(
-                day.label,
-                style: t.textTheme.body.copyWith(color: ink),
-                maxLines: 1,
-                softWrap: false,
-              ),
+    child: day.unit.index > RawCalendarUnit.week.index
+        ? Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: RetroDesktopSpacing.s4,
             ),
+            child: label,
+          )
+        // The month's numbers shrink together to their cells, the widest with a
+        // gap either side, rather than running into each other (twice the text
+        // size on a phone read "21222324", and 4 px apart "1920" still read as
+        // one number), as Flutter's own calendar caps its day numbers.
+        : LayoutBuilder(
+            builder: (context, box) {
+              if (!box.hasBoundedWidth) return label;
+              var number = label;
+              final widest = _widestDay(context, t.textTheme.body);
+              final room = box.maxWidth - 2 * _dayGap;
+              final size = t.textTheme.body.fontSize ?? 14;
+              final scale = MediaQuery.textScalerOf(context).scale(size) / size;
+              if (widest > 0 && widest * scale > room) {
+                number = MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: math.max(.5, room / widest),
+                  child: number,
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: RetroDesktopSpacing.s2,
+                ),
+                child: number,
+              );
+            },
           ),
-        );
-        if (!box.hasBoundedWidth) return number;
-        final widest = _widestDay(context, t.textTheme.body);
-        final room = box.maxWidth - 2 * _dayGap;
-        final size = t.textTheme.body.fontSize ?? 14;
-        final scale = MediaQuery.textScalerOf(context).scale(size) / size;
-        if (widest > 0 && widest * scale > room) {
-          number = MediaQuery.withClampedTextScaling(
-            maxScaleFactor: math.max(.5, room / widest),
-            child: number,
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: RetroDesktopSpacing.s2,
-          ),
-          child: number,
-        );
-      },
-    ),
   );
+}
+
+/// A day of a calendar, or a week with its [days], or a month, a quarter or a year.
+Widget _day(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states, [
+  Widget? days,
+]) {
+  final t = RetroDesktopTheme.of(context);
+  final c = t.colors;
+  final lit = day.isChosen;
+  final tint = !lit && (day.inRange || day.inPreview);
+  var cell = days ?? _figure(context, day);
   if (states.contains(WidgetState.pressed) && !lit) {
     cell = retroDesktopHeldWell(t, held: true, child: cell);
   }
@@ -694,10 +710,46 @@ Widget _day(
     shape: const RoundedRectangleBorder(),
     focused: states.contains(WidgetState.focused),
     inside: true,
-    insideColor: lit ? ink : null,
+    insideColor: lit ? c.onHighlight : null,
     child: SizedBox(
-      height: math.max(32, RetroDesktopReach.least(context)),
+      height: math.max(
+        math.max(32, RetroDesktopReach.least(context)),
+        day.unit.index > RawCalendarUnit.week.index
+            ? RetroDesktopPeriodHeight.of(context)
+            : 0,
+      ),
       child: cell,
+    ),
+  );
+}
+
+/// What a press chooses in a calendar. The days of a week are only its numbers, as the week is the button.
+Widget _dayOrPeriod(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  Set<WidgetState> states,
+) => switch (day.unit) {
+  RawCalendarUnit.day => _day(context, day, states),
+  RawCalendarUnit.week => SizedBox(
+    height: math.max(32, RetroDesktopReach.least(context)),
+    child: _figure(context, day),
+  ),
+  // Where the page of the months is as high as that of the days, each keeps its own height.
+  _ => Center(heightFactor: 1, child: _day(context, day, states)),
+};
+
+/// The number of a week beside it.
+Widget _weekNumber(BuildContext context, int number, String label) {
+  final t = RetroDesktopTheme.of(context);
+  return Center(
+    heightFactor: 1,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        maxLines: 1,
+        style: t.textTheme.small.copyWith(color: t.colors.textSecondary),
+      ),
     ),
   );
 }
@@ -708,7 +760,8 @@ Widget _monthHead(
   bool back = true,
   bool on = true,
 }) {
-  final t = retroDesktopThemeHere(context);
+  final words = RawWidgetsLocalizations.of(context);
+  final isOfDays = h.unit.index <= RawCalendarUnit.week.index;
   // Months side by side step from their outer ends: the first month's head
   // has the step back, the last's the step on. An inner step keeps its room,
   // unseen, so every month's name stands on its grid's middle.
@@ -729,29 +782,25 @@ Widget _monthHead(
             RetroDesktopIconButton(
               // The arrows point the way the months run: the other way right to left.
               const RetroDesktopGlyph(RawGlyph.chevronStart),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .previousMonthTooltip,
+              semanticLabel: isOfDays
+                  ? words.previousMonthTooltip
+                  : h.previousLabel,
               onPressed: h.previous,
             ),
           ),
           Flexible(
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: RetroDesktopSpacing.s12,
+                horizontal: RetroDesktopSpacing.s6,
               ),
-              child: Text(
-                h.label,
-                textAlign: TextAlign.center,
-                style: t.textTheme.chrome.copyWith(color: t.colors.text),
-              ),
+              child: RetroDesktopMonthName(h.label, onPressed: h.zoomOut),
             ),
           ),
           step(
             on,
             RetroDesktopIconButton(
               const RetroDesktopGlyph(RawGlyph.chevronEnd),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .nextMonthTooltip,
+              semanticLabel: isOfDays ? words.nextMonthTooltip : h.nextLabel,
               onPressed: h.next,
             ),
           ),
@@ -834,7 +883,8 @@ Widget _weekday(BuildContext context, int weekday, String label) {
 /// A calendar for one day, several days or a range, with one month or more.
 ///
 /// For one day, give it [firstDate], [lastDate], a [value] and [onChanged]; for more than that, a [controller]. With a
-/// keyboard, the arrow keys move between the days.
+/// [RawCalendarUnit] it is for whole weeks, months, quarters or years. With a keyboard, the arrow keys move between the
+/// days.
 ///
 /// ```dart
 /// RetroDesktopCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: DateTime(2026, 11, 6), onChanged: (day) {})
@@ -850,8 +900,11 @@ class RetroDesktopCalendar extends StatelessWidget {
     this.value,
     this.months = 1,
     this.onChanged,
+    this.unit = RawCalendarUnit.day,
     this.firstWeekday,
+    this.showWeekNumbers,
     this.minDayWidth = 36,
+    this.autofocus = false,
   }) : assert(minDayWidth > 0),
        assert(
          controller != null || (firstDate != null && lastDate != null),
@@ -882,8 +935,17 @@ class RetroDesktopCalendar extends StatelessWidget {
   /// Called with the day that is pressed. With a [controller], read the whole range from that.
   final ValueChanged<DateTime>? onChanged;
 
+  /// What is chosen, without a [controller]: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The first day of the week, such as `DateTime.monday`; null follows the language.
   final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// Whether the chosen day, or else today, takes the focus when the calendar first appears.
+  final bool autofocus;
 
   /// The least width of a day.
   final double minDayWidth;
@@ -911,6 +973,7 @@ class RetroDesktopCalendar extends StatelessWidget {
           ? RawTapTargets.of(context).sizeOn().width
           : RetroDesktopReach.least(context),
     );
+    final numbers = showWeekNumbers ?? controller.unit == RawCalendarUnit.week;
     final box = retroDesktopSunkenBox(
       style: style,
       component: RetroDesktopTheme.of(context).calendarTheme,
@@ -921,20 +984,20 @@ class RetroDesktopCalendar extends StatelessWidget {
         controller: controller,
         months: months,
         onChanged: onChanged,
+        autofocus: autofocus,
         firstWeekday: firstWeekday,
+        showWeekNumbers: numbers,
+        weekNumberBuilder: _weekNumber,
         minDayWidth: day,
-        dayBuilder: _day,
-        headerBuilder: (context, h) {
-          final shown = controller.month;
-          final index =
-              (h.month.year - shown.year) * 12 + h.month.month - shown.month;
-          return _monthHead(
-            context,
-            h,
-            back: index == 0,
-            on: index == months - 1,
-          );
-        },
+        dayBuilder: _dayOrPeriod,
+        weekBuilder: (context, week, states, days) =>
+            _day(context, week, states, days),
+        headerBuilder: (context, h) => _monthHead(
+          context,
+          h,
+          back: h.index == 0,
+          on: h.index == months - 1,
+        ),
         weekdayBuilder: _weekday,
         monthsBuilder: (context, grids) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -958,7 +1021,7 @@ class RetroDesktopCalendar extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth:
-              months * 7 * day +
+              months * (numbers ? 8 : 7) * day +
               (months - 1) * _monthGap +
               2 * (pad * t.density.horizontal + rim),
         ),
@@ -1000,7 +1063,22 @@ class RetroDesktopCalendar extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime>>.has('onChanged', onChanged),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
       ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DoubleProperty('minDayWidth', minDayWidth, defaultValue: 36));
   }
 }
@@ -1025,6 +1103,7 @@ class _CalendarHostState extends State<_CalendarHost> {
       RawCalendarController(
         firstDate: widget.calendar.firstDate!,
         lastDate: widget.calendar.lastDate!,
+        unit: widget.calendar.unit,
         selectedDate: chosen,
         initialMonth: month,
       );
@@ -1048,6 +1127,7 @@ class _CalendarHostState extends State<_CalendarHost> {
       return;
     }
     if (own == null ||
+        now.unit != was.unit ||
         now.firstDate != was.firstDate ||
         now.lastDate != was.lastDate) {
       // A new one of its own for the new limits, keeping the choice and the
@@ -1083,7 +1163,8 @@ class _CalendarHostState extends State<_CalendarHost> {
       widget.calendar._draw(context, _controller);
 }
 
-/// A calendar to choose a first and a last day from. In a form, use a [RetroDesktopDateRangeField].
+/// A calendar to choose a first and a last day from, or with [unit] whole weeks, months, quarters or years. In a form,
+/// use a [RetroDesktopDateRangeField].
 ///
 /// ```dart
 /// RetroDesktopDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (_) {})
@@ -1101,6 +1182,9 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
     this.label,
     this.initialMonth,
     this.currentDate,
+    this.unit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.errorText,
   });
@@ -1131,6 +1215,15 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
 
   /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days", to choose beside the calendar.
   final List<RawNamedDateRange> namedRanges;
@@ -1173,6 +1266,21 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
       )
       ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         DiagnosticsProperty<DateTime>(
           'currentDate',
           currentDate,
@@ -1190,14 +1298,25 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
 }
 
 class _RangePickerState extends State<RetroDesktopDateRangePicker> {
-  late final RawCalendarController _calendar = RawCalendarController(
+  late RawCalendarController _calendar = _make();
+
+  RawCalendarController _make() => RawCalendarController(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    unit: widget.unit,
     mode: RawCalendarMode.range,
     selectedRange: widget.value,
     initialMonth: widget.initialMonth ?? widget.value?.start,
     currentDate: widget.currentDate,
   );
+
+  @override
+  void didUpdateWidget(RetroDesktopDateRangePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.unit == oldWidget.unit) return;
+    _calendar.dispose();
+    _calendar = _make();
+  }
 
   @override
   void dispose() {
@@ -1245,15 +1364,30 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
           final beside = widget.namedRanges.isEmpty
               ? 0
               : RetroDesktopNamedRanges.room;
-          final months = box.maxWidth >= 560 + beside ? 2 : 1;
+          final numbers =
+              widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week;
+          final months =
+              widget.unit.index <= RawCalendarUnit.week.index &&
+                  box.maxWidth >= (numbers ? 640 : 560) + beside
+              ? 2
+              : 1;
           final calendar = RetroDesktopCalendar(
             controller: _calendar,
             months: months,
+            firstWeekday: widget.firstWeekday,
+            showWeekNumbers: widget.showWeekNumbers,
             onChanged: (_) => widget.onChanged?.call(_calendar.selectedRange),
           );
           final range = _calendar.selectedRange;
           final readout = range == null
               ? '—'
+              : widget.unit != RawCalendarUnit.day
+              ? RawPeriodWords.of(context).rangeLabel(
+                  range,
+                  unit: widget.unit,
+                  firstWeekday: widget.firstWeekday,
+                  numbersWeeks: widget.showWeekNumbers ?? true,
+                )
               : range.end == null
               ? RetroDesktopFormat.mediumDate(context, range.start)
               : '${RetroDesktopFormat.mediumDate(context, range.start)} – '
@@ -1292,7 +1426,7 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
                         ranges: widget.namedRanges,
                         months: months,
                         width:
-                            months * 7 * 40 +
+                            months * (numbers ? 8 : 7) * 40 +
                             (months - 1) * RetroDesktopCalendar._monthGap,
                         onChanged: (range) => widget.onChanged?.call(range),
                         calendar: calendar,

@@ -123,8 +123,9 @@ void main() {
       await tester.pumpAndSettle();
       stops.add(FocusManager.instance.primaryFocus!);
     }
-    // The days, and the arrow to the next month (November is the first).
-    expect(stops, hasLength(2), reason: '${stops.map((n) => n.debugLabel)}');
+    // The days, the month's name, and the arrow to the next month (November is
+    // the first).
+    expect(stops, hasLength(3), reason: '${stops.map((n) => n.debugLabel)}');
   });
 
   testWidgets('the arrows move the keyboard\'s day, Home and End to the '

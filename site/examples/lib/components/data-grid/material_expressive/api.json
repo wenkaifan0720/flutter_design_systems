@@ -1,3 +1,13 @@
 {
-  "gap": "only Ant Design, Carbon and Minimal have one so far. A data table sorts and selects some dozens of rows."
+  "widget": "ExpressiveDataGrid",
+  "parameters": [
+    "controller",
+    "semanticLabel",
+    "layout",
+    "onLayoutChanged",
+    "onRowsChanged",
+    "cellBuilder",
+    "density",
+    "style"
+  ]
 }

@@ -176,8 +176,8 @@ class StreamlineMenuItem extends StatelessWidget {
     final given = labelWidget;
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: menuRowHeight,
-        maxHeight: given == null ? menuRowHeight : double.infinity,
+        minHeight: menuRowHeightOf(context),
+        maxHeight: given == null ? menuRowHeightOf(context) : double.infinity,
       ),
       child: MetalPart(
         // The lamp is the highlight: focus and the pointer both bring it,
@@ -362,7 +362,7 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
           placement: const RawPopoverPlacement(gap: 6),
           surfaceBuilder: (context, info, menu) => AppContent(
             child: StreamlineMenuSurface._rows(
-              menuRowHeight,
+              menuRowHeightOf(context),
               animation: info.animation,
               style: menuStyle,
               child: StreamlineFieldRows(
@@ -563,7 +563,7 @@ class StreamlineMenu extends StatelessWidget {
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: info.maxSize.height),
       child: StreamlineMenuSurface._rows(
-        menuRowHeight,
+        menuRowHeightOf(context),
         animation: info.animation,
         style: style,
         child: ConstrainedBox(
@@ -737,7 +737,7 @@ class _MenuPlate extends StatelessWidget {
     // The room bounds the plate, so the rows can end through a row's words.
     constraints: BoxConstraints(maxHeight: info.maxSize.height),
     child: StreamlineMenuSurface._rows(
-      menuRowHeight,
+      menuRowHeightOf(context),
       animation: info.animation,
       style: style,
       child: ConstrainedBox(
@@ -953,7 +953,7 @@ class DropKey extends StatelessWidget {
     this.glyph = StreamlineIcons.chevronDown,
   });
 
-  /// How far it is pressed, and whether it is enabled.
+  /// How far it is pressed and has the focus, and whether it is enabled.
   final PV v;
 
   /// The icon on it.
@@ -970,7 +970,7 @@ class DropKey extends StatelessWidget {
         reactive: v.enabled,
         paint: (c, s, over) => m.catalin(
           c,
-          m.frame(c, m.key(Offset.zero & s), 2.6, true),
+          m.frame(c, m.key(Offset.zero & s), 2.6, true, focus: v.focus),
           m.colors.neutral,
           PV(press: v.press, enabled: v.enabled, touch: over.touch),
         ),
@@ -1245,7 +1245,7 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
           constraints: BoxConstraints(maxHeight: info.maxSize.height),
           child: AppContent(
             child: StreamlineMenuSurface._rows(
-              _latchRowHeight,
+              menuRowHeightOf(context, _latchRowHeight),
               animation: info.animation,
               style: menuStyle,
               child: SingleChildScrollView(
@@ -1314,7 +1314,7 @@ class _LatchRow extends StatelessWidget {
         final off = states.contains(WidgetState.disabled);
         final glow = lit || states.contains(WidgetState.hovered);
         return SizedBox(
-          height: _latchRowHeight,
+          height: menuRowHeightOf(context, _latchRowHeight),
           child: MetalPart(
             states: states.difference({
               WidgetState.focused,

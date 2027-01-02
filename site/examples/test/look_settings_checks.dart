@@ -23,8 +23,11 @@ const _unseen = {'northern_lights: drift', 'hologram: lines'};
 
 /// Those that may arrange a page anew: with rounded corners Brutalism's fields
 /// can't share their lines any more, and larger words need more lines on a phone.
+/// The words of Mac OS 9 and Windows 95 grow with their pixels.
 const _rearranging = {
   'brutal: corner',
+  'mac_os_9: pixelSize',
+  'windows_95: pixelSize',
   'phone, ant: text',
   'phone, terminal: text',
 };

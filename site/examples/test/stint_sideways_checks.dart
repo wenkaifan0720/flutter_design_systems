@@ -1,6 +1,6 @@
 // A phone held sideways is low, and its notch lies at the side: on every page
-// nothing runs over, with the text at 200 % too, and nothing one presses lies under
-// the notch. That the last place can be reached is testNavigationKeys' affair, in
+// nothing runs over, with the text at 200 % too, nothing one presses lies under the
+// notch, and the page is painted there too. That the last place can be reached is testNavigationKeys' affair, in
 // each package.
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
@@ -55,6 +55,24 @@ Iterable<(SemanticsNode, String, Rect)> _pressed(WidgetTester tester) {
   return found;
 }
 
+/// How many pixels beside the page, [notch] wide at either side, show nothing: in an
+/// app they are black.
+Future<int> _bare(WidgetTester tester, double notch) async {
+  final view = tester.binding.renderViews.single;
+  final image = await (view.debugLayer! as OffsetLayer).toImage(
+    Offset.zero & view.size,
+  );
+  final bytes = (await image.toByteData())!;
+  final wide = image.width, side = notch.round();
+  image.dispose();
+  var bare = 0;
+  for (var at = 0; at < bytes.lengthInBytes; at += 4) {
+    final x = (at ~/ 4) % wide;
+    if ((x < side || x >= wide - side) && bytes.getUint8(at + 3) < 255) bare++;
+  }
+  return bare;
+}
+
 Future<void> _rest(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 400));
@@ -96,6 +114,10 @@ void main() {
               await tester.pumpWidget(app!);
               await _rest(tester);
               expect(tester.takeException(), isNull, reason: page);
+              if (notch > 0 && scale == 1) {
+                final bare = await tester.runAsync(() => _bare(tester, notch));
+                expect(bare, 0, reason: '$page has nothing beside the notch');
+              }
               for (final (_, said, at) in _pressed(tester)) {
                 // A row may run to the window's edge, under its words.
                 if (at.center.dx < notch ||

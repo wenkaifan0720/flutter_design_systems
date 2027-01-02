@@ -37,6 +37,29 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             onChanged: set,
           ),
         ),
+        kitState<DateTime?>(
+          DateTime(2026, 11),
+          (context, v, set) => StudioDatePicker(
+            labelText: 'Invoice month',
+            unit: RawCalendarUnit.month,
+            value: v,
+            firstDate: DateTime(2024),
+            lastDate: _last,
+            currentDate: _today,
+            onChanged: set,
+          ),
+        ),
+        kitState<RawTimeRange?>(
+          const RawTimeRange(
+            RawTimeOfDay(hour: 9, minute: 0),
+            RawTimeOfDay(hour: 17, minute: 30),
+          ),
+          (context, v, set) => StudioTimeRangePicker(
+            labelText: 'Studio booked',
+            value: v,
+            onChanged: set,
+          ),
+        ),
       ],
     ),
     KitSection(

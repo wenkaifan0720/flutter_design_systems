@@ -67,6 +67,19 @@ CarbonThemeData.white().copyWith(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:carbon_ui/carbon_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+On a computer fields are 40 high and text is 14. On a phone and a tablet fields are 48 high and text is 16. That comes by itself, and a window narrower than 600 on a computer has the larger ones too. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+CarbonApp(
+  device: CarbonDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `CarbonDensity.comfortable`, sets the sizes whatever the device is. With `CarbonDevice.adaptive(context)` a narrow window on a computer keeps a computer's sizes, and a phone's browser is a phone. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CarbonFrame` draws the background and the lines and fades to new ones by itself, and `CarbonFocusBorder` draws the focus border. For what else moves, `theme.motion` has Carbon's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.

@@ -1,0 +1,9 @@
+{
+  "widget": "MacOs9AnimatedRows",
+  "parameters": [
+    "items",
+    "itemBuilder",
+    "keyOf",
+    "spacing"
+  ]
+}

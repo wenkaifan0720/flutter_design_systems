@@ -1,0 +1,7 @@
+{
+  "widget": "Win95SectionHeader",
+  "parameters": [
+    "title",
+    "trailing"
+  ]
+}

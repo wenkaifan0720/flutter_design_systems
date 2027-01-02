@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`StudioDatePicker`](date-picker.md) for a single day.
+- [`StudioDatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`StudioRangeFader`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -17,8 +18,9 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<StudioDateRange?>? onChanged`: Called with the range the user chose, or with null when the field is cleared; null disables it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: days, or whole weeks, months, quarters or years.
 - `String? labelText`: The label above it.
-- `String? hintText`: Shown while it is empty; null says "Choose the days" in the user's language.
+- `String? hintText`: Shown while it is empty; null says "Choose the days" in the user's language, or "Select date range" with another `unit`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `Widget? label`: A widget in place of `labelText`.
@@ -26,10 +28,14 @@ A date range picker takes a first and a last day.
 - `Widget? helper`: A widget in place of `helperText`.
 - `Widget? error`: A widget in place of `errorText`.
 - `DateTime? currentDate`: The day marked as today; null uses the date of the device.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses that of the user's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, as "Last 7 days", beside the calendar or in a row above it.
 - `bool clearable = true`: Whether the field can be cleared.
 
 ## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
 

@@ -767,6 +767,12 @@ final Map<String, DocExample> _examples = {
   },
   'RawPeriodWords': (context) =>
       Text(RawPeriodWords.of(context).quarterYearLabel(DateTime(2026, 11, 16))),
+  'RawCalendarBand': (context) {
+    const accent = Color(0xFF377AFF);
+    return RawCalendarBand(
+      child: ColoredBox(color: accent.withValues(alpha: 0.16)),
+    );
+  },
   'RawCalendarController': (context) => _own(
     RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030)),
   ),
@@ -1008,6 +1014,19 @@ final Map<String, DocExample> _examples = {
     RawFilterOperator.before,
     RawFilterDate.weekday(DateTime.friday),
   ),
+  'RawFilterRows': (context) {
+    final details = RawFilterSelectDetails(
+      semanticLabel: 'Field',
+      labels: const ['Title', 'Due date'],
+      selected: null,
+      onSelected: (index) {},
+    );
+    return RawFilterRows(
+      semanticLabel: details.semanticLabel,
+      rows: details.rows,
+      rowBuilder: (context, row, states) => Text(row.label),
+    );
+  },
   'RawFilterWords': (context) {
     const fields = [RawFilterField<Task>.text('title', label: 'Title')];
     final filter = RawFilterGroup.fromJson('["title","empty"]', fields);

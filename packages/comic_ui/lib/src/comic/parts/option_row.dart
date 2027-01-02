@@ -1,5 +1,7 @@
 // The row of an option in the list a field opens: a select's, a combobox's and a tag input's. One drawing, so that the
 // three read as one list.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -42,6 +44,11 @@ Widget comicFieldOption(
     ),
   );
 }
+
+/// The space above and below the label of a row of a menu or a list in [theme]: 12, or that of the device that the theme
+/// names.
+double comicRowRoomIn(ComicThemeData theme) =>
+    theme.device == null ? 12 : math.max(4, 12 + theme.density.heightDelta / 2);
 
 /// A row in the list of a select, a combobox or a tag input; the chosen one has
 /// a check mark.
@@ -115,7 +122,12 @@ class ComicOptionRow extends StatelessWidget {
             color: chosen ? t.colors.caption : t.colors.card,
           ),
           child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(start, 12, 12, 12),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              start,
+              comicRowRoomIn(t),
+              12,
+              comicRowRoomIn(t),
+            ),
             child: IconTheme.merge(
               data: IconThemeData(color: ink),
               child: Row(

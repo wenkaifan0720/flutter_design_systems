@@ -206,6 +206,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | A setting that takes effect at once | `Fluent2Switch` | `Fluent2Checkbox` |
 | A yes or no that is sent with a form | `Fluent2Checkbox` | `Fluent2Switch` |
 | A condition that narrows a list, on or off | `Fluent2InteractionTag` | `Fluent2TabList`, `Fluent2Button` |
+| Conditions that people put together, each a field, a comparison and a value | `Fluent2FilterEditor` | a `Fluent2Dialog` with a field for every fact |
 | Items of one kind, one under the other | `Fluent2ListItem`s in the `rows:` of a `Fluent2ListSection` | a `Fluent2Card` for each item |
 | One subject with its own content and acts | `Fluent2Card` | cards inside cards |
 | The facts of one record | `Fluent2DescriptionList` | `Fluent2Table` |
@@ -238,6 +239,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | Amounts side by side | `Fluent2BarChart` | `Fluent2PieChart` |
 | Shares of a whole, up to 6 | `Fluent2PieChart` | more shares than that: `Fluent2BarChart` shows them |
 | A trend inside a row or a tile | `Fluent2Sparkline` | `Fluent2LineChart` |
+| Thousands of rows, or cells that people select, copy and type in as in a spreadsheet | `Fluent2TableView` | `Fluent2DataGrid` with a field in every cell |
 | A person | `Fluent2Avatar` with `color: Fluent2AvatarColor.colorful`; `Fluent2AvatarGroup` for several | the name alone |
 | What kind of thing a row is | `Fluent2IconTile` as `leading:` of the `Fluent2ListItem` | a coloured row |
 | How something stands (holiday, late) | `Fluent2LabelBadge` with a `color:` and `appearance: Fluent2BadgeAppearance.tint` | coloured text |

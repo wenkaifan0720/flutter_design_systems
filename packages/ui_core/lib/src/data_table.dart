@@ -289,7 +289,11 @@ class RawDataTableController<R> extends ChangeNotifier {
   /// Selects [rows], or deselects them, and leaves all others as they are.
   @internal
   void setSelected(Iterable<R> rows, {required bool selected}) {
-    final keys = rows.map(_key);
+    final keys = rows.map(_key).toList();
+    if (keys.isNotEmpty) {
+      _anchor = keys.first;
+      _lead = keys.last;
+    }
     selected ? _selected.addAll(keys) : _selected.removeAll(keys);
     notifyListeners();
   }

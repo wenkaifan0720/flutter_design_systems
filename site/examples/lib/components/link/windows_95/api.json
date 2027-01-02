@@ -1,0 +1,8 @@
+{
+  "widget": "Win95Link",
+  "parameters": [
+    "onPressed",
+    "semanticLabel",
+    "child"
+  ]
+}

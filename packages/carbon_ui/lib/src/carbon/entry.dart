@@ -1434,8 +1434,11 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
     this.onCreate,
     this.displayStringForOption = _defaultLabel,
     this.optionBuilder,
+    this.search,
+    this.debounceDuration,
     this.labelText,
     this.label,
+    this.semanticLabel,
     this.hintText,
     this.hint,
     this.helperText,
@@ -1469,11 +1472,22 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
   /// and a screen reader still use the text.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
+  /// Finds the options for what is typed, in place of [options], such as on a
+  /// server. The list shows that it loads, and when it fails a button to try
+  /// again.
+  final RawOptionSearch<T>? search;
+
+  /// How long typing must pause before [search] runs; null runs it at once.
+  final Duration? debounceDuration;
+
   /// The label above it.
   final String? labelText;
 
   /// The label above it, in place of [labelText].
   final Widget? label;
+
+  /// The name for a screen reader; null uses [labelText].
+  final String? semanticLabel;
 
   /// Shown while it is empty.
   final String? hintText;
@@ -1561,22 +1575,34 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
             options: widget.options,
             onCreate: widget.onCreate,
             displayStringForOption: widget.displayStringForOption,
+            search: widget.search,
+            debounceDuration: widget.debounceDuration,
+            loadingBuilder: widget.search == null ? null : carbonSearchLoading,
+            errorBuilder: widget.search == null
+                ? null
+                : (context, error) => carbonSearchFailed(context, error, menu),
             maxTags: widget.maxTags,
             focusNode: _focus,
-            semanticLabel: widget.labelText,
+            semanticLabel: widget.semanticLabel ?? widget.labelText,
             fieldBuilder: (context, field) => _keys.line(
               field,
               hasValue: false,
               onMoved: () => setState(() {}),
-              builder: (submit) => CarbonEditable(
-                controller: field.controller,
-                focusNode: field.focusNode,
-                hintText: widget.values.isEmpty ? widget.hintText : null,
-                hint: widget.values.isEmpty ? widget.hint : null,
-                onEditingComplete: submit,
-                minHeight: 32,
-                textStyle: rest.textStyle,
-                color: rest.foregroundColor,
+              builder: (submit) => Semantics(
+                // A label above it names the field already.
+                label: widget.labelText == null && widget.label == null
+                    ? widget.semanticLabel
+                    : null,
+                child: CarbonEditable(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  hintText: widget.values.isEmpty ? widget.hintText : null,
+                  hint: widget.values.isEmpty ? widget.hint : null,
+                  onEditingComplete: submit,
+                  minHeight: 32,
+                  textStyle: rest.textStyle,
+                  color: rest.foregroundColor,
+                ),
               ),
             ),
             optionBuilder: (context, option, states) => CarbonMenuRow(
@@ -1643,21 +1669,19 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                           mouseCursor: carbonCursor(const []),
                           // Carbon's `.cds--tag__close-icon`: a wash under a
                           // pointer, deeper while held.
-                          builder: (context, states, _) => RawTapTargetPadding(
-                            child: ColoredBox(
-                              color: states.contains(WidgetState.pressed)
-                                  ? c.backgroundActive
-                                  : states.contains(WidgetState.hovered)
-                                  ? c.backgroundHover
-                                  : const Color(0x00000000),
-                              child: SizedBox.square(
-                                dimension: 30,
-                                child: carbonGlyph(
-                                  context,
-                                  RawGlyph.clear,
-                                  size: chip.iconSize ?? 14,
-                                  color: chip.iconColor ?? c.textSecondary,
-                                ),
+                          builder: (context, states, _) => ColoredBox(
+                            color: states.contains(WidgetState.pressed)
+                                ? c.backgroundActive
+                                : states.contains(WidgetState.hovered)
+                                ? c.backgroundHover
+                                : const Color(0x00000000),
+                            child: SizedBox.square(
+                              dimension: 30,
+                              child: carbonGlyph(
+                                context,
+                                RawGlyph.clear,
+                                size: chip.iconSize ?? 14,
+                                color: chip.iconColor ?? c.textSecondary,
                               ),
                             ),
                           ),
@@ -1666,7 +1690,13 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                     ),
                   ),
                 ),
-                minSize: Size.square(theme.metrics.smallButtonHeight),
+                // For a finger it reaches past the tag, which stays as high.
+                minSize: Size.square(
+                  math.max(
+                    theme.metrics.smallButtonHeight,
+                    RawTapTargets.of(context).sizeOn().height,
+                  ),
+                ),
               );
             },
             // A list box's field takes `field-hover` under a pointer

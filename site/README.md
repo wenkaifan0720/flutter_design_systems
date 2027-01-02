@@ -68,7 +68,7 @@ keeps a page for ten minutes, so leave that long between two pushes.
 | `study/` | Stint: `stint_core`, its shared model, and one edition per look. See [Stint](study/README.md). |
 | `tool/` | The page generator and templates, the site's scripts and styles, the build and the local server. |
 | `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references: each design system's group, shipped styles, the site palettes and the widgets only it has (`parts`, each with its page on pub.dev; its comment there says what it is here too). `tool/check_site_looks.dart` fails the gate and the build if a look or a reference is missing. |
-| `look_pages/` | What a look's page says of the look itself, where it has something to explain: `<look>.md`, its links written from that page (`../minimal/`). Up to two sentences before the first heading go on from the package's own line at the top of the page. |
+| `look_pages/` | What a look's page says of the look itself, where it has something to explain: `<look>.md`, its links written from that page (`../minimal/`). Up to two sentences before the first heading go on from the package's own line at the top of the page. `<look>/<guide>.md` is a page of its own at `looks/<look>/<guide>/`, with its title as the first line; link to it from the look's page. |
 | `look_groups.json` | The groups the looks are listed in, in order: each one's name and what it is good for. Every list of looks on the site takes them from here. The repository's README has the same groups; `tool/check_site_looks.dart` fails if it doesn't, or if a look has no group. |
 | `assets/` | The site's fonts, icon and images. |
 

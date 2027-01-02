@@ -121,6 +121,8 @@ final List<ExamplePage> examplePages = [
       ('A date', () => [kitSpecimenDatePicker()]),
       ('A time', () => [kitSpecimenTimePicker()]),
       ('A day and its time', () => [kitSpecimenDateTimePicker()]),
+      ('The month of a bill', () => [kitSpecimenMonthPicker()]),
+      ('Opening hours', () => [kitSpecimenTimeRangePicker()]),
       ('A file drop', () => [kitSpecimenFileDrop()]),
       ('A combo box', () => [kitSpecimenCombobox()]),
       ('A calendar', () => [kitSpecimenCalendar()]),
@@ -144,6 +146,7 @@ final List<ExamplePage> examplePages = [
       ('Folder tabs', () => [kitSpecimenFolderTabs()]),
       ('Breadcrumbs', () => [kitSpecimenBreadcrumbs()]),
       ('Pagination', () => [kitSpecimenPagination()]),
+      ('On this page', () => [const KitSpecimenContents()]),
       (
         'Pages and steps',
         () => [kitSpecimenPageDots(), kitSpecimenStepProgress()],

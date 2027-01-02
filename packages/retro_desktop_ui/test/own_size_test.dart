@@ -239,8 +239,6 @@ const _flows = <String, String>{
   'RetroDesktopSkeleton': 'bars the width of their column, the last two-thirds; the checkerboard painted to their size',
   'RetroDesktopRulerPicker':
       'the scale fills its row, each tick painted to its own size',
-  'RetroDesktopDateTimePicker':
-      'fills its column as a field does, its calendar key at the end',
   'RetroDesktopSoundBars':
       'a well the width of its column, as many bars as fit',
   'RetroDesktopFollowEnd': 'the size of its list, the button over it',

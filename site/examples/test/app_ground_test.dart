@@ -37,10 +37,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,10 +80,12 @@ const apps = {
   'retro_desktop': retro_desktop.wrapLook,
   'sketch': sketch.wrapLook,
   'spectrum': spectrum.wrapLook,
+  'mac_os_9': mac_os_9.wrapLook,
   'streamline': streamline.wrapLook,
   'studio': studio.wrapLook,
   'terminal': terminal.wrapLook,
   'weui': weui.wrapLook,
+  'windows_95': windows_95.wrapLook,
 };
 
 void main() {

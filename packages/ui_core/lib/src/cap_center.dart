@@ -287,8 +287,17 @@ class RenderCapCenter extends RenderProxyBox
     _text = text;
     _layout = layout;
     final one =
-        isOneLine(line) || laysOneLine(line) || _severalLines(line) != null;
-    return _caps = one ? drawnCaps(line, _factorFor(_familyOf(line))) : null;
+        _keepsToOneLine(line) ||
+        isOneLine(line) ||
+        laysOneLine(line) ||
+        _severalLines(line) != null;
+    return _caps = one
+        ? drawnCaps(
+            line,
+            _factorFor(_familyOf(line)),
+            laid: identical(line, _told) ? _baseline : null,
+          )
+        : null;
   }
 
   // An entry of several lines: its first line's middle, from its top. The entry
@@ -298,6 +307,10 @@ class RenderCapCenter extends RenderProxyBox
       line is RenderEditable && line.maxLines != 1
       ? line.preferredLineHeight / 2
       : null;
+
+  // A paragraph that may never take a second line.
+  static bool _keepsToOneLine(RenderBox line) =>
+      line is RenderParagraph && line.maxLines == 1;
 
   void _forget() {
     _line = null;
@@ -340,10 +353,22 @@ class RenderCapCenter extends RenderProxyBox
     _ => (line.constraints, line.size),
   };
 
+  // The child's text and the baseline it was laid out on, asked for as this box
+  // lays out: the text needn't be laid out a second time to measure it, and
+  // this box lays out again whenever the text does.
+  RenderParagraph? _told;
+  double? _baseline;
+
   @override
   void performLayout() {
     _forget();
     super.performLayout();
+    final child = this.child;
+    final text = child == null ? null : onlyParagraph(child);
+    _told = text == null || holdsWidgets(text) ? null : text;
+    _baseline = _told == null
+        ? null
+        : child!.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true);
   }
 
   // How far down to draw the child: the box's middle less the middle of the
@@ -375,14 +400,18 @@ class RenderCapCenter extends RenderProxyBox
   // this one's, so the label's lines are told from its constraints, not its
   // size, as [isOneLine] and [laysOneLine] tell them. Not kept: an ancestor
   // asks once for each layout.
-  double _laidShift(double height) {
+  double _laidShift(double height, {bool isLaid = false}) {
     final child = this.child;
     if (child == null || !child.hasSize) return 0;
     final p = labelLine(child);
     if (p == null) return 0;
     final several = _severalLines(p);
     if (several == null && !_oneLine(p)) return 0;
-    final caps = drawnCaps(p, _factorFor(_familyOf(p)));
+    final caps = drawnCaps(
+      p,
+      _factorFor(_familyOf(p)),
+      laid: isLaid && identical(p, _told) ? _baseline : null,
+    );
     if (caps == null) return 0;
     final toChild = p.getTransformTo(child);
     final top = MatrixUtils.transformPoint(toChild, Offset(0, caps.top)).dy;
@@ -403,7 +432,8 @@ class RenderCapCenter extends RenderProxyBox
   // editable of one line, in such a box.
   static bool _oneLine(RenderBox line) => switch (line) {
     final RenderParagraph p when !holdsWidgets(p) =>
-      laysOneLine(p) ||
+      _keepsToOneLine(p) ||
+          laysOneLine(p) ||
           p.constraints.maxHeight <
               p.getFullHeightForCaret(const TextPosition(offset: 0)) * 1.5,
     final RenderEditable e when e.maxLines == 1 =>
@@ -417,7 +447,7 @@ class RenderCapCenter extends RenderProxyBox
   @override
   double? computeDistanceToActualBaseline(TextBaseline baseline) {
     final own = super.computeDistanceToActualBaseline(baseline);
-    return own == null ? null : own + _laidShift(size.height);
+    return own == null ? null : own + _laidShift(size.height, isLaid: true);
   }
 
   @override

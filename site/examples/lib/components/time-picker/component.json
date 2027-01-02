@@ -3,7 +3,7 @@
   "group": "Inputs",
   "title": "Time picker",
   "opens": "click",
-  "opensNotIn": ["appliance", "brutal", "carbon", "clay", "cyberdeck", "gloss", "hologram", "lacquer", "material_expressive", "neumorphism", "polariscope", "streamline", "studio", "terminal"],
+  "opensNotIn": ["appliance", "brutal", "carbon", "clay", "cyberdeck", "gloss", "hologram", "lacquer", "mac_os_9", "material_expressive", "neumorphism", "polariscope", "streamline", "studio", "terminal", "windows_95"],
   "scrollsIn": ["ant", "comic", "fluent2", "hyper"],
   "opener": "select time|reminder|hour",
   "previewHeight": 540,

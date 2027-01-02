@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'effects.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
@@ -40,6 +41,7 @@ class SketchApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
     this.initialRoute,
@@ -83,6 +85,7 @@ class SketchApp extends StatefulWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
     this.onNavigationNotification,
     this.builder,
@@ -125,6 +128,13 @@ class SketchApp extends StatefulWidget {
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `SketchDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [SketchTheme] around it.
+  final SketchDevice? device;
 
   /// The effects in place of those of the themes, such as
   /// [SketchEffects.quiet]; null keeps the themes'.
@@ -240,6 +250,7 @@ class SketchApp extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<SketchDevice>('device', device, defaultValue: null))
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
@@ -285,6 +296,7 @@ class _SketchAppState extends State<SketchApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
+      device: widget.device,
       effects: widget.effects,
       child: FocusTraversalGroup(
         policy: _order,
@@ -502,6 +514,7 @@ class SketchHost extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.device,
     this.effects,
   });
 
@@ -517,6 +530,13 @@ class SketchHost extends StatelessWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `SketchDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [SketchTheme] around it.
+  final SketchDevice? device;
+
   /// The effects in place of those of the theme, such as [SketchEffects.quiet];
   /// null keeps the theme's.
   final SketchEffects? effects;
@@ -528,8 +548,11 @@ class SketchHost extends StatelessWidget {
         (wanted == Brightness.dark ? darkTheme : theme) ??
         SketchThemeData.of(wanted);
     final fx = effects;
+    final shown = fx == null && device == null
+        ? data
+        : data.copyWith(effects: fx, device: device);
     final themed = AnimatedSketchTheme(
-      data: fx == null ? data : data.copyWith(effects: fx),
+      data: shown,
       child: Builder(
         builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(SketchTheme.of(context).colors.paper),
@@ -556,6 +579,7 @@ class SketchHost extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(EnumProperty<SketchDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<Brightness>(
           'brightness',

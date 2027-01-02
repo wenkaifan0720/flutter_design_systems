@@ -1,0 +1,19 @@
+{
+  "widget": "Win95DateRangePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "unit",
+    "firstDate",
+    "lastDate",
+    "namedRanges",
+    "currentDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ]
+}

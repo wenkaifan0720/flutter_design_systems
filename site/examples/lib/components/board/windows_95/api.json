@@ -1,0 +1,16 @@
+{
+  "widget": "Win95Board",
+  "parameters": [
+    "columns",
+    "labelOf",
+    "itemBuilder",
+    "onMove",
+    "canMove",
+    "keyOf",
+    "onActivate",
+    "columnWidth",
+    "padding",
+    "controller",
+    "semanticLabel"
+  ]
+}

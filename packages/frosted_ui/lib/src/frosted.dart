@@ -40,7 +40,11 @@ export 'frosted/components/avatar/avatar.dart';
 export 'frosted/components/board/board.dart';
 export 'frosted/components/button/button.dart' hide frostedButtonHeight;
 export 'frosted/components/calendar/calendar.dart'
-    hide frostedNamedRangesRoom, frostedRangeHeight;
+    hide
+        FrostedMonthName,
+        FrostedMonths,
+        frostedNamedRangesRoom,
+        frostedRangeHeight;
 export 'frosted/components/card/card.dart';
 export 'frosted/components/charts/plots.dart';
 export 'frosted/components/chat/chat.dart';
@@ -60,6 +64,7 @@ export 'frosted/components/follow_end/follow_end.dart';
 export 'frosted/components/forms/forms.dart';
 export 'frosted/components/forms/settings.dart';
 export 'frosted/components/gauge/gauge.dart';
+export 'frosted/components/contents.dart';
 export 'frosted/components/glass.dart' hide frostedOpaqueAt;
 export 'frosted/components/heatmap/heatmap.dart';
 export 'frosted/components/hold/hold.dart';
@@ -109,6 +114,7 @@ export 'frosted/components/top_bar.dart';
 export 'frosted/components/week/week.dart';
 export 'frosted/components/wordmark/wordmark.dart';
 export 'frosted/components/work_mark/work_mark.dart';
+export 'frosted/device.dart';
 export 'frosted/editing.dart' hide frostedTouchEditing;
 export 'frosted/glyphs.dart';
 export 'frosted/localizations.dart';

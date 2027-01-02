@@ -58,6 +58,7 @@ export 'src/parts/collections.dart';
 export 'src/parts/commands.dart';
 export 'src/parts/common.dart' show HologramLabel;
 export 'src/parts/containers.dart';
+export 'src/parts/contents.dart';
 export 'src/parts/data.dart';
 export 'src/parts/dates.dart';
 export 'src/parts/pickers.dart';

@@ -2321,6 +2321,10 @@ class _RawTextFieldState extends State<RawTextField>
       semanticsMaxValueLength = null;
     }
 
+    // A read-only field that opens something is a button on a computer.
+    final button =
+        widget.readOnly && widget.onTap != null && RawDesktopSemantics.isHere;
+
     // The field's node: what it holds and the actions a screen reader (or a
     // click on the web with semantics on) takes. With a builder it is the
     // editable's, inside the frame the builder lays out, so a frame that names
@@ -2332,18 +2336,12 @@ class _RawTextFieldState extends State<RawTextField>
         // Changes the current length, and whether the hint shows.
         animation: controller,
         builder: (context, child) => Semantics(
-          // To a computer a field that can't be typed in is a text, which can't be
-          // pressed: one that opens something is a button too.
-          button:
-              widget.readOnly &&
-                  widget.onTap != null &&
-                  RawDesktopSemantics.isHere
-              ? true
-              : null,
-          // And a Mac leaves out what such a text holds, unless it is in the name.
+          button: button ? true : null,
+          // A Mac already reads the value of a button.
           label:
               losesValues &&
-                  (!_isEnabled || widget.readOnly && widget.onTap == null) &&
+                  !button &&
+                  (!_isEnabled || widget.readOnly) &&
                   !widget.obscureText &&
                   controller.text.isNotEmpty
               ? controller.text

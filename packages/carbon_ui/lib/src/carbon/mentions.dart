@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'display.dart' show CarbonSpinner;
 import 'icons.dart';
 import 'layer.dart';
 import 'parts/menu.dart';
@@ -58,7 +57,6 @@ class CarbonMentions extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     final layers = [style, theme.mentionsStyle, theme.menuStyle];
     final layered = RawStyleOf(layers, const {});
     // A piece's plane and words: the blue tag's, or the app's own colour made
@@ -71,16 +69,6 @@ class CarbonMentions extends StatelessWidget {
         CarbonLayer.nextOf(context),
       ),
     };
-    Widget line(Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: CarbonSpacing.spacing05,
-        vertical: CarbonSpacing.spacing03,
-      ),
-      child: child,
-    );
-    final quiet = theme.textTheme.bodyCompact01.copyWith(
-      color: c.textSecondary,
-    );
     return RawMentions(
       triggers: triggers,
       highlightFollowsPointer: true,
@@ -132,37 +120,9 @@ class CarbonMentions extends StatelessWidget {
           ),
         ),
       ),
-      loadingBuilder: (context) => line(
-        Row(
-          spacing: CarbonSpacing.spacing04,
-          children: [
-            const CarbonSpinner(size: 16),
-            Flexible(child: Text(words.loadingLabel, style: quiet)),
-          ],
-        ),
-      ),
-      errorBuilder: (context, failure) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The list says it as it appears; the row would say it twice.
-          ExcludeSemantics(
-            child: line(Text(words.searchFailedMessage, style: quiet)),
-          ),
-          ExcludeFocus(
-            child: RawButton(
-              onPressed: failure.retry,
-              semanticLabel: words.retryButtonLabel,
-              builder: (context, states, _) => CarbonMenuRow(
-                styles: layers,
-                label: words.retryButtonLabel,
-                highlighted:
-                    failure.focused || states.contains(WidgetState.hovered),
-              ),
-            ),
-          ),
-        ],
-      ),
+      loadingBuilder: carbonSearchLoading,
+      errorBuilder: (context, error) =>
+          carbonSearchFailed(context, error, layers),
       optionBuilder: (context, option, states) => CarbonMenuRow(
         styles: layers,
         label: option.title,

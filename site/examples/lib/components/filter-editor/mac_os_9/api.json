@@ -1,0 +1,11 @@
+{
+  "widget": "MacOs9FilterEditor",
+  "parameters": [
+    "fields",
+    "filter",
+    "onChanged",
+    "currentDate",
+    "words",
+    "semanticLabel"
+  ]
+}

@@ -73,6 +73,10 @@ A day in a form.
 - `required ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
 - `DateTime? firstDate`: The first day that can be chosen; null is 1 January 1900.
 - `DateTime? lastDate`: The last day that can be chosen; null is 31 December 2100.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it in the calendar.
 - `String? hintText`: Shown while no day is chosen; null says "Choose a date" in the user's language.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
@@ -167,3 +171,5 @@ A key that goes in and fills while it is held, for what can't be undone.
 - `Widget? note`: A second text below the label.
 
 `NeumorphicStepStatus`: `past`, `live`, `next`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`

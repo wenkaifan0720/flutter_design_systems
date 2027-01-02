@@ -1,0 +1,20 @@
+{
+  "widget": "Win95NavigationDrawer",
+  "parameters": [
+    "sections",
+    "selectedIndex",
+    "onDestinationSelected",
+    "header",
+    "footer",
+    "width"
+  ],
+  "also": [
+    {
+      "widget": "Win95NavigationSection",
+      "parameters": [
+        "title",
+        "destinations"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,20 @@
 ## 5.14.0
 
+### Added
+
+- `PolariscopeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
+  them. On a phone a button above the page opens the list.
+- `PolariscopeDatePicker`, `PolariscopeDateRangePicker` and `PolariscopeCalendar` take whole weeks, months, quarters or years with
+  `unit`, such as the month of an invoice or the week of a timesheet. `firstWeekday` sets the first day of the week, and
+  `showWeekNumbers` shows the number of each week.
+- `PolariscopeTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `PolariscopeStepProgress` after the name, such as "Payment, done". It read the name

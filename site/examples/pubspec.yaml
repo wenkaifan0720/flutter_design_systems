@@ -35,6 +35,7 @@ dependencies:
   keycap_ui: ^5.9.1
   lacquer_ui: ^5.10.1
   ledger_ui: ^5.8.1
+  mac_os_9_ui: ^0.2.0
   material_expressive_ui: ^5.6.3
   minimal_ui: ^5.8.1
   neumorphism_ui: ^5.10.1
@@ -48,6 +49,7 @@ dependencies:
   studio_ui: ^5.8.1
   terminal_ui: ^5.11.0
   we_design_ui: ^1.0.2
+  windows_95_ui: ^0.2.0
   carbon_ui: ^5.9.1
   pixel_art_ui: ^5.7.2
   polariscope_ui: ^5.8.0
@@ -108,10 +110,14 @@ dependencies:
     path: ../study/terminal_ui
   stint_we_design:
     path: ../study/we_design_ui
+  stint_windows_95:
+    path: ../study/windows_95_ui
   stint_carbon:
     path: ../study/carbon_ui
   stint_liquid_glass_design:
     path: ../study/liquid_glass_design_ui
+  stint_mac_os_9:
+    path: ../study/mac_os_9_ui
   stint_pixel_art:
     path: ../study/pixel_art_ui
   stint_polariscope:

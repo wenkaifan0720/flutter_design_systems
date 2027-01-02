@@ -142,6 +142,12 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    const KitSection(
+      title: 'On this page',
+      note:
+          'The headings of a long page, with a lamp for the one that is read.',
+      children: [_Contents()],
+    ),
     KitSection(
       title: 'Menu bar',
       note: 'Legends along a strip; each opens its list under glass.',
@@ -180,3 +186,45 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
     ),
   ],
 );
+
+const _guide = [
+  (
+    'Set the level',
+    'Talk as loud as you will later. The needle may touch the red, no more.',
+  ),
+  (
+    'Record a minute of the room',
+    'Nobody talks and nobody moves. You will need it when you cut.',
+  ),
+  (
+    'Mark as you go',
+    'One press when something goes wrong. That saves an hour of listening.',
+  ),
+  ('Keep two copies', 'One on the machine, one in another house.'),
+];
+
+/// The headings of a long page, and which of them is read.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 300,
+    child: StudioContents(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            for (final (title, text) in _guide) ...[
+              StudioSectionHeader(Text(title)),
+              Text(text),
+              const SizedBox(height: 40),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}

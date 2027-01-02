@@ -106,6 +106,13 @@ class LookPage {
       'On a wide window the content is at most 1200 wide and stands in the '
           'middle, a form at most 760.';
 
+  /// Over what the mouse shows a hand.
+  String get hand =>
+      _head['hand'] as String? ??
+      'A mouse shows it over everything that can be pressed. The parts do so '
+          'by themselves, and so does a press\n  area of the package. Where you '
+          'catch a tap yourself, set `SystemMouseCursors.click`.';
+
   /// Whether the package brings Flutter's widgets with it, as most do. Code on
   /// one that doesn't imports them itself.
   bool get exportsWidgets => _head['exportsWidgets'] as bool? ?? true;

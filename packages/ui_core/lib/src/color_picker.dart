@@ -628,7 +628,12 @@ class _RawColorSliderState extends State<RawColorSlider> {
                           child: SizedBox(
                             width: double.infinity,
                             child: ExcludeSemantics(
-                              child: widget.trackBuilder(context, ch, hsv),
+                              // Anew in the other reading direction: a
+                              // BoxDecoration keeps its gradient otherwise.
+                              child: KeyedSubtree(
+                                key: ValueKey(rtl),
+                                child: widget.trackBuilder(context, ch, hsv),
+                              ),
                             ),
                           ),
                         ),

@@ -44,7 +44,7 @@ class FieldMenuKeys {
   final VoidCallback close;
 
   final Set<FieldMenuButton> _buttons = {};
-  final RawTypedLetters _letters = RawTypedLetters();
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
   FieldMenuButton? _at;
   // The menu that shows, and whether a key opened one that is still to come.
   Object? _menu;

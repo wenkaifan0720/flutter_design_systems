@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Puts the repository's README in line with looks.json: under each group its
-/// looks by name, each row starting with the look's name.
+/// looks by name, each row starting with the look's name. A package that has no
+/// pages on the site keeps its row as it is, in its place by name.
 ///
 ///   dart site/tool/readme_looks.dart
 void main() {
@@ -26,24 +27,25 @@ int byName(Map a, Map b) => (a['name'] as String).toLowerCase().compareTo(
 );
 
 /// [readme] with the tables of [groups] as [looks] has them. What a row says of
-/// a look stays as it is.
+/// a look stays as it is, and so does the row of a package that isn't in [looks].
 String readmeLooks(
   String readme,
   Map<String, Map> looks,
   Map<String, Map> groups,
 ) {
   final row = RegExp(
-    r'^\| [^|]+ \| (\[`(\w+)`\]\(packages/\w+\) \| .+ \|)$',
+    r'^\| ([^|]+) \| (\[`(\w+)`\]\(packages/\w+\) \| .+ \|)$',
     multiLine: true,
   );
   final said = {
-    for (final match in row.allMatches(readme)) match[2]!: match[1]!,
+    for (final match in row.allMatches(readme)) match[3]!: match[2]!,
   };
+  final listed = {for (final look in looks.values) look['package']};
   for (final MapEntry(key: id, value: group) in groups.entries) {
     final members = [
       for (final look in looks.values)
         if (look['group'] == id) look,
-    ]..sort(byName);
+    ];
     final table = RegExp(
       '(### ${RegExp.escape(group['name'] as String)}\n\n[^\n]+\n\n\\|[^\n]+\n\\|[- |]+\\|\n)(?:\\|[^\n]+\n)+',
     );
@@ -54,7 +56,12 @@ String readmeLooks(
       table,
       (match) => [
         match[1]!,
-        for (final look in members)
+        for (final look in [
+          ...members,
+          for (final other in row.allMatches(match[0]!))
+            if (!listed.contains(other[3]))
+              {'name': other[1], 'package': other[3]},
+        ]..sort(byName))
           '| ${look['name']} | ${said[look['package']] ?? (throw StateError('README.md has no row for ${look['package']}'))}\n',
       ].join(),
     );

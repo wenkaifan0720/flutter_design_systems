@@ -15,6 +15,7 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 - `RawNamedPalette? palette`: The colours when `theme` or `darkTheme` is null; null uses Brutalism's own.
 - `Brightness? brightness`: Light or dark; null follows the device.
 - `BrutalDensity? density`: How close the controls are, for both themes; null keeps that of each theme.
+- `BrutalDevice? device`: The device that the components are made for, in both themes: a computer, or a phone and a tablet.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own delegates, which come before Brutalism's.
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language from the first one of the device when `localeListResolutionCallback` is null or chooses none, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
@@ -79,6 +80,8 @@ The app's one act beside its places.
 - `bool accent = true`: Whether the button has the accent colour; else it is white.
 
 ## Its pieces
+
+`BrutalDevice`: `desktop`, `mobile`
 
 `RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
 

@@ -93,6 +93,12 @@ void main() => testErrorHeard(
         FrostedTimePicker(onChanged: (_) {}, errorText: error),
     'a date picker': (error) =>
         FrostedDatePicker(onChanged: (_) {}, errorText: error),
+    'a time range picker': (error) => FrostedTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => FrostedDateTimePicker(
       value: null,
       onChanged: (_) {},

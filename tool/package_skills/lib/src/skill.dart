@@ -662,6 +662,7 @@ extension on LookPage {
     'name': name,
     'app': app,
     'width': width,
+    'hand': hand,
     'load': fontLoader,
     'systemFont': systemTypeface ? _systemFont : '',
     'widgetsImport': exportsWidgets

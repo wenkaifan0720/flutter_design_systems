@@ -28,6 +28,7 @@ Widget kitTableDemo(Brightness brightness) => kitScreen(
       ],
     ),
     const _Data(),
+    const _Hours(),
   ],
 );
 
@@ -152,6 +153,114 @@ class _DataState extends State<_Data> {
         controller: _table,
         columnFlex: _orderFlex,
         cellBuilder: _orderCell,
+      ),
+    ],
+  );
+}
+
+/// Work that was done: for whom, what, how long and whether it has been billed.
+typedef _Work = ({
+  int id,
+  String client,
+  String task,
+  double hours,
+  bool isBilled,
+});
+
+const List<String> _clients = <String>['Ada Okafor', 'Ben Ito', 'Cleo Marsh'];
+const List<String> _tasks = <String>['Prune', 'Repot', 'Water', 'Feed'];
+
+/// Hundreds of rows in groups, with cells that can be changed.
+class _Hours extends StatefulWidget {
+  const _Hours();
+
+  @override
+  State<_Hours> createState() => _HoursState();
+}
+
+class _HoursState extends State<_Hours> {
+  late final RawDataGridController<_Work> _work = RawDataGridController<_Work>(
+    rows: <_Work>[
+      for (var i = 0; i < 300; i++)
+        (
+          id: i,
+          client: _clients[i * 5 % 7 % 3],
+          task: _tasks[i % 4],
+          hours: (i * 7 % 15 + 1) / 4,
+          isBilled: i % 4 == 0,
+        ),
+    ],
+    rowKey: (work) => work.id,
+    groupBy: const <String>['client'],
+    columns: <RawDataGridColumn<_Work>>[
+      const RawDataGridColumn<_Work>.selection(),
+      RawDataGridColumn<_Work>.text(
+        id: 'task',
+        label: 'Task',
+        minWidth: 120,
+        valueOf: (work) => work.task,
+      ),
+      RawDataGridColumn<_Work>.text(
+        id: 'client',
+        label: 'Client',
+        width: 140,
+        valueOf: (work) => work.client,
+      ),
+      RawDataGridColumn<_Work>.number(
+        id: 'hours',
+        label: 'Hours',
+        width: 112,
+        fractionDigits: 2,
+        hasTotal: true,
+        valueOf: (work) => work.hours,
+        withValue: (work, hours) => (
+          id: work.id,
+          client: work.client,
+          task: work.task,
+          hours: hours?.toDouble() ?? 0,
+          isBilled: work.isBilled,
+        ),
+      ),
+      RawDataGridColumn<_Work>.yesNo(
+        id: 'billed',
+        label: 'Billed',
+        width: 112,
+        valueOf: (work) => work.isBilled,
+        withValue: (work, isBilled) => (
+          id: work.id,
+          client: work.client,
+          task: work.task,
+          hours: work.hours,
+          isBilled: isBilled,
+        ),
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _work.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => kitSection(
+    'Data grid · select, change and add up cells',
+    children: <Widget>[
+      SizedBox(
+        height: 420,
+        child: ExpressiveDataGrid<_Work>(
+          controller: _work,
+          semanticLabel: 'Hours',
+          onRowsChanged: (changes) {
+            final now = <int, _Work>{
+              for (final change in changes) change.after.id: change.after,
+            };
+            _work.rows = <_Work>[
+              for (final work in _work.rows) now[work.id] ?? work,
+            ];
+          },
+        ),
       ),
     ],
   );

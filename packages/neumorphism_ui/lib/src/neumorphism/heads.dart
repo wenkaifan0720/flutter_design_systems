@@ -2,6 +2,7 @@
 // case throughout, one family, no tracked caps.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawContentsHeading;
 
 import 'helpers/icon_slot.dart';
 
@@ -162,8 +163,22 @@ class NeumorphicSectionHeader extends StatelessWidget {
 
   /// The style; it overrides [NeumorphicThemeData.headingStyle]. Uses only `foregroundColor` and `textStyle`.
   final NeumorphicStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final header = _header(context);
+    // For the contents of a page.
+    final name = neumorphicStringOf(title);
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
+  }
+
+  Widget _header(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final look = neumorphicStyleOf([
       style,

@@ -160,12 +160,12 @@ class _WeekLine extends StatelessWidget {
             ),
           ),
           _Tool(
-            LucideIcons.chevronLeft,
+            LucideIcons.chevronLeftDir,
             label: w.previousWeek,
             onPressed: () => c.shiftWeek(-1),
           ),
           _Tool(
-            LucideIcons.chevronRight,
+            LucideIcons.chevronRightDir,
             label: w.nextWeek,
             onPressed: () => c.shiftWeek(1),
           ),

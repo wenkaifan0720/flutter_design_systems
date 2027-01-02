@@ -35,10 +35,12 @@ RawPopoverAlign menuAlign(BuildContext anchor) =>
 
 /// Opens a menu at [anchor], in a look whose menu opens from a button of its
 /// own. [menu] builds it round an anchor that lies unseen over [anchor] and
-/// opens by itself. The future ends when the menu has closed.
+/// opens by itself. The future ends when the menu has closed, which takes it
+/// [closing] to be gone.
 Future<void> openAt(
   BuildContext anchor, {
   required String label,
+  Duration closing = const Duration(milliseconds: 600),
   required Widget Function(
     BuildContext context,
     RawOverlayAnchorBuilder builder,
@@ -53,17 +55,24 @@ Future<void> openAt(
       box.localToGlobal(Offset.zero, ancestor: window) & box.size,
       label: label,
       menu: menu,
+      closing: closing,
     ),
   );
 }
 
 class _AnchoredRoute extends PopupRoute<void> {
-  _AnchoredRoute(this.at, {required this.label, required this.menu});
+  _AnchoredRoute(
+    this.at, {
+    required this.label,
+    required this.menu,
+    required this.closing,
+  });
 
   final Rect at;
   final String label;
   final Widget Function(BuildContext context, RawOverlayAnchorBuilder builder)
   menu;
+  final Duration closing;
 
   @override
   Color? get barrierColor => null;
@@ -77,7 +86,7 @@ class _AnchoredRoute extends PopupRoute<void> {
   // The menu goes by itself, with the movement of its look. All of it is over
   // by then, and until then a press reaches the page.
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 600);
+  Duration get reverseTransitionDuration => closing;
 
   // With less motion a menu still fades, and Flutter would shorten the time.
   @override

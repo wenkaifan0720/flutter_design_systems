@@ -1,0 +1,23 @@
+{
+  "widget": "Win95MenuBar",
+  "parameters": [
+    "menus",
+    "usesAccessKeys",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95MenuEntry",
+      "parameters": [
+        "label",
+        "icon",
+        "shortcut",
+        "checked",
+        "isRadio",
+        "children",
+        "onPressed"
+      ]
+    }
+  ],
+  "keyboardNote": "Alt alone or F10 goes to the bar, and Alt with an underlined letter opens its menu."
+}

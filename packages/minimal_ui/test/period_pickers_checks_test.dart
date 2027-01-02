@@ -38,6 +38,8 @@ void main() {
       onChanged: tested.onChanged,
     ),
     confirm: 'Done',
+    // Both ends filled, and a band between them.
+    weekHasEnds: true,
   );
   testTimeRangePicker(
     app: app,

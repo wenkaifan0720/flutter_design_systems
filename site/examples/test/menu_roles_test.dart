@@ -216,12 +216,20 @@ import 'package:design_system_examples/components/split-button/sketch/save_optio
     as sketch_split_button;
 import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
     as spectrum_menu;
+import 'package:design_system_examples/components/menu/mac_os_9/sort_files.dart'
+    as mac_os_9_menu;
 import 'package:design_system_examples/components/menu-bar/spectrum/edit_note.dart'
     as spectrum_menu_bar;
+import 'package:design_system_examples/components/menu-bar/mac_os_9/edit_note.dart'
+    as mac_os_9_menu_bar;
 import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
     as spectrum_select;
+import 'package:design_system_examples/components/select/mac_os_9/choose_paper.dart'
+    as mac_os_9_select;
 import 'package:design_system_examples/components/split-button/spectrum/save_options.dart'
     as spectrum_split_button;
+import 'package:design_system_examples/components/split-button/mac_os_9/save_options.dart'
+    as mac_os_9_split_button;
 import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
     as streamline_menu;
 import 'package:design_system_examples/components/menu-bar/streamline/edit_note.dart'
@@ -248,12 +256,20 @@ import 'package:design_system_examples/components/split-button/terminal/save_opt
     as terminal_split_button;
 import 'package:design_system_examples/components/menu/weui/sort_files.dart'
     as weui_menu;
+import 'package:design_system_examples/components/menu/windows_95/sort_files.dart'
+    as windows_95_menu;
 import 'package:design_system_examples/components/menu-bar/weui/edit_note.dart'
     as weui_menu_bar;
+import 'package:design_system_examples/components/menu-bar/windows_95/edit_note.dart'
+    as windows_95_menu_bar;
 import 'package:design_system_examples/components/select/weui/choose_paper.dart'
     as weui_select;
+import 'package:design_system_examples/components/select/windows_95/choose_paper.dart'
+    as windows_95_select;
 import 'package:design_system_examples/components/split-button/weui/save_options.dart'
     as weui_split_button;
+import 'package:design_system_examples/components/split-button/windows_95/save_options.dart'
+    as windows_95_split_button;
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
 import 'package:design_system_examples/brutal/theme.dart' as brutal;
@@ -285,10 +301,12 @@ import 'package:design_system_examples/retro_desktop/theme.dart'
     as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/studio/theme.dart' as studio;
 import 'package:design_system_examples/terminal/theme.dart' as terminal;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 
 typedef _Wrap = Widget Function(
   Brightness,
@@ -764,6 +782,24 @@ _looks = {
       ),
     },
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a menu': (mac_os_9_menu.SortFiles.new, const ['Name', 'Date']),
+      'a select': (
+        mac_os_9_select.ChoosePaper.new,
+        const ['A4', 'A5', 'Letter'],
+      ),
+      'a split button': (
+        mac_os_9_split_button.SaveOptions.new,
+        const ['Save a copy'],
+      ),
+      'a menu bar': (
+        mac_os_9_menu_bar.EditNote.new,
+        const ['Mark reviewed', 'Clear review'],
+      ),
+    },
+  ),
   'streamline': (
     streamline.wrapLook,
     {
@@ -826,6 +862,24 @@ _looks = {
       ),
       'a menu bar': (
         weui_menu_bar.EditNote.new,
+        const ['Mark reviewed', 'Clear review'],
+      ),
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a menu': (windows_95_menu.SortFiles.new, const ['Name', 'Date']),
+      'a select': (
+        windows_95_select.ChoosePaper.new,
+        const ['A4', 'A5', 'Letter'],
+      ),
+      'a split button': (
+        windows_95_split_button.SaveOptions.new,
+        const ['Save a copy'],
+      ),
+      'a menu bar': (
+        windows_95_menu_bar.EditNote.new,
         const ['Mark reviewed', 'Clear review'],
       ),
     },

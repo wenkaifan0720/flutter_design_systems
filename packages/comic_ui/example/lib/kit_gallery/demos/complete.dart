@@ -29,6 +29,8 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenDate(),
         kitSpecimenTime(),
         kitSpecimenDateTime(),
+        kitSpecimenMonth(),
+        kitSpecimenTimeRange(),
         kitSpecimenRuler(),
         kitSpecimenDial(),
       ],
@@ -119,6 +121,29 @@ Widget kitSpecimenDateTime() => kitState<DateTime?>(
     firstDate: kitToday,
     lastDate: DateTime(kitToday.year + 1, kitToday.month, kitToday.day),
     currentDate: kitToday,
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenMonth() => kitState<DateTime>(
+  DateTime(kitToday.year, kitToday.month),
+  (context, value, change) => ComicDateField(
+    labelText: kitSay(context, 'Issue of'),
+    unit: RawCalendarUnit.month,
+    value: value,
+    firstDate: DateTime(kitToday.year - 1),
+    lastDate: DateTime(kitToday.year + 1, kitToday.month, kitToday.day),
+    currentDate: kitToday,
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenTimeRange() => kitState<RawTimeRange?>(
+  const RawTimeRange(
+    RawTimeOfDay(hour: 10, minute: 0),
+    RawTimeOfDay(hour: 18, minute: 0),
+  ),
+  (context, value, change) => ComicTimeRangePicker(
+    labelText: kitSay(context, 'Shop hours'),
+    value: value,
     onChanged: change,
   ),
 );

@@ -24,6 +24,7 @@ keycap_ui keycap 450 70
 lacquer_ui lacquer 220 70
 ledger_ui ledger 300 70
 liquid_glass_design_ui liquid_glass 490+150 400
+mac_os_9_ui mac_os_9 390 70
 material_expressive_ui material_expressive 260 70
 material_ui material 200 70
 minimal_ui minimal 290 70
@@ -40,3 +41,4 @@ streamline_ui streamline 360 70
 studio_ui studio 280 70
 terminal_ui terminal 310 70
 we_design_ui weui 230 70
+windows_95_ui windows_95 390 70

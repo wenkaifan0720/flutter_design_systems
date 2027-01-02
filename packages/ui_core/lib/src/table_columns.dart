@@ -144,7 +144,8 @@ class RawTableLayout {
   /// started.
   ///
   /// A hidden column keeps its place in [order] and its width in [widths]. When
-  /// all are hidden, the table shows the first one your app gives.
+  /// all the columns in the menu are hidden, the table shows the first of them
+  /// in the app's order.
   final Map<String, bool> shown;
 
   /// This layout with the column [id] shown or hidden, as people do it.

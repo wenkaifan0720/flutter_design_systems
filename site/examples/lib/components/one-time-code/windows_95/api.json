@@ -1,0 +1,15 @@
+{
+  "widget": "Win95OtpField",
+  "parameters": [
+    "length",
+    "controller",
+    "onChanged",
+    "onCompleted",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel",
+    "obscureText",
+    "enabled"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "widget": "Win95ScrollArea",
+  "parameters": [
+    "controller",
+    "horizontalController",
+    "alwaysShown",
+    "step",
+    "semanticLabel",
+    "child"
+  ]
+}

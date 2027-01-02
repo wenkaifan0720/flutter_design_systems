@@ -1,0 +1,40 @@
+{
+  "widget": "Win95DatePicker",
+  "parameters": [
+    "value",
+    "onChanged",
+    "unit",
+    "firstDate",
+    "lastDate",
+    "showTime",
+    "currentDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "selectableDayPredicate",
+    "labelText",
+    "helperText",
+    "errorText",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "Win95DateField",
+      "parameters": [
+        "value",
+        "onChanged",
+        "firstDate",
+        "lastDate",
+        "currentDate",
+        "firstWeekday",
+        "showWeekNumbers",
+        "selectableDayPredicate",
+        "onEditingComplete",
+        "labelText",
+        "helperText",
+        "errorText",
+        "semanticLabel"
+      ]
+    }
+  ],
+  "keyboardNote": "`Win95DateField` is the field with its calendar alone, in a row of a form."
+}

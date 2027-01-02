@@ -1,0 +1,16 @@
+{
+  "widget": "Win95AreaChart",
+  "parameters": [
+    "series",
+    "semanticLabel",
+    "categories",
+    "xAxis",
+    "formatX",
+    "height",
+    "valueFormat",
+    "semanticSummary",
+    "emptyLabel",
+    "onActivePointChanged",
+    "onShowTable"
+  ]
+}

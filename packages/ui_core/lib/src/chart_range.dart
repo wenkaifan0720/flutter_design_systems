@@ -90,7 +90,12 @@ class RawChartRange {
 /// {@category Data display}
 class RawChartRangeController extends ValueNotifier<RawChartRange?> {
   /// Shows [value] first; null is everything.
-  RawChartRangeController([super.value]);
+  RawChartRangeController([super.value]) {
+    activeX.addListener(() {
+      // A chart that goes away must leave the app's selection alone.
+      if (!_fromChart) _activeIn = null;
+    });
+  }
 
   /// The x value of the selected point, or null for none. Where people point in
   /// one chart, the others with this controller mark the same place.
@@ -101,6 +106,8 @@ class RawChartRangeController extends ValueNotifier<RawChartRange?> {
 
   // The chart that people point in.
   _Ranging? _activeIn;
+  double? _chartX;
+  bool get _fromChart => activeX.value == _chartX;
 
   final List<_Ranging> _charts = [];
 
@@ -127,6 +134,7 @@ class RawChartRangeController extends ValueNotifier<RawChartRange?> {
   void _activate(double? x, _Ranging chart) {
     if (x == null && _activeIn != chart) return;
     _activeIn = x == null ? null : chart;
+    _chartX = x;
     activeX.value = x;
   }
 
@@ -421,7 +429,14 @@ mixin _Ranging
   }
 
   void _activeXMoved() {
-    if (widget.range!._activeIn != this) setState(() {});
+    final range = widget.range!;
+    if (range._activeIn == this) return;
+    // A mouse in another chart leaves the keyboard's point in place.
+    if (_active != null && (_activeBy != null || !range._fromChart)) {
+      clearPick();
+    } else {
+      setState(() {});
+    }
   }
 
   void _listen() {

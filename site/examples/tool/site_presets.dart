@@ -55,6 +55,7 @@ import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_nothing/design/theme.dart' as nothing;
 import 'package:stint_one_design/design/theme.dart' as one_ui;
+import 'package:stint_mac_os_9/design/theme.dart' as mac_os_9;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -63,6 +64,7 @@ import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
+import 'package:stint_windows_95/design/theme.dart' as windows_95;
 
 enum _As {
   word,
@@ -408,6 +410,8 @@ const _facts = <String, List<_Fact>>{
     _Fact('feel.headroom', 'Space above a title', as: _As.percent, or: '1'),
     _Fact('bar', 'Navigation bar'),
   ],
+  // It has one style.
+  'mac_os_9': [],
   'pixel_art': [
     _Fact('pixelSize', 'Pixel size', as: _As.px),
     _Fact.setting('keys'),
@@ -503,6 +507,13 @@ const _facts = <String, List<_Fact>>{
     _Fact('grid.lineHeight', 'Line height', as: _As.px),
     _Fact.setting('tube'),
   ],
+  'windows_95': [
+    _Fact(
+      'year',
+      'Menus, lists and tooltips',
+      words: {'y1995': 'open at once', 'y1998': 'slide open'},
+    ),
+  ],
 };
 
 typedef _Theme = Object Function(String? style, Brightness brightness);
@@ -523,6 +534,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'carbon': (
     styles: carbon.siteStyles,
     theme: (style, brightness) => carbon.siteTheme(style, null, brightness),
+  ),
+  'mac_os_9': (
+    styles: mac_os_9.siteStyles,
+    theme: (style, brightness) => mac_os_9.siteTheme(style, null, brightness),
   ),
   'pixel_art': (
     styles: pixel_art.siteStyles,
@@ -636,6 +651,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'terminal': (
     styles: terminal.siteStyles,
     theme: (style, brightness) => terminal.siteTheme(style, null, brightness),
+  ),
+  'windows_95': (
+    styles: windows_95.siteStyles,
+    theme: (style, brightness) => windows_95.siteTheme(style, null, brightness),
   ),
 };
 

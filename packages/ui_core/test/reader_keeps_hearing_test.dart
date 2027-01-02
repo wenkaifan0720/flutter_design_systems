@@ -3,10 +3,12 @@ library;
 
 // On a Mac and on Windows a screen reader goes on hearing the app after a menu or a popover has closed: nothing that is open moves in the tree of
 // what it hears, which Flutter's engine there can't take (reader_tree.dart). The binding fails a test by itself where something does.
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'behaviour_harness.dart';
 import 'reader_tree.dart';
 
 const _fade = RawMotion.timed(duration: Duration(milliseconds: 200));
@@ -100,6 +102,188 @@ void main() {
       });
     }
   }
+
+  for (final blocks in [true, false]) {
+    everyWay('goes to another place in the page while it is open'
+        '${blocks ? '' : ', with the page in reach'}', (tester) async {
+      final controller = MenuController();
+      final popover = KeyedSubtree(
+        key: GlobalKey(),
+        child: _popover(controller, 'A', menu: false, blocks: blocks),
+      );
+      Widget app({required bool framed}) => _page([
+        if (framed)
+          Semantics(container: true, label: 'Frame', child: popover)
+        else
+          popover,
+      ]);
+      await tester.pumpWidget(app(framed: false));
+      controller.open();
+      await tester.pumpAndSettle();
+      for (final framed in [true, false]) {
+        await tester.pumpWidget(app(framed: framed));
+        await tester.pumpAndSettle();
+        expect(_heard(tester), contains('In A'));
+        expect(_heard(tester).contains('Page'), !blocks);
+      }
+      controller.close();
+      await tester.pumpAndSettle();
+      expect(_heard(tester), {'Page', 'Open A'});
+    });
+  }
+
+  for (final tags in [true, false]) {
+    everyWay('${tags ? 'a tag input' : 'a combobox'} with an open list gets a '
+        'frame for its error', (tester) async {
+      const colours = ['Red', 'Green'];
+      Widget option(BuildContext _, String option, Set<WidgetState> _) =>
+          SizedBox(height: 40, child: Text(option));
+      final field = KeyedSubtree(
+        key: GlobalKey(),
+        child: tags
+            ? RawTagInput<String>(
+                values: const [],
+                options: colours,
+                onChanged: (_) {},
+                fieldBuilder: (_, field) => plainField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                ),
+                optionBuilder: option,
+                tagBuilder: (_, value, _) => Text(value),
+              )
+            : RawCombobox<String>(
+                options: colours,
+                onSelected: (_) {},
+                fieldBuilder: (_, field) => plainField(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                ),
+                optionBuilder: option,
+              ),
+      );
+      Widget app({String? error}) => _page([
+        if (error == null)
+          field
+        else
+          RawInputDecorator(
+            errorText: error,
+            builder: (_, parts) => parts.control,
+            child: field,
+          ),
+      ]);
+      await tester.pumpWidget(app());
+      await tester.tap(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      for (final error in ['Choose one', null]) {
+        await tester.pumpWidget(app(error: error));
+        await tester.pumpAndSettle();
+        expect(_heard(tester), containsAll(['Page', 'Red', 'Green']));
+      }
+    });
+  }
+
+  const tip = Text('Tip');
+  final target = GlobalKey();
+  for (final MapEntry(key: what, value: (part, heard)) in {
+    'a tooltip': (
+      RawTooltip(
+        semanticsTooltip: null,
+        tooltipBuilder: (_, animation) =>
+            RawTooltipContent(animation: animation, child: tip),
+        child: _button('A'),
+      ),
+      {'Page', 'A', 'Tip'},
+    ),
+    // Its bubble is not for a reader, and has a node all the same.
+    'a slider with its value': (
+      SizedBox(
+        width: 200,
+        height: 40,
+        child: RawSlider(
+          value: .5,
+          semanticLabel: 'A',
+          onChanged: (_) {},
+          showValueIndicator: RawSliderValueIndicator.always,
+          valueIndicatorBuilder: (_, _) => tip,
+          trackBuilder: (_, _) => const SizedBox(),
+        ),
+      ),
+      {'Page', 'A'},
+    ),
+    'a tour': (
+      RawTour(
+        steps: [RawTourStep(target: target, semanticLabel: 'A')],
+        step: 0,
+        onStepChanged: (_) {},
+        cardBuilder: (_, _) => tip,
+        child: SizedBox(key: target, width: 80, height: 40),
+      ),
+      {'Page', 'Tip'},
+    ),
+  }.entries) {
+    everyWay('$what goes to another place in the page while it shows', (
+      tester,
+    ) async {
+      final one = KeyedSubtree(key: GlobalKey(), child: part);
+      Widget app({required bool framed}) => _page([
+        if (framed)
+          Semantics(container: true, label: 'Frame', child: one)
+        else
+          one,
+      ]);
+      await tester.pumpWidget(app(framed: false));
+      if (what == 'a tooltip') {
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: tester.getCenter(find.text('A')));
+        addTearDown(mouse.removePointer);
+      }
+      await tester.pumpAndSettle();
+      for (final framed in [true, false]) {
+        await tester.pumpWidget(app(framed: framed));
+        await tester.pumpAndSettle();
+        expect(find.text('Tip'), findsOne);
+        expect(_heard(tester), containsAll(heard));
+      }
+    });
+  }
+
+  everyWay('a player fills the window, moves in the page and goes back', (
+    tester,
+  ) async {
+    late RawPlayerDetails player;
+    final one = RawPlayerControls(
+      key: GlobalKey(),
+      playback: const RawPlayback.live(isPlaying: false),
+      onPlay: () {},
+      onPause: () {},
+      onFullScreenChanged: (_) {},
+      controlsBuilder: (_, details) {
+        player = details;
+        return const Text('Controls');
+      },
+      child: const SizedBox(width: 200, height: 100),
+    );
+    Widget app({required bool framed}) => _page([
+      if (framed)
+        Semantics(container: true, label: 'Frame', child: one)
+      else
+        one,
+    ]);
+    await tester.pumpWidget(app(framed: false));
+    for (final framed in [true, false]) {
+      player.toggleFullScreen!();
+      await tester.pumpAndSettle();
+      expect(_heard(tester), isNot(contains('Page')));
+      await tester.pumpWidget(app(framed: framed));
+      await tester.pumpAndSettle();
+      expect(_heard(tester), isNot(contains('Page')));
+      player.toggleFullScreen!();
+      await tester.pumpAndSettle();
+      expect(_heard(tester), contains('Page'));
+      expect(_heard(tester).join(), contains('Controls'));
+    }
+  });
 
   everyWay('closed while it opens, and opened while it closes', (tester) async {
     final controller = MenuController();

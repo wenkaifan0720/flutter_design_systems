@@ -17,8 +17,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? selectedDate`: The day that is chosen at first.
 - `RawDateRange? selectedRange`: The range that is chosen at first, with `RawCalendarMode.range`.
 - `RawCalendarMode mode = RawCalendarMode.single`: Whether one day, a range or several days can be chosen.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen, without a `controller`: days, or whole weeks, months, quarters or years.
 - `RawCalendarController? controller`: Reads and sets the chosen days and the month from outside.
 - `DateTime? currentDate`: The day that is marked as today, without a `controller`; null takes the device's.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null takes that of the app's language.
+- `bool? showWeekNumbers`: Whether the number of each week is beside it.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", for `RawCalendarMode.range`.
 - `ValueChanged<DateTime>? onChanged`: Called with the chosen day.
 - `ValueChanged<RawDateRange?>? onRangeChanged`: Called with the chosen range.
@@ -39,6 +42,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? currentDate`: Today.
 
 `RawCalendarMode`: `single`, `range`, `multiple`
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 `RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
 

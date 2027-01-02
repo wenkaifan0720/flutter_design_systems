@@ -1,0 +1,14 @@
+{
+  "widget": "MacOs9Wizard",
+  "parameters": [
+    "steps",
+    "onFinished",
+    "finishLabel",
+    "step",
+    "onStepChanged",
+    "errorMessage",
+    "confirmLeave",
+    "onLeave"
+  ],
+  "keyboardNote": "Enter goes to the next step. The back button of a phone or a browser goes one back."
+}

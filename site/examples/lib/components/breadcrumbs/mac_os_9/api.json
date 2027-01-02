@@ -1,0 +1,16 @@
+{
+  "widget": "MacOs9Breadcrumbs",
+  "parameters": [
+    "crumbs",
+    "semanticLabel"
+  ],
+  "also": [
+    {
+      "widget": "MacOs9Crumb",
+      "parameters": [
+        "label",
+        "onPressed"
+      ]
+    }
+  ]
+}

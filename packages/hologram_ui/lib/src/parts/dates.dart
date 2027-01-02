@@ -16,7 +16,8 @@ import 'named_ranges.dart';
 import 'menu.dart' show HologramPanel;
 import 'text_field.dart' show HologramField;
 
-export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawNamedDateRange, RawTimeRange;
 
 /// A time of day.
 ///
@@ -77,8 +78,19 @@ double _cell(BuildContext context) {
 
 const double _monthGap = 20;
 
+bool _hasNumbers(RawCalendarUnit unit, bool? showWeekNumbers) =>
+    showWeekNumbers ?? unit == RawCalendarUnit.week;
+
+// The width of [months] side by side, of weeks with their numbers or without.
+double _widthOf(
+  BuildContext context, {
+  required int months,
+  required bool numbers,
+}) => months * (numbers ? 8 : 7) * _cell(context) + (months - 1) * _monthGap;
+
 /// A calendar to choose a day, or with [HologramCalendar.range] a range of
-/// days.
+/// days. A press on the month's name shows the months of the year.
+/// With [unit] it is for whole weeks, months, quarters or years.
 ///
 /// The arrow keys move by a day or a week, and Page Up and Page Down by a
 /// month.
@@ -96,8 +108,11 @@ class HologramCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -114,8 +129,11 @@ class HologramCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -143,6 +161,9 @@ class HologramCalendar extends StatefulWidget {
   /// calendar.
   final ValueChanged<HologramDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
 
@@ -150,7 +171,16 @@ class HologramCalendar extends StatefulWidget {
   /// [lastDate].
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
+
   /// The number of months beside each other.
+  /// With months, quarters or years as [unit] they are pages of them.
   final int months;
 
   /// Ranges with a name, such as "Last 7 days", beside the months or above
@@ -176,6 +206,21 @@ class HologramCalendar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('selectedDate', selectedDate))
       ..add(
         DiagnosticsProperty<HologramDateRange>('selectedRange', selectedRange),
@@ -200,6 +245,7 @@ class _HologramCalendarState extends State<HologramCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: switch (widget.selectedRange) {
       final r? => RawDateRange(r.start, r.end),
@@ -216,12 +262,13 @@ class _HologramCalendarState extends State<HologramCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _day(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
@@ -236,7 +283,7 @@ class _HologramCalendarState extends State<HologramCalendar> {
 
   void _changed(DateTime day) {
     if (!widget._range) {
-      widget.onDateChanged?.call(day);
+      widget.onDateChanged?.call(_controller.selectedDate ?? day);
       return;
     }
     final r = _controller.selectedRange;
@@ -250,10 +297,13 @@ class _HologramCalendarState extends State<HologramCalendar> {
   @override
   Widget build(BuildContext context) {
     final months = widget.months;
+    final numbers = _hasNumbers(widget.unit, widget.showWeekNumbers);
     final calendar = _CalendarView(
       controller: _controller,
       range: widget._range,
       months: months,
+      firstWeekday: widget.firstWeekday,
+      numbers: numbers,
       autofocus: widget.autofocus,
       onChanged: _changed,
       style: widget.style,
@@ -264,7 +314,7 @@ class _HologramCalendarState extends State<HologramCalendar> {
             controller: _controller,
             ranges: widget.namedRanges,
             months: months,
-            width: months * 7 * _cell(context) + (months - 1) * _monthGap,
+            width: _widthOf(context, months: months, numbers: numbers),
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
@@ -278,6 +328,8 @@ class _CalendarView extends StatelessWidget {
     required this.controller,
     required this.range,
     this.months = 1,
+    this.firstWeekday,
+    this.numbers = false,
     this.autofocus = false,
     this.onChanged,
     this.style,
@@ -286,6 +338,10 @@ class _CalendarView extends StatelessWidget {
   final RawCalendarController controller;
   final bool range;
   final int months;
+  final int? firstWeekday;
+
+  // Whether the number of each week is beside it.
+  final bool numbers;
   final bool autofocus;
   final ValueChanged<DateTime>? onChanged;
   final RawStyle? style;
@@ -296,58 +352,67 @@ class _CalendarView extends StatelessWidget {
     child: Builder(builder: _build),
   );
 
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
-
   Widget _build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final words = RawWidgetsLocalizations.of(context);
     final cell = _cell(context);
     final layers = [style, theme.calendarStyle];
+    Widget dayOf(
+      RawCalendarDayDetails day,
+      Set<WidgetState> states, {
+      Widget? days,
+    }) => _Day(
+      day: day,
+      states: states,
+      cell: cell,
+      range: range,
+      finished: switch (controller.selectedRange) {
+        final r? => range && r.end != null && r.start != r.end,
+        null => false,
+      },
+      layers: layers,
+      days: days,
+    );
+
     return ConstrainedBox(
       constraints: BoxConstraints(
         // On a phone as wide as the page.
         maxWidth: MediaQuery.sizeOf(context).width < 480
             ? double.infinity
-            : months * cell * 7 + (months - 1) * _monthGap,
+            : _widthOf(context, months: months, numbers: numbers),
       ),
       child: RawCalendarDatePicker(
         controller: controller,
         months: months,
         autofocus: autofocus,
         onChanged: onChanged,
+        firstWeekday: firstWeekday,
+        showWeekNumbers: numbers,
         minDayWidth: cell,
         headerBuilder: (context, header) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(
             children: [
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8),
-                  child: Text(
-                    header.label,
-                    style: t.bodyStrong.copyWith(color: c.ink),
-                  ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _MonthName(header.label, onPressed: header.zoomOut),
                 ),
               ),
               // Months side by side turn from their outer keys. One that
               // leads nowhere is dim, and stays.
               _MonthKey(
-                shown: _placeOf(header.month) == 0,
+                shown: header.index == 0,
                 onPressed: header.previous,
-                label: words.previousMonthTooltip,
+                label: header.previousLabel,
                 glyph: RawGlyph.chevronStart,
               ),
               if (months == 1) const SizedBox(width: 4),
               _MonthKey(
-                shown: _placeOf(header.month) == months - 1,
+                shown: header.index == months - 1,
                 onPressed: header.next,
-                label: words.nextMonthTooltip,
+                label: header.nextLabel,
                 glyph: RawGlyph.chevronEnd,
               ),
             ],
@@ -372,17 +437,31 @@ class _CalendarView extends StatelessWidget {
             ],
           ],
         ),
-        dayBuilder: (context, day, states) => _Day(
-          day: day,
-          states: states,
-          cell: cell,
-          range: range,
-          finished: switch (controller.selectedRange) {
-            final r? => range && r.end != null && r.start != r.end,
-            null => false,
-          },
-          layers: layers,
+        weekNumberBuilder: (context, number, label) => SizedBox(
+          height: cell,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              style: t.caption.copyWith(
+                color: c.inkMuted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
         ),
+        weekBuilder: (context, week, states, days) =>
+            dayOf(week, states, days: days),
+        dayBuilder: (context, day, states) => switch (day.unit) {
+          RawCalendarUnit.day => dayOf(day, states),
+          RawCalendarUnit.week => SizedBox(
+            height: cell,
+            child: _DayFigure(day: day, layers: layers),
+          ),
+          // Where the page of the months is as high as that of the days, each
+          // keeps its own height.
+          _ => Center(heightFactor: 1, child: dayOf(day, states)),
+        },
       ),
     );
   }
@@ -421,6 +500,123 @@ class _MonthKey extends StatelessWidget {
   }
 }
 
+/// The name over the days, whose press shows the months of the year.
+class _MonthName extends StatelessWidget {
+  const _MonthName(this.label, {required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final name = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Text(
+        label,
+        style: theme.textTheme.bodyStrong.copyWith(color: theme.colors.ink),
+      ),
+    );
+    if (onPressed == null) return name;
+    final reach = RawTapTargets.of(context).sizeOn().height;
+    return RawButton(
+      onPressed: onPressed,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => HologramSurface(
+        kind: HologramSurfaceKind.quiet,
+        states: states,
+        radius: hologramCorner(theme, 6),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: reach),
+          child: Center(widthFactor: 1, heightFactor: 1, child: name),
+        ),
+      ),
+    );
+  }
+}
+
+Set<WidgetState> _statesOf(
+  RawCalendarDayDetails day,
+  Set<WidgetState> states, {
+  required bool isChosen,
+}) => {
+  ...states.where((state) => state != WidgetState.selected),
+  if (isChosen) WidgetState.selected,
+  if (!day.enabled) WidgetState.disabled,
+};
+
+/// The figures of [day], or the name of a month, a quarter or a year.
+Widget _figure(
+  BuildContext context,
+  RawCalendarDayDetails day,
+  RawStyleOf look, {
+  required bool isChosen,
+}) {
+  final theme = HologramTheme.of(context);
+  return Text(
+    day.label,
+    maxLines: 1,
+    style: (look.textStyle ?? theme.textTheme.body).copyWith(
+      color: look.foregroundColor ?? _inkOf(theme, day, isChosen: isChosen),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
+}
+
+Color _inkOf(
+  HologramThemeData theme,
+  RawCalendarDayDetails day, {
+  required bool isChosen,
+}) {
+  final c = theme.colors;
+  return !day.enabled
+      ? hologramWords(theme, {WidgetState.disabled}, c.inkFaint)
+      : isChosen
+      ? (c.isDark ? c.ink : c.onSolid)
+      : !day.inMonth
+      ? c.inkFaint
+      : c.ink;
+}
+
+/// A day of a week that is chosen as a whole: its figures, and a line round them
+/// where it is today.
+class _DayFigure extends StatelessWidget {
+  const _DayFigure({required this.day, required this.layers});
+
+  final RawCalendarDayDetails day;
+  final List<RawStyle?> layers;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final look = RawStyleOf(
+      layers,
+      _statesOf(day, const {}, isChosen: day.isChosen),
+    );
+    final figure = Center(
+      child: _figure(context, day, look, isChosen: day.isChosen),
+    );
+    if (!day.isToday || !day.inMonth) return figure;
+    return Center(
+      child: SizedBox.square(
+        dimension: 30,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: day.isChosen
+                  ? _inkOf(theme, day, isChosen: true)
+                  : theme.colors.light,
+            ),
+            borderRadius: BorderRadius.circular(hologramCorner(theme, 6)),
+          ),
+          child: figure,
+        ),
+      ),
+    );
+  }
+}
+
+/// A day, or a week with its [days], or a month, a quarter or a year.
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
@@ -429,6 +625,7 @@ class _Day extends StatelessWidget {
     required this.range,
     required this.finished,
     required this.layers,
+    this.days,
   });
 
   final RawCalendarDayDetails day;
@@ -437,24 +634,33 @@ class _Day extends StatelessWidget {
   final bool range;
   final bool finished;
   final List<RawStyle?> layers;
+  final Widget? days;
 
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
+    final isDay = day.unit == RawCalendarUnit.day;
     final chosen =
         day.isRangeStart ||
         day.isRangeEnd ||
         day.isPreviewEnd ||
-        (states.contains(WidgetState.selected) && !range);
+        (isDay
+            ? states.contains(WidgetState.selected) && !range
+            : day.isChosen);
     final within = (day.inRange || day.inPreview) && !chosen;
-    final bandFrom = day.isRangeStart && (finished || day.inPreview);
-    final bandTo = (day.isRangeEnd && finished) || day.isPreviewEnd;
-    final lit = {
-      ...states.where((s) => s != WidgetState.selected),
-      if (chosen) WidgetState.selected,
-      if (!day.enabled) WidgetState.disabled,
-    };
+    // A whole week fills its row, and a month whose range goes on in the next
+    // row has no piece of the band there.
+    final bandFrom =
+        days == null &&
+        (isDay || !day.isRowEnd && !day.isPreviewEnd) &&
+        day.isRangeStart &&
+        (finished || day.inPreview);
+    final bandTo =
+        days == null &&
+        (isDay || !day.isRowStart && !day.isRangeStart) &&
+        ((day.isRangeEnd && finished) || day.isPreviewEnd);
+    final lit = _statesOf(day, states, isChosen: chosen);
     final look = RawStyleOf(layers, lit);
     final side = cell - 4;
     final radius = hologramRadiusOf(
@@ -464,59 +670,52 @@ class _Day extends StatelessWidget {
     final today = day.isToday && day.inMonth;
     final kind = chosen
         ? HologramSurfaceKind.primary
-        : today
+        : today && days == null
         ? HologramSurfaceKind.control
         : HologramSurfaceKind.quiet;
-    final figure =
-        look.foregroundColor ??
-        (!day.enabled
-            ? hologramWords(theme, {WidgetState.disabled}, c.inkFaint)
-            : chosen
-            ? (c.isDark ? c.ink : c.onSolid)
-            : !day.inMonth
-            ? c.inkFaint
-            : c.ink);
     // The band of a span: a faint plane lit along its top and its foot, in
     // plain paint cut square at each day's sides, so day after day it joins
     // into one band.
     final night = theme.isDark;
-    Widget band() => HologramLightPaint(
-      painter: (canvas, day, pen) {
-        // Its sides on whole pixels, so that a week's band is one piece.
-        canvas
-          ..save()
-          ..clipRect(
-            Rect.fromLTRB(day.left, day.top - 1, day.right, day.bottom + 1),
-            doAntiAlias: false,
+    Widget band() => RawCalendarBand(
+      child: HologramLightPaint(
+        painter: (canvas, day, pen) {
+          // Its sides on whole pixels, so that a week's band is one piece.
+          canvas
+            ..save()
+            ..clipRect(
+              Rect.fromLTRB(day.left, day.top - 1, day.right, day.bottom + 1),
+              doAntiAlias: false,
+            );
+          final rect = Rect.fromLTRB(
+            day.left - 1,
+            day.top,
+            day.right + 1,
+            day.bottom,
           );
-        final rect = Rect.fromLTRB(
-          day.left - 1,
-          day.top,
-          day.right + 1,
-          day.bottom,
-        );
-        pen.plane(
-          canvas,
-          Path()..addRect(rect),
-          c.light,
-          emitterY: rect.bottom,
-          farY: rect.top,
-          fill: night ? 0.08 : 0.4,
-        );
-        for (final y in [rect.top + 0.5, rect.bottom - 0.5]) {
-          pen.line(
+          pen.plane(
             canvas,
-            Path()
-              ..moveTo(rect.left, y)
-              ..lineTo(rect.right, y),
+            Path()..addRect(rect),
             c.light,
-            width: 1,
-            strength: night ? 0.55 : 0.7,
-            cap: StrokeCap.butt,
+            emitterY: rect.bottom,
+            farY: rect.top,
+            fill: night ? 0.08 : 0.4,
           );
-        }
-        canvas.restore();
-      },
+          for (final y in [rect.top + 0.5, rect.bottom - 0.5]) {
+            pen.line(
+              canvas,
+              Path()
+                ..moveTo(rect.left, y)
+                ..lineTo(rect.right, y),
+              c.light,
+              width: 1,
+              strength: night ? 0.55 : 0.7,
+              cap: StrokeCap.butt,
+            );
+          }
+          canvas.restore();
+        },
+      ),
     );
     Widget piece({required bool start}) => PositionedDirectional(
       start: start ? cell / 2 : 0,
@@ -525,36 +724,42 @@ class _Day extends StatelessWidget {
       bottom: 2,
       child: band(),
     );
+    final face = HologramSurface(
+      kind: kind,
+      states: lit,
+      color: look.sideColor,
+      effects: look.effects,
+      radius: radius,
+      child: Center(
+        child: days != null
+            ? null
+            : isDay
+            ? _figure(context, day, look, isChosen: chosen)
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _figure(context, day, look, isChosen: chosen),
+                ),
+              ),
+      ),
+    );
     return SizedBox(
       height: cell,
       child: Stack(
+        fit: StackFit.expand,
         children: [
           if (within)
             Positioned.fill(top: 2, bottom: 2, child: band())
           else if (bandFrom != bandTo)
             piece(start: bandFrom),
-          Center(
-            child: SizedBox.square(
-              dimension: side,
-              child: HologramSurface(
-                kind: kind,
-                states: lit,
-                color: look.sideColor,
-                effects: look.effects,
-                radius: radius,
-                child: Center(
-                  child: Text(
-                    day.label,
-                    maxLines: 1,
-                    style: (look.textStyle ?? theme.textTheme.body).copyWith(
-                      color: figure,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          if (isDay)
+            Center(
+              child: SizedBox.square(dimension: side, child: face),
+            )
+          else
+            Padding(padding: const EdgeInsets.all(2), child: face),
+          ?days,
         ],
       ),
     );
@@ -568,14 +773,14 @@ class _Day extends StatelessWidget {
 RawPopoverPlacement _placement(
   BuildContext context, {
   int months = 1,
+  bool numbers = false,
   double beside = 0,
 }) => RawPopoverPlacement(
   gap: 6,
   margin: 8,
   fit: RawPopoverFit.whole,
   matchAnchorWidth: false,
-  maxWidth:
-      months * 7 * _cell(context) + (months - 1) * _monthGap + 32 + beside,
+  maxWidth: _widthOf(context, months: months, numbers: numbers) + 32 + beside,
 );
 
 // A picker window's content: [body] (the calendar, and the time) scrolling
@@ -743,6 +948,8 @@ class _PickerWell extends StatelessWidget {
 }
 
 /// A field that shows a date and opens a calendar to choose another.
+/// With [unit] it is for a whole week, month, quarter or year, and [value] is
+/// its first day.
 ///
 /// The date is written as in the user's language. A chosen day closes the
 /// calendar. With [clearable] there is a button to remove the date.
@@ -765,7 +972,10 @@ class HologramDatePicker extends StatefulWidget {
     this.helperText,
     this.errorText,
     this.required = false,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.clearable = false,
     this.focusNode,
@@ -802,8 +1012,19 @@ class HologramDatePicker extends StatefulWidget {
   /// screen reader says so.
   final bool required;
 
+  /// What is chosen: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
+
   /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Whether a day can be chosen; null allows all days from [firstDate] to
   /// [lastDate].
@@ -832,6 +1053,21 @@ class HologramDatePicker extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<DateTime>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null));
   }
@@ -853,6 +1089,7 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
     final words = RawWidgetsLocalizations.of(context);
     final change = widget.onChanged;
     final value = widget.value;
+    final isOfDays = widget.unit == RawCalendarUnit.day;
     return HologramField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -863,14 +1100,28 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
       child: RawPopover(
         motion: theme.motion.materialize,
         semanticLabel: widget.labelText,
-        placement: _placement(context),
+        placement: _placement(
+          context,
+          numbers: _hasNumbers(widget.unit, widget.showWeekNumbers),
+        ),
         anchorBuilder: (context, anchor) => _PickerWell(
           focusNode: _focus,
           onPressed: change == null ? null : anchor.toggle,
           glyph: RawGlyph.calendar,
           layers: [widget.style, theme.datePickerStyle],
-          text: value == null ? null : words.formatMediumDate(value),
-          spoken: value == null ? null : words.formatFullDate(value),
+          text: value == null
+              ? null
+              : isOfDays
+              ? words.formatMediumDate(value)
+              : RawPeriodWords.of(context).dateLabel(
+                  value,
+                  unit: widget.unit,
+                  firstWeekday: widget.firstWeekday,
+                  numbersWeeks: widget.showWeekNumbers ?? true,
+                ),
+          spoken: value == null || !isOfDays
+              ? null
+              : words.formatFullDate(value),
           hint: widget.hintText,
           isError:
               widget.errorText != null || RawInputDecorator.isErrorOf(context),
@@ -885,6 +1136,9 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
               lastDate: widget.lastDate,
               selectedDate: value,
               currentDate: widget.currentDate,
+              unit: widget.unit,
+              firstWeekday: widget.firstWeekday,
+              showWeekNumbers: widget.showWeekNumbers,
               selectableDayPredicate: widget.selectableDayPredicate,
               autofocus: true,
               style: widget.calendarStyle,
@@ -907,6 +1161,7 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
 }
 
 /// A field that shows a range of days and opens a calendar to choose another.
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// The calendar shows two months where there is room, and closes when both ends
 /// are chosen. With [clearable] there is a button to remove the range.
@@ -929,7 +1184,10 @@ class HologramDateRangePicker extends StatefulWidget {
     this.helperText,
     this.errorText,
     this.required = false,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.clearable = false,
     this.focusNode,
@@ -966,8 +1224,19 @@ class HologramDateRangePicker extends StatefulWidget {
   /// screen reader says so.
   final bool required;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the user's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers
+  /// where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days", beside the calendar or above
   /// it. The one that is chosen is marked.
@@ -993,6 +1262,21 @@ class HologramDateRangePicker extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<HologramDateRange>('value', value))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -1020,10 +1304,15 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
     final span = widget.value;
     final beside = widget.namedRanges.isEmpty ? 0.0 : HologramNamedRanges.room;
     // Two months side by side when the view holds them and their window.
+    final numbers = _hasNumbers(widget.unit, widget.showWeekNumbers);
     final wide =
         MediaQuery.sizeOf(context).width >=
-        2 * 7 * _cell(context) + _monthGap + 48 + beside;
-    final months = wide ? 2 : 1;
+        _widthOf(context, months: 2, numbers: numbers) + 48 + beside;
+    final isOfDays = widget.unit == RawCalendarUnit.day;
+    // Months, quarters and years are a page by themselves.
+    final months = wide && (isOfDays || widget.unit == RawCalendarUnit.week)
+        ? 2
+        : 1;
     return HologramField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -1034,7 +1323,12 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
       child: RawPopover(
         motion: theme.motion.materialize,
         semanticLabel: widget.labelText,
-        placement: _placement(context, months: months, beside: beside),
+        placement: _placement(
+          context,
+          months: months,
+          numbers: numbers,
+          beside: beside,
+        ),
         anchorBuilder: (context, anchor) => _PickerWell(
           focusNode: _focus,
           onPressed: change == null ? null : anchor.toggle,
@@ -1042,11 +1336,18 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
           layers: [widget.style, theme.datePickerStyle],
           text: span == null
               ? null
+              : !isOfDays
+              ? RawPeriodWords.of(context).rangeLabel(
+                  RawDateRange(span.start, span.end),
+                  unit: widget.unit,
+                  firstWeekday: widget.firstWeekday,
+                  numbersWeeks: widget.showWeekNumbers ?? true,
+                )
               : [
                   words.formatMediumDate(span.start),
                   words.formatMediumDate(span.end),
                 ].join(' – '),
-          spoken: span == null
+          spoken: span == null || !isOfDays
               ? null
               : [
                   words.formatFullDate(span.start),
@@ -1066,6 +1367,9 @@ class _HologramDateRangePickerState extends State<HologramDateRangePicker> {
               lastDate: widget.lastDate,
               selectedRange: span,
               currentDate: widget.currentDate,
+              unit: widget.unit,
+              firstWeekday: widget.firstWeekday,
+              showWeekNumbers: widget.showWeekNumbers,
               months: months,
               namedRanges: widget.namedRanges,
               autofocus: true,
@@ -1276,6 +1580,153 @@ class HologramTimeField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<HologramTime>('value', value));
+  }
+}
+
+/// A field to type a start and an end into, such as opening hours. It shows how
+/// long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// HologramTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+///
+/// {@category Parts}
+class HologramTimeRangePicker extends StatelessWidget {
+  /// A field for the range [value].
+  const HologramTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.alwaysUse24HourFormat,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it, shown instead of [helperText].
+  final String? errorText;
+
+  /// Whether it has to be filled in. There is a star after the label, and a
+  /// screen reader says so.
+  final bool required;
+
+  /// Whether it has 24 hours; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// The name for a screen reader, for a field without a label.
+  final String? semanticLabel;
+
+  /// Its style, over [HologramThemeData.timeFieldStyle], as
+  /// [HologramTimeField.style].
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = HologramTheme.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final layers = [style, theme.timeFieldStyle];
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    return HologramField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: error,
+      required: required,
+      enabled: enabled,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? semanticLabel,
+          frameBuilder: (context, states, times) => _timeWell(
+            context,
+            states,
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, on a line of its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: theme.textTheme.caption.copyWith(
+                          color: theme.colors.inkMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            layers: layers,
+            isError: error != null || RawInputDecorator.isErrorOf(context),
+          ),
+          separatorBuilder: (context) => _timeLiteral(context, '–', enabled),
+          literalBuilder: (context, literal) =>
+              _timeLiteral(context, literal, enabled),
+          segmentBuilder: (context, segment) =>
+              _timeSegment(context, segment, layers: layers, enabled: enabled),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawTimeRange?>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 

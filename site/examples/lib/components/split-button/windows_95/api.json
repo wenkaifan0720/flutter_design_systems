@@ -1,0 +1,10 @@
+{
+  "widget": "Win95SplitButton",
+  "parameters": [
+    "label",
+    "onPressed",
+    "actions",
+    "icon",
+    "menuLabel"
+  ]
+}

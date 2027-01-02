@@ -83,12 +83,14 @@ double labelFontSize(RenderBox line) => switch (line) {
 
 /// The top and the baseline of the capital letters in [line], or null if it has
 /// widgets inside the text. [capHeightFactor] is their height as a share of the
-/// font size.
+/// font size. Without [laid], the baseline of its first line, the text is laid
+/// out again to find it.
 ({double top, double baseline})? drawnCaps(
   RenderBox line,
-  double capHeightFactor,
-) {
-  final b = laidBaseline(line);
+  double capHeightFactor, {
+  double? laid,
+}) {
+  final b = laid ?? laidBaseline(line);
   if (b == null) return null;
   final fontSize = labelFontSize(line);
   final baseline = (b + 0.5).floorToDouble();

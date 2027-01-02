@@ -35,6 +35,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'استعادة',
     'addTab': 'علامة تبويب جديدة',
     'closeTab': 'إغلاق علامة التبويب',
+    'red': 'أحمر',
+    'green': 'أخضر',
+    'blue': 'أزرق',
   },
   'bn': {
     'emoji': 'ইমোজি',
@@ -70,6 +73,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'আগের আকারে ফেরান',
     'addTab': 'নতুন ট্যাব',
     'closeTab': 'ট্যাব বন্ধ করুন',
+    'red': 'লাল',
+    'green': 'সবুজ',
+    'blue': 'নীল',
   },
   'cs': {
     'emoji': 'Emoji',
@@ -105,6 +111,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Obnovit',
     'addTab': 'Nová karta',
     'closeTab': 'Zavřít kartu',
+    'red': 'Červená',
+    'green': 'Zelená',
+    'blue': 'Modrá',
   },
   'de': {
     'emoji': 'Emoji',
@@ -140,6 +149,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Wiederherstellen',
     'addTab': 'Neuer Tab',
     'closeTab': 'Tab schließen',
+    'red': 'Rot',
+    'green': 'Grün',
+    'blue': 'Blau',
   },
   'el': {
     'emoji': 'Emoji',
@@ -175,6 +187,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Επαναφορά',
     'addTab': 'Νέα καρτέλα',
     'closeTab': 'Κλείσιμο καρτέλας',
+    'red': 'Κόκκινο',
+    'green': 'Πράσινο',
+    'blue': 'Μπλε',
   },
   'es': {
     'emoji': 'Emoji',
@@ -210,6 +225,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Restaurar',
     'addTab': 'Nueva pestaña',
     'closeTab': 'Cerrar pestaña',
+    'red': 'Rojo',
+    'green': 'Verde',
+    'blue': 'Azul',
   },
   'fa': {
     'emoji': 'ایموجی',
@@ -245,6 +263,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'بازگرداندن',
     'addTab': 'زبانهٔ جدید',
     'closeTab': 'بستن زبانه',
+    'red': 'قرمز',
+    'green': 'سبز',
+    'blue': 'آبی',
   },
   'fil': {
     'emoji': 'Emoji',
@@ -280,6 +301,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Ibalik ang laki',
     'addTab': 'Bagong tab',
     'closeTab': 'Isara ang tab',
+    'red': 'Pula',
+    'green': 'Berde',
+    'blue': 'Asul',
   },
   'fr': {
     'emoji': 'Emoji',
@@ -315,6 +339,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Restaurer',
     'addTab': 'Nouvel onglet',
     'closeTab': 'Fermer l’onglet',
+    'red': 'Rouge',
+    'green': 'Vert',
+    'blue': 'Bleu',
   },
   'he': {
     'emoji': 'אמוג׳י',
@@ -350,6 +377,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'שחזור',
     'addTab': 'כרטיסייה חדשה',
     'closeTab': 'סגירת הכרטיסייה',
+    'red': 'אדום',
+    'green': 'ירוק',
+    'blue': 'כחול',
   },
   'hi': {
     'emoji': 'इमोजी',
@@ -385,6 +415,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'पहले का आकार',
     'addTab': 'नया टैब',
     'closeTab': 'टैब बंद करें',
+    'red': 'लाल',
+    'green': 'हरा',
+    'blue': 'नीला',
   },
   'id': {
     'emoji': 'Emoji',
@@ -420,6 +453,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Pulihkan',
     'addTab': 'Tab baru',
     'closeTab': 'Tutup tab',
+    'red': 'Merah',
+    'green': 'Hijau',
+    'blue': 'Biru',
   },
   'it': {
     'emoji': 'Emoji',
@@ -455,6 +491,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Ripristina',
     'addTab': 'Nuova scheda',
     'closeTab': 'Chiudi scheda',
+    'red': 'Rosso',
+    'green': 'Verde',
+    'blue': 'Blu',
   },
   'ja': {
     'emoji': '絵文字',
@@ -490,6 +529,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': '元のサイズに戻す',
     'addTab': '新しいタブ',
     'closeTab': 'タブを閉じる',
+    'red': '赤',
+    'green': '緑',
+    'blue': '青',
   },
   'ko': {
     'emoji': '이모티콘',
@@ -525,6 +567,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': '원래 크기로',
     'addTab': '새 탭',
     'closeTab': '탭 닫기',
+    'red': '빨강',
+    'green': '초록',
+    'blue': '파랑',
   },
   'ms': {
     'emoji': 'Emoji',
@@ -560,6 +605,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Pulihkan',
     'addTab': 'Tab baharu',
     'closeTab': 'Tutup tab',
+    'red': 'Merah',
+    'green': 'Hijau',
+    'blue': 'Biru',
   },
   'nl': {
     'emoji': 'Emoji',
@@ -595,6 +643,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Herstellen',
     'addTab': 'Nieuw tabblad',
     'closeTab': 'Tabblad sluiten',
+    'red': 'Rood',
+    'green': 'Groen',
+    'blue': 'Blauw',
   },
   'pl': {
     'emoji': 'Emoji',
@@ -630,6 +681,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Przywróć',
     'addTab': 'Nowa karta',
     'closeTab': 'Zamknij kartę',
+    'red': 'Czerwony',
+    'green': 'Zielony',
+    'blue': 'Niebieski',
   },
   'pt': {
     'emoji': 'Emoji',
@@ -665,6 +719,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Restaurar',
     'addTab': 'Nova guia',
     'closeTab': 'Fechar guia',
+    'red': 'Vermelho',
+    'green': 'Verde',
+    'blue': 'Azul',
   },
   'ro': {
     'emoji': 'Emoji',
@@ -700,6 +757,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Restabilire',
     'addTab': 'Filă nouă',
     'closeTab': 'Închideți fila',
+    'red': 'Roșu',
+    'green': 'Verde',
+    'blue': 'Albastru',
   },
   'ru': {
     'emoji': 'Эмодзи',
@@ -735,6 +795,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Восстановить',
     'addTab': 'Новая вкладка',
     'closeTab': 'Закрыть вкладку',
+    'red': 'Красный',
+    'green': 'Зелёный',
+    'blue': 'Синий',
   },
   'sv': {
     'emoji': 'Emoji',
@@ -770,6 +833,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Återställ',
     'addTab': 'Ny flik',
     'closeTab': 'Stäng flik',
+    'red': 'Rött',
+    'green': 'Grönt',
+    'blue': 'Blått',
   },
   'th': {
     'emoji': 'อีโมจิ',
@@ -805,6 +871,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'คืนขนาดเดิม',
     'addTab': 'แท็บใหม่',
     'closeTab': 'ปิดแท็บ',
+    'red': 'สีแดง',
+    'green': 'สีเขียว',
+    'blue': 'สีน้ำเงิน',
   },
   'tr': {
     'emoji': 'Emoji',
@@ -840,6 +909,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Eski boyuta dön',
     'addTab': 'Yeni sekme',
     'closeTab': 'Sekmeyi kapat',
+    'red': 'Kırmızı',
+    'green': 'Yeşil',
+    'blue': 'Mavi',
   },
   'uk': {
     'emoji': 'Емодзі',
@@ -875,6 +947,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Відновити',
     'addTab': 'Нова вкладка',
     'closeTab': 'Закрити вкладку',
+    'red': 'Червоний',
+    'green': 'Зелений',
+    'blue': 'Синій',
   },
   'ur': {
     'emoji': 'ایموجی',
@@ -910,6 +985,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'بحال کریں',
     'addTab': 'نیا ٹیب',
     'closeTab': 'ٹیب بند کریں',
+    'red': 'سرخ',
+    'green': 'سبز',
+    'blue': 'نیلا',
   },
   'vi': {
     'emoji': 'Biểu tượng cảm xúc',
@@ -945,6 +1023,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': 'Khôi phục',
     'addTab': 'Tab mới',
     'closeTab': 'Đóng tab',
+    'red': 'Đỏ',
+    'green': 'Xanh lá',
+    'blue': 'Xanh dương',
   },
   'zh': {
     'emoji': '表情',
@@ -980,6 +1061,9 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': '还原',
     'addTab': '新标签页',
     'closeTab': '关闭标签页',
+    'red': '红色',
+    'green': '绿色',
+    'blue': '蓝色',
   },
   'zh_TW': {
     'emoji': '表情符號',
@@ -1015,5 +1099,8 @@ const Map<String, Map<String, String>> fluent2Texts = {
     'restoreWindow': '還原',
     'addTab': '新分頁',
     'closeTab': '關閉分頁',
+    'red': '紅色',
+    'green': '綠色',
+    'blue': '藍色',
   },
 };

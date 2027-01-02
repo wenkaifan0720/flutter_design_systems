@@ -44,13 +44,34 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 /// The space between the edge of a menu and its rows.
 const double neumorphicMenuInset = 6;
 
-/// The height of an option in the list of a field.
+/// The height of an option in the list of a field, for a finger.
 const double neumorphicOptionHeight = 48;
 
-/// The style of an option in the list of a field.
+/// The style of an option in the list of a field, for a finger.
 const NeumorphicStyle neumorphicOptionStyle = NeumorphicStyle(
   minimumSize: WidgetStatePropertyAll(Size(0, neumorphicOptionHeight)),
 );
+
+/// The height of an option in [theme]: [neumorphicOptionHeight], and as high as the controls of the device that the
+/// theme names.
+double neumorphicOptionHeightIn(NeumorphicThemeData theme) =>
+    theme.device == null
+    ? neumorphicOptionHeight
+    : theme.density.height(neumorphicOptionHeight);
+
+/// The style of an option as high as [neumorphicOptionHeightIn].
+NeumorphicStyle neumorphicOptionStyleIn(NeumorphicThemeData theme) =>
+    theme.device == null
+    ? neumorphicOptionStyle
+    : NeumorphicStyle(
+        minimumSize: WidgetStatePropertyAll(
+          Size(0, neumorphicOptionHeightIn(theme)),
+        ),
+      );
+
+/// The space above and below the label of a row in [theme].
+double neumorphicRowRoomIn(NeumorphicThemeData theme) =>
+    theme.device == null ? 10 : math.max(4, 10 + theme.density.heightDelta / 2);
 
 /// The space between the edge of a field's list and its rows.
 const double _fieldListInset = 3;
@@ -344,6 +365,7 @@ class NeumorphicPanelRow extends StatelessWidget {
     // the row's far end the triangle read as an error badge on it.
     final glyph =
         icon ?? (danger ? neumorphicGlyph(context, RawGlyph.warning) : null);
+    final high = neumorphicRowRoomIn(t);
     final row = CustomPaint(
       painter: held
           ? NeumorphicPanelRowRelief(
@@ -382,9 +404,9 @@ class NeumorphicPanelRow extends StatelessWidget {
             own.padding(Directionality.of(context)) ??
             EdgeInsetsDirectional.fromSTEB(
               inset,
-              10,
+              high,
               trailing != null ? inset + 8 : inset,
-              10,
+              high,
             ),
         child: Row(
           children: [

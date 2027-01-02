@@ -23,10 +23,12 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 
-export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
+export 'package:ui_core/ui_core.dart'
+    show RawCalendarUnit, RawDateRange, RawNamedDateRange;
 
 /// A calendar on the page, with one month or several [months] side by side. The
-/// selected day has a dark background, and today a ring.
+/// selected day has a dark background, and today a ring. With [unit] it is for
+/// whole weeks, months, quarters or years.
 ///
 /// It is one Tab stop. The arrow keys move by a day, Page Up and Page Down by a
 /// month, and Home and End go to the ends of the week. Enter or Space selects
@@ -45,8 +47,11 @@ class FrostedCalendar extends StatefulWidget {
     required this.lastDate,
     this.value,
     this.onChanged,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.months = 1,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.selectableDayPredicate,
     this.style,
     super.key,
@@ -61,16 +66,30 @@ class FrostedCalendar extends StatefulWidget {
   /// The selected day.
   final DateTime? value;
 
-  /// Called with the selected day.
+  /// Called with the selected day, or with the first day of the selected week,
+  /// month, quarter or year.
   final ValueChanged<DateTime>? onChanged;
+
+  /// What is selected: a day, or a whole week, month, quarter or year.
+  final RawCalendarUnit unit;
 
   /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// How many months are side by side.
+  /// How many months are side by side; with months, quarters or years as [unit]
+  /// how many pages of them.
   final int months;
 
-  /// Whether a day between the first and the last can be selected.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows them where weeks are
+  /// selected.
+  final bool? showWeekNumbers;
+
+  /// Whether a day between the first and the last can be selected. With another
+  /// [unit] it gets the first day of each.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// Its style, over [FrostedComponentThemes.calendar], for the surface round
@@ -102,6 +121,21 @@ class FrostedCalendar extends StatefulWidget {
       )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         ObjectFlagProperty<bool Function(DateTime day)>.has(
           'selectableDayPredicate',
           selectableDayPredicate,
@@ -116,6 +150,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
   RawCalendarController _make() => RawCalendarController(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    unit: widget.unit,
     selectedDate: widget.value,
     initialMonth: widget.value ?? widget.currentDate,
     currentDate: widget.currentDate,
@@ -127,6 +162,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
     super.didUpdateWidget(old);
     if (old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old.currentDate != widget.currentDate ||
         old.selectableDayPredicate != widget.selectableDayPredicate) {
       final previous = _controller;
@@ -135,7 +171,7 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
       return;
     }
     final value = widget.value;
-    if (value != null && !_same(value, _controller.selectedDate)) {
+    if (value != null && !_controller.isSelected(value)) {
       _controller.select(value);
     }
   }
@@ -152,9 +188,11 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => _FrostedMonths(
+  Widget _buildPart(BuildContext context) => FrostedMonths(
     controller: _controller,
     months: widget.months,
+    firstWeekday: widget.firstWeekday,
+    showWeekNumbers: widget.showWeekNumbers,
     onChanged: widget.onChanged == null
         ? null
         : (c) {
@@ -167,6 +205,8 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
 /// A calendar to select a range of days: the first press sets the start, and
 /// the second the end. Before the second press a pale band follows the pointer
 /// or the keyboard.
+///
+/// With [unit] the range is of whole weeks, months, quarters or years.
 ///
 /// With [namedRanges] it also has ranges by name, as "Last 7 days", beside the
 /// months, or above them where there is less space.
@@ -195,8 +235,11 @@ class FrostedDateRangePicker extends StatefulWidget {
     required this.lastDate,
     this.value,
     this.onChanged,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.months = 2,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.style,
     this.errorText,
@@ -215,11 +258,24 @@ class FrostedDateRangePicker extends StatefulWidget {
   /// Called with the range: first with the start only, then with both ends.
   final ValueChanged<RawDateRange>? onChanged;
 
+  /// What is selected: days, or whole weeks, months, quarters or years. The range
+  /// is then from the first day of one to the last day of another.
+  final RawCalendarUnit unit;
+
   /// Today; null uses the clock.
   final DateTime? currentDate;
 
-  /// How many months are side by side; one where there is less space.
+  /// How many months are side by side; one where there is less space. With months,
+  /// quarters or years as [unit] they are pages of them.
   final int months;
+
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; null
+  /// uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows them where weeks are
+  /// selected.
+  final bool? showWeekNumbers;
 
   /// The ranges by name. The one that is the same as the selected range is
   /// marked.
@@ -264,6 +320,21 @@ class FrostedDateRangePicker extends StatefulWidget {
       )
       ..add(IntProperty('months', months, defaultValue: 2))
       ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
         IterableProperty<String>('namedRanges', [
           for (final range in namedRanges) range.label,
         ], ifEmpty: null),
@@ -278,6 +349,7 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: RawCalendarMode.range,
+    unit: widget.unit,
     selectedRange: widget.value,
     initialMonth: widget.value?.start ?? widget.currentDate,
     currentDate: widget.currentDate,
@@ -288,6 +360,7 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
     super.didUpdateWidget(old);
     if (old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old.currentDate != widget.currentDate ||
         (widget.value != old.value &&
             widget.value != _controller.selectedRange)) {
@@ -317,8 +390,10 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
   );
 
   Widget _months(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => _FrostedMonths(
+    builder: (context, box) => FrostedMonths(
       controller: _controller,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: widget.showWeekNumbers,
       months: box.maxWidth < 560 ? 1 : widget.months,
       namedRanges: widget.namedRanges,
       beside:
@@ -358,10 +433,14 @@ double _weekRow(BuildContext context) =>
   return (row: row, gap: math.max(0, FrostedSpacing.s8 - (row - 36) / 2));
 }
 
+// The row of a month, a quarter or a year, and its bead in it.
+const double _periodRow = 56, _periodBead = 44;
+
 /// The height of a [FrostedDateRangePicker] with one month. For Frosted's own
 /// pickers.
 ({double head, double body}) frostedRangeHeight(
   BuildContext context, {
+  RawCalendarUnit unit = RawCalendarUnit.day,
   bool hasNamedRanges = false,
 }) {
   final (:row, :gap) = _headRow(context);
@@ -373,6 +452,11 @@ double _weekRow(BuildContext context) =>
             ) +
             FrostedSpacing.s8
       : 0.0;
+  if (unit.index > RawCalendarUnit.week.index) {
+    // Their head stays over them in a low window too.
+    final rows = unit == RawCalendarUnit.quarter ? 1 : 4;
+    return (head: named, body: row + gap + rows * _periodRow);
+  }
   return (head: named + row + gap, body: _weekdayRow + 6 * _weekRow(context));
 }
 
@@ -400,14 +484,21 @@ class _BandWidth extends InheritedWidget {
 }
 
 /// The months of a calendar, with their arrows, the days of the week and the
-/// days.
-class _FrostedMonths extends StatelessWidget {
-  const _FrostedMonths({
+/// days. For Frosted's own pickers.
+class FrostedMonths extends StatelessWidget {
+  /// The months of [controller].
+  const FrostedMonths({
+    super.key,
     required this.controller,
-    required this.months,
+    this.months = 1,
     required this.onChanged,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.beside = false,
+    this.autofocus = false,
+    this.headBuilder,
+    this.periodRow = _periodRow,
   });
 
   /// The days, what is selected, and the month shown.
@@ -419,17 +510,67 @@ class _FrostedMonths extends StatelessWidget {
   /// Called when the selection changes.
   final ValueChanged<RawCalendarController>? onChanged;
 
+  /// The first day of a week; null uses that of the reader's language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it; null shows them where weeks are
+  /// selected.
+  final bool? showWeekNumbers;
+
   /// The ranges by name.
   final List<RawNamedDateRange> namedRanges;
 
   /// Whether [namedRanges] are beside the months instead of above them.
   final bool beside;
 
-  // The place of [month] among those that show.
-  int _placeOf(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
+  /// Whether the days take the focus when they first appear.
+  final bool autofocus;
+
+  /// Builds another head over the days; null builds that of a calendar.
+  final Widget Function(BuildContext context, RawCalendarHeaderDetails shown)?
+  headBuilder;
+
+  /// The height of a row of months, quarters or years.
+  final double periodRow;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawCalendarController>('controller', controller),
+      )
+      ..add(IntProperty('months', months, defaultValue: 1))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawCalendarController>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<String>('namedRanges', [
+          for (final range in namedRanges) range.label,
+        ], ifEmpty: null),
+      )
+      ..add(FlagProperty('beside', value: beside, ifTrue: 'beside'))
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DoubleProperty('periodRow', periodRow));
   }
+
+  // Whether the numbers of the weeks are beside them.
+  bool get _hasNumbers => switch (controller.unit) {
+    RawCalendarUnit.day => showWeekNumbers ?? false,
+    RawCalendarUnit.week => showWeekNumbers ?? true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -484,6 +625,9 @@ class _FrostedMonths extends StatelessWidget {
       VoidCallback? next, {
       bool first = true,
       bool last = true,
+      String? previousLabel,
+      String? nextLabel,
+      VoidCallback? zoomOut,
     }) => SizedBox(
       height: head,
       child: Row(
@@ -491,23 +635,20 @@ class _FrostedMonths extends StatelessWidget {
           if (first)
             step(
               RawGlyph.chevronStart,
-              RawWidgetsLocalizations.of(context).previousMonthTooltip,
+              previousLabel ??
+                  RawWidgetsLocalizations.of(context).previousMonthTooltip,
               previous,
               AlignmentDirectional.centerStart,
             )
           else
             SizedBox(width: head),
           Expanded(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
-            ),
+            child: Center(child: FrostedMonthName(label, zoomOut: zoomOut)),
           ),
           if (last)
             step(
               RawGlyph.chevronEnd,
-              RawWidgetsLocalizations.of(context).nextMonthTooltip,
+              nextLabel ?? RawWidgetsLocalizations.of(context).nextMonthTooltip,
               next,
               AlignmentDirectional.centerEnd,
             )
@@ -529,6 +670,7 @@ class _FrostedMonths extends StatelessWidget {
         ),
       ),
     );
+    final isPeriod = controller.unit.index > RawCalendarUnit.week.index;
     // A month stands at most 400 wide, at the start of a wider field: on a
     // desktop column its days keep together rather than spread 100 apart. On a
     // phone it is as wide as the page.
@@ -538,8 +680,12 @@ class _FrostedMonths extends StatelessWidget {
     final calendar = RawCalendarDatePicker(
       controller: controller,
       months: months,
-      firstWeekday: RawWidgetsLocalizations.of(context).firstDayOfWeek,
-      showOutsideDays: false,
+      firstWeekday:
+          firstWeekday ?? RawWidgetsLocalizations.of(context).firstDayOfWeek,
+      showWeekNumbers: _hasNumbers,
+      autofocus: autofocus,
+      // A week is selected whole, also where it is in two months.
+      showOutsideDays: controller.unit == RawCalendarUnit.week,
       minDayWidth: target,
       // The behaviour gives the day chosen; the choice (a day, or a range
       // in range mode) is the controller's.
@@ -555,30 +701,76 @@ class _FrostedMonths extends StatelessWidget {
             Expanded(
               child: controller.mode == RawCalendarMode.range
                   ? LayoutBuilder(
-                      builder: (context, box) =>
-                          _BandWidth(width: box.maxWidth / 7, child: g),
+                      builder: (context, box) => _BandWidth(
+                        width: box.maxWidth / (_hasNumbers ? 8 : 7),
+                        child: g,
+                      ),
                     )
                   : g,
             ),
         ],
       ),
-      headerBuilder: (context, shown) => sides != null
+      headerBuilder: (context, shown) => sides != null && !isPeriod
           ? const SizedBox.shrink()
-          : Padding(
-              padding: EdgeInsets.only(bottom: headGap),
-              child: header(
-                shown.label,
-                shown.previous,
-                shown.next,
-                first: _placeOf(shown.month) == 0,
-                last: _placeOf(shown.month) == months - 1,
-              ),
-            ),
+          : headBuilder?.call(context, shown) ??
+                Padding(
+                  padding: EdgeInsets.only(bottom: headGap),
+                  child: header(
+                    shown.label,
+                    shown.previous,
+                    shown.next,
+                    first: shown.index == 0,
+                    last: shown.index == months - 1,
+                    previousLabel: shown.previousLabel,
+                    nextLabel: shown.nextLabel,
+                    zoomOut: shown.zoomOut,
+                  ),
+                ),
       weekdayBuilder: (context, weekday, label) => SizedBox(
         height: _weekdayRow,
         child: Center(child: Text(label, style: t.textTheme.labelMedium)),
       ),
+      weekNumberBuilder: (context, number, label) => SizedBox(
+        height: row,
+        child: Center(
+          child: Text(
+            label,
+            maxLines: 1,
+            style: t.textTheme.labelMedium.c(t.colorScheme.textTertiary),
+          ),
+        ),
+      ),
+      weekBuilder: (context, week, states, days) => Stack(
+        children: [
+          Positioned.fill(
+            top: (row - cell) / 2,
+            bottom: (row - cell) / 2,
+            child: _bead(
+              t,
+              states,
+              chosen: week.isChosen,
+              band: week.inBand ? _bandOf(t, week) : null,
+              radius: t.roundEnd(cell / 2),
+            ),
+          ),
+          days,
+        ],
+      ),
       dayBuilder: (context, day, states) {
+        if (day.unit == RawCalendarUnit.week) {
+          return SizedBox(
+            height: row,
+            child: Center(
+              child: SizedBox.square(
+                dimension: cell,
+                child: _figure(t, day, radius: t.roundEnd(cell / 2)),
+              ),
+            ),
+          );
+        }
+        if (day.unit != RawCalendarUnit.day) {
+          return _period(context, t, day, states);
+        }
         final ends = day.selected || day.isRangeStart || day.isRangeEnd;
         final between = day.inRange && !ends;
         // A preview runs from the waiting start to the day the pointer (or
@@ -644,15 +836,7 @@ class _FrostedMonths extends StatelessWidget {
         // preview's end has no face of its own to cover the band's end, so
         // the band itself ends round there, at the day's edge.
         final inPreview = previewing && day.inPreview;
-        // In dark mode the accent's wash is laid twice: once, on the dark
-        // glass, it read 1.13:1 and a range's run barely showed (Material's
-        // band reads 2:1 in dark mode). In light mode as it is.
-        final subtle = t.isDark
-            ? Color.alphaBlend(
-                t.colorScheme.accentSubtle,
-                t.colorScheme.accentSubtle,
-              )
-            : t.colorScheme.accentSubtle;
+        final subtle = _subtleOf(t);
         final band = between || (inPreview && !ends)
             ? (between ? subtle : t.glass.tint)
             : (day.inRange && (day.isRangeStart != day.isRangeEnd))
@@ -739,7 +923,12 @@ class _FrostedMonths extends StatelessWidget {
       child: atWidest,
     );
     if (namedRanges.isEmpty) {
-      return sides?.lay(context, head: aside(), days: calendar) ?? shown;
+      return sides?.lay(
+            context,
+            head: isPeriod ? null : aside(),
+            days: calendar,
+          ) ??
+          shown;
     }
     final ranges = RawNamedDateRanges(
       controller: controller,
@@ -762,7 +951,7 @@ class _FrostedMonths extends StatelessWidget {
         head: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: FrostedSpacing.s8,
-          children: [aside(), ranges],
+          children: [if (!isPeriod) aside(), ranges],
         ),
         days: calendar,
       );
@@ -789,6 +978,192 @@ class _FrostedMonths extends StatelessWidget {
             spacing: FrostedSpacing.s8,
             children: [ranges, shown],
           );
+  }
+
+  // A month, a quarter or a year: a long bead in its cell.
+  Widget _period(
+    BuildContext context,
+    FrostedThemeData t,
+    RawCalendarDayDetails day,
+    Set<WidgetState> states,
+  ) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isEnd = day.isRangeEnd || day.isPreviewEnd;
+    // The band is half under each end, as under a day.
+    final half = day.isRangeStart && !isEnd
+        ? (isRtl ? Alignment.centerLeft : Alignment.centerRight)
+        : isEnd && !day.isRangeStart
+        ? (isRtl ? Alignment.centerRight : Alignment.centerLeft)
+        : null;
+    final radius = t.roundEnd(_periodBead / 2);
+    return Center(
+      // Where the page is as high as that of the days, it keeps its own height.
+      heightFactor: 1,
+      child: SizedBox(
+        height: periodRow,
+        child: Center(
+          child: SizedBox(
+            height: _periodBead,
+            child: Stack(
+              children: [
+                if (day.inBand)
+                  Positioned.fill(
+                    child: FractionallySizedBox(
+                      alignment: half ?? Alignment.center,
+                      widthFactor: half == null ? 1 : .5,
+                      child: ColoredBox(
+                        color: _bandOf(t, day),
+                        isAntiAlias: false,
+                      ),
+                    ),
+                  ),
+                Positioned.fill(
+                  left: FrostedSpacing.s4,
+                  right: FrostedSpacing.s4,
+                  child: _bead(
+                    t,
+                    states,
+                    chosen: day.isChosen,
+                    band: day.isPreviewEnd ? _bandOf(t, day) : null,
+                    radius: radius,
+                    child: _figure(t, day, radius: radius),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The bead of a whole week, a month, a quarter or a year.
+  static Widget _bead(
+    FrostedThemeData t,
+    Set<WidgetState> states, {
+    required bool chosen,
+    required Color? band,
+    required double radius,
+    Widget? child,
+  }) {
+    final lit =
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.pressed);
+    return FrostedFocusRing(
+      shown: states.contains(WidgetState.focused),
+      radius: radius,
+      child: FrostedGlass(
+        material: FrostedMaterial.paint,
+        radius: BorderRadius.circular(radius),
+        color: chosen ? null : band ?? (lit ? t.glass.tint : null),
+        gradients: chosen ? [t.colorScheme.buttonFill] : const [],
+        sheen: chosen ? t.colorScheme.buttonSheen : null,
+        shadows: const [],
+        child: child ?? const SizedBox.expand(),
+      ),
+    );
+  }
+
+  // The number or the name of [day], with today's ring at [radius].
+  static Widget _figure(
+    FrostedThemeData t,
+    RawCalendarDayDetails day, {
+    required double radius,
+  }) {
+    final chosen = day.isChosen;
+    final ink = chosen
+        ? t.colorScheme.onButton
+        : day.inMonth
+        ? t.colorScheme.textSecondary
+        : t.colorScheme.textTertiary;
+    final style =
+        (chosen ? t.textTheme.labelLarge.semibold : t.textTheme.labelLarge)
+            .c(ink)
+            .tabular;
+    final word = Center(
+      child: Text(
+        day.label,
+        maxLines: 1,
+        softWrap: false,
+        style: chosen ? frostedInkWord(t, style) : style,
+      ),
+    );
+    return FrostedDim(
+      off: !day.enabled,
+      child: day.isToday
+          ? FrostedTodayRing(
+              chosen: chosen,
+              radius: radius,
+              onChosen: t.colorScheme.onButton,
+              child: word,
+            )
+          : word,
+    );
+  }
+
+  // The band of a range, or a paler one while it isn't set.
+  static Color _bandOf(FrostedThemeData t, RawCalendarDayDetails day) =>
+      day.inRange ? _subtleOf(t) : t.glass.tint;
+
+  // In dark mode the accent's wash is laid twice: once, on the dark glass, it
+  // read 1.13:1 and a range's run barely showed (Material's band reads 2:1 in
+  // dark mode). In light mode as it is.
+  static Color _subtleOf(FrostedThemeData t) => t.isDark
+      ? Color.alphaBlend(t.colorScheme.accentSubtle, t.colorScheme.accentSubtle)
+      : t.colorScheme.accentSubtle;
+}
+
+/// The name of the month over its days. With [zoomOut] it is a button that leads
+/// to the months, or from them to the years. For Frosted's own pickers.
+class FrostedMonthName extends StatelessWidget {
+  /// The name [label].
+  const FrostedMonthName(this.label, {super.key, this.zoomOut, this.focusNode});
+
+  /// The name.
+  final String label;
+
+  /// Called when it is pressed; null for a name that leads nowhere.
+  final VoidCallback? zoomOut;
+
+  /// The focus of the button.
+  final FocusNode? focusNode;
+
+  /// The space on both sides of the name in the button.
+  static const double inset = FrostedSpacing.s8;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<VoidCallback>.has('zoomOut', zoomOut))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
+    final name = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
+    );
+    if (zoomOut == null) return name;
+    return FrostedPressable(
+      onPressed: zoomOut,
+      focusNode: focusNode,
+      radius: t.roundEnd(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: inset, vertical: 6),
+        child: name,
+      ),
+    );
   }
 }
 

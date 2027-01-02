@@ -40,6 +40,10 @@ const WINDOWS = {
   // Low enough that Today scrolls by more than a few steps in every look.
   desktop: {viewport: {width: 1440, height: 800}, deviceScaleFactor: 2},
 };
+// The design systems whose rows are so low on a desktop that Today hardly scrolls in that window, with the height theirs has.
+const LOW = {mac_os_9: 560, windows_95: 500};
+const windowOf = (look, size) => size === 'desktop' && look in LOW
+  ? {...WINDOWS.desktop, viewport: {width: 1440, height: LOW[look]}} : WINDOWS[size];
 // What a phone draws at most for a frame, on average, so that it scrolls without a stutter and a letter stands as soon
 // as it is typed.
 const SCROLLED = {passes: 12, screens: 2.5};
@@ -97,6 +101,7 @@ const PROGRAMS = {
   ledger: [5, 5],
   // A finger stops what it draws ahead, which may have begun by then: 5 to 16 and 10 to 17 are counted.
   liquid_glass: [20, 22],
+  mac_os_9: [3, 3],
   material: [3, 3],
   material_expressive: [5, 5],
   minimal: [3, 4],
@@ -113,6 +118,7 @@ const PROGRAMS = {
   studio: [4, 4],
   terminal: [3, 4],
   weui: [3, 4],
+  windows_95: [2, 2],
 };
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn, and how long with the page's clocks running, which is the
@@ -127,7 +133,7 @@ const address = (look, page) =>
 // Stint in [look] on [page] in a window of its own, with what it draws counted in window.drawing.
 // With [held], nothing is drawn ahead until window.drawing.letGo is called.
 async function open(look, size, page, held = false) {
-  const tab = await browser.newPage(WINDOWS[size]);
+  const tab = await browser.newPage(windowOf(look, size));
   await tab.addInitScript(held => {
     const seen = window.drawing = {pictures: 0, frames: 0, passes: 0, area: 0, at: 0, still: false, programs: 0,
       builtAt: 0, quiet: 0};
@@ -302,7 +308,7 @@ const nextSweep = () => 11.6 + 0.0713 * (sweeps++ % 13);
 
 // Puts a finger on Today, or the mouse over it: [by] takes it a step further, [up] lifts it.
 async function reach(tab, size) {
-  const {width, height} = WINDOWS[size].viewport;
+  const {width, height} = tab.viewportSize();
   const x = width * 0.6;
   if (size !== 'phone') {
     await tab.mouse.move(x, height * 0.6);
@@ -329,7 +335,7 @@ async function reach(tab, size) {
 // The presets of [look] in which that moves nothing on Today, by where a screen reader finds the page's parts: frames
 // alone don't tell, as a clock on the page draws some too. In a visit of its own, as the frames of a plain one count.
 async function unmoved(look, size, presets) {
-  const tab = await browser.newPage({...WINDOWS[size], deviceScaleFactor: 1});
+  const tab = await browser.newPage({...windowOf(look, size), deviceScaleFactor: 1});
   const places = () => tab.evaluate(() => Object.fromEntries([...document.querySelectorAll('flt-semantics')]
     .map(part => [part.id, part.getBoundingClientRect().top])));
   const found = [];

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'finish.dart';
 import 'fonts.dart';
 import 'merge.dart';
@@ -816,7 +817,8 @@ class ApplianceThemeData with Diagnosticable {
   ApplianceThemeData({
     required this.colors,
     ApplianceTextTheme? textTheme,
-    RawDensity? density,
+    this._density,
+    this.device,
     this.typeface = barlow,
     this.texture = ApplianceTexture.grain,
     this.moulding = ApplianceMoulding.standard,
@@ -883,16 +885,27 @@ class ApplianceThemeData with Diagnosticable {
     this.boardStyle,
   }) : textTheme =
            textTheme ?? ApplianceTextTheme.from(colors, typeface: typeface),
-       density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// The theme in light mode.
-  factory ApplianceThemeData.light({RawDensity? density}) =>
-      ApplianceThemeData(colors: ApplianceColors.light, density: density);
+  factory ApplianceThemeData.light({
+    RawDensity? density,
+    ApplianceDevice? device,
+  }) => ApplianceThemeData(
+    colors: ApplianceColors.light,
+    density: density,
+    device: device,
+  );
 
   /// The theme in dark mode.
-  factory ApplianceThemeData.dark({RawDensity? density}) =>
-      ApplianceThemeData(colors: ApplianceColors.dark, density: density);
+  factory ApplianceThemeData.dark({
+    RawDensity? density,
+    ApplianceDevice? device,
+  }) => ApplianceThemeData(
+    colors: ApplianceColors.dark,
+    density: density,
+    device: device,
+  );
 
   /// Appliance's own colours: warm white plastic and an orange accent colour.
   /// In a palette of your own, the first colour is the accent colour and the
@@ -914,6 +927,7 @@ class ApplianceThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
+    ApplianceDevice? device,
   }) {
     if (palette == defaultPalette) {
       return ApplianceThemeData(
@@ -921,6 +935,7 @@ class ApplianceThemeData with Diagnosticable {
             ? ApplianceColors.dark
             : ApplianceColors.light,
         density: density,
+        device: device,
       );
     }
     final swatches = palette.swatches;
@@ -929,6 +944,7 @@ class ApplianceThemeData with Diagnosticable {
       signal: swatches.isEmpty ? null : swatches.first,
       finish: swatches.length < 2 ? null : swatches[1],
       density: density,
+      device: device,
     );
   }
 
@@ -947,6 +963,7 @@ class ApplianceThemeData with Diagnosticable {
     Color? signal,
     RawTypeface typeface = barlow,
     RawDensity? density,
+    ApplianceDevice? device,
   }) => ApplianceThemeData(
     colors: ApplianceColors.from(
       brightness: brightness,
@@ -955,6 +972,7 @@ class ApplianceThemeData with Diagnosticable {
     ),
     typeface: typeface,
     density: density,
+    device: device,
   );
 
   /// The colours.
@@ -964,7 +982,13 @@ class ApplianceThemeData with Diagnosticable {
   final ApplianceTextTheme textTheme;
 
   /// How close the controls are.
-  final RawDensity density;
+  RawDensity get density =>
+      _density ?? device?.density ?? RawDensity.adaptivePlatformDensity;
+  final RawDensity? _density;
+
+  /// The device that the components are made for: [ApplianceDevice.desktop] or
+  /// [ApplianceDevice.mobile]. When null, it is the one that the app runs on.
+  final ApplianceDevice? device;
 
   /// The font, with the height of its capitals, by which labels are centred.
   /// Give your font's `capHeight`, or let `RawTypeface.fromAsset` read it;
@@ -1311,6 +1335,7 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceColors? colors,
     ApplianceTextTheme? textTheme,
     RawDensity? density,
+    ApplianceDevice? device,
     RawTypeface? typeface,
     ApplianceTexture? texture,
     ApplianceMoulding? moulding,
@@ -1384,7 +1409,8 @@ class ApplianceThemeData with Diagnosticable {
             : colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
-    density: density ?? this.density,
+    density: density ?? _density,
+    device: device ?? this.device,
     typeface: typeface ?? this.typeface,
     texture: texture ?? this.texture,
     moulding: moulding ?? this.moulding,
@@ -1519,7 +1545,10 @@ class ApplianceThemeData with Diagnosticable {
     return ApplianceThemeData(
       colors: ApplianceColors.lerp(a.colors, b.colors, t),
       textTheme: ApplianceTextTheme.lerp(a.textTheme, b.textTheme, t),
-      density: RawDensity.lerp(a.density, b.density, t),
+      density: a._density == null && b._density == null
+          ? null
+          : RawDensity.lerp(a.density, b.density, t),
+      device: (t < 0.5 ? a : b).device,
       typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
       texture: ApplianceTexture.lerp(a.texture, b.texture, t),
       moulding: ApplianceMoulding.lerp(a.moulding, b.moulding, t),
@@ -1592,7 +1621,8 @@ class ApplianceThemeData with Diagnosticable {
       other is ApplianceThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
-      other.density == density &&
+      other._density == _density &&
+      other.device == device &&
       other.typeface == typeface &&
       other.texture == texture &&
       other.moulding == moulding &&
@@ -1611,7 +1641,8 @@ class ApplianceThemeData with Diagnosticable {
   int get hashCode => Object.hash(
     colors,
     textTheme,
-    density,
+    _density,
+    device,
     typeface,
     texture,
     moulding,
@@ -1634,6 +1665,7 @@ class ApplianceThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ApplianceColors>('colors', colors))
       ..add(DiagnosticsProperty<ApplianceTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
+      ..add(EnumProperty<ApplianceDevice>('device', device, defaultValue: null))
       ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(DiagnosticsProperty<ApplianceTexture>('texture', texture))
       ..add(DiagnosticsProperty<ApplianceMoulding>('moulding', moulding))
@@ -1694,7 +1726,10 @@ class ApplianceTheme extends StatelessWidget {
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
         child: RawTapTargetScope(
-          targets: data.tapTargets,
+          // What is made for a finger is as large to press with a mouse.
+          targets: data.device == ApplianceDevice.mobile
+              ? data.tapTargets.copyWith(pointer: data.tapTargets.touch)
+              : data.tapTargets,
           child: DefaultSelectionStyle(
             cursorColor: colors.signal,
             selectionColor: colors.signal.withValues(alpha: 0.3),

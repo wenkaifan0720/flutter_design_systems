@@ -1,0 +1,8 @@
+{
+  "widget": "MacOs9RefreshIndicator",
+  "parameters": [
+    "onRefresh",
+    "refreshLabel",
+    "child"
+  ]
+}

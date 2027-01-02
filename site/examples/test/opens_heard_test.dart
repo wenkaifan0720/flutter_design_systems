@@ -291,16 +291,27 @@ import 'package:design_system_examples/components/popover/sketch/read_sharing_de
 import 'package:design_system_examples/components/action-sheet/sketch/file_actions.dart'
     as sketch_action_sheet;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/mac_os_9/theme.dart' as mac_os_9;
 import 'package:design_system_examples/components/dialog/spectrum/draft_details.dart'
     as spectrum_dialog;
+import 'package:design_system_examples/components/dialog/mac_os_9/draft_details.dart'
+    as mac_os_9_dialog;
 import 'package:design_system_examples/components/bottom-sheet/spectrum/read_delivery_note.dart'
     as spectrum_bottom_sheet;
+import 'package:design_system_examples/components/bottom-sheet/mac_os_9/read_delivery_note.dart'
+    as mac_os_9_bottom_sheet;
 import 'package:design_system_examples/components/side-sheet/spectrum/inspect_file.dart'
     as spectrum_side_sheet;
+import 'package:design_system_examples/components/side-sheet/mac_os_9/inspect_file.dart'
+    as mac_os_9_side_sheet;
 import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
     as spectrum_popover;
+import 'package:design_system_examples/components/popover/mac_os_9/read_sharing_details.dart'
+    as mac_os_9_popover;
 import 'package:design_system_examples/components/action-sheet/spectrum/file_actions.dart'
     as spectrum_action_sheet;
+import 'package:design_system_examples/components/action-sheet/mac_os_9/file_actions.dart'
+    as mac_os_9_action_sheet;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
 import 'package:design_system_examples/components/dialog/streamline/draft_details.dart'
     as streamline_dialog;
@@ -335,16 +346,27 @@ import 'package:design_system_examples/components/popover/terminal/read_sharing_
 import 'package:design_system_examples/components/action-sheet/terminal/file_actions.dart'
     as terminal_action_sheet;
 import 'package:design_system_examples/weui/theme.dart' as weui;
+import 'package:design_system_examples/windows_95/theme.dart' as windows_95;
 import 'package:design_system_examples/components/dialog/weui/draft_details.dart'
     as weui_dialog;
+import 'package:design_system_examples/components/dialog/windows_95/draft_details.dart'
+    as windows_95_dialog;
 import 'package:design_system_examples/components/bottom-sheet/weui/read_delivery_note.dart'
     as weui_bottom_sheet;
+import 'package:design_system_examples/components/bottom-sheet/windows_95/read_delivery_note.dart'
+    as windows_95_bottom_sheet;
 import 'package:design_system_examples/components/side-sheet/weui/inspect_file.dart'
     as weui_side_sheet;
+import 'package:design_system_examples/components/side-sheet/windows_95/inspect_file.dart'
+    as windows_95_side_sheet;
 import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart'
     as weui_popover;
+import 'package:design_system_examples/components/popover/windows_95/read_sharing_details.dart'
+    as windows_95_popover;
 import 'package:design_system_examples/components/action-sheet/weui/file_actions.dart'
     as weui_action_sheet;
+import 'package:design_system_examples/components/action-sheet/windows_95/file_actions.dart'
+    as windows_95_action_sheet;
 
 final _looks = {
   'ant': (
@@ -616,6 +638,16 @@ final _looks = {
       'an action sheet': spectrum_action_sheet.FileActions.new,
     },
   ),
+  'mac_os_9': (
+    mac_os_9.wrapLook,
+    {
+      'a dialog': mac_os_9_dialog.DraftDetails.new,
+      'a bottom sheet': mac_os_9_bottom_sheet.ReadDeliveryNote.new,
+      'a side sheet': mac_os_9_side_sheet.InspectFile.new,
+      'a popover': mac_os_9_popover.ReadSharingDetails.new,
+      'an action sheet': mac_os_9_action_sheet.FileActions.new,
+    },
+  ),
   'streamline': (
     streamline.wrapLook,
     {
@@ -654,6 +686,16 @@ final _looks = {
       'a side sheet': weui_side_sheet.InspectFile.new,
       'a popover': weui_popover.ReadSharingDetails.new,
       'an action sheet': weui_action_sheet.FileActions.new,
+    },
+  ),
+  'windows_95': (
+    windows_95.wrapLook,
+    {
+      'a dialog': windows_95_dialog.DraftDetails.new,
+      'a bottom sheet': windows_95_bottom_sheet.ReadDeliveryNote.new,
+      'a side sheet': windows_95_side_sheet.InspectFile.new,
+      'a popover': windows_95_popover.ReadSharingDetails.new,
+      'an action sheet': windows_95_action_sheet.FileActions.new,
     },
   ),
 };
