@@ -54,6 +54,40 @@ void main() {
     confirm: 'OK',
   );
 
+  testWidgets('two months under a narrow field keep their width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 360,
+            child: WeDateRangePicker(
+              labelText: 'Stay',
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027, 12, 31),
+              value: WeDateRange(
+                start: DateTime(2026, 11, 9),
+                end: DateTime(2026, 11, 20),
+              ),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    await tester.tap(find.byType(WeDateRangePicker));
+    await tester.pumpAndSettle();
+    expect(find.text('18'), findsNWidgets(2));
+    expect(
+      tester.getCenter(find.text('19').first).dx -
+          tester.getCenter(find.text('18').first).dx,
+      greaterThanOrEqualTo(36),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a phone has wheels for a month', (tester) async {
     tester.view
       ..physicalSize = const Size(390, 844)
