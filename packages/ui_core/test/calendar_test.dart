@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -459,6 +460,103 @@ void main() {
         2;
     expect(tester.getCenter(day).dx, closeTo(left + 3.5 * 46, 0.01));
     semantics.dispose();
+  });
+
+  group('days wider than their columns', () {
+    const band = Color(0x29377AFF), disc = Color(0xFF1B5E20);
+
+    // The colours along the row of the 11th to the 17th, at [dy] from its
+    // middle. Columns are 36 wide, days 44 and the disc of a chosen day 40.
+    Future<List<Color>> row(WidgetTester tester, double dy) async {
+      final c = _controller(mode: RawCalendarMode.range)
+        ..select(DateTime(2026, 1, 12))
+        ..select(DateTime(2026, 1, 15));
+      addTearDown(c.dispose);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: RepaintBoundary(
+              key: key,
+              child: ColoredBox(
+                color: const Color(0xFFFFFFFF),
+                child: SizedBox(
+                  width: 7 * 36,
+                  // A page may measure it by what it contains.
+                  child: IntrinsicHeight(
+                    child: RawCalendarDatePicker(
+                      controller: c,
+                      minDayWidth: 44,
+                      dayBuilder: (context, day, states) => SizedBox(
+                        key: ValueKey('day-${day.date.month}-${day.date.day}'),
+                        height: 44,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (day.inRange)
+                              const RawCalendarBand(
+                                child: ColoredBox(color: band),
+                              ),
+                            if (day.isChosen)
+                              const Center(
+                                child: SizedBox.square(
+                                  dimension: 40,
+                                  child: ColoredBox(color: disc),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final y =
+          tester.getCenter(find.byKey(const ValueKey('day-1-14'))).dy + dy;
+      final box = key.currentContext!.findRenderObject()!;
+      return (await tester.runAsync(() async {
+        final image = await (box as RenderRepaintBoundary).toImage();
+        final data = (await image.toByteData())!;
+        final line = y.floor() * image.width;
+        final colors = [
+          for (var x = 0; x < image.width; x++)
+            () {
+              final at = (line + x) * 4;
+              return Color.fromARGB(
+                255,
+                data.getUint8(at),
+                data.getUint8(at + 1),
+                data.getUint8(at + 2),
+              );
+            }(),
+        ];
+        image.dispose();
+        return colors;
+      }))!;
+    }
+
+    testWidgets('a translucent band is one piece in them', (tester) async {
+      final colors = await row(tester, -21);
+      // From the start of the 12th to the end of the 15th.
+      expect(colors.sublist(36, 180).toSet(), hasLength(1));
+      expect(
+        {...colors.sublist(0, 36), ...colors.sublist(180)},
+        {const Color(0xFFFFFFFF)},
+      );
+    });
+
+    testWidgets('a chosen day lies over the ones beside it', (tester) async {
+      final colors = await row(tester, 0);
+      expect(colors.sublist(34, 74).toSet(), {disc}, reason: 'the 12th');
+      expect(colors.sublist(142, 182).toSet(), {disc}, reason: 'the 15th');
+    });
   });
 
   test('many days: each press toggles one, the days come back in order, and '
