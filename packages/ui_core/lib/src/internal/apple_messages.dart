@@ -46,6 +46,10 @@ bool saysOf(AppleObject object, String message, AppleObject about) =>
 bool isKind(AppleObject object, AppleObject type) =>
     type != nullptr && saysOf(object, 'isKindOfClass:', type);
 
+/// The number that [object] answers to [message], or null.
+int? askNumber(AppleObject object, String message) =>
+    _tell(object, message, null, (name) => _number(object, name));
+
 /// Gives [object] the [value].
 void give(AppleObject object, String message, AppleObject value) =>
     _tell(object, message, null, (name) => _give(object, name, value));
@@ -206,6 +210,9 @@ final _sendAt = _message
     .asFunction<AppleObject Function(AppleObject, _Name, int)>();
 final _count = _message
     .cast<NativeFunction<Size Function(AppleObject, _Name)>>()
+    .asFunction<int Function(AppleObject, _Name)>();
+final _number = _message
+    .cast<NativeFunction<Int64 Function(AppleObject, _Name)>>()
     .asFunction<int Function(AppleObject, _Name)>();
 final _isTrue = _message
     .cast<NativeFunction<Bool Function(AppleObject, _Name)>>()

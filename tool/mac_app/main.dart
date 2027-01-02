@@ -20,14 +20,10 @@ final _nameText = TextEditingController();
 final _passwordText = TextEditingController();
 
 void main(List<String> arguments) {
-  if (arguments.contains('second')) {
-    return runApp(
-      _app(
-        Semantics(label: 'Title', child: const RawTextField(autofocus: true)),
-      ),
-    );
-  }
   runApp(_app(const _Page()));
+  // Another window with an engine of its own, which runs all of this once more
+  // in the same app: the same page with other texts.
+  if (arguments.contains('second')) return unawaited(_besides());
   WidgetsBinding.instance.addPostFrameCallback((_) => _run());
 }
 
@@ -113,8 +109,9 @@ Future<T?> _ask<T>(String what, [Object? about]) =>
 Future<Map<Object?, Object?>> _focused() async =>
     await _ask<Map<Object?, Object?>>('focused') ?? const {};
 
-Future<List<Map<Object?, Object?>>> _elements() async => [
-  for (final one in await _ask<List<Object?>>('elements') ?? const <Object?>[])
+Future<List<Map<Object?, Object?>>> _elements([String? of]) async => [
+  for (final one
+      in await _ask<List<Object?>>('elements', of) ?? const <Object?>[])
     one! as Map<Object?, Object?>,
 ];
 
@@ -140,7 +137,13 @@ Future<void> _expectAt(String label) async {
     _isCalled(found, label),
     found,
   );
+  if (_isCalled(found, label)) return;
+  _say('    of ${[for (final one in await _elements()) _brief(one)]}');
+  _say('    Flutter has it at ${FocusManager.instance.primaryFocus}');
 }
+
+String _brief(Map<Object?, Object?> one) =>
+    '${one['role']} "${one['label'] ?? one['value'] ?? ''}"';
 
 Future<void> _expectNames(List<String> names) async {
   final elements = await _elements();
@@ -161,6 +164,15 @@ Future<void> _step(String what, Future<void> Function() run) async {
   _say('STEP $what');
   await run();
   await _wait();
+}
+
+Future<void> _besides() async {
+  _nameText.text = 'elm';
+  await _wait();
+  _city.requestFocus();
+  await _wait(5000);
+  _passwordText.text = 'quince';
+  _password.requestFocus();
 }
 
 Future<void> _run() async {
@@ -242,14 +254,18 @@ Future<void> _run() async {
   });
   await _step('a menu', () async {
     await _ask<void>('menu', 2500);
-    await _wait(3500);
+    await _wait(1000);
+    await _expectAt('Save');
+    await _wait(3000);
     _name.requestFocus();
     await _expectAt('Name');
   });
   await _step('the menu bar', () async {
     await _ask<void>('watch', 6500);
     _say('WANTS the menu bar');
-    await _wait(7000);
+    await _wait(2500);
+    await _expectAt('Name');
+    await _wait(4500);
     _say('  ${await _ask<Object>('state')}');
     await _ask<void>('front');
     await _wait(1500);
@@ -303,6 +319,13 @@ Future<void> _run() async {
     _name.requestFocus();
     await _expectAt('Name');
   });
+  await _step('semantics off and on', () async {
+    await _ask<void>('semantics', false);
+    await _wait(1000);
+    await _ask<void>('semantics', true);
+    await _wait(1500);
+    await _walk();
+  });
   await _step('semantics off and on, many times', () async {
     for (var i = 0; i < 12; i++) {
       await _ask<void>('semantics', i.isOdd);
@@ -311,6 +334,35 @@ Future<void> _run() async {
     }
     await _wait(1500);
     await _expectNames(['Name', 'City', 'Note', 'Password']);
+    await _walk();
+  });
+  await _step('two windows that look the same', () async {
+    await _ask<void>('second', 14000);
+    await _wait(1500);
+    await _ask<void>('semantics', false);
+    await _wait(300);
+    await _ask<void>('semantics', true);
+    await _wait(2500);
+    _say('  ${await _ask<Object>('state')}');
+    await _expectAt('City');
+    for (final (which, text) in [(null, 'fig'), ('second', 'elm')]) {
+      final elements = await _elements(which);
+      _expect(
+        'Name holds $text in ${which ?? 'the first'}',
+        elements.any((one) => one['label'] == 'Name' && one['value'] == text),
+        [for (final one in elements) '${_brief(one)}: ${one['value']}'],
+      );
+    }
+    await _wait(3000);
+    await _expectAt('Password');
+    final found = [await _focused(), ...await _elements('second')];
+    _expect(
+      'nothing holds its password',
+      !found.any((one) => '$one'.contains('quince')),
+      [for (final one in found) '${_brief(one)}: ${one['value']}'],
+    );
+    _say('  ${await _ask<Object>('state')}');
+    await _wait(7500);
     await _walk();
   });
   await _step('VoiceOver ends', () async {
