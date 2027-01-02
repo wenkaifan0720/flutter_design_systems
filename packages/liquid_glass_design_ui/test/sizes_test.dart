@@ -242,7 +242,7 @@ void main() {
           lastDate: DateTime(2028),
         ),
       ),
-      const Size(320, 360),
+      const Size(320, 303.5),
       const Size(320, 275.3),
     ),
     'a wheel': (

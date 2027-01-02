@@ -200,7 +200,14 @@ class _Strip extends StatelessWidget {
           ? () => host.showSidebar(true)
           : null,
       showSidebarLabel: w.showSidebar,
-      tabs: [for (final place in Place.tabs) GlassTab(label: w.nameOf(place))],
+      tabs: [
+        for (final place in Place.tabs)
+          GlassTab(
+            label: w.nameOf(place),
+            // The strip shows the count alone.
+            icon: GlassBadge(count: host.waitingIn(place), semanticLabel: host.waitingWords(place), child: const SizedBox.shrink()),
+          ),
+      ],
     );
   }
 }

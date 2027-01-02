@@ -172,9 +172,8 @@ void main() {
           'a slider at 5: Right, Left, Up, Down': ltr
               ? '5.5, 4.5, 5.5, 4.5'
               : '4.5, 5.5, 5.5, 4.5',
-          // AppKit's goes to an end with Page Up and Page Down, and nowhere with
-          // Home and End.
-          'Page Up, Page Down, Home, End': '6.0, 4.0, 0.0, 10.0',
+          // To an end, as AppKit's, which goes nowhere with Home and End.
+          'Page Up, Page Down, Home, End': '10.0, 0.0, 0.0, 10.0',
           // AppKit's takes Up and Down alone.
           'a stepper at 5: Up, Down, Right, Left': ltr
               ? '6.0, 4.0, 6.0, 4.0'

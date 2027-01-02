@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'reader.dart' show knowsFlagsAlone;
+
 /// Lets Return press one button of a sheet, a popover or an alert wherever the keyboard is in it, as the default button on a Mac and on an
 /// iPad with a keyboard: on another button too, which Space presses, and in a field ([ReturnField]). In one where Return starts
 /// a line it does that, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
@@ -14,10 +16,23 @@ import 'package:flutter/widgets.dart';
 /// a field with an `onSubmitted` of its own, which is called first.
 class ReturnPresses extends StatefulWidget {
   /// Hears Return in [child].
-  const ReturnPresses({super.key, this.press, required this.child});
+  const ReturnPresses({
+    super.key,
+    this.press,
+    this.only = false,
+    this.name,
+    required this.child,
+  });
 
   /// What Return does in an alert.
   final VoidCallback? press;
+
+  /// Whether Return does [press] or nothing, whatever button the keyboard is on, and the arrows take it to no other button, as in a Mac's alert.
+  final bool only;
+
+  /// What the sheet, the popover or the alert is called. A screen reader on a computer reads what has the keyboard, so this while none of its
+  /// buttons and fields has.
+  final String? name;
 
   /// The content.
   final Widget child;
@@ -42,9 +57,15 @@ class ReturnPresses extends StatefulWidget {
       };
 
   static final _returns = {
-    LogicalKeyboardKey.enter,
-    LogicalKeyboardKey.numpadEnter,
-  };
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.numpadEnter,
+      },
+      _arrows = {
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowRight,
+      };
 
   @override
   State<ReturnPresses> createState() => _ReturnPressesState();
@@ -81,7 +102,7 @@ class _ReturnPressesState extends State<ReturnPresses> {
       ..addPostFrameCallback(
         (_) => scheduleMicrotask(() {
           _asked = false;
-          if (!mounted || _press == null) return;
+          if (!mounted || _press == null && !widget.only) return;
           final now = FocusManager.instance.primaryFocus;
           if ((now == null || _node.ancestors.contains(now)) &&
               (ModalRoute.isCurrentOf(context) ?? true)) {
@@ -100,10 +121,12 @@ class _ReturnPressesState extends State<ReturnPresses> {
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (!ReturnPresses._returns.contains(event.logicalKey)) {
+    final arrow =
+        widget.only && ReturnPresses._arrows.contains(event.logicalKey);
+    if (!arrow && !ReturnPresses._returns.contains(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
-    if (event is! KeyRepeatEvent) _answered = false;
+    if (!arrow && event is! KeyRepeatEvent) _answered = false;
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     // With another key it isn't the default button's.
     final keys = HardwareKeyboard.instance;
@@ -112,15 +135,18 @@ class _ReturnPressesState extends State<ReturnPresses> {
     }
     final press = _press, at = FocusManager.instance.primaryFocus?.context;
     // Return in a popover that lies over a sheet is the popover's.
-    if (press == null ||
+    if (press == null && !widget.only ||
         at?.getInheritedWidgetOfExactType<_Presses>()?.state != this) {
       return KeyEventResult.ignored;
     }
-    if (at!.findAncestorStateOfType<EditableTextState>() case final text?
-        when !text.widget.readOnly) {
+    final text = at!.findAncestorStateOfType<EditableTextState>();
+    // The arrows select words in a read-only field too.
+    if (arrow && text != null) return KeyEventResult.ignored;
+    if (text != null && !text.widget.readOnly) {
       final field = at.getInheritedWidgetOfExactType<ReturnField>(),
           composing = text.textEditingValue.composing;
-      if (_startsLine(text.widget) ||
+      if (press == null ||
+          _startsLine(text.widget) ||
           composing.isValid && !composing.isCollapsed ||
           (field?.keeps ?? false) ||
           widget.press == null &&
@@ -136,7 +162,7 @@ class _ReturnPressesState extends State<ReturnPresses> {
       }
     }
     // Held, it presses once.
-    if (event is KeyDownEvent) {
+    if (!arrow && press != null && event is KeyDownEvent) {
       _answered = true;
       press();
     }
@@ -155,12 +181,29 @@ class _ReturnPressesState extends State<ReturnPresses> {
   @override
   Widget build(BuildContext context) => _Presses(
     state: this,
-    // A screen reader hears nothing of it: as a node of its own it would take the plain lines of the content in, all as one.
-    child: Focus(
-      focusNode: _node,
-      includeSemantics: false,
-      onKeyEvent: _key,
-      child: widget.child,
+    // Else a screen reader hears nothing of it: as a node of its own it would take the plain lines of the content in, all as one.
+    child: ListenableBuilder(
+      listenable: _node,
+      builder: (context, child) {
+        final name = knowsFlagsAlone && _node.hasPrimaryFocus
+                ? widget.name
+                : null,
+            rests = name == null ? null : true;
+        return Semantics(
+          container: name != null,
+          explicitChildNodes: name != null,
+          focusable: rests,
+          focused: rests,
+          label: name,
+          child: child,
+        );
+      },
+      child: Focus(
+        focusNode: _node,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: widget.child,
+      ),
     ),
   );
 }

@@ -6,11 +6,30 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
+import 'too_soon.dart';
+
 /// All of the screen beside an open menu or popover. A tap there closes it and goes no further. A finger that pulls there closes it too, and what
-/// scrolls under that finger goes with the same pull, as on an iPhone; so do a wheel and two fingers on a trackpad, as on an iPad.
+/// scrolls under that finger goes with the same pull, as on an iPhone; so do a wheel and two fingers on a trackpad, as on an iPad. The second tap
+/// of the double tap that opened it leaves it open.
 class BesideOpen extends StatefulWidget {
-  /// Calls [onLeave] for a tap or a pull.
-  const BesideOpen({super.key, required this.onLeave, this.child});
+  /// Calls [onLeave] for a tap, and for a pull unless it [pulls] not.
+  const BesideOpen({
+    super.key,
+    required this.open,
+    this.pulls = true,
+    this.waits = kDoubleTapTimeout,
+    required this.onLeave,
+    this.child,
+  });
+
+  /// Whether the menu is open, and not on its way back.
+  final bool open;
+
+  /// Whether a pull closes it, and not only a tap.
+  final bool pulls;
+
+  /// How long after it opens a tap leaves it open.
+  final Duration waits;
 
   /// Asks to close the menu.
   final VoidCallback onLeave;
@@ -66,8 +85,24 @@ class LeaveTold extends StatelessWidget {
   }
 }
 
-class _BesideOpenState extends State<BesideOpen> {
+class _BesideOpenState extends State<BesideOpen> with JustOpened {
   final _pane = GlobalKey();
+  bool _second = false; // whether the tap that is down came too soon
+
+  @override
+  Duration get waits => widget.waits;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open) opens();
+  }
+
+  @override
+  void didUpdateWidget(BesideOpen old) {
+    super.didUpdateWidget(old);
+    if (widget.open && !old.open) opens();
+  }
 
   // What a pointer at [event] would touch if the menu weren't open.
   HitTestResult _under(PointerEvent event) {
@@ -112,20 +147,28 @@ class _BesideOpenState extends State<BesideOpen> {
   }
 
   @override
-  Widget build(BuildContext context) => _Pane(
-    key: _pane,
-    child: Listener(
-      onPointerDown: _down,
-      onPointerPanZoomStart: _down,
-      onPointerSignal: _wheeled,
+  Widget build(BuildContext context) {
+    final pane = Listener(
+      onPointerDown: (_) => _second = justOpened,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        onTap: widget.onLeave,
+        onTap: () => _second ? null : widget.onLeave(),
         child: widget.child,
       ),
-    ),
-  );
+    );
+    return !widget.pulls
+        ? pane
+        : _Pane(
+            key: _pane,
+            child: Listener(
+              onPointerDown: _down,
+              onPointerPanZoomStart: _down,
+              onPointerSignal: _wheeled,
+              child: pane,
+            ),
+          );
+  }
 }
 
 // One finger that went down beside an open menu. It is on its own, since the menu is gone while the finger still pulls the page.

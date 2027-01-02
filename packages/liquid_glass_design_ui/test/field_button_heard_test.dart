@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/field_node.dart';
 
 import 'scene.dart';
 
@@ -71,6 +72,44 @@ void main() {
       TargetPlatform.windows,
     }),
   );
+
+  // ui_core hides a password from VoiceOver as words with a focus; shown, they are a text field again.
+  testWidgets('on a Mac the button stays beside words that are no text field', (
+    t,
+  ) async {
+    final seeing = t.ensureSemantics();
+    await ready(t);
+    final isField = ValueNotifier(false);
+    addTearDown(isField.dispose);
+    await t.pumpWidget(
+      stage(
+        overlaid(
+          ValueListenableBuilder(
+            valueListenable: isField,
+            builder: (context, isField, eye) => FieldNode(
+              isOwn: true,
+              label: 'Password',
+              child: Semantics(textField: isField, focused: false, child: eye),
+            ),
+            child: Semantics(
+              container: true,
+              button: true,
+              label: 'Show password',
+              child: const SizedBox.square(dimension: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+    final words = called(t, 'Password'), eye = called(t, 'Show password');
+    expect(eye.parent, words.parent);
+    isField.value = true;
+    await t.pump();
+    expect(field(t).id, isNot(words.id));
+    expect(field(t).parent, eye.parent);
+    expect(called(t, 'Show password').id, eye.id);
+    seeing.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets(
     'on a Mac a unit is read with the field, and a button that comes is beside it',

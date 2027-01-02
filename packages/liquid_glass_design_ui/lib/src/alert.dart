@@ -38,6 +38,7 @@ import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'squircle.dart';
+import 'too_soon.dart';
 
 // The alert and the confirmation dialog. Every number is measured on Apple's, iOS 27.2.
 
@@ -68,11 +69,18 @@ class GlassAlertAction {
   final bool isDestructiveAction;
 
   /// Whether it puts the question away without doing anything. It stands first in the row, last when the answers are stacked, and Escape
-  /// chooses it. A confirmation dialog leaves it out: a tap beside the dialog does the same.
+  /// chooses it. Without one, Escape closes the alert only if no answer is enabled. A confirmation dialog leaves it out: a tap beside
+  /// the dialog does the same.
   final bool cancel;
 
+  // Apple's on a Mac (SwiftUI, macOS 26): the first that is neither red nor Cancel is the blue one, in a choice of actions too.
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
-  /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
+  /// it wherever the keyboard is in the alert. One answer at most.
+  ///
+  /// With a Mac's sizes Return chooses this answer, in a [GlassConfirmationDialog] too, and also where it is an [isDestructiveAction]: leave it
+  /// out there unless Return may delete.
+  /// Without a default, an alert or dialog suggests the first answer that is neither [isDestructiveAction] nor [cancel], if there is one.
+  /// On a phone and a tablet a confirmation dialog shows the default as it does the others.
   final bool isDefaultAction;
 
   /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
@@ -986,7 +994,14 @@ class GlassAlert extends StatelessWidget {
             order.length * (answer + measures.between) -
             measures.between >
         tall / 2;
-    final apart = _Apart();
+    final apart = _Apart(),
+        suggested =
+            actions.where((a) => a.isDefaultAction).firstOrNull ??
+            (desk
+                ? actions
+                      .where((a) => !a.isDestructiveAction && !a.cancel)
+                      .firstOrNull
+                : null);
     assert(
       actions.where((a) => a.isDefaultAction).length <= 1,
       'One answer at most is the one the alert suggests.',
@@ -1015,7 +1030,7 @@ class GlassAlert extends StatelessWidget {
                     action: a,
                     onChosen: () => a.onPressed?.call(),
                     least: order.length > 2 ? _stack : 0,
-                    filled: a.isDefaultAction,
+                    filled: a == suggested,
                   ),
               ],
             ),
@@ -1119,12 +1134,11 @@ class GlassAlert extends StatelessWidget {
         );
       },
     );
-    final choose = actions
-        .where((a) => a.isDefaultAction)
-        .firstOrNull
-        ?.onPressed;
+    final choose = suggested?.onPressed;
     // Space presses the answer the keyboard is on.
-    return choose == null ? alert : ReturnPresses(press: choose, child: alert);
+    return choose == null && !desk
+        ? alert
+        : ReturnPresses(press: choose, only: desk, name: title, child: alert);
   }
 }
 
@@ -1284,12 +1298,13 @@ class _FieldFirstState extends State<_FieldFirst> {
 ///
 /// The page dims as it comes (white to 204; in the dark to half), and the alert comes with it, larger and settling: from 1.16 times its
 /// size to its own in about .2 s, as Apple's does. Chosen, it fades where it is as the page brightens, in about .15 s. A tap beside
-/// it does nothing; Escape and Android's back choose the answer that [GlassAlertAction.cancel]s, or close it when there is none. Focus
+/// it does nothing. Escape chooses the answer that [GlassAlertAction.cancel]s. Without one, Escape closes the alert only if no answer
+/// is enabled. Android's back chooses that answer too, or closes the alert when there is none. Focus
 /// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
 /// [title].
 ///
 /// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends
-/// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
+/// as the alert starts to go, with the chosen answer's [GlassAlertAction.value], or null where it closed without one.
 ///
 /// [content] lies under the message, such as a field to type a name in. [brightness] is light or dark glass; the platform's when null.
 /// [onDontAskAgainChanged], [dontAskAgainLabel] and [onHelp] are [GlassAlert]'s; help leaves the alert open.
@@ -1321,6 +1336,9 @@ Future<Object?> showGlassAlert(
     context,
     title: title,
     brightness: brightness,
+    escapes:
+        actions.any((a) => a.cancel) ||
+        actions.every((a) => a.onPressed == null),
     alert: (close) => GlassAlert(
       title: title,
       message: message,
@@ -1346,6 +1364,7 @@ Future<Object?> showGlassAlert(
   BuildContext context, {
   required String? title,
   required Brightness? brightness,
+  bool escapes = true, // whether Escape closes it
   required Widget Function(VoidCallback close) alert,
 }) {
   final (navigator, look) = navigatorOver(context);
@@ -1362,6 +1381,7 @@ Future<Object?> showGlassAlert(
         TextDirection.rtl => Offset.zero,
       },
       semanticLabel: title,
+      closeOnEscape: escapes,
       // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
       barrierBuilder: (context, animation) =>
           look(PageDim(animation: animation, brightness: brightness)),
@@ -1373,7 +1393,10 @@ Future<Object?> showGlassAlert(
           animation: details.animation,
           child: _Shown(
             animation: details.animation,
-            child: alert(details.close),
+            child: AskedJustNow(
+              waits: settlesIn(context),
+              child: alert(details.close),
+            ),
           ),
         ),
       ),
@@ -1384,15 +1407,14 @@ Future<Object?> showGlassAlert(
 // [actions] as an alert on a route has them: chosen, each tells [choose], and runs once the alert starts to go.
 List<GlassAlertAction> _closing(
   List<GlassAlertAction> actions,
-  ValueChanged<GlassAlertAction> choose, {
-  bool suggests = true,
-}) => [
+  ValueChanged<GlassAlertAction> choose,
+) => [
   for (final a in actions)
     GlassAlertAction(
       label: a.label,
       isDestructiveAction: a.isDestructiveAction,
       cancel: a.cancel,
-      isDefaultAction: suggests && a.isDefaultAction,
+      isDefaultAction: a.isDefaultAction,
       onPressed: a.onPressed == null ? null : () => choose(a),
     ),
 ];
@@ -1480,6 +1502,8 @@ class _Grows extends StatelessWidget {
 /// With a Mac's sizes it is an alert in the middle of the window, as a Mac's is, wherever [child] stands. Cancel is always there: yours, with its own
 /// words, or one in the app's language when [actions] has none; beside a single action, and under several. For actions on one thing of the page,
 /// shown where that thing is, use a [GlassMenu] or a [GlassContextMenu].
+///
+/// With a Mac's sizes Return chooses an answer too: see [GlassAlertAction.isDefaultAction].
 ///
 /// ```dart
 /// GlassConfirmationDialog(
@@ -1639,24 +1663,28 @@ class GlassConfirmationDialog extends StatelessWidget {
                       16,
                       16,
                     ),
-                    child: _Answers(
-                      child: Column(
-                        spacing: measures.between,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final a in shown)
-                            _started(
-                              a,
-                              _AnswerButton(
-                                action: a,
-                                pad: .43,
-                                onChosen: () {
-                                  _close();
-                                  a.onPressed?.call();
-                                },
+                    child: AskedJustNow(
+                      open: open,
+                      waits: settlesIn(context),
+                      child: _Answers(
+                        child: Column(
+                          spacing: measures.between,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final a in shown)
+                              _started(
+                                a,
+                                _AnswerButton(
+                                  action: a,
+                                  pad: .43,
+                                  onChosen: () {
+                                    _close();
+                                    a.onPressed?.call();
+                                  },
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1756,7 +1784,6 @@ class _AskedState extends State<_Asked> {
               chosen = a;
               close();
             },
-            suggests: false,
           ),
         ),
       ),

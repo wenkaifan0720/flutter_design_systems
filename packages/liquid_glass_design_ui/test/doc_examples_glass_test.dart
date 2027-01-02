@@ -161,6 +161,53 @@ void main() {
     expect(chosen, {'Trees', 'Birds'});
   });
 
+  testWidgets('a clock and a play button of glass', (t) async {
+    var playing = false;
+    const play = IconData(0xe000), pause = IconData(0xe001);
+    const title = TextStyle(fontSize: 72, fontWeight: FontWeight.w600);
+    await show(
+      t,
+      StatefulBuilder(
+        builder: (context, setState) => GlassGroup(
+          child: Column(
+            children: [
+              const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: GlassText(
+                  '09:41:00',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 120,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              GlassButton.plain(
+                semanticLabel: playing ? 'Pause' : 'Play',
+                onPressed: () => setState(() => playing = !playing),
+                child: GlassSilhouette(
+                  value: playing,
+                  child: Icon(playing ? pause : play, size: 96),
+                ),
+              ),
+              GlassText(
+                playing ? 'Playing' : 'Paused',
+                style: title,
+                change: GlassShapeChange.fade,
+                duration: const Duration(milliseconds: 400),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.byType(GlassSilhouette));
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+    expect(find.bySemanticsLabel('Playing'), findsOneWidget);
+  });
+
   testWidgets(
     'a popover, a sheet, a menu of rows and a toast out of its button',
     (t) async {

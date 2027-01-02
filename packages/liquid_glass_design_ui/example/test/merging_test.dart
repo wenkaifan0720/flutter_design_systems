@@ -8,6 +8,7 @@ import 'package:liquid_glass_design_ui_example/merging.dart';
 void main() {
   const pages = {
     'Buttons out of buttons': 'New list',
+    'Glass words': 'Pause clock',
     'What a button opens': 'Add photographs',
     'Bars from page to page': 'Plant a tree',
     'A search button that opens': 'Search',
@@ -137,6 +138,8 @@ void main() {
   testWidgets('slower is for every page, and gone with the last', (t) async {
     final reader = t.ensureSemantics();
     await open(t);
+    await t.scrollUntilVisible(find.byType(GlassSegmentedControl<double>), 240);
+    await t.pumpAndSettle();
     await press(t, '5 ×');
     expect(timeDilation, 5);
     await t.pumpWidget(const SizedBox());

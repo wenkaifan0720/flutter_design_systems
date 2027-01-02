@@ -325,13 +325,17 @@ class _Cover implements PageCover {
       edge.box(page).contains(to.center) ? edge.tone : null;
 }
 
+/// Whether the engine makes a picture on its way to an image.
+@visibleForTesting
+var webCaptures = kIsWeb;
+
 /// [scene] drawn into a picture of [w] by [h] pixels.
 ///
 /// On the web the engine first draws the scene into a [ui.Picture] of its own and never frees it, and that picture keeps every picture
 /// and image it drew, so each capture would hold a whole page until the tab runs out of memory. Here that picture is caught as it is
 /// made, through the hook every picture reports to, and freed once the image is drawn. Whoever listened to the hook before still hears.
-ui.Image _sceneImage(ui.Scene scene, int w, int h) {
-  if (!kIsWeb) return scene.toImageSync(w, h);
+ui.Image sceneImage(ui.Scene scene, int w, int h) {
+  if (!webCaptures) return scene.toImageSync(w, h);
   final made = <ui.Picture>[], told = ui.Picture.onCreate;
   ui.Picture.onCreate = (p) {
     made.add(p);
@@ -435,7 +439,7 @@ class Photo {
     }
     if (!same) {
       _image?.dispose();
-      _image = _sceneImage(
+      _image = sceneImage(
         scene,
         (area.width * scale).ceil(),
         (area.height * scale).ceil(),
@@ -643,7 +647,7 @@ class PageLayer extends ContainerLayer {
       }
       b.pop();
     }
-    final scene = b.build(), image = _sceneImage(scene, w, h);
+    final scene = b.build(), image = sceneImage(scene, w, h);
     scene.dispose();
     for (final l in layers) {
       l.dispose();

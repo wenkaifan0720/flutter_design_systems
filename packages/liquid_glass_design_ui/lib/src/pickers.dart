@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, setEquals;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, listEquals, setEquals;
 import 'package:flutter/gestures.dart'
     show
         DragStartBehavior,
@@ -44,6 +45,7 @@ import 'sizes.dart';
 import 'slab.dart' show wayUp;
 import 'strips.dart' show PageLook;
 import 'time_field.dart';
+import 'typed_time.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'squircle.dart';
@@ -192,6 +194,9 @@ class _ChevronPainter extends CustomPainter {
 /// A tap on the month's name turns the days into wheels of months and years, and back. The keyboard moves through the days with the
 /// arrows, Page Up and Down turn the months, with Shift the years, Enter or Space chooses (RawCalendarDatePicker's keys). Its words grow with the
 /// text size up to accessibility 1, as Apple's do.
+///
+/// It is 399 points wide at most, as Apple's, and stands in the middle of a wider room; in a narrower one it takes all of it, with its weeks as
+/// far apart as its days beside each other.
 ///
 /// With a Mac's sizes ([GlassDevice]) the month's name is no button and there are no wheels, as in AppKit's calendar. An arrow goes on while the
 /// mouse holds it, by a year with Option and by ten with Command. The mouse dragged over the days takes a day along, or in
@@ -398,6 +403,14 @@ const _titleMid = <double>[27.5, 31.5, 35.8],
     _firstMid = <double>[106.7, 121.2, 132.6];
 const _pitch = <double>[55.65, 54.65, 52.7];
 const _dot = 44.0, _below = 3.65;
+
+// Those are of a calendar in 408 points of room. Apple's is 399 wide at most and stands in the middle of a wider room, so that 4.5 are beside
+// it there (iPad, in 802 points: its days from 200 to 600). In less than 399 it takes the whole room.
+const _fullRoom = 408.0, _beside = 4.5;
+
+// How much nearer to its edges what a calendar shows is in [room] points than in 408.
+double _tuck(double room) =>
+    math.min(_beside, math.max(0, (_fullRoom - room) / 2));
 
 bool _never(DateTime _) => false;
 
@@ -755,6 +768,20 @@ class _GlassCalendarState extends State<GlassCalendar>
   Widget build(BuildContext context) {
     if (widget.namedRanges.isNotEmpty) return _named(context);
     if (!widget.showTime) return _month(context);
+    if (macSizesAt(context)) return _withTime(context, 0);
+    return LayoutBuilder(
+      builder: (context, room) => Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: SizedBox(
+          width: math.min(_fullRoom, room.maxWidth),
+          child: _withTime(context, _tuck(room.maxWidth)),
+        ),
+      ),
+    );
+  }
+
+  Widget _withTime(BuildContext context, double tuck) {
     final body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         v = widget.value,
         changed = widget.onChanged,
@@ -769,7 +796,12 @@ class _GlassCalendarState extends State<GlassCalendar>
         Padding(
           padding: macSizesAt(context)
               ? const EdgeInsetsDirectional.fromSTEB(16, 4, 10, 4)
-              : const EdgeInsetsDirectional.fromSTEB(20.8, 2.7, 12.33, 3.3),
+              : EdgeInsetsDirectional.fromSTEB(
+                  20.8 - tuck,
+                  2.7,
+                  12.33 - tuck,
+                  3.3,
+                ),
           child: Row(
             children: [
               Expanded(
@@ -867,7 +899,7 @@ class _GlassCalendarState extends State<GlassCalendar>
           );
         }
         final over = line - high / 2;
-        return Row(
+        final both = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -882,6 +914,15 @@ class _GlassCalendarState extends State<GlassCalendar>
               ),
             ),
           ],
+        );
+        if (desk) return both;
+        return Align(
+          alignment: Alignment.topCenter,
+          heightFactor: 1,
+          child: SizedBox(
+            width: math.min(wide + gap + _fullRoom, box.maxWidth),
+            child: both,
+          ),
         );
       },
     );
@@ -953,10 +994,28 @@ class _GlassCalendarState extends State<GlassCalendar>
     },
   );
 
-  Widget _month(BuildContext context) =>
-      MacScaled(child: Builder(builder: _monthIn));
+  // How far apart a calendar's weeks are in [room] points: as its days beside each other. Apple's keeps a wide calendar's height and leaves the
+  // rest empty under it (20 points in 370); ours ends with its weeks, or a card around it would look unfinished.
+  static double _weekIn(double numeral, double room) => math.max(
+    _dot,
+    _byNumber(_pitch, numeral) -
+        math.max(0, _fullRoom - 2 * _beside - room) / 7,
+  );
 
-  Widget _monthIn(BuildContext context) {
+  Widget _month(BuildContext context) => widget._popover || macSizesAt(context)
+      ? MacScaled(child: Builder(builder: _monthIn))
+      : LayoutBuilder(
+          builder: (context, room) => Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: SizedBox(
+              width: math.min(_fullRoom, room.maxWidth),
+              child: _monthIn(context, room.maxWidth),
+            ),
+          ),
+        );
+
+  Widget _monthIn(BuildContext context, [double room = _fullRoom]) {
     final on = widget.onChanged != null,
         // What [MacScaled] holds is laid out as a phone's.
         desk = macSizesAt(
@@ -971,8 +1030,13 @@ class _GlassCalendarState extends State<GlassCalendar>
     // In a popover: the title's middle 35.2 under the top, the weekdays' 78.35, the first week's 110.7, weeks 45.7 apart.
     final pop = widget._popover,
         dot = pop ? 42.7 : _dot,
-        inset = pop ? 17.2 : 13.8;
+        tuck = _tuck(room),
+        inset = pop ? 17.2 : 13.8 - tuck;
     final pitch = _byNumber(_pitch, numeral) * (pop ? 45.7 / 55.65 : 1),
+        // The weeks are as far apart as the days beside each other, and begin at the same height.
+        week = pop
+            ? pitch
+            : _weekIn(numeral, room),
         header = 2 * (_byNumber(_titleMid, numeral) + (pop ? 7.7 : 0));
     // Our numbers stand 0.8 lower in their line than Apple's, so the weekdays' row is that much shorter.
     final heads =
@@ -1048,7 +1112,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             child: Row(
               children: [
                 // The ring of the keyboard's focus stands 10 points around the title.
-                SizedBox(width: pop ? 11.3 : 16),
+                SizedBox(width: pop ? 11.3 : 16 - tuck),
                 // The title takes the room the arrows leave, and only as much of it as its words need.
                 Expanded(
                   child: Align(
@@ -1240,7 +1304,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                             ? tint
                             : ink);
               final cell = SizedBox(
-                height: pitch,
+                height: week,
                 child: Center(
                   child: Ring(
                     shown: states.contains(WidgetState.focused),
@@ -1388,8 +1452,8 @@ class _GlassCalendarState extends State<GlassCalendar>
                                       (way == TextDirection.rtl ? 3.5 : 0),
                                 )
                               : EdgeInsetsDirectional.only(
-                                  start: _byNumber(_dayStart, numeral),
-                                  end: _byNumber(_dayEnd, numeral),
+                                  start: _byNumber(_dayStart, numeral) - tuck,
+                                  end: _byNumber(_dayEnd, numeral) - tuck,
                                 ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -1599,6 +1663,7 @@ class _Wheels extends StatelessWidget {
     this.fade = (55, 100),
     this.brightness,
     this.semanticLabel,
+    this.typing,
   });
 
   final List<_Column> Function(List<int> selection) columns;
@@ -1619,6 +1684,9 @@ class _Wheels extends StatelessWidget {
   final (double, double) fade;
   final Brightness? brightness;
   final String? semanticLabel;
+
+  // Where digits can be typed into two of them.
+  final _Typing? typing;
 
   static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
@@ -1708,9 +1776,136 @@ class _Wheels extends StatelessWidget {
     ];
   }
 
+  // The middle row of the two numbers that can be typed: what a finger taps, and while the keyboard is there the numbers themselves, as large as
+  // the chosen row's, with a colon between them.
+  List<Widget> _typed(
+    BuildContext context,
+    _Typing typing,
+    List<_Column> shown,
+    List<_Spot> spots,
+    Color ink,
+    double dark,
+    double strong,
+  ) {
+    final (:hour, :minute, :open, :typed, :onTap, :field) = typing;
+    final accent = accentTone(context, dark, strong),
+        loc = RawWidgetsLocalizations.of(context);
+    Color tone(TimeNumber number) =>
+        typed.only == null || typed.only == number ? accent : ink;
+    double place(int i) =>
+        spots[i].middle + (spots[i].at - spots[i].middle) * magnification;
+    Widget words(double x, double align, InlineSpan span) => Positioned(
+      left: x,
+      top: 0,
+      bottom: 0,
+      child: FractionalTranslation(
+        translation: Offset(-(align + 1) / 2, 0),
+        child: Transform.translate(
+          offset: const Offset(0, _lift * 1.17),
+          child: Center(child: Text.rich(span, maxLines: 1, softWrap: false)),
+        ),
+      ),
+    );
+    TextStyle style(Color color) => _words(size * magnification, color);
+    String local(String digits) =>
+        // toList: a web build can crash on a loop over the characters themselves.
+        [
+          for (final c in digits.characters.toList())
+            loc.formatDecimal(int.parse(c)),
+        ].join();
+    // What is typed, and the wheel's own row for a number that isn't.
+    final fresh = typed.digits.isEmpty,
+        hours = fresh || typed.only == .minute
+            ? shown[hour].names.elementAt(selection[hour])
+            : local(typed.hourDigits),
+        minutes = fresh || typed.only == .hour
+            ? shown[minute].names.elementAt(selection[minute])
+            : local(typed.minuteDigits),
+        wide =
+            _widestOf(
+              shown[minute],
+              DefaultTextStyle.of(context).style.merge(_words(size, ink)),
+              Directionality.of(context),
+            ) *
+            magnification;
+    return [
+      for (final (i, number) in [
+        (hour, TimeNumber.hour),
+        (minute, TimeNumber.minute),
+      ])
+        Positioned(
+          left: spots[i].left - _gap / 2,
+          width: spots[i].width + _gap,
+          top: (_height - band) / 2,
+          height: band,
+          // Of the field: a tap on it isn't one beside it.
+          child: TapRegion(
+            groupId: EditableText,
+            behavior: HitTestBehavior.translucent,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              supportedDevices: const {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.stylus,
+                PointerDeviceKind.invertedStylus,
+              },
+              onTap: () => onTap(number),
+            ),
+          ),
+        ),
+      Positioned(
+        left: spots[hour].left,
+        width: spots[minute].left + spots[minute].width - spots[hour].left,
+        top: (_height - band) / 2,
+        height: band,
+        child: field,
+      ),
+      if (open)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Stack(
+                children: [
+                  words(
+                    place(hour),
+                    shown[hour].align,
+                    TextSpan(text: hours, style: style(tone(.hour))),
+                  ),
+                  words(
+                    (place(hour) + place(minute) - wide / 2) / 2,
+                    0,
+                    TextSpan(
+                      text: ':',
+                      style: style(typed.only == null ? accent : ink),
+                    ),
+                  ),
+                  // One digit stands where the second of two does.
+                  words(
+                    place(minute),
+                    0,
+                    TextSpan(
+                      children: [
+                        if (minutes.characters.length == 1)
+                          TextSpan(
+                            text: local('0'),
+                            style: style(const Color(0x00000000)),
+                          ),
+                        TextSpan(text: minutes, style: style(tone(.minute))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final on = onChanged != null;
+    final on = onChanged != null, typing = this.typing;
     // Apple's wheels keep their size whatever the text size.
     return MediaQuery.withNoTextScaling(
       child: TonesChange(
@@ -1848,7 +2043,15 @@ class _Wheels extends StatelessWidget {
                                         width: spot.reach * 2,
                                         top: 0,
                                         bottom: 0,
-                                        child: wheels[i],
+                                        // The chosen row of a number that is typed is drawn over the wheel, which turns behind it.
+                                        child:
+                                            i == typing?.hour ||
+                                                i == typing?.minute
+                                            ? _Beside(
+                                                band: typing!.open ? band : 0,
+                                                child: wheels[i],
+                                              )
+                                            : wheels[i],
                                       ),
                                     ],
                                   ),
@@ -1860,6 +2063,8 @@ class _Wheels extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (typing != null)
+                  ..._typed(context, typing, shown, spots, ink, dark, strong),
                 IgnorePointer(
                   child: Center(
                     child: Padding(
@@ -1885,6 +2090,217 @@ class _Wheels extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+// What digits that are typed into the wheels of a time need: which wheels they are, what is typed, and what a tap on the middle row does.
+typedef _Typing = ({
+  int hour,
+  int minute,
+  bool open,
+  TypedTime typed,
+  ValueChanged<TimeNumber> onTap,
+  Widget field,
+});
+
+// Shows all of a wheel but its chosen row, [band] high, which still takes touches.
+class _Beside extends SingleChildRenderObjectWidget {
+  const _Beside({required this.band, super.child});
+  final double band;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBeside(band);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBeside renderObject) =>
+      renderObject.band = band;
+}
+
+class _RenderBeside extends RenderProxyBox {
+  _RenderBeside(this._band);
+
+  double _band;
+  set band(double value) {
+    if (value == _band) return;
+    _band = value;
+    markNeedsPaint();
+  }
+
+  final _clip = LayerHandle<ClipPathLayer>();
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_band == 0) {
+      _clip.layer = null;
+      return super.paint(context, offset);
+    }
+    final side = (size.height - _band) / 2;
+    _clip.layer = context.pushClipPath(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      Path()
+        ..addRect(Rect.fromLTWH(0, 0, size.width, side))
+        ..addRect(Rect.fromLTWH(0, side + _band, size.width, side)),
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
+  }
+}
+
+// Wheels of a time into which digits can be typed, as into Apple's (iOS 27.2): a finger's tap on the middle row of the hours or the minutes brings the
+// number keyboard, both numbers turn to the accent with a colon between them, and the wheels turn to what is right of what is typed. A second
+// tap takes the one under it alone. A tap beside them or a turn of a wheel ends it. With keys a wheel takes digits by itself.
+class _TypedWheels extends StatefulWidget {
+  const _TypedWheels({
+    required this.hour,
+    required this.minute,
+    required this.h24,
+    required this.onTyped,
+    required this.brightness,
+    required this.builder,
+  });
+
+  // The places of the two wheels.
+  final int hour, minute;
+  final bool h24;
+
+  // Takes the hour as its wheel has it, and the minute; null for what isn't typed or isn't one.
+  final void Function(int? hour, int? minute)? onTyped;
+  final Brightness? brightness;
+  final Widget Function(_Typing? typing) builder;
+
+  @override
+  State<_TypedWheels> createState() => _TypedWheelsState();
+}
+
+class _TypedWheelsState extends State<_TypedWheels> {
+  final _text = TextEditingController();
+  late final _keys = FocusNode(
+    debugLabel: 'digits of a wheel',
+    skipTraversal: true,
+  )..addListener(_focused);
+  TimeNumber? _only;
+  bool _open = false;
+
+  @override
+  void didUpdateWidget(_TypedWheels old) {
+    super.didUpdateWidget(old);
+    // The same digits can mean another hour on the new clock.
+    if (widget.h24 != old.h24) {
+      _only = null;
+      _text.clear();
+    }
+    if (widget.onTyped == null) _keys.unfocus();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _keys.dispose();
+    super.dispose();
+  }
+
+  void _focused() {
+    if (_keys.hasFocus == _open) return;
+    setState(() {
+      _open = _keys.hasFocus;
+      _only = null;
+      _text.clear();
+    });
+  }
+
+  void _tap(TimeNumber number) {
+    if (!_open) return _keys.requestFocus();
+    if (_only == number) return;
+    setState(() {
+      _only = number;
+      _text.clear();
+    });
+  }
+
+  TypedTime _typed(String digits) =>
+      TypedTime(digits, h24: widget.h24, only: _only);
+
+  void _changed(String digits) {
+    final typed = _typed(digits);
+    setState(() {});
+    if (typed.hour != null || typed.minute != null) {
+      widget.onTyped?.call(typed.hour, typed.minute);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTyped == null) return widget.builder(null);
+    final loc = RawWidgetsLocalizations.of(context),
+        digit = {
+          for (var d = 0; d < 10; d++) ...{
+            '$d': '$d',
+            loc.formatDecimal(d): '$d',
+          },
+        };
+    const clear = Color(0x00000000);
+    return NotificationListener<ScrollStartNotification>(
+      onNotification: (start) {
+        if (start.dragDetails != null) _keys.unfocus();
+        return false;
+      },
+      child: widget.builder((
+        hour: widget.hour,
+        minute: widget.minute,
+        open: _open,
+        typed: _typed(_text.text),
+        onTap: _tap,
+        field: ExcludeSemantics(
+          child: IgnorePointer(
+            child: EditableText(
+              controller: _text,
+              focusNode: _keys,
+              keyboardType: TextInputType.number,
+              keyboardAppearance:
+                  widget.brightness ?? MediaQuery.platformBrightnessOf(context),
+              autocorrect: false,
+              enableSuggestions: false,
+              enableInteractiveSelection: false,
+              rendererIgnoresPointer: true,
+              showCursor: false,
+              // Smaller words make a phone's browser zoom in.
+              style: const TextStyle(
+                color: clear,
+                fontSize: 16,
+                height: 1,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
+              cursorColor: clear,
+              backgroundCursorColor: clear,
+              inputFormatters: [
+                TextInputFormatter.withFunction((_, next) {
+                  final text = _typed(
+                    // toList: a web build can crash on a loop over the characters themselves.
+                    [for (final c in next.text.characters.toList()) ?digit[c]]
+                        .join(),
+                  ).digits;
+                  return TextEditingValue(
+                    text: text,
+                    selection: TextSelection.collapsed(offset: text.length),
+                  );
+                }),
+              ],
+              onChanged: _changed,
+              onSubmitted: (_) => _keys.unfocus(),
+              onTapOutside: (_) => _keys.unfocus(),
+            ),
+          ),
+        ),
+      )),
     );
   }
 }
@@ -1987,6 +2403,9 @@ class GlassPicker extends StatelessWidget {
 /// Like Apple's, the wheels keep their 320 points in any room and stand in its middle: in a wider room they leave the same room on both
 /// sides, and in a narrower one they reach past both sides alike (with 12-hour time the AM and PM column stays inside from about 298
 /// points). Give them 320 to keep every word inside.
+///
+/// A finger's tap on the chosen hour or minute brings a number keyboard, as on an iPhone: 845 is 8:45. With a keyboard of its own each wheel
+/// takes what is typed while it has the focus.
 ///
 /// ```dart
 /// SizedBox(width: 320, child: GlassDateWheel(value: alarm, onChanged: (next) => setState(() => alarm = next), mode: GlassDatePickerMode.time))
@@ -2223,22 +2642,24 @@ class GlassDateWheel extends StatelessWidget {
     }
 
     final popover = time && _width != null;
-    return MacScaled(
+    final rows = [
+      for (final part in parts)
+        switch (part) {
+          _Part.year => value.year - first.year,
+          _Part.month => value.month - 1,
+          _Part.day => value.day - 1,
+          _Part.date => _daysBetween(start, value),
+          _Part.hour => h24 ? value.hour : (value.hour + 11) % 12,
+          _Part.minute => value.minute,
+          _Part.half => value.hour ~/ 12,
+        },
+    ];
+    Widget wheels(_Typing? typing) => MacScaled(
       child: _Wheels(
         columns: (rows) => [for (final part in parts) column(part, rows)],
-        selection: [
-          for (final part in parts)
-            switch (part) {
-              _Part.year => value.year - first.year,
-              _Part.month => value.month - 1,
-              _Part.day => value.day - 1,
-              _Part.date => _daysBetween(start, value),
-              _Part.hour => h24 ? value.hour : (value.hour + 11) % 12,
-              _Part.minute => value.minute,
-              _Part.half => value.hour ~/ 12,
-            },
-        ],
+        selection: rows,
         onChanged: onChanged == null ? null : (rows) => onChanged!(at(rows)),
+        typing: typing,
         width: _width ?? 320,
         extent: _dateExtent,
         squeeze: _dateSqueeze,
@@ -2259,6 +2680,27 @@ class GlassDateWheel extends StatelessWidget {
         semanticLabel: semanticLabel,
       ),
     );
+    final hours = parts.indexOf(_Part.hour),
+        minutes = parts.indexOf(_Part.minute);
+    return hours < 0
+        ? wheels(null)
+        : _TypedWheels(
+            hour: hours,
+            minute: minutes,
+            h24: h24,
+            onTyped: onChanged == null
+                ? null
+                : (hour, minute) {
+                    final next = [...rows];
+                    if (hour != null) {
+                      next[hours] = h24 ? hour : (hour + 11) % 12;
+                    }
+                    if (minute != null) next[minutes] = minute;
+                    if (!listEquals(next, rows)) onChanged!(at(next));
+                  },
+            brightness: brightness,
+            builder: wheels,
+          );
   }
 }
 

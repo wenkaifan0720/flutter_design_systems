@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPressReach;
 
 import 'scaled.dart' show MacScaled;
@@ -29,3 +30,86 @@ const rowReach = RawPressReach.beyondEdge(0);
 /// A part that follows the finger itself and chooses by where it is let go (the switch, the edit menu, the colour grid): its own
 /// tracking decides, and the button under it keeps Flutter's tap.
 const ownReach = RawPressReach.fallback;
+
+/// The tap of a row that is no [RawButton] (a sidebar's place, a row of a middle column), with the reach of [rowReach]: however far the finger
+/// has gone on the row it counts where it is let go on it, and past its edge it doesn't. A list that scrolls takes the finger as before.
+class RowTap extends StatefulWidget {
+  /// Creates the tap of a row that shows [child].
+  const RowTap({
+    super.key,
+    required this.onTap,
+    this.onHeld,
+    required this.child,
+  });
+
+  /// Null: it takes no tap, and lets none through to what lies behind it.
+  final VoidCallback? onTap;
+
+  /// Told when the row is pressed, and when it no longer is.
+  final ValueChanged<bool>? onHeld;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  State<RowTap> createState() => _RowTapState();
+}
+
+class _RowTapState extends State<RowTap> {
+  bool _down = false, _held = false;
+
+  bool _holds(Offset at) {
+    final box = context.findRenderObject();
+    return box is RenderBox &&
+        box.hasSize &&
+        (Offset.zero & box.size).contains(box.globalToLocal(at));
+  }
+
+  void _hold(bool on) {
+    if (on == _held) return;
+    _held = on;
+    widget.onHeld?.call(on);
+  }
+
+  void _end() {
+    _down = false;
+    _hold(false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerMove: (e) {
+      if (_down) _hold(_holds(e.position));
+    },
+    child: RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // The row says to a screen reader what a tap does.
+      excludeFromSemantics: true,
+      gestures: {
+        if (widget.onTap != null)
+          TapGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                () => TapGestureRecognizer(
+                  debugOwner: this,
+                  preAcceptSlopTolerance: null,
+                  postAcceptSlopTolerance: null,
+                ),
+                (r) => r
+                  ..onTapDown = (e) {
+                    _down = true;
+                    _hold(_holds(e.globalPosition));
+                  }
+                  ..onTapUp = (e) {
+                    _end();
+                    if (_holds(e.globalPosition)) widget.onTap?.call();
+                  }
+                  ..onTapCancel = _end
+                  ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
+                    context,
+                  ),
+              ),
+      },
+      child: widget.child,
+    ),
+  );
+}

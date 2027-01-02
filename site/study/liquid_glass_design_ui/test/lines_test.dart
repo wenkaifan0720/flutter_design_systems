@@ -86,4 +86,14 @@ void main() {
       expect(name.didExceedMaxLines, isFalse, reason: name.text.toPlainText());
     }
   });
+
+  for (final (height, safe) in [(900.0, 0.0), (900.0, 32.0), (420.0, 0.0)]) {
+    testWidgets('the places along the top stand in one line with the buttons beside them, ${height.round()} high, ${safe.round()} taken', (tester) async {
+      tester.view.padding = FakeViewPadding(top: safe);
+      addTearDown(tester.view.resetPadding);
+      await studio.open(tester, 'page=tasks', width: 834, height: height);
+      final places = tester.getRect(find.byType(GlassTabBar)), plus = tester.getRect(find.byIcon(CupertinoIcons.add).first);
+      expect(places.center.dy, closeTo(plus.center.dy, .5));
+    });
+  }
 }
